@@ -108,7 +108,10 @@ impl GovernedAdmittedWork {
 }
 
 fn maximum_charge(maximum_units: u64, numerator: u64, denominator: u64) -> Result<u64> {
-    ensure!(maximum_units > 0 && numerator > 0 && denominator > 0, "invalid price");
+    ensure!(
+        maximum_units > 0 && numerator > 0 && denominator > 0,
+        "invalid price"
+    );
     let product = u128::from(maximum_units)
         .checked_mul(u128::from(numerator))
         .context("price overflow")?;
@@ -124,11 +127,19 @@ fn validate_context(
     policy: &WorkPolicy,
     offer: &WorkOffer,
     job: &ReferenceJob,
-) -> Result<(dainet_settlement::reference_funding::Funding, dainet_settlement::wire::Line, u64)> {
+    require_start: Option<&Control>,
+) -> Result<(
+    dainet_settlement::reference_funding::Funding,
+    dainet_settlement::wire::Line,
+    u64,
+)> {
     job.ensure_policy(policy)?;
     let assignment = snapshot.assignment();
     let reservation = snapshot.reservation();
-    let funding = reservation.funding.as_ref().context("missing governed funding")?;
+    let funding = reservation
+        .funding
+        .as_ref()
+        .context("missing governed funding")?;
     ensure!(
         funding.version == 2
             && policy.application_genesis == assignment.genesis
@@ -137,8 +148,8 @@ fn validate_context(
             && policy.runtime == assignment.runtime
             && policy.suite == assignment.suite
             && policy.provider == funding.provider
-            && offer.intent.as_slice() == funding.intent
-            && offer.payer.as_slice() == funding.payer
+            && &offer.intent[..] == funding.intent
+            && &offer.payer[..] == funding.payer
             && job.commitment().as_slice() == funding.job,
         "governed execution context mismatch"
     );
@@ -147,7 +158,7 @@ fn validate_context(
             && reservation.remaining > 0
             && reservation.result.is_empty()
             && reservation.result_conflict.is_empty(),
-        "governed reservation cannot start"
+        "governed reservation cannot execute"
     );
     let line = funding
         .lines
@@ -157,26 +168,39 @@ fn validate_context(
         .context("missing funded provider line")?;
     ensure!(
         line.payee == funding.provider
-            && line.work_id == offer.work_id
+            && &offer.work_id[..] == line.work_id
             && line.price_numerator == offer.price_numerator
             && line.price_denominator == offer.price_denominator
-            && line.policy == funding.assignment
-                .as_slice()
-                .get(..0)
-                .map(|_| assignment.policy.clone())
-                .unwrap_or_default()
+            && line.policy == assignment.policy
             && line.job_commitment == funding.job,
         "funded provider offer mismatch"
     );
-    ensure!(
-        !reservation
-            .starts
-            .iter()
-            .any(|start| start.work_id == line.work_id),
-        "provider work already started"
-    );
+    match require_start {
+        None => ensure!(
+            !reservation
+                .starts
+                .iter()
+                .any(|start| start.work_id == line.work_id),
+            "provider work already started"
+        ),
+        Some(command) => ensure!(
+            command.genesis == funding.reservation_genesis
+                && command.issuer == funding.provider
+                && command.intent == funding.intent
+                && command.action == 1
+                && command.work_id == line.work_id
+                && command.result.is_empty()
+                && reservation.starts.iter().any(|start| {
+                    start.work_id == command.work_id && start.nonce == command.nonce
+                }),
+            "finalized state lacks exact prepared provider start"
+        ),
+    }
     let charge = maximum_charge(line.maximum_units, line.price_numerator, line.price_denominator)?;
-    ensure!(charge <= reservation.remaining, "provider cap exceeds reservation");
+    ensure!(
+        charge <= reservation.remaining,
+        "provider cap exceeds reservation"
+    );
     Ok((funding.clone(), line.clone(), charge))
 }
 
@@ -195,16 +219,11 @@ impl DurableVerifier {
         fresh(&self.verifier, now)?;
         let snapshot = self.reference_snapshot_for_rules(3, query, proofs.reference, now)?;
         let root = snapshot.finalized();
+        let (funding, line, _) = validate_context(&snapshot, policy, offer, &job, None)?;
         ensure!(
-            root.state_height < snapshot
-                .reservation()
-                .funding
-                .as_ref()
-                .context("funding")?
-                .provider_deadline,
+            root.state_height < funding.provider_deadline,
             "provider start deadline"
         );
-        let (funding, line, _) = validate_context(&snapshot, policy, offer, &job)?;
         let provider: [u8; 32] = policy.provider.as_slice().try_into()?;
         let provider_account = proof::verify_account_for_rules(
             proofs.provider_account,
@@ -222,14 +241,17 @@ impl DurableVerifier {
         rand::rngs::OsRng
             .try_fill_bytes(&mut nonce)
             .map_err(|_| anyhow::anyhow!("OS entropy unavailable"))?;
-        ensure!(nonce.iter().any(|value| *value != 0), "invalid random nonce");
+        ensure!(
+            nonce.iter().any(|value| *value != 0),
+            "invalid random nonce"
+        );
         let command = Control {
             genesis: funding.reservation_genesis,
             issuer: policy.provider.clone(),
             sequence,
             intent: funding.intent,
             action: 1,
-            work_id: line.work_id.clone(),
+            work_id: line.work_id,
             nonce: nonce.to_vec(),
             result: vec![],
         };
@@ -247,7 +269,9 @@ impl DurableVerifier {
             |row| row.get(0),
         )?;
         ensure!(!used, "work already executed locally");
-        let count: u64 = tx.query_row("SELECT COUNT(*) FROM start_preparations", [], |row| row.get(0))?;
+        let count: u64 = tx.query_row("SELECT COUNT(*) FROM start_preparations", [], |row| {
+            row.get(0)
+        })?;
         ensure!(count < 4096, "preparation history full; preserve records");
         tx.execute(
             "INSERT INTO start_preparations VALUES(?1,?2,?3,?4,?5,?6,?7)",
@@ -307,7 +331,10 @@ impl DurableVerifier {
             .encode_to_vec(),
         }
         .encode_to_vec();
-        ensure!(bytes.len() <= 4096, "signed governed start exceeds bound");
+        ensure!(
+            bytes.len() <= 4096,
+            "signed governed start exceeds bound"
+        );
         let tx = self
             .db
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -317,7 +344,16 @@ impl DurableVerifier {
             .query_row(
                 "SELECT intent,job,request,height,header_hash,prepared_at FROM start_preparations WHERE work_id=?1",
                 [&ticket.offer.work_id],
-                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?, row.get(5)?)),
+                |row| {
+                    Ok((
+                        row.get(0)?,
+                        row.get(1)?,
+                        row.get(2)?,
+                        row.get(3)?,
+                        row.get(4)?,
+                        row.get(5)?,
+                    ))
+                },
             )
             .context("governed start not prepared in this journal")?;
         ensure!(
@@ -339,7 +375,8 @@ impl DurableVerifier {
         if let Some(old) = old {
             ensure!(old == bytes, "provider sequence already reserved");
         } else {
-            let count: u64 = tx.query_row("SELECT COUNT(*) FROM signed_starts", [], |row| row.get(0))?;
+            let count: u64 =
+                tx.query_row("SELECT COUNT(*) FROM signed_starts", [], |row| row.get(0))?;
             ensure!(count < 4096, "signed start history full; preserve records");
             tx.execute(
                 "INSERT INTO signed_starts VALUES(?1,?2,?3,?4)",
@@ -367,7 +404,10 @@ impl DurableVerifier {
         proofs: GovernedStartProofs<'_>,
         now: Time,
     ) -> Result<GovernedAdmittedWork> {
-        let job = ticket.job.as_ref().context("governed ticket already consumed")?;
+        let job = ticket
+            .job
+            .as_ref()
+            .context("governed ticket already consumed")?;
         fresh(&self.verifier, now)?;
         let checkpoint = self.checkpoint();
         ensure!(
@@ -378,7 +418,17 @@ impl DurableVerifier {
         );
         let snapshot = self.reference_snapshot_for_rules(3, query, proofs.reference, now)?;
         let root = snapshot.finalized();
-        let (funding, _, charge) = validate_context_after_start(&snapshot, &ticket.policy, &ticket.offer, job, &ticket.command)?;
+        let (funding, _, charge) = validate_context(
+            &snapshot,
+            &ticket.policy,
+            &ticket.offer,
+            job,
+            Some(&ticket.command),
+        )?;
+        ensure!(
+            root.state_height <= funding.provider_deadline,
+            "finalized provider start after deadline"
+        );
         let provider: [u8; 32] = ticket.policy.provider.as_slice().try_into()?;
         let provider_account = proof::verify_account_for_rules(
             proofs.provider_account,
@@ -401,7 +451,16 @@ impl DurableVerifier {
             .query_row(
                 "SELECT intent,job,request,height,header_hash,prepared_at FROM start_preparations WHERE work_id=?1",
                 [&ticket.offer.work_id],
-                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?, row.get(5)?)),
+                |row| {
+                    Ok((
+                        row.get(0)?,
+                        row.get(1)?,
+                        row.get(2)?,
+                        row.get(3)?,
+                        row.get(4)?,
+                        row.get(5)?,
+                    ))
+                },
             )
             .context("governed start preparation missing")?;
         ensure!(
@@ -413,7 +472,21 @@ impl DurableVerifier {
                 && recorded.5 == ticket.prepared_at.to_string(),
             "governed preparation changed"
         );
-        let count: u64 = tx.query_row("SELECT COUNT(*) FROM work_starts", [], |row| row.get(0))?;
+        let signed: Option<(Vec<u8>, Vec<u8>)> = tx
+            .query_row(
+                "SELECT work_id,payload FROM signed_starts WHERE provider=?1 AND sequence=?2",
+                params![&ticket.policy.provider, ticket.command.sequence],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()?;
+        ensure!(
+            signed.is_some_and(|(work_id, payload)| {
+                work_id == ticket.offer.work_id && !payload.is_empty()
+            }),
+            "governed start was not durably signed"
+        );
+        let count: u64 =
+            tx.query_row("SELECT COUNT(*) FROM work_starts", [], |row| row.get(0))?;
         ensure!(count < 4096, "work history capacity; preserve tombstones");
         tx.execute(
             "INSERT INTO work_starts VALUES(?1,?2,?3,?4,?5,?6)",
@@ -446,52 +519,4 @@ impl DurableVerifier {
             start_nonce,
         })
     }
-}
-
-fn validate_context_after_start(
-    snapshot: &crate::reference::ReferenceSnapshot,
-    policy: &WorkPolicy,
-    offer: &WorkOffer,
-    job: &ReferenceJob,
-    command: &Control,
-) -> Result<(dainet_settlement::reference_funding::Funding, dainet_settlement::wire::Line, u64)> {
-    job.ensure_policy(policy)?;
-    let assignment = snapshot.assignment();
-    let reservation = snapshot.reservation();
-    let funding = reservation.funding.as_ref().context("missing governed funding")?;
-    let line = funding
-        .lines
-        .iter()
-        .find(|entry| entry.role == 1)
-        .and_then(|entry| entry.terms.as_ref())
-        .context("missing funded provider line")?;
-    ensure!(
-        funding.version == 2
-            && policy.application_genesis == assignment.genesis
-            && policy.policy == assignment.policy
-            && policy.model == assignment.model
-            && policy.runtime == assignment.runtime
-            && policy.suite == assignment.suite
-            && policy.provider == funding.provider
-            && offer.intent.as_slice() == funding.intent
-            && offer.payer.as_slice() == funding.payer
-            && offer.work_id.as_slice() == line.work_id
-            && offer.price_numerator == line.price_numerator
-            && offer.price_denominator == line.price_denominator
-            && job.commitment().as_slice() == funding.job
-            && !reservation.cancelled
-            && reservation.remaining > 0
-            && reservation.result.is_empty()
-            && reservation.result_conflict.is_empty(),
-        "started governed execution context mismatch"
-    );
-    ensure!(
-        reservation.starts.iter().any(|start| {
-            start.work_id == command.work_id && start.nonce == command.nonce
-        }),
-        "finalized state lacks exact prepared provider start"
-    );
-    let charge = maximum_charge(line.maximum_units, line.price_numerator, line.price_denominator)?;
-    ensure!(charge <= reservation.remaining, "provider cap exceeds reservation");
-    Ok((funding.clone(), line.clone(), charge))
 }
