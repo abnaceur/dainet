@@ -229,8 +229,6 @@ impl Handle {
             .try_send(Command::Transfer(request, sender))
             .map_err(|_| anyhow::anyhow!("transfer queue full"))?;
         tokio::time::timeout(Duration::from_secs(2), receiver)
-            .await??;
-        tokio::time::timeout(Duration::from_secs(2), receiver)
             .await??
             .map_err(anyhow::Error::msg)
     }
