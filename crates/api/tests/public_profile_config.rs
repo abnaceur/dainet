@@ -41,16 +41,17 @@ fn pinned_public_testnet_config_accepts_exact_profile() {
 #[test]
 fn public_testnet_rejects_bootstrap_or_profile_tampering() {
     let mut changed_bootstrap = public_config();
-    changed_bootstrap
-        .network
-        .as_mut()
-        .expect("network")
-        .bootstrap[0] = changed_bootstrap
+    let original = changed_bootstrap
         .network
         .as_ref()
         .expect("network")
         .bootstrap[0]
-        .replace("203.0.113.10", "203.0.113.11");
+        .clone();
+    changed_bootstrap
+        .network
+        .as_mut()
+        .expect("network")
+        .bootstrap[0] = original.replace("203.0.113.10", "203.0.113.11");
     assert!(changed_bootstrap.validate().is_err());
 
     let mut changed_profile = public_config();
