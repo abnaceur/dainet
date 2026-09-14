@@ -1,0 +1,72 @@
+use dainet_api::{public_profile::NetworkProfile, Config};
+use dainet_identity::Identity;
+use dainet_p2p::{node_peer, NetworkMode, Settings};
+
+fn public_config() -> Config {
+    let identity = Identity::generate();
+    let peer = node_peer(&identity.node_id()).expect("peer id");
+    let bootstrap = format!("/ip4/203.0.113.10/tcp/30333/p2p/{peer}");
+    let profile = NetworkProfile {
+        schema_version: 1,
+        kind: "invited-testnet".into(),
+        network_id: "dainet-alpha".into(),
+        genesis_hash: "11".repeat(32),
+        trusted_checkpoint: "22".repeat(32),
+        protocol: "/dainet/identify/6".into(),
+        bootstrap: vec![bootstrap.clone()],
+        relays: vec![],
+    };
+    let fingerprint = profile.fingerprint().expect("fingerprint");
+
+    let mut config = Config::system();
+    config.mode = "public-testnet".into();
+    config.network = Some(Settings {
+        mode: NetworkMode::PublicTestnet,
+        serve_storage: false,
+        serve_compute: false,
+        listen: vec!["/ip4/0.0.0.0/tcp/30333".into()],
+        bootstrap: vec![bootstrap],
+        allowlist: vec![identity.node_id()],
+    });
+    config.network_profile = Some(profile);
+    config.trusted_profile_fingerprint = Some(fingerprint);
+    config
+}
+
+#[test]
+fn pinned_public_testnet_config_accepts_exact_profile() {
+    public_config().validate().expect("valid public testnet");
+}
+
+#[test]
+fn public_testnet_rejects_bootstrap_or_profile_tampering() {
+    let mut changed_bootstrap = public_config();
+    changed_bootstrap
+        .network
+        .as_mut()
+        .expect("network")
+        .bootstrap[0] = changed_bootstrap
+        .network
+        .as_ref()
+        .expect("network")
+        .bootstrap[0]
+        .replace("203.0.113.10", "203.0.113.11");
+    assert!(changed_bootstrap.validate().is_err());
+
+    let mut changed_profile = public_config();
+    changed_profile
+        .network_profile
+        .as_mut()
+        .expect("profile")
+        .network_id = "dainet-other".into();
+    assert!(changed_profile.validate().is_err());
+}
+
+#[test]
+fn private_mode_rejects_public_profile_fields() {
+    let public = public_config();
+    let mut private = Config::system();
+    private.network_profile = public.network_profile;
+    private.trusted_profile_fingerprint = public.trusted_profile_fingerprint;
+    assert!(private.validate().is_err());
+}
