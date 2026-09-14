@@ -278,19 +278,17 @@ impl ReservationBook {
                     return Ok(());
                 }
                 reservation.adjudication = Some(certificate);
-                reservation.settle_at = self.height.checked_add(1).context("settle height overflow")?;
+                reservation.settle_at = self
+                    .height
+                    .checked_add(1)
+                    .context("settle height overflow")?;
             }
             _ => unreachable!(),
         }
         Ok(())
     }
 
-    fn role_amount(
-        reservation: &Reservation,
-        role: u32,
-        payee: &[u8],
-        units: u64,
-    ) -> Result<u64> {
+    fn role_amount(reservation: &Reservation, role: u32, payee: &[u8], units: u64) -> Result<u64> {
         let funding = reservation.funding.as_ref().context("missing funding")?;
         let terms = funding
             .lines
@@ -307,7 +305,11 @@ impl ReservationBook {
         charge(terms, units)
     }
 
-    fn finalize_certificate(&mut self, intent: &[u8], final_certificate: DecisionCertificate) -> Result<()> {
+    fn finalize_certificate(
+        &mut self,
+        intent: &[u8],
+        final_certificate: DecisionCertificate,
+    ) -> Result<()> {
         let reservation = self
             .reservations
             .get(intent)
@@ -354,7 +356,10 @@ impl ReservationBook {
         let mut unique = BTreeSet::new();
         for (payee, amount) in &payouts {
             ensure!(unique.insert(payee), "duplicate payout recipient");
-            let account = self.accounts.get_mut(payee).context("missing payout account")?;
+            let account = self
+                .accounts
+                .get_mut(payee)
+                .context("missing payout account")?;
             account.available = account
                 .available
                 .checked_add(*amount)
@@ -386,7 +391,10 @@ impl ReservationBook {
             return Ok(());
         }
         let funding = reservation.funding.as_ref().context("missing funding")?;
-        let payer = self.accounts.get_mut(&funding.payer).context("missing payer")?;
+        let payer = self
+            .accounts
+            .get_mut(&funding.payer)
+            .context("missing payer")?;
         payer.available = payer
             .available
             .checked_add(reservation.remaining)
@@ -407,7 +415,10 @@ impl ReservationBook {
                 None,
             }
             let action = {
-                let reservation = self.reservations.get(&intent).context("missing reservation")?;
+                let reservation = self
+                    .reservations
+                    .get(&intent)
+                    .context("missing reservation")?;
                 if reservation.remaining == 0 {
                     Action::None
                 } else {
