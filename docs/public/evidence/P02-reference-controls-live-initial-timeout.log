@@ -1,0 +1,29 @@
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.36s
+     Running tests/reference.rs (target/debug/deps/reference-94e09642f91dc958)
+
+running 2 tests
+test durable_reference_snapshot_binds_finality_freshness_and_clock_floor ... ok
+test durable_reference_controls_require_explicit_rules_and_fresh_headers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.83s
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.94s
+    Checking dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Checking dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.32s
+LIVE_REFERENCE_POLICY_QUORUM_PASS
+LIVE_REFERENCE_ORDERED_CONTROLS_PASS synthetic result; no executed work
+LIVE_REFERENCE_DURABLE_CLIENT_PROOFS_PASS state_height=40 header_height=41 root=ec2c95528519a6e3411aaa87f95bbd5983b4b460af5e07fd4949db1e59e0604c
+Traceback (most recent call last):
+  File "/home/abn/decentralized-ai-network/tests/reference-engine.py", line 155, in <module>
+    if __name__=='__main__':run()
+                            ^^^^^
+  File "/home/abn/decentralized-ai-network/tests/reference-engine.py", line 146, in run
+    helper.wait(lambda:all(driver('state',i)['available']==20 for i in range(4)),'ordered deadline refund')
+  File "/home/abn/decentralized-ai-network/tests/consensus-engine.py", line 36, in wait
+    raise AssertionError(f"timeout: {label}: {error}")
+AssertionError: timeout: ordered deadline refund: None

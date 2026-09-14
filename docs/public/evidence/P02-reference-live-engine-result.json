@@ -1,0 +1,19 @@
+{
+  "scope": "four controlled loopback validators; not independent public operators",
+  "engine_sha256": "348463586476e618b41fa69bfe1c83b9327482d01687a5bf37a741c6aa97d8d3",
+  "source_base_commit": "e0ef934a626df859dc2ef2dcd710a6b61389e407",
+  "source_sha256": {
+    "tests/reference-engine.py": "0b21f1cddf19459a29ea96426ed3691c44e9962a92b7f3ec6e5a11d96515308d",
+    "crates/consensus-adapter/examples/reference-driver.rs": "fd2adaa8fc89079a0956701a0ccdcd81f6bcb1392a60c546d7c2de30e32e4136"
+  },
+  "policy_quorum": true,
+  "no_quorum_halted_height": 29,
+  "funded_height": 31,
+  "same_header_height": 32,
+  "same_header_app_hash": "B2FDE714766066E456607B999FDD2A983715932588748F47D87C312AE17B778E",
+  "refund_deadline": 60,
+  "payer_initial_and_final": 20,
+  "reserved": 18,
+  "earned_payments": false,
+  "client_finality_verified": false
+}

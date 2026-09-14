@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+case "$1" in
+configure)
+    if ! getent passwd dainet >/dev/null; then
+        adduser --system --group --home /var/lib/dainet --no-create-home --shell /usr/sbin/nologin dainet
+    fi
+    if ! getent passwd dainet-worker >/dev/null; then
+        adduser --system --group --home /nonexistent --no-create-home --shell /usr/sbin/nologin dainet-worker
+    fi
+    for path in /var/lib/dainet /var/cache/dainet /var/cache/dainet/models; do
+        if [ -L "$path" ]; then echo "Refusing symlink: $path" >&2; exit 1; fi
+        install -d -o dainet -g dainet -m 0700 "$path"
+    done
+    /usr/bin/dainet config validate
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload
+        systemctl try-restart dainet-runtime.service
+        systemctl enable dainet.service
+        systemctl restart dainet.service
+    else
+        echo 'Installed; systemd is not running. A systemd host is required for acceptance.' >&2
+    fi
+    ;;
+esac

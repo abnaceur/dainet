@@ -1,0 +1,24 @@
+time="2026-09-12T17:36:39+04:00" level=info msg="Using docker host 'unix:///var/run/docker.sock', and daemon socket 'unix:///var/run/docker.sock'"
+[Controlled four-host protocol gate/network] ⭐ Run Set up job
+[Controlled four-host protocol gate/network] 🚀  Start image=dainet-vm-test:bookworm
+[Controlled four-host protocol gate/network]   🐳  docker pull image=dainet-vm-test:bookworm platform= username= forcePull=false
+[Controlled four-host protocol gate/network]   🐳  docker create image=dainet-vm-test:bookworm platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Controlled four-host protocol gate/network]   🐳  docker run image=dainet-vm-test:bookworm platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Controlled four-host protocol gate/network]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[Controlled four-host protocol gate/network]   ✅  Success - Set up job
+[Controlled four-host protocol gate/network] ⭐ Run Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+[Controlled four-host protocol gate/network]   ✅  Success - Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 [967.795µs]
+[Controlled four-host protocol gate/network] ⭐ Run Main Independent Linux identities, validation and registry exchange
+[Controlled four-host protocol gate/network]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/1.sh] user= workdir=
+[Controlled four-host protocol gate/network]   | node 2: installed pinned runtime; unique identity created
+[Controlled four-host protocol gate/network]   | node 1: installed pinned runtime; unique identity created
+[Controlled four-host protocol gate/network]   | node 3: installed pinned runtime; unique identity created
+[Controlled four-host protocol gate/network]   | node 0: installed pinned runtime; unique identity created
+[Controlled four-host protocol gate/network]   | COMMUNITY_STREAM_AND_SIGNED_RECEIPT_GATE_PASS
+[Controlled four-host protocol gate/network]   | REMOTE_RESERVATION_LOSS_CANCEL_NO_DOUBLE_CHARGE_GATE_PASS
+[Controlled four-host protocol gate/network]   | FOUR_HOST_MODEL_ADMISSION_REJECTION_REVOCATION_GATE_PASS
+[Controlled four-host protocol gate/network]   ✅  Success - Main Independent Linux identities, validation and registry exchange [4m42.279966533s]
+[Controlled four-host protocol gate/network] ⭐ Run Complete job
+[Controlled four-host protocol gate/network] Cleaning up container for job network
+[Controlled four-host protocol gate/network]   ✅  Success - Complete job
+[Controlled four-host protocol gate/network] 🏁  Job succeeded

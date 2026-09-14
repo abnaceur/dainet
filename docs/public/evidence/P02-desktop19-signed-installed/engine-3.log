@@ -1,0 +1,25 @@
+E[2026-09-14|08:10:21.473] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:54061} bc5de8d043a3fedf8a3ec5fe547925ed93172e5f out}" err=EOF
+E[2026-09-14|08:10:21.481] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:54061} bc5de8d043a3fedf8a3ec5fe547925ed93172e5f out}" err=EOF
+E[2026-09-14|08:10:21.489] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:54840} 9a8e4e7fa3a549ef81c7b66ababebb36a021a663 in}" err="read tcp 127.0.0.1:46253->127.0.0.1:54840: use of closed network connection"
+E[2026-09-14|08:10:21.490] error while stopping peer                    module=p2p error="already stopped"
+E[2026-09-14|08:10:21.490] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:35717} 9dac9f6d40380b6d652734fb7eb8a4cc2728e17c out}" err="read tcp 127.0.0.1:60184->127.0.0.1:35717: use of closed network connection"
+E[2026-09-14|08:10:21.490] error while stopping peer                    module=p2p error="already stopped"
+E[2026-09-14|08:10:21.490] Error stopping pool                          module=blocksync err="already stopped"
+E[2026-09-14|08:10:21.490] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:54826} bb7c64930c0033d289fe97083ebb1b2ac31cb3c2 in}" err="read tcp 127.0.0.1:46253->127.0.0.1:54826: use of closed network connection"
+E[2026-09-14|08:10:21.490] error while stopping peer                    module=p2p error="already stopped"
+E[2026-09-14|08:10:21.493] Won't start a peer - switch is not running   module=p2p peer="Peer{MConn{127.0.0.1:39092} 9a8e4e7fa3a549ef81c7b66ababebb36a021a663 in}"
+E[2026-09-14|08:10:21.493] Won't start a peer - switch is not running   module=p2p peer="Peer{MConn{127.0.0.1:39072} bb7c64930c0033d289fe97083ebb1b2ac31cb3c2 in}"
+E[2026-09-14|08:10:21.493] Won't start a peer - switch is not running   module=p2p peer="Peer{MConn{127.0.0.1:39080} 9dac9f6d40380b6d652734fb7eb8a4cc2728e17c in}"
+E[2026-09-14|08:10:21.497] Error serving server                         module=main err="accept tcp 127.0.0.1:34217: use of closed network connection"
+E[2026-09-14|08:10:21.497] Stopped accept routine, as transport is closed module=p2p numPeers=0
+E[2026-09-14|08:10:47.733] SendTimeout                                  module=blocksync peer=9dac9f6d40380b6d652734fb7eb8a4cc2728e17c reason="peer did not send us anything" timeout=15s
+E[2026-09-14|08:13:31.432] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:35717} 9dac9f6d40380b6d652734fb7eb8a4cc2728e17c out}" err=EOF
+E[2026-09-14|08:13:31.444] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:35717} 9dac9f6d40380b6d652734fb7eb8a4cc2728e17c out}" err=EOF
+E[2026-09-14|08:13:35.549] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:56706} 9dac9f6d40380b6d652734fb7eb8a4cc2728e17c in}" err=EOF
+E[2026-09-14|08:13:35.552] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:56269} bb7c64930c0033d289fe97083ebb1b2ac31cb3c2 out}" err=EOF
+E[2026-09-14|08:13:35.559] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:39160} bc5de8d043a3fedf8a3ec5fe547925ed93172e5f in}" err=EOF
+E[2026-09-14|08:13:35.566] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:52921} 9a8e4e7fa3a549ef81c7b66ababebb36a021a663 out}" err="read tcp 127.0.0.1:42198->127.0.0.1:52921: use of closed network connection"
+E[2026-09-14|08:13:35.566] error while stopping peer                    module=p2p error="already stopped"
+E[2026-09-14|08:13:35.566] Error stopping pool                          module=blocksync err="already stopped"
+E[2026-09-14|08:13:35.567] Error serving server                         module=main err="accept tcp 127.0.0.1:34217: use of closed network connection"
+E[2026-09-14|08:13:35.567] Stopped accept routine, as transport is closed module=p2p numPeers=0

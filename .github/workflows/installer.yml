@@ -1,0 +1,43 @@
+name: Required installer VM gates
+on:
+  workflow_dispatch:
+    inputs:
+      package_version:
+        description: Prepared package version to verify
+        default: '0.1.0~m10'
+        required: true
+permissions:
+  contents: read
+jobs:
+  installer:
+    # Provisioned Linux runner or local act; see docs/DEVELOPMENT.md.
+    runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 30
+    container:
+      image: dainet-vm-test:bookworm
+      options: --device=/dev/kvm
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        distribution: [jammy, noble, bookworm]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify prepared signed artifacts and execute clean systemd VM lifecycle tests
+        env:
+          DAINET_TEST_DISTRO: ${{ matrix.distribution }}
+          DAINET_TEST_PACKAGE_VERSION: ${{ inputs.package_version }}
+        run: python3 scripts/test-installer-vms.py "$DAINET_TEST_DISTRO" --package-version "$DAINET_TEST_PACKAGE_VERSION"
+
+  runtime:
+    runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 45
+    container:
+      image: dainet-vm-test:bookworm
+      options: --device=/dev/kvm
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify isolated actual CPU inference in a clean systemd VM
+        env:
+          DAINET_TEST_PACKAGE_VERSION: ${{ inputs.package_version }}
+        run: python3 scripts/test-installer-vms.py noble --package-version "$DAINET_TEST_PACKAGE_VERSION" --runtime --trained

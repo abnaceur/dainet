@@ -1,0 +1,9 @@
+REAL_COMET_ABCI_GENESIS_AND_REPLICATION_PASS
+REAL_COMET_QUORUM_LOSS_HALTS_AND_RESTORATION_RECOVERS_PASS
+REAL_COMET_GOVERNED_ADMISSION_H_PLUS_TWO_PASS
+REAL_COMET_APP_ROOT_H_PLUS_ONE_PASS
+REAL_COMET_APPLICATION_AND_ENGINE_RESTART_PASS
+verified engine header 44 -> application state 43
+verified engine header 45 -> application state 44
+verified engine header 46 -> application state 45
+actual engine fixture verified; public trust and service deployment are separate gates

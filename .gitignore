@@ -1,0 +1,6 @@
+/target/
+/dist/
+/.build/
+__pycache__/
+.venv/
+*.deb

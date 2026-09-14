@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DAInet
+Comment=Manage your AI node, models and contributed resources
+Exec=dainet-desktop
+Icon=network-workgroup
+Terminal=false
+Categories=Network;Utility;
+StartupNotify=true

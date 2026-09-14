@@ -1,0 +1,181 @@
+//! Bounded local replay journal for the draft application. Stored roots detect
+//! inconsistency; they are not consensus proofs or protection from a hostile owner.
+use crate::{Event, Governance, MAX_BLOCK_BYTES};
+use anyhow::{ensure, Context, Result};
+use rusqlite::{params, Connection, OpenFlags, OptionalExtension, TransactionBehavior};
+use std::{
+    fs,
+    os::unix::fs::{MetadataExt, OpenOptionsExt},
+    path::Path,
+    time::Duration,
+};
+
+const APPLICATION_ID: u32 = 0x44414756;
+const MAX_BLOCKS: u64 = 100_000;
+
+pub struct Journal {
+    db: Connection,
+    state: Governance,
+    max_payload_bytes: u64,
+    payload_bytes: u64,
+}
+impl Journal {
+    /// Uses a dedicated database, never the private POC accounting database.
+    /// The caller supplies genesis explicitly; a database cannot choose its trust.
+    pub fn open(path: &Path, genesis: &[u8], max_payload_bytes: u64) -> Result<Self> {
+        ensure!(
+            (1_048_576..=1_073_741_824).contains(&max_payload_bytes),
+            "invalid replay budget"
+        );
+        let mut state = Governance::from_genesis(genesis)?;
+        if path != Path::new(":memory:") {
+            let parent = fs::symlink_metadata(path.parent().context("journal parent missing")?)?;
+            ensure!(
+                parent.is_dir()
+                    && parent.uid() == rustix::process::getuid().as_raw()
+                    && parent.mode() & 0o077 == 0,
+                "journal parent must be a private owner directory"
+            );
+            match fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .mode(0o600)
+                .open(path)
+            {
+                Ok(file) => file.sync_all()?,
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+                Err(e) => return Err(e.into()),
+            }
+            let metadata = fs::symlink_metadata(path)?;
+            ensure!(
+                metadata.is_file()
+                    && metadata.uid() == parent.uid()
+                    && metadata.mode() & 0o777 == 0o600,
+                "journal must be an owner-only regular file"
+            );
+        }
+        let mut db = Connection::open_with_flags(
+            path,
+            OpenFlags::SQLITE_OPEN_READ_WRITE
+                | OpenFlags::SQLITE_OPEN_CREATE
+                | OpenFlags::SQLITE_OPEN_NOFOLLOW,
+        )?;
+        db.busy_timeout(Duration::from_secs(3))?;
+        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let version: u32 = tx.pragma_query_value(None, "user_version", |r| r.get(0))?;
+        let app: u32 = tx.pragma_query_value(None, "application_id", |r| r.get(0))?;
+        if version == 0 && app == 0 {
+            let tables: u64 = tx.query_row(
+                "SELECT COUNT(*) FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'",
+                [],
+                |r| r.get(0),
+            )?;
+            ensure!(tables == 0, "refuse nonempty foreign database");
+            tx.execute_batch("CREATE TABLE genesis(id INTEGER PRIMARY KEY CHECK(id=1), payload BLOB NOT NULL);
+                CREATE TABLE blocks(height INTEGER PRIMARY KEY CHECK(height>0), payload BLOB NOT NULL CHECK(length(payload)<=270336), root BLOB NOT NULL CHECK(length(root)=32), total_bytes INTEGER NOT NULL CHECK(total_bytes>0));
+                CREATE TRIGGER blocks_no_update BEFORE UPDATE ON blocks BEGIN SELECT RAISE(ABORT,'append only'); END;
+                CREATE TRIGGER blocks_no_delete BEFORE DELETE ON blocks BEGIN SELECT RAISE(ABORT,'append only'); END;
+                CREATE TRIGGER genesis_no_update BEFORE UPDATE ON genesis BEGIN SELECT RAISE(ABORT,'immutable genesis'); END;
+                CREATE TRIGGER genesis_no_delete BEFORE DELETE ON genesis BEGIN SELECT RAISE(ABORT,'immutable genesis'); END;")?;
+            tx.execute("INSERT INTO genesis(id,payload) VALUES(1,?1)", [genesis])?;
+            tx.pragma_update(None, "application_id", APPLICATION_ID)?;
+            tx.pragma_update(None, "user_version", 1)?;
+        } else {
+            ensure!(
+                version == 1 && app == APPLICATION_ID,
+                "foreign or unsupported database"
+            );
+        }
+        let stored: Vec<u8> = tx.query_row(
+            "SELECT payload FROM genesis WHERE id=1 AND length(payload)<=16384",
+            [],
+            |r| r.get(0),
+        )?;
+        ensure!(stored == genesis, "journal genesis mismatch");
+        let mut payload_bytes = 0_u64;
+        {
+            let mut query = tx.prepare("SELECT height,payload,root,total_bytes,length(payload),length(root) FROM blocks ORDER BY height LIMIT ?1")?;
+            let mut rows = query.query([MAX_BLOCKS + 1])?;
+            while let Some(row) = rows.next()? {
+                let height: u64 = row.get(0)?;
+                let size: u64 = row.get(4)?;
+                let root_size: u64 = row.get(5)?;
+                ensure!(
+                    height <= MAX_BLOCKS && size <= MAX_BLOCK_BYTES as u64 && root_size == 32,
+                    "invalid journal record size or count"
+                );
+                payload_bytes = payload_bytes
+                    .checked_add(size)
+                    .context("journal size overflow")?;
+                let total: u64 = row.get(3)?;
+                ensure!(
+                    payload_bytes == total && total <= max_payload_bytes,
+                    "journal exceeds replay budget or has inconsistent totals"
+                );
+                let payload: Vec<u8> = row.get(1)?;
+                let root: Vec<u8> = row.get(2)?;
+                state
+                    .apply_ordered_block(&payload)
+                    .context("governance replay failed")?;
+                ensure!(
+                    state.height() == height && state.state_root() == root,
+                    "governance replay commitment mismatch"
+                );
+            }
+        }
+        tx.commit()?;
+        db.pragma_update(None, "journal_mode", "WAL")?;
+        db.pragma_update(None, "synchronous", "FULL")?;
+        Ok(Self {
+            db,
+            state,
+            max_payload_bytes,
+            payload_bytes,
+        })
+    }
+    pub fn state(&self) -> &Governance {
+        &self.state
+    }
+
+    /// Atomically persist an ordered input and its resulting root. Rejected
+    /// transactions are retained within that block for subsequent replay/audit.
+    pub fn append_ordered_block(&mut self, bytes: &[u8]) -> Result<Vec<Event>> {
+        let mut next = self.state.clone();
+        let events = next.apply_ordered_block(bytes)?;
+        let tx = self
+            .db
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let head: Option<(u64, Vec<u8>, u64)> = tx
+            .query_row(
+                "SELECT height,root,total_bytes FROM blocks ORDER BY height DESC LIMIT 1",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .optional()?;
+        match head {
+            Some((height, root, used)) => ensure!(
+                height == self.state.height()
+                    && root == self.state.state_root()
+                    && used == self.payload_bytes,
+                "journal changed; reopen before appending"
+            ),
+            None => ensure!(self.state.height() == 0, "journal history missing"),
+        }
+        let total_bytes = self
+            .payload_bytes
+            .checked_add(bytes.len() as u64)
+            .context("journal size overflow")?;
+        ensure!(
+            next.height() <= MAX_BLOCKS && total_bytes <= self.max_payload_bytes,
+            "journal budget exhausted; preserve history"
+        );
+        tx.execute(
+            "INSERT INTO blocks(height,payload,root,total_bytes) VALUES(?1,?2,?3,?4)",
+            params![next.height(), bytes, next.state_root(), total_bytes],
+        )?;
+        tx.commit()?;
+        self.state = next;
+        self.payload_bytes = total_bytes;
+        Ok(events)
+    }
+}

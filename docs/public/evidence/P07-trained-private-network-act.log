@@ -1,0 +1,34 @@
+time="2026-09-13T13:54:20+04:00" level=info msg="Using docker host 'unix:///var/run/docker.sock', and daemon socket 'unix:///var/run/docker.sock'"
+[Controlled four-host protocol gate/network] ⭐ Run Set up job
+[Controlled four-host protocol gate/network] 🚀  Start image=dainet-vm-test:bookworm
+[Controlled four-host protocol gate/network]   🐳  docker pull image=dainet-vm-test:bookworm platform= username= forcePull=false
+[Controlled four-host protocol gate/network]   🐳  docker create image=dainet-vm-test:bookworm platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Controlled four-host protocol gate/network]   🐳  docker run image=dainet-vm-test:bookworm platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Controlled four-host protocol gate/network]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[Controlled four-host protocol gate/network]   ✅  Success - Set up job
+[Controlled four-host protocol gate/network] ⭐ Run Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+[Controlled four-host protocol gate/network]   ✅  Success - Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 [644.618µs]
+[Controlled four-host protocol gate/network] ⭐ Run Main Independent Linux identities, validation and registry exchange
+[Controlled four-host protocol gate/network]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/1.sh] user= workdir=
+[Controlled four-host protocol gate/network]   | node 0: installed pinned runtime; unique identity created
+[Controlled four-host protocol gate/network]   | node 1: installed pinned runtime; unique identity created
+[Controlled four-host protocol gate/network]   | node 3: installed pinned runtime; unique identity created
+[Controlled four-host protocol gate/network]   | node 2: installed pinned runtime; unique identity created
+[Controlled four-host protocol gate/network]   | USEFUL_CONTRIBUTION_EARNS_SPENDABLE_PROVISIONAL_CREDITS_GATE_PASS
+[Controlled four-host protocol gate/network]   | COMMUNITY_STREAM_AND_SIGNED_RECEIPT_GATE_PASS
+[Controlled four-host protocol gate/network]   | REMOTE_RESERVATION_LOSS_CANCEL_NO_DOUBLE_CHARGE_GATE_PASS
+[Controlled four-host protocol gate/network]   | TWO_PEER_REAL_SHARDS_REFERENCE_GATE_PASS elapsed_seconds=59.27
+[Controlled four-host protocol gate/network]   | HYBRID_LOCAL_STAGE_REMOTE_STAGE_GATE_PASS
+[Controlled four-host protocol gate/network]   | PIPELINE_STAGE_LOSS_BOUNDED_FAILURE_GATE_PASS
+[Controlled four-host protocol gate/network]   | FOUR_HOST_MODEL_ADMISSION_REJECTION_REVOCATION_GATE_PASS
+[Controlled four-host protocol gate/network]   | MANAGEMENT_REAL_EARN_SPEND_RECEIPT_PROJECTION_GATE_PASS
+[Controlled four-host protocol gate/network]   | SIGNED_ACCOUNTING_RECONCILIATION_AND_REPUTATION_GATE_PASS
+[Controlled four-host protocol gate/network]   | AUTONOMOUS_REPLICATION_LOSS_REPAIR_AND_CUSTODY_PROOF_GATE_PASS
+[Controlled four-host protocol gate/network]   | CAPPED_REPLICATION_HEALTH_AND_SIGNED_STORAGE_ACCOUNTING_GATE_PASS
+[Controlled four-host protocol gate/network]   | MANAGEMENT_DISPUTED_CREDITS_FAIL_CLOSED_GATE_PASS
+[Controlled four-host protocol gate/network]   | COLLUDING_SIGNED_RECEIPTS_RETAINED_DISPUTED_NO_SILENT_BALANCE_GATE_PASS
+[Controlled four-host protocol gate/network]   ✅  Success - Main Independent Linux identities, validation and registry exchange [11m59.939661246s]
+[Controlled four-host protocol gate/network] ⭐ Run Complete job
+[Controlled four-host protocol gate/network] Cleaning up container for job network
+[Controlled four-host protocol gate/network]   ✅  Success - Complete job
+[Controlled four-host protocol gate/network] 🏁  Job succeeded

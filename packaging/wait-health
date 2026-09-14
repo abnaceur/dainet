@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+count=0
+while [ "$count" -lt 15 ]; do
+    if /usr/bin/dainet node status --json >/dev/null 2>&1; then exit 0; fi
+    count=$((count + 1))
+    sleep 0.4
+done
+printf '%s\n' 'DAInet health check did not succeed within startup deadline.' >&2
+exit 1

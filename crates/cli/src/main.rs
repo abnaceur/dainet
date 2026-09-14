@@ -1,0 +1,262 @@
+mod credits;
+mod management;
+mod models;
+mod registry;
+use anyhow::{bail, Context, Result};
+use dainet_api::Config;
+use std::{env, path::PathBuf};
+#[tokio::main]
+async fn main() {
+    if let Err(error) = run().await {
+        eprintln!("dainet: {error:#}");
+        std::process::exit(1);
+    }
+}
+async fn run() -> Result<()> {
+    let mut args: Vec<String> = env::args().skip(1).collect();
+    let mut config = PathBuf::from("/etc/dainet/config.toml");
+    if args.first().map(String::as_str) == Some("--config") {
+        if args.len() < 2 {
+            bail!("--config requires a path");
+        }
+        config = args.remove(1).into();
+        args.remove(0);
+    }
+    if dainet_api::is_root()
+        && matches!(
+            args.iter()
+                .take(2)
+                .map(String::as_str)
+                .collect::<Vec<_>>()
+                .as_slice(),
+            ["model", "import" | "propose" | "validate" | "revoke"]
+                | ["identity", "show"]
+                | ["node", "diagnostics"]
+        )
+    {
+        use std::os::unix::fs::MetadataExt;
+        let value = Config::load(&config)?;
+        let owner = std::fs::symlink_metadata(value.data_dir.join("identity.key"))?.uid();
+        if owner != 0 {
+            let passwd = std::fs::read_to_string("/etc/passwd")?;
+            let user = passwd
+                .lines()
+                .find(|line| {
+                    line.split(':').nth(2).and_then(|s| s.parse::<u32>().ok()) == Some(owner)
+                })
+                .and_then(|line| line.split(':').next())
+                .ok_or_else(|| anyhow::anyhow!("node identity owner has no local account"))?;
+            let status = std::process::Command::new("/usr/sbin/runuser")
+                .args(["-u", user, "--"])
+                .arg(std::env::current_exe()?)
+                .arg("--config")
+                .arg(&config)
+                .args(&args)
+                .status()?;
+            if !status.success() {
+                bail!("node-owner command failed");
+            }
+            return Ok(());
+        }
+    }
+    match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
+        ["--version" | "-V" | "version"] => println!("dainet {} (experimental M10)", env!("CARGO_PKG_VERSION")),
+        [] | ["--help" | "-h"] => println!("Usage: dainet [--config PATH] COMMAND\n  model import|fetch|list|inspect|health|pin|unpin|gc  Verified storage\n  init --user       Create private configuration at PATH (never overwrites)\n  peer list|inspect|ban|unban  Private peer controls\n  network status [--json]  Discovery state\n  identity show [--json]  Show public node identity\n  node diagnostics PATH  Create a redacted archive\n  node pause|resume  Control execution\n  resource show|hardware|set  Resource policy\n  credits balance|receipts|reconcile|export|import  Provisional evidence\n  reputation show [NODE]  Evidence dimensions and thresholds\n  job submit ROOT PROMPT [--mode local|community|auto|pipeline|hybrid] [--budget N] [--max-tokens N] [--device cpu|cuda:N]\n  config validate   Validate configuration without starting daemon\n  node status [--json]  Query daemon health\n  daemon start|stop|status  Show systemd service commands\n  --version\nExperimental M10: private networking and local reference inference are opt-in."),
+        ["management", action]=>management::run(&config, action).await?,
+        ["reputation","show"]|["reputation","show","--json"]=>{let config=Config::load(&config)?;let value=dainet_api::request(&config,"reputation:").await?;println!("{}",String::from_utf8(value.store.context("reputation response")?.data)?);},
+        ["reputation","show",node]|["reputation","show",node,"--json"]=>{let config=Config::load(&config)?;let value=dainet_api::request(&config,&format!("reputation:{node}")).await?;println!("{}",String::from_utf8(value.store.context("reputation response")?.data)?);},
+        ["credits", rest @ ..] if !rest.starts_with(&["receipts"]) => credits::run(&Config::load(&config)?,rest).await?,
+        ["model", rest @ ..] => models::run(&Config::load(&config)?, rest).await?,
+        ["init", "--user"] => { let value = Config::user()?;
+            value.create(&config)?;
+            dainet_api::secure_dir(&value.data_dir)?;
+            dainet_identity::Identity::load_or_create(&value.data_dir.join("identity.key"))?; println!("Private configuration and node identity created; sharing disabled."); }
+        ["identity", "show"] | ["identity", "show", "--json"] => {
+            let value = Config::load(&config)?;
+            let identity = dainet_identity::Identity::load(&value.data_dir.join("identity.key"))?;
+            if args.last().map(String::as_str)==Some("--json") { println!("{}",serde_json::json!({"node_id":identity.node_id(),"peer_id":identity.peer_id()?})); }
+            else { println!("{}",identity.node_id()); }
+        }
+        ["node", action @ ("pause"|"resume")] => { dainet_api::request(&Config::load(&config)?,action).await?; println!("Node {}d.",action); },
+        ["resource", "hardware"] => println!("{}",serde_json::to_string_pretty(&dainet_resource_agent::inventory::inspect().await?)?),
+        ["resource", "set", field, input] => {
+            let mut value=Config::load(&config)?;let expected=dainet_api::management::revision(&value)?;let mut policy=serde_json::to_value(&value.resources)?;
+            let fields=policy.as_object_mut().ok_or_else(||anyhow::anyhow!("resource policy encoding"))?;
+            if !fields.contains_key(*field) {bail!("unknown resource field");}
+            fields.insert((*field).into(),serde_json::from_str(input)?);value.resources=serde_json::from_value(policy)?;value.save_if_current(&config,&expected)?;
+            if config==std::path::Path::new("/etc/dainet/config.toml") && dainet_api::is_root() {
+                let status=std::process::Command::new("/usr/bin/systemctl").args(["restart","dainet.service"]).status()?;if !status.success() {bail!("policy saved but daemon restart failed");}
+                if std::process::Command::new("/usr/bin/systemctl").args(["is-active","--quiet","dainet-runtime.service"]).status()?.success() && !std::process::Command::new("/usr/bin/systemctl").args(["restart","dainet-runtime.service"]).status()?.success() {bail!("policy saved but runtime restart failed");}
+                println!("Resource policy saved and active services restarted.");
+            }else{println!("Resource policy saved; restart this node to apply it.");}
+        },
+        ["resource", "show"] => {let value=Config::load(&config)?;println!("{}",serde_json::to_string_pretty(&value.resources)?);},
+        ["job","submit",root,prompt,options @ ..]=>infer(&Config::load(&config)?,root,prompt,options).await?,
+        ["job","history"] | ["job","history","--json"]=>job_control(&Config::load(&config)?,"job_history").await?,
+        ["job",action @ ("status"|"cancel"),id]=>job_control(&Config::load(&config)?,&format!("job_{action}:{id}")).await?,
+        ["credits","receipts"] | ["credits","receipts","--json"]=>job_control(&Config::load(&config)?,"credits_receipts").await?,
+        ["node", "diagnostics", output] => diagnostics(&Config::load(&config)?, std::path::Path::new(output))?,
+        ["peer", "list"] | ["peer", "list", "--json"] | ["network", "status"] | ["network", "status", "--json"] => {
+            let reply=dainet_api::status(&Config::load(&config)?).await?;
+            let network=reply.network.ok_or_else(||anyhow::anyhow!("networking is disabled in this configuration"))?;
+            println!("{}",serde_json::to_string_pretty(&network)?);
+        }
+        ["peer", action @ ("ban"|"unban"|"inspect"), peer] => {
+            let config=Config::load(&config)?;
+            if *action=="inspect" {
+                let network=dainet_api::status(&config).await?.network.ok_or_else(||anyhow::anyhow!("networking disabled"))?;
+                let value=network.peers.iter().find(|p|p.peer_id==*peer).ok_or_else(||anyhow::anyhow!("unknown peer"))?;
+                println!("{}",serde_json::to_string_pretty(value)?);
+            } else { dainet_api::request(&config,&format!("peer_{action}:{peer}")).await?; println!("Peer policy updated."); }
+        }
+        ["config", "validate"] => { let value=Config::load(&config)?; println!("Configuration valid (private, sharing {}).",if value.sharing{"enabled"}else{"disabled"}); }
+        ["node", "status"] | ["node", "status", "--json"] => {
+            let reply = dainet_api::status(&Config::load(&config)?).await?;
+            if args.last().map(String::as_str) == Some("--json") { println!("{}", serde_json::to_string(&reply)?); }
+            else { println!("Healthy: {}\nVersion: {}\nState: {}\nSharing: {}", reply.healthy, reply.software_version, reply.maturity, reply.sharing); }
+        }
+        ["daemon", operation @ ("start" | "stop" | "status")] => println!("Run: sudo systemctl {operation} dainet.service"),
+        _ => bail!("unsupported command; use --help"),
+    }
+    Ok(())
+}
+
+fn diagnostics(config: &Config, output: &std::path::Path) -> Result<()> {
+    use std::{
+        fs,
+        os::unix::fs::{OpenOptionsExt, PermissionsExt},
+        process::{Command, Stdio},
+    };
+    let identity = dainet_identity::Identity::load(&config.data_dir.join("identity.key"))?;
+    let summary = dainet_accounting::Journal::summary(&config.data_dir.join("node.sqlite3"))?;
+    let archive = fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(output)?;
+    let temporary = config
+        .data_dir
+        .join(format!(".diagnostics-{}", std::process::id()));
+    fs::create_dir(&temporary)?;
+    fs::set_permissions(&temporary, fs::Permissions::from_mode(0o700))?;
+    let result = (|| -> Result<()> {
+        let events: Vec<_> = summary
+            .recent_event_types
+            .iter()
+            .filter(|s| {
+                matches!(
+                    s.as_str(),
+                    "daemon_start" | "daemon_stop" | "envelope_accepted"
+                )
+            })
+            .collect();
+        let report = serde_json::json!({"software_version":env!("CARGO_PKG_VERSION"),"maturity":"experimental M10", "identity_present":!identity.node_id().is_empty(), "config":{"schema_version":config.schema_version,"mode":config.mode,"sharing":config.sharing},"database":{"schema_version":summary.schema_version,"event_count":summary.event_count,"recent_event_types":events}});
+        fs::write(
+            temporary.join("diagnostics.json"),
+            serde_json::to_vec_pretty(&report)?,
+        )?;
+        let status = Command::new("tar")
+            .args(["-czf", "-", "-C"])
+            .arg(&temporary)
+            .arg("diagnostics.json")
+            .stdout(Stdio::from(archive))
+            .status()?;
+        if !status.success() {
+            bail!("diagnostics archive failed");
+        }
+        Ok(())
+    })();
+    fs::remove_file(temporary.join("diagnostics.json"))?;
+    fs::remove_dir(temporary)?;
+    result?;
+    println!("Redacted diagnostics created. Review before sharing; private keys and network identifiers are excluded.");
+    Ok(())
+}
+
+async fn job_control(config: &Config, command: &str) -> Result<()> {
+    let reply = dainet_api::request(config, command).await?;
+    let data = reply
+        .store
+        .ok_or_else(|| anyhow::anyhow!("missing job reply"))?
+        .data;
+    println!("{}", String::from_utf8(data)?);
+    Ok(())
+}
+async fn infer(config: &Config, root: &str, prompt: &str, options: &[&str]) -> Result<()> {
+    use prost::Message;
+    use std::io::Write;
+    let mut runtime = dainet_protocol::runtime::Request {
+        version: 1,
+        job_id: dainet_scheduler::id(),
+        model_root: root.into(),
+        prompt: prompt.into(),
+        max_tokens: 16,
+        device: "cpu".into(),
+        mode: "local".into(),
+        max_budget: 32,
+        ..Default::default()
+    };
+    if options.len() % 2 != 0 {
+        bail!("job options require values");
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    for pair in options.chunks(2) {
+        if !seen.insert(pair[0]) {
+            bail!("duplicate job option");
+        }
+        match pair[0] {
+            "--max-tokens" => runtime.max_tokens = pair[1].parse()?,
+            "--device" => runtime.device = pair[1].into(),
+            "--mode" => runtime.mode = pair[1].into(),
+            "--budget" => runtime.max_budget = pair[1].parse()?,
+            "--providers" => runtime.providers = pair[1].split(',').map(String::from).collect(),
+            _ => bail!("unsupported job option"),
+        }
+    }
+    eprintln!(
+        "Job {}; mode {}; maximum provisional units {}.",
+        runtime.job_id,
+        runtime.mode,
+        if runtime.mode == "local" {
+            0
+        } else {
+            runtime.max_budget
+        }
+    );
+    let mut stream = tokio::net::UnixStream::connect(&config.socket_path).await?;
+    dainet_api::write_message(
+        &mut stream,
+        &dainet_api::ControlRequest {
+            version: dainet_api::CONTROL_VERSION,
+            command: "infer".into(),
+            runtime: Some(runtime),
+            store: None,
+        },
+    )
+    .await?;
+    loop {
+        let event: dainet_protocol::runtime::Event = dainet_api::read_message_timeout(
+            &mut stream,
+            std::time::Duration::from_secs(config.resources.max_seconds as u64 + 5),
+        )
+        .await?;
+        match event.kind {
+            1 => {
+                print!("{}", event.text);
+                std::io::stdout().flush()?;
+            }
+            2 => {
+                if !event.receipt.is_empty() {
+                    let settlement =
+                        dainet_scheduler::Settlement::decode(event.receipt.as_slice())?;
+                    let receipt = dainet_scheduler::settlement(&settlement)?;
+                    eprintln!("Signed work receipt: {} provisional units.", receipt.price);
+                }
+                println!();
+                break;
+            }
+            _ => bail!("inference failed: {}", event.error),
+        }
+    }
+    Ok(())
+}

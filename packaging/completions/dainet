@@ -1,0 +1,5 @@
+# Bash completion for implemented POC command groups.
+_dainet_complete() {
+    COMPREPLY=($(compgen -W '--help --version --config init config node daemon identity peer network resource model job credits reputation' -- "${COMP_WORDS[COMP_CWORD]}"))
+}
+complete -F _dainet_complete dainet

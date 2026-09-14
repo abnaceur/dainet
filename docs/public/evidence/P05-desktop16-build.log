@@ -1,0 +1,5 @@
+    Finished `release` profile [optimized] target(s) in 0.66s
+dpkg-deb: building package 'dainet' in '/home/abn/decentralized-ai-network/dist/dainet_0.2.0~desktop16_amd64.deb'.
+/home/abn/decentralized-ai-network/dist/dainet_0.2.0~desktop16_amd64.deb
+dpkg-deb: building package 'dainet' in '/home/abn/decentralized-ai-network/dist/dainet_0.2.0~desktop16+upgrade_amd64.deb'.
+/home/abn/decentralized-ai-network/dist/dainet_0.2.0~desktop16+upgrade_amd64.deb

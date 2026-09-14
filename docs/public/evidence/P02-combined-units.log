@@ -1,0 +1,53 @@
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.46s
+     Running unittests src/lib.rs (target/debug/deps/dainet_consensus_adapter-333aa5977381950e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/dainet_consensus_adapter-4d488ac2c567764a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adapter.rs (target/debug/deps/adapter-a01812d163034c0a)
+
+running 3 tests
+test bounded_socket_framing_rejects_before_payload_allocation ... ok
+test unsupported_proofs_versions_and_invalid_proposals_fail_closed ... ok
+test staged_finalization_commit_restart_and_conflict ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_public_application-811ea65eb9a73a30)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/application.rs (target/debug/deps/application-923d371ce6cd166b)
+
+running 4 tests
+test complete_genesis_binds_both_component_signatures ... ok
+test unsupported_governed_upgrade_cannot_partially_advance_credit_state ... ok
+test competing_spends_ordered_once_and_replay_same_atomic_root ... ok
+test separate_journal_replays_both_components_and_rejects_stale_writers ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+   Doc-tests dainet_consensus_adapter
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dainet_public_application
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

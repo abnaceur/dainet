@@ -1,0 +1,26 @@
+{
+  "scope": "disposable Ubuntu 24.04 VM; controlled loopback consensus and actual installed CPU broker",
+  "model_root": "blake3:206bd7625aaa03489f6c5c0f287c0c85f90e213610724679d2aaed8b61c53262",
+  "public_network_evidence": false,
+  "independent_operator_evidence": false,
+  "work_rewards_issued": false,
+  "installed_identity_preserved": true,
+  "installed_config_preserved": true,
+  "private_credit_state_preserved": true,
+  "evidence_files": [
+    "app-0.log",
+    "app-1.log",
+    "app-2.log",
+    "app-3.log",
+    "app-4.log",
+    "engine-0.log",
+    "engine-1.log",
+    "engine-2.log",
+    "engine-3.log",
+    "engine-4.log",
+    "funded-work.json",
+    "result.json",
+    "signed-headers.json"
+  ],
+  "runtime_marker": "REAL_ENGINE_FUNDED_REFERENCE_EXECUTION_AND_INDEPENDENT_RERUN_PASS"
+}

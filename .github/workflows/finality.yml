@@ -1,0 +1,31 @@
+name: Experimental consensus integration
+on: [workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container: rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Build locked application and verification tools
+        run: cargo build --locked --workspace --examples --bins
+      - name: Build checksum-pinned upstream engine
+        run: python3 scripts/build-consensus-engine.py
+      - name: Real engine governance, quorum, recovery and client proofs
+        run: python3 tests/consensus-engine.py --engine .build/tools/cometbft-v0.38.25 --verifier target/debug/examples/verify-engine-fixture
+      - name: Real engine competing credit holds and atomic application recovery
+        run: python3 tests/consensus-engine.py --combined --engine .build/tools/cometbft-v0.38.25 --verifier target/debug/examples/verify-engine-fixture --evidence .build/combined-engine-evidence
+      - name: Actual 2/2 communication partition and competing spend recovery
+        run: python3 tests/consensus-engine.py --combined --partitioned --engine .build/tools/cometbft-v0.38.25 --verifier target/debug/examples/verify-engine-fixture --evidence .build/partition-engine-evidence
+      - name: Actual v4 start nonce proof after cancellation and bounded refund
+        run: python3 tests/consensus-engine.py --combined --ordered-start --engine .build/tools/cometbft-v0.38.25 --verifier target/debug/examples/verify-engine-fixture --evidence .build/started-engine-evidence
+      - name: Durable local nonce preparation and consumed actual-engine start grant
+        run: python3 tests/consensus-engine.py --combined --ordered-start --engine .build/tools/cometbft-v0.38.25 --verifier target/debug/examples/verify-engine-fixture --start-client target/debug/examples/prepare-start-client --evidence .build/prepared-engine-evidence
+      - name: Client signed start from authenticated account and reserved sequence
+        run: python3 tests/consensus-engine.py --combined --ordered-start --client-signs-start --engine .build/tools/cometbft-v0.38.25 --verifier target/debug/examples/verify-engine-fixture --start-client target/debug/examples/prepare-start-client --evidence .build/signed-engine-evidence
+      - name: Signed start remains unauthorized during actual two versus two partition
+        run: python3 tests/consensus-engine.py --combined --ordered-start --client-signs-start --partitioned --partition-start --engine .build/tools/cometbft-v0.38.25 --verifier target/debug/examples/verify-engine-fixture --start-client target/debug/examples/prepare-start-client --evidence .build/partition-start-evidence
+      - name: Governed reference reservations, quorum recovery and durable live-header proofs
+        run: python3 tests/reference-engine.py --controls

@@ -1,0 +1,144 @@
+    Checking base64 v0.22.1
+    Checking dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+    Checking dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+    Checking dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Checking dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+    Checking dainet-governance v0.1.0-dev (/home/abn/decentralized-ai-network/crates/governance)
+    Checking dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+    Checking dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+    Checking dainet-resource-agent v0.1.0-dev (/home/abn/decentralized-ai-network/crates/resource-agent)
+    Checking dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+    Checking dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+    Checking dainet-identity v0.1.0-dev (/home/abn/decentralized-ai-network/crates/identity)
+    Checking pem v3.0.5
+    Checking rcgen v0.13.2
+    Checking dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+    Checking libp2p-tls v0.6.2
+    Checking libp2p-quic v0.12.0
+    Checking dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Checking libp2p v0.55.0
+    Checking dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+    Checking dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+    Checking dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+    Checking dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.12s
+   Compiling bytes v1.12.1
+   Compiling base64 v0.22.1
+   Compiling prost v0.13.5
+   Compiling tendermint-proto v0.40.4
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+   Compiling dainet-governance v0.1.0-dev (/home/abn/decentralized-ai-network/crates/governance)
+   Compiling tendermint v0.40.4
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+   Compiling tendermint-light-client-verifier v0.40.4
+   Compiling tendermint-testgen v0.40.4
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.82s
+     Running unittests src/lib.rs (target/debug/deps/dainet_consensus_adapter-7d12d1054a74cf57)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/dainet_consensus_adapter-026e58e6bcbde5c6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adapter.rs (target/debug/deps/adapter-b3c74e0460c23601)
+
+running 4 tests
+test bounded_socket_framing_rejects_before_payload_allocation ... ok
+test unsupported_proofs_versions_and_invalid_proposals_fail_closed ... ok
+test proof_queries_expose_committed_state_only_and_reject_unsupported_requests ... ok
+test staged_finalization_commit_restart_and_conflict ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_finality_verifier-e308b5b728688b10)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/verification.rs (target/debug/deps/verification-b6cedc1d3f52231a)
+
+running 10 tests
+test no_implicit_trust_from_provider_and_no_expired_or_future_checkpoint ... ok
+test decoding_is_bounded_and_commit_height_and_shape_are_checked ... ok
+test authenticates_state_only_at_following_header_and_advances_committee ... ok
+test duplicate_missing_and_corrupt_votes_do_not_form_a_quorum ... ok
+test durable_restart_stale_writer_expiry_and_pin_substitution_fail_closed ... ok
+test valid_conflicting_witnesses_latch_across_restart_but_invalid_bytes_do_not ... ok
+test exactly_two_thirds_is_insufficient ... ok
+test stale_trust_future_headers_and_clock_rollback_fail_closed ... ok
+test validator_substitution_address_forgery_and_power_changes_reject ... ok
+test tampered_root_foreign_chain_skipped_replayed_and_broken_links_reject_atomically ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_public_application-5fd8943668355b46)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/application.rs (target/debug/deps/application-d4f76b62df2a619d)
+
+running 6 tests
+test complete_genesis_binds_both_component_signatures ... ok
+test account_and_hold_inclusion_binds_object_height_network_count_and_path ... ok
+test unsupported_governed_upgrade_cannot_partially_advance_credit_state ... ok
+test competing_spends_ordered_once_and_replay_same_atomic_root ... ok
+test separate_journal_replays_both_components_and_rejects_stale_writers ... ok
+test version_two_follows_governed_replacement_and_version_one_stays_static ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+   Doc-tests dainet_consensus_adapter
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dainet_finality_verifier
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dainet_public_application
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking byteorder v1.5.0
+   Compiling prost-derive v0.13.5
+    Checking zeroize v1.9.0
+    Checking serde v1.0.219
+    Checking tracing v0.1.44
+    Checking curve25519-dalek v4.1.3
+    Checking subtle-encoding v0.5.1
+    Checking curve25519-dalek-ng v4.1.1
+    Checking quick-protobuf v0.8.1
+    Checking ed25519-consensus v2.1.0
+    Checking ed25519-dalek v2.2.0
+    Checking libp2p-identity v0.2.12
+    Checking dainet-identity v0.1.0-dev (/home/abn/decentralized-ai-network/crates/identity)
+    Checking bytes v1.12.1
+    Checking serde_bytes v0.11.17
+    Checking serde_json v1.0.140
+    Checking prost v0.13.5
+    Checking tendermint-proto v0.40.4
+    Checking dainet-governance v0.1.0-dev (/home/abn/decentralized-ai-network/crates/governance)
+    Checking dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+    Checking tendermint v0.40.4
+    Checking dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+    Checking tendermint-light-client-verifier v0.40.4
+    Checking tendermint-testgen v0.40.4
+    Checking dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Checking dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 21.58s

@@ -1,0 +1,8 @@
+syntax="proto3";
+package dainet.registry.v1;
+message Body {
+ uint32 version=1; string policy=2; string root=3; bytes proposer=4; bytes issuer=5;
+ uint32 kind=6; uint64 sequence=7; uint64 issued_at=8; bytes nonce=9; string evidence=10;
+}
+message Record {Body body=1; bytes signature=2;}
+message Bundle {repeated bytes records=1;}

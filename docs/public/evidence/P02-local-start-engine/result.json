@@ -1,0 +1,12 @@
+{
+  "scope": "five controlled loopback processes, not independent public operators",
+  "combined_application": true,
+  "ordered_start_rules": true,
+  "local_nonce_client": true,
+  "actual_started_execution": false,
+  "communication_partition": false,
+  "chain_id": "dainet-9f5a85c9680f8189c2dc75a5b41c1376a9a0006f",
+  "activation": 122,
+  "final_height": 131,
+  "engine_sha256": "348463586476e618b41fa69bfe1c83b9327482d01687a5bf37a741c6aa97d8d3"
+}

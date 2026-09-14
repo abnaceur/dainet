@@ -1,0 +1,10 @@
+{
+  "older_package": "0.2.0~desktop5",
+  "newer_package": "0.2.0~desktop6",
+  "changed_payload_files": [
+    "./usr/lib/dainet/desktop/app.py"
+  ],
+  "identical_payload_files": 29,
+  "daemon_cli_runtime_helpers_identical": true,
+  "comparison": "SHA-256 of each regular package payload file; not a security assessment"
+}

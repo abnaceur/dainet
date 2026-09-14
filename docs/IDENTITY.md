@@ -1,0 +1,13 @@
+# Identity and durable local security state — M2
+
+On startup, after securing its data directory and taking the daemon lock, the daemon loads or atomically creates `identity.key`. The file contains a 32-byte Ed25519 seed, mode 0600, owned by the service user. Creation uses OS randomness, fsync, and an exclusive hard-link publication; an existing key is never overwritten. Wrong type, size, owner, symlink, or permissions cause startup to fail. Back up the private key securely; losing it loses the node identity. No rotation or recovery authority exists in this POC.
+
+`dainet identity show --json` prints only the public node ID. Identity is `ed25519:` followed by the lowercase public-key hex. Transport-level peer IDs will be derived from the same key in M3. `init --user` now also creates the identity; an existing config is still not overwritten.
+
+The SQLite file `node.sqlite3` uses WAL and synchronous FULL. Schema 1 contains an append-only audit table, replay nonces, and per-issuer/per-kind sequence high-water marks. Migration creates these transactionally. Newer unknown schemas are rejected. The application opens database files without following symlinks, and sets the database mode to 0600. Files remain under the mode-0700 data directory. Startup/shutdown events contain public-key commitments, not private seeds.
+
+The replay acceptance transaction rejects duplicate nonces, repeated or lower sequences, expired evidence and capacity overflow before committing acceptance. Limits: 4096 outstanding nonces and 4096 issuer/kind pairs. Expired nonces are pruned; sequence high-water marks persist across restarts. Authorization is separate and must precede acceptance. Historical receipts will use their own idempotent reconciliation rules in M9, not announcement ordering.
+
+`dainet node diagnostics /path/to/archive.tar.gz` creates an owner-only archive without overwriting a file. It contains only `diagnostics.json`: software/maturity, nonsecret config settings, identity-present flag, schema/count and allowlisted recent event types. It omits identity values, seeds, raw database files, environment variables, payloads, model data and logs. Review before sharing. Full hardware/connectivity diagnostics remain for the subsystems that implement them.
+
+Upgrade impact: the first M2 start creates identity and SQLite files inside the existing state directory. M1 did not have these files. No existing config or cache is deleted. Future migrations must remain forward-only and transactional; incompatible/destructive migrations require operator action. Preserve both identity and database when backing up or upgrading.

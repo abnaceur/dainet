@@ -1,0 +1,9 @@
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.75s
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.31s
+    Checking dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.84s
+LIVE_REFERENCE_POLICY_QUORUM_PASS
+LIVE_REFERENCE_DURABLE_CLIENT_PROOFS_PASS state_height=34 header_height=35 root=ab658cada1f44e4ff43c7785678940cc985b0cedc875dadba86d0f6dfaa4965d
+LIVE_REFERENCE_RESERVATION_REPLAY_RECOVERY_REFUND_PASS

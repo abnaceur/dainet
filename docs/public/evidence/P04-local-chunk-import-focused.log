@@ -1,0 +1,54 @@
+   Compiling dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.63s
+     Running unittests src/lib.rs (target/debug/deps/dainet_store-4bd2fe74ef78b564)
+
+running 4 tests
+test tests::canonical_manifest_identity_signature_and_merkle_integrity ... ok
+test tests::inventory_pages_bound_verification_work ... ok
+test tests::local_chunk_import_is_bounded_private_resumable_and_verified_before_publication ... ok
+test tests::resume_corruption_quota_and_protected_gc ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+   Doc-tests dainet_store
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking multistream-select v0.13.0
+    Checking dainet-identity v0.1.0-dev (/home/abn/decentralized-ai-network/crates/identity)
+    Checking netlink-sys v0.8.8
+    Checking asynchronous-codec v0.7.0
+    Checking serde_json v1.0.140
+    Checking multiaddr v0.18.2
+    Checking dainet-resource-agent v0.1.0-dev (/home/abn/decentralized-ai-network/crates/resource-agent)
+    Checking dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+    Checking quick-protobuf-codec v0.3.1
+    Checking netlink-proto v0.12.2
+    Checking rtnetlink v0.20.0
+    Checking libp2p-core v0.43.1
+    Checking dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+    Checking if-watch v3.2.2
+    Checking libp2p-swarm v0.46.0
+    Checking libp2p-tls v0.6.2
+    Checking libp2p-yamux v0.47.0
+    Checking libp2p-noise v0.46.1
+    Checking libp2p-tcp v0.43.0
+    Checking libp2p-quic v0.12.0
+    Checking dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+    Checking dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+    Checking libp2p-request-response v0.28.0
+    Checking libp2p-ping v0.46.0
+    Checking libp2p-identify v0.46.0
+    Checking libp2p-allow-block-list v0.5.0
+    Checking libp2p-kad v0.47.0
+    Checking libp2p-connection-limits v0.5.0
+    Checking dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+    Checking libp2p-autonat v0.14.0
+    Checking dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+    Checking libp2p v0.55.0
+    Checking dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+    Checking dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+    Checking dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.96s

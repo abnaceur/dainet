@@ -1,0 +1,413 @@
+time="2026-09-14T08:53:57+04:00" level=info msg="Using docker host 'unix:///var/run/docker.sock', and daemon socket 'unix:///var/run/docker.sock'"
+[Required milestone checks/required] ⭐ Run Set up job
+[Required milestone checks/required] 🚀  Start image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4
+[Required milestone checks/required]   🐳  docker pull image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4 platform= username= forcePull=false
+[Required milestone checks/required]   🐳  docker create image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4 platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Required milestone checks/required]   🐳  docker run image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4 platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Required milestone checks/required]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[Required milestone checks/required]   ✅  Success - Set up job
+[Required milestone checks/required] ⭐ Run Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+[Required milestone checks/required]   ✅  Success - Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 [1.297641ms]
+[Required milestone checks/required] ⭐ Run Main Install pinned formatting and lint components
+[Required milestone checks/required]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/1.sh] user= workdir=
+[Required milestone checks/required]   | info: downloading component 'rustfmt'
+[Required milestone checks/required]   | info: installing component 'rustfmt'
+[Required milestone checks/required]   | info: downloading component 'clippy'
+[Required milestone checks/required]   | info: installing component 'clippy'
+[Required milestone checks/required]   ✅  Success - Main Install pinned formatting and lint components [1m41.475531811s]
+[Required milestone checks/required] ⭐ Run Main Required build, formatting, lint and version checks
+[Required milestone checks/required]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/2.sh] user= workdir=
+[Required milestone checks/required]   |    Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+[Required milestone checks/required]   |    Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+[Required milestone checks/required]   |    Compiling dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+[Required milestone checks/required]   |    Compiling dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+[Required milestone checks/required]   |    Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+[Required milestone checks/required]   |     Finished `dev` profile [unoptimized + debuginfo] target(s) in 28.70s
+[Required milestone checks/required]   |    Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+[Required milestone checks/required]   |    Compiling dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+[Required milestone checks/required]   |    Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+[Required milestone checks/required]   |    Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+[Required milestone checks/required]   |    Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+[Required milestone checks/required]   |    Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+[Required milestone checks/required]   |    Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+[Required milestone checks/required]   |    Compiling dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+[Required milestone checks/required]   |    Compiling dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+[Required milestone checks/required]   |    Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+[Required milestone checks/required]   |     Finished `test` profile [unoptimized + debuginfo] target(s) in 12.78s
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_accounting-61078c171f3d5e3a)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 5 tests
+[Required milestone checks/required]   | test tests::journal_is_append_only ... ok
+[Required milestone checks/required]   | test replay_tests::replay_nonce_sequence_and_restart_are_transactional ... ok
+[Required milestone checks/required]   | test custody::tests::custody_signatures_timing_binding_and_reward_deduplication ... ok
+[Required milestone checks/required]   | test credits::tests::missing_evidence_converges_and_conflicts_freeze_without_overwrite ... ok
+[Required milestone checks/required]   | test credits::tests::account_report_uses_full_history_and_excludes_conflicts_without_writing ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.30s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_api-4a7022fd2bd25d3c)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 4 tests
+[Required milestone checks/required]   | test tests::replication_targets_remain_bounded_and_policy_requires_storage ... ok
+[Required milestone checks/required]   | test management::tests::edit_rejects_stale_invalid_and_authority_fields ... ok
+[Required milestone checks/required]   | test management::tests::local_onboarding_preserves_authority_and_requires_owner_limits ... ok
+[Required milestone checks/required]   | test tests::strict_config_rejects_unsafe_or_unsupported_values ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/main.rs (target/debug/deps/dainet-d00ab8e336ae69ab)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_consensus_adapter-db5d158c9f893f73)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/main.rs (target/debug/deps/dainet_consensus_adapter-924d9ead92ec0ecb)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running tests/adapter.rs (target/debug/deps/adapter-b160c2b8ac71b991)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 4 tests
+[Required milestone checks/required]   | test bounded_socket_framing_rejects_before_payload_allocation ... ok
+[Required milestone checks/required]   | test unsupported_proofs_versions_and_invalid_proposals_fail_closed ... ok
+[Required milestone checks/required]   | test proof_queries_expose_committed_state_only_and_reject_unsupported_requests ... ok
+[Required milestone checks/required]   | test staged_finalization_commit_restart_and_conflict ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/main.rs (target/debug/deps/dainetd-68e5ef05b01bd477)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_finality_verifier-b7adc00666fb947c)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 1 test
+[Required milestone checks/required]   | test work::tests::used_expired_wrong_job_provider_quote_and_budget_fail_closed ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running tests/verification.rs (target/debug/deps/verification-d6777290956705a0)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 12 tests
+[Required milestone checks/required]   | test decoding_is_bounded_and_commit_height_and_shape_are_checked ... ok
+[Required milestone checks/required]   | test no_implicit_trust_from_provider_and_no_expired_or_future_checkpoint ... ok
+[Required milestone checks/required]   | test authenticates_state_only_at_following_header_and_advances_committee ... ok
+[Required milestone checks/required]   | test duplicate_missing_and_corrupt_votes_do_not_form_a_quorum ... ok
+[Required milestone checks/required]   | test authorization_clock_floor_survives_restart_and_rejects_older_queries ... ok
+[Required milestone checks/required]   | test stale_trust_future_headers_and_clock_rollback_fail_closed ... ok
+[Required milestone checks/required]   | test valid_conflicting_witnesses_latch_across_restart_but_invalid_bytes_do_not ... ok
+[Required milestone checks/required]   | test durable_restart_stale_writer_expiry_and_pin_substitution_fail_closed ... ok
+[Required milestone checks/required]   | test validator_substitution_address_forgery_and_power_changes_reject ... ok
+[Required milestone checks/required]   | test exactly_two_thirds_is_insufficient ... ok
+[Required milestone checks/required]   | test additive_work_schema_preserves_existing_v1_checkpoint_history ... ok
+[Required milestone checks/required]   | test tampered_root_foreign_chain_skipped_replayed_and_broken_links_reject_atomically ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running tests/work.rs (target/debug/deps/work-0d9acc2c89f48283)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 1 test
+[Required milestone checks/required]   | test funded_job_requires_successor_and_is_consumed_across_concurrent_clients_and_restart ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_governance-8d7f3c8d15c22387)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running tests/governance.rs (target/debug/deps/governance-f15f4992ae0aa74c)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 11 tests
+[Required milestone checks/required]   | test malformed_and_oversized_blocks_are_atomic_and_bad_transactions_are_bounded ... ok
+[Required milestone checks/required]   | test membership_changes_preserve_minimum_and_operator_uniqueness ... ok
+[Required milestone checks/required]   | test journal_budget_failure_does_not_advance_state_or_erase_evidence ... ok
+[Required milestone checks/required]   | test single_operator_cannot_approve_or_reset_its_vote ... ok
+[Required milestone checks/required]   | test admission_requires_independent_votes_review_and_delayed_activation ... ok
+[Required milestone checks/required]   | test signed_inputs_are_canonical_network_bound_and_replay_resistant ... ok
+[Required milestone checks/required]   | test replacement_invalidates_old_epoch_and_target_cannot_vote ... ok
+[Required milestone checks/required]   | test upgrade_commitments_activate_with_delay_and_unsupported_version_halts ... ok
+[Required milestone checks/required]   | test simultaneous_membership_proposals_cannot_merge_old_votes ... ok
+[Required milestone checks/required]   | test exactly_two_thirds_is_insufficient_and_quorum_removal_succeeds ... ok
+[Required milestone checks/required]   | test durable_replay_matches_and_concurrent_writers_cannot_replace_history ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_identity-96ca5035db6b4bbe)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_p2p-f18fae638a820af7)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 2 tests
+[Required milestone checks/required]   | test bandwidth::tests::token_budget_has_bounded_burst_and_preserves_fractional_credit ... ok
+[Required milestone checks/required]   | test tests::private_configuration_rejects_public_or_unbounded_networks ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_protocol-631fab20006284cb)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 8 tests
+[Required milestone checks/required]   | test reference_result::tests::constructor_limits_and_context_fail_closed ... ok
+[Required milestone checks/required]   | test reference_result::tests::completion_is_exact_and_required_and_cannot_be_repeated ... ok
+[Required milestone checks/required]   | test reference_result::tests::event_scope_errors_counts_and_attachments_are_sticky_failures ... ok
+[Required milestone checks/required]   | test reference_result::tests::tokens_after_eos_over_budget_or_changed_input_are_rejected ... ok
+[Required milestone checks/required]   | test reference_result::tests::total_encoded_bytes_include_completion_and_multibyte_text ... ok
+[Required milestone checks/required]   | test runtime::tests::stage_shape_finite_and_commitment_bounds ... ok
+[Required milestone checks/required]   | test reference_result::tests::eos_and_length_completion_bind_exact_result_but_not_run_timing ... ok
+[Required milestone checks/required]   | test tests::signatures_domains_canonical_encoding_and_expiry ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_public_application-7636ebd9e2787d07)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running tests/application.rs (target/debug/deps/application-3b64aca69ca58218)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 6 tests
+[Required milestone checks/required]   | test complete_genesis_binds_both_component_signatures ... ok
+[Required milestone checks/required]   | test account_and_hold_inclusion_binds_object_height_network_count_and_path ... ok
+[Required milestone checks/required]   | test unsupported_governed_upgrade_cannot_partially_advance_credit_state ... ok
+[Required milestone checks/required]   | test competing_spends_ordered_once_and_replay_same_atomic_root ... ok
+[Required milestone checks/required]   | test version_two_follows_governed_replacement_and_version_one_stays_static ... ok
+[Required milestone checks/required]   | test separate_journal_replays_both_components_and_rejects_stale_writers ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_reference_execution-9ad1606aff8bfc14)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 1 test
+[Required milestone checks/required]   | test tests::runtime_files_reject_mismatches_symlinks_and_writable_inputs ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_registry-c2723459d66a0730)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 3 tests
+[Required milestone checks/required]   | test tests::equivocation_remains_disputed_after_later_vote ... ok
+[Required milestone checks/required]   | test tests::independent_quorum_signatures_and_revocation ... ok
+[Required milestone checks/required]   | test tests::journal_is_durable_idempotent_and_append_only ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_reputation-a169254c72ab1477)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 1 test
+[Required milestone checks/required]   | test tests::evidence_deduplicates_isolates_dimensions_and_decays ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_resource_agent-b5cf55a04b27f10f)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 3 tests
+[Required milestone checks/required]   | test tests::reservations_and_policy_bounds ... ok
+[Required milestone checks/required]   | test inventory::tests::inventory_rejects_ambiguous_or_unbounded_device_claims ... ok
+[Required milestone checks/required]   | test inventory::tests::inventory_query_bounds_real_processes_and_missing_tool ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_scheduler-95d540c872fccddc)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 4 tests
+[Required milestone checks/required]   | test tests::transitions_bound_retries_and_terminal_states ... ok
+[Required milestone checks/required]   | test evidence_tests::replay_cache_allows_reordered_unique_work_but_rejects_expiry ... ok
+[Required milestone checks/required]   | test tests::receipts_require_both_correct_parties ... ok
+[Required milestone checks/required]   | test evidence_tests::acknowledged_work_is_atomic_idempotent_and_survives_recovery ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_settlement-eabac994a694de9f)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running tests/application.rs (target/debug/deps/application-9899a6bb72e59de1)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 14 tests
+[Required milestone checks/required]   | test transaction_domain_foreign_network_and_malformed_block_do_not_mutate_state ... ok
+[Required milestone checks/required]   | test arithmetic_unknown_policy_and_genesis_bounds_fail_atomically ... ok
+[Required milestone checks/required]   | test cancellation_preserves_existing_claim_and_rejects_new_work ... ok
+[Required milestone checks/required]   | test serialized_concurrent_spends_replay_and_conservation ... ok
+[Required milestone checks/required]   | test verification_needs_independent_quorum_and_exact_scope ... ok
+[Required milestone checks/required]   | test ordered_replay_has_same_state_without_asserting_finality ... ok
+[Required milestone checks/required]   | test governed_authority_rejects_rollback_gaps_stale_keys_and_stale_epochs ... ok
+[Required milestone checks/required]   | test conflicting_certificates_dispute_and_expiry_refunds_without_silent_payment ... ok
+[Required milestone checks/required]   | test multi_payee_route_shares_exact_parent_cap_and_cannot_spend_another_line ... ok
+[Required milestone checks/required]   | test newcomer_earns_from_funded_work_without_registration_or_faucet ... ok
+[Required milestone checks/required]   | test cumulative_rounding_and_line_caps_prevent_fragmentation_rewards ... ok
+[Required milestone checks/required]   | test scoped_dispute_blocks_only_pending_line_until_reviewed_quorum ... ok
+[Required milestone checks/required]   | test rejected_dispute_late_claim_and_expired_transaction_release_no_rewards ... ok
+[Required milestone checks/required]   | test governed_disputes_use_current_independent_votes_and_keep_rejections ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_store-1f9246df26e43a8c)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 3 tests
+[Required milestone checks/required]   | test tests::canonical_manifest_identity_signature_and_merkle_integrity ... ok
+[Required milestone checks/required]   | test tests::inventory_pages_bound_verification_work ... ok
+[Required milestone checks/required]   | test tests::resume_corruption_quota_and_protected_gc ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_accounting
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_api
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_consensus_adapter
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_finality_verifier
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_governance
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_identity
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_p2p
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_protocol
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_public_application
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_reference_execution
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_registry
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_reputation
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_resource_agent
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_scheduler
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_settlement
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_store
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |     Checking dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+[Required milestone checks/required]   |     Checking dainet-governance v0.1.0-dev (/home/abn/decentralized-ai-network/crates/governance)
+[Required milestone checks/required]   |     Checking dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+[Required milestone checks/required]   |     Checking dainet-resource-agent v0.1.0-dev (/home/abn/decentralized-ai-network/crates/resource-agent)
+[Required milestone checks/required]   |     Checking dainet-identity v0.1.0-dev (/home/abn/decentralized-ai-network/crates/identity)
+[Required milestone checks/required]   |     Checking dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+[Required milestone checks/required]   |     Checking dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+[Required milestone checks/required]   |     Checking dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+[Required milestone checks/required]   |     Checking dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+[Required milestone checks/required]   |     Checking dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+[Required milestone checks/required]   |     Checking dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+[Required milestone checks/required]   |     Checking dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+[Required milestone checks/required]   |     Checking dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+[Required milestone checks/required]   |     Checking dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+[Required milestone checks/required]   |     Checking dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+[Required milestone checks/required]   |     Checking dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+[Required milestone checks/required]   |     Checking dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+[Required milestone checks/required]   |     Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.45s
+[Required milestone checks/required]   | dainet 0.1.0-dev (experimental M10)
+[Required milestone checks/required]   | dainetd 0.1.0-dev (experimental M10)
+[Required milestone checks/required]   | Redacted diagnostics created. Review before sharing; private keys and network identifiers are excluded.
+[Required milestone checks/required]   | IDENTITY_RESTART_DIAGNOSTICS_GATE_PASS
+[Required milestone checks/required]   | Peer policy updated.
+[Required milestone checks/required]   | Peer policy updated.
+[Required milestone checks/required]   | EMPTY_LEDGER_PEER_RECONCILIATION_GATE_PASS
+[Required milestone checks/required]   | DISCOVERY_BOOTSTRAP_SHUTDOWN_GATE_PASS
+[Required milestone checks/required]   | Peer policy updated.
+[Required milestone checks/required]   | Peer policy updated.
+[Required milestone checks/required]   | EMPTY_LEDGER_PEER_RECONCILIATION_GATE_PASS
+[Required milestone checks/required]   | DISCOVERY_BOOTSTRAP_SHUTDOWN_GATE_PASS
+[Required milestone checks/required]   | STORE_MULTISOURCE_RESUME_CORRUPTION_GATE_PASS
+[Required milestone checks/required]   | RUNTIME_CONFIG_CODE_AND_RESOURCE_INJECTION_GATE_PASS
+[Required milestone checks/required]   | TRAINED_MODEL_PINNING_REJECTION_GATE_PASS
+[Required milestone checks/required]   | MANAGEMENT_AUTHENTICATED_REVISION_PREVIEW_RESTART_GATE_PASS
+[Required milestone checks/required]   | MANAGEMENT_CONCURRENT_EDIT_AND_LOCK_PERMISSIONS_GATE_PASS
+[Required milestone checks/required]   | MANAGEMENT_UNCONFIGURED_CREDITS_NO_STARTER_ISSUANCE_GATE_PASS
+[Required milestone checks/required]   ✅  Success - Main Required build, formatting, lint and version checks [1m58.31727085s]
+[Required milestone checks/required] ⭐ Run Main Tracked source credential hygiene
+[Required milestone checks/required]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/3.sh] user= workdir=
+[Required milestone checks/required]   | TRACKED_SOURCE_CREDENTIAL_HYGIENE_GATE_PASS (pattern scan; not exhaustive secret detection)
+[Required milestone checks/required]   ✅  Success - Main Tracked source credential hygiene [344.827809ms]
+[Required milestone checks/required] ⭐ Run Main Repository license gate
+[Required milestone checks/required]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/4.sh] user= workdir=
+[Required milestone checks/required]   ✅  Success - Main Repository license gate [148.773921ms]
+[Required milestone checks/required] ⭐ Run Complete job
+[Required milestone checks/required] Cleaning up container for job required
+[Required milestone checks/required]   ✅  Success - Complete job
+[Required milestone checks/required] 🏁  Job succeeded

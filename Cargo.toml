@@ -1,0 +1,40 @@
+[workspace]
+members = ["crates/cli", "crates/daemon", "crates/api", "crates/identity", "crates/protocol", "crates/accounting", "crates/p2p", "crates/store", "crates/resource-agent", "crates/registry", "crates/scheduler", "crates/reputation", "crates/governance", "crates/consensus-adapter", "crates/finality-verifier", "crates/settlement", "crates/public-application", "crates/reference-execution"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0-dev"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = "warn"
+
+[workspace.dependencies]
+anyhow = "=1.0.103"
+serde = { version = "=1.0.219", features = ["derive"] }
+serde_json = "=1.0.140"
+toml = "=0.8.23"
+tokio = { version = "=1.44.2", features = ["rt-multi-thread", "net", "io-util", "signal", "sync", "time", "macros", "process"] }
+prost = "=0.13.5"
+rustix = { version = "=0.38.44", features = ["process", "fs"] }
+
+ed25519-dalek = { version = "=2.2.0", features = ["rand_core"] }
+rand = "=0.8.6"
+blake3 = "=1.8.2"
+hex = "=0.4.3"
+rusqlite = { version = "=0.32.1", features = ["bundled"] }
+zeroize = "=1.9.0"
+
+libp2p = { version = "=0.55.0", features = ["tokio", "tcp", "noise", "yamux", "quic", "kad", "identify", "ping", "macros", "autonat", "request-response"] }
+libp2p-identity = { version = "=0.2.12", features = ["ed25519", "peerid"] }
+futures = "=0.3.31"
+# 0.9.3 pulls base45 code requiring Rust >1.85 without correct MSRV metadata.
+multibase = "=0.9.1"
+async-trait = "=0.1.92"
+axum = { version = "=0.8.1", default-features = false, features = ["http1", "tokio", "json"] }

@@ -1,0 +1,25 @@
+   Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+   Compiling dainet-resource-agent v0.1.0-dev (/home/abn/decentralized-ai-network/crates/resource-agent)
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+   Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+   Compiling dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+   Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+   Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+   Compiling dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+    Finished `release` profile [optimized] target(s) in 42.11s
+dpkg-deb: building package 'dainet' in '/home/abn/decentralized-ai-network/dist/dainet_0.2.0~desktop15_amd64.deb'.
+fatal: detected dubious ownership in repository at '/home/abn/decentralized-ai-network'
+To add an exception for this directory, call:
+
+	git config --global --add safe.directory /home/abn/decentralized-ai-network
+Traceback (most recent call last):
+  File "/home/abn/decentralized-ai-network/scripts/build-deb.py", line 78, in <module>
+    output.with_suffix('.deb.build.json').write_text(json.dumps({'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),'dirty':bool(subprocess.check_output(['git','status','--porcelain'],cwd=root)),'rust':'1.85.1','target':'x86_64-unknown-linux-musl','package_version':args.version,'desktop_candidate':args.desktop,'signing':'unsigned until sign-release.sh is invoked'},indent=2)+'\n')
+                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD']' returned non-zero exit status 128.

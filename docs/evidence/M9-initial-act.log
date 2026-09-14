@@ -1,0 +1,1024 @@
+time="2026-09-12T19:17:13+04:00" level=info msg="Using docker host 'unix:///var/run/docker.sock', and daemon socket 'unix:///var/run/docker.sock'"
+[Required milestone checks/required] ⭐ Run Set up job
+[Required milestone checks/required] 🚀  Start image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4
+[Required milestone checks/required]   🐳  docker pull image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4 platform= username= forcePull=false
+[Required milestone checks/required]   🐳  docker create image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4 platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Required milestone checks/required]   🐳  docker run image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4 platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Required milestone checks/required]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[Required milestone checks/required]   ✅  Success - Set up job
+[Required milestone checks/required] ⭐ Run Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+[Required milestone checks/required]   🐳  docker cp src=/home/abn/decentralized-ai-network/. dst=/home/abn/decentralized-ai-network
+[Required milestone checks/required]   ✅  Success - Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 [754.479777ms]
+[Required milestone checks/required] ⭐ Run Main Install pinned formatting and lint components
+[Required milestone checks/required]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/1.sh] user= workdir=
+[Required milestone checks/required]   | info: downloading component 'rustfmt'
+[Required milestone checks/required]   | info: installing component 'rustfmt'
+[Required milestone checks/required]   | info: downloading component 'clippy'
+[Required milestone checks/required]   | info: installing component 'clippy'
+[Required milestone checks/required]   ✅  Success - Main Install pinned formatting and lint components [8.373112531s]
+[Required milestone checks/required] ⭐ Run Main Required build, formatting, lint and version checks
+[Required milestone checks/required]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/2.sh] user= workdir=
+[Required milestone checks/required]   |     Updating crates.io index
+[Required milestone checks/required]   |  Downloading crates ...
+[Required milestone checks/required]   |   Downloaded atomic-waker v1.1.2
+[Required milestone checks/required]   |   Downloaded asynchronous-codec v0.7.0
+[Required milestone checks/required]   |   Downloaded asn1-rs-derive v0.6.0
+[Required milestone checks/required]   |   Downloaded rustc-hash v2.1.3
+[Required milestone checks/required]   |   Downloaded aead v0.5.2
+[Required milestone checks/required]   |   Downloaded rusticata-macros v4.1.0
+[Required milestone checks/required]   |   Downloaded http-body v1.1.0
+[Required milestone checks/required]   |   Downloaded async-recursion v1.1.1
+[Required milestone checks/required]   |   Downloaded asn1-rs-impl v0.2.0
+[Required milestone checks/required]   |   Downloaded fallible-streaming-iterator v0.1.9
+[Required milestone checks/required]   |   Downloaded arrayref v0.3.9
+[Required milestone checks/required]   |   Downloaded block-buffer v0.10.4
+[Required milestone checks/required]   |   Downloaded base-x v0.2.11
+[Required milestone checks/required]   |   Downloaded chacha20 v0.9.1
+[Required milestone checks/required]   |   Downloaded cipher v0.4.4
+[Required milestone checks/required]   |   Downloaded futures-executor v0.3.34
+[Required milestone checks/required]   |   Downloaded base64ct v1.8.3
+[Required milestone checks/required]   |   Downloaded autocfg v1.5.1
+[Required milestone checks/required]   |   Downloaded rand_pcg v0.10.2
+[Required milestone checks/required]   |   Downloaded rand_chacha v0.3.1
+[Required milestone checks/required]   |   Downloaded chacha20 v0.10.2
+[Required milestone checks/required]   |   Downloaded ahash v0.8.12
+[Required milestone checks/required]   |   Downloaded axum-core v0.5.6
+[Required milestone checks/required]   |   Downloaded async-trait v0.1.92
+[Required milestone checks/required]   |   Downloaded arrayvec v0.7.8
+[Required milestone checks/required]   |   Downloaded anyhow v1.0.99
+[Required milestone checks/required]   |   Downloaded rustc_version v0.4.1
+[Required milestone checks/required]   |   Downloaded rw-stream-sink v0.4.0
+[Required milestone checks/required]   |   Downloaded resolv-conf v0.7.6
+[Required milestone checks/required]   |   Downloaded allocator-api2 v0.2.21
+[Required milestone checks/required]   |   Downloaded bytes v1.12.1
+[Required milestone checks/required]   |   Downloaded attohttpc v0.24.1
+[Required milestone checks/required]   |   Downloaded rand_core v0.10.1
+[Required milestone checks/required]   |   Downloaded aes-gcm v0.10.3
+[Required milestone checks/required]   |   Downloaded aes v0.8.4
+[Required milestone checks/required]   |   Downloaded cfg-if v1.0.4
+[Required milestone checks/required]   |   Downloaded rand_core v0.9.5
+[Required milestone checks/required]   |   Downloaded rand_chacha v0.9.0
+[Required milestone checks/required]   |   Downloaded rustversion v1.0.23
+[Required milestone checks/required]   |   Downloaded rand_core v0.6.4
+[Required milestone checks/required]   |   Downloaded rustls-pki-types v1.15.1
+[Required milestone checks/required]   |   Downloaded http v1.5.0
+[Required milestone checks/required]   |   Downloaded equivalent v1.0.2
+[Required milestone checks/required]   |   Downloaded axum v0.8.1
+[Required milestone checks/required]   |   Downloaded hmac v0.12.1
+[Required milestone checks/required]   |   Downloaded futures-io v0.3.34
+[Required milestone checks/required]   |   Downloaded enum-as-inner v0.6.1
+[Required milestone checks/required]   |   Downloaded deranged v0.5.8
+[Required milestone checks/required]   |   Downloaded crypto-common v0.1.7
+[Required milestone checks/required]   |   Downloaded crunchy v0.2.4
+[Required milestone checks/required]   |   Downloaded cpufeatures v0.2.17
+[Required milestone checks/required]   |   Downloaded chacha20poly1305 v0.10.1
+[Required milestone checks/required]   |   Downloaded base64 v0.22.1
+[Required milestone checks/required]   |   Downloaded asn1-rs v0.7.2
+[Required milestone checks/required]   |   Downloaded cpufeatures v0.3.1
+[Required milestone checks/required]   |   Downloaded futures-macro v0.3.34
+[Required milestone checks/required]   |   Downloaded hex v0.4.3
+[Required milestone checks/required]   |   Downloaded constant_time_eq v0.3.1
+[Required milestone checks/required]   |   Downloaded ghash v0.5.1
+[Required milestone checks/required]   |   Downloaded heck v0.5.0
+[Required milestone checks/required]   |   Downloaded futures-sink v0.3.34
+[Required milestone checks/required]   |   Downloaded futures-rustls v0.26.0
+[Required milestone checks/required]   |   Downloaded form_urlencoded v1.2.2
+[Required milestone checks/required]   |   Downloaded either v1.18.0
+[Required milestone checks/required]   |   Downloaded ed25519 v2.2.3
+[Required milestone checks/required]   |   Downloaded digest v0.10.7
+[Required milestone checks/required]   |   Downloaded data-encoding v2.11.1
+[Required milestone checks/required]   |   Downloaded ctr v0.9.2
+[Required milestone checks/required]   |   Downloaded futures-task v0.3.34
+[Required milestone checks/required]   |   Downloaded futures-core v0.3.34
+[Required milestone checks/required]   |   Downloaded futures-bounded v0.2.4
+[Required milestone checks/required]   |   Downloaded fnv v1.0.7
+[Required milestone checks/required]   |   Downloaded dtoa v1.0.11
+[Required milestone checks/required]   |   Downloaded data-encoding-macro-internal v0.1.19
+[Required milestone checks/required]   |   Downloaded data-encoding-macro v0.1.21
+[Required milestone checks/required]   |   Downloaded rtnetlink v0.20.0
+[Required milestone checks/required]   |   Downloaded rcgen v0.13.2
+[Required milestone checks/required]   |   Downloaded const-oid v0.9.6
+[Required milestone checks/required]   |   Downloaded hashlink v0.9.1
+[Required milestone checks/required]   |   Downloaded hashbrown v0.17.1
+[Required milestone checks/required]   |   Downloaded generic-array v0.14.7
+[Required milestone checks/required]   |   Downloaded curve25519-dalek-derive v0.1.1
+[Required milestone checks/required]   |   Downloaded foldhash v0.1.5
+[Required milestone checks/required]   |   Downloaded fallible-iterator v0.3.0
+[Required milestone checks/required]   |   Downloaded find-msvc-tools v0.1.12
+[Required milestone checks/required]   |   Downloaded ryu v1.0.23
+[Required milestone checks/required]   |   Downloaded rusqlite v0.32.1
+[Required milestone checks/required]   |   Downloaded rand v0.10.2
+[Required milestone checks/required]   |   Downloaded rand v0.9.5
+[Required milestone checks/required]   |   Downloaded errno v0.3.14
+[Required milestone checks/required]   |   Downloaded displaydoc v0.2.7
+[Required milestone checks/required]   |   Downloaded rustls-webpki v0.103.15
+[Required milestone checks/required]   |   Downloaded futures-timer v3.0.4
+[Required milestone checks/required]   |   Downloaded cfg_aliases v0.2.2
+[Required milestone checks/required]   |   Downloaded getrandom v0.2.17
+[Required milestone checks/required]   |   Downloaded http v0.2.12
+[Required milestone checks/required]   |   Downloaded hickory-resolver v0.25.0-alpha.5
+[Required milestone checks/required]   |   Downloaded getrandom v0.4.3
+[Required milestone checks/required]   |   Downloaded getrandom v0.3.4
+[Required milestone checks/required]   |   Downloaded futures v0.3.31
+[Required milestone checks/required]   |   Downloaded ed25519-dalek v2.2.0
+[Required milestone checks/required]   |   Downloaded der-parser v10.0.0
+[Required milestone checks/required]   |   Downloaded rustix v0.38.44
+[Required milestone checks/required]   |   Downloaded bitflags v2.13.2
+[Required milestone checks/required]   |   Downloaded der v0.7.10
+[Required milestone checks/required]   |   Downloaded crossbeam-utils v0.8.23
+[Required milestone checks/required]   |   Downloaded crossbeam-channel v0.5.17
+[Required milestone checks/required]   |   Downloaded byteorder v1.5.0
+[Required milestone checks/required]   |   Downloaded blake2 v0.10.6
+[Required milestone checks/required]   |   Downloaded futures-channel v0.3.34
+[Required milestone checks/required]   |   Downloaded crossbeam-epoch v0.9.21
+[Required milestone checks/required]   |   Downloaded bs58 v0.5.1
+[Required milestone checks/required]   |   Downloaded cc v1.4.5
+[Required milestone checks/required]   |   Downloaded tower-service v0.3.3
+[Required milestone checks/required]   |   Downloaded slab v0.4.12
+[Required milestone checks/required]   |   Downloaded shlex v2.0.1
+[Required milestone checks/required]   |   Downloaded tinystr v0.8.4
+[Required milestone checks/required]   |   Downloaded sync_wrapper v1.0.2
+[Required milestone checks/required]   |   Downloaded hashbrown v0.15.5
+[Required milestone checks/required]   |   Downloaded url v2.5.8
+[Required milestone checks/required]   |   Downloaded itoa v1.0.18
+[Required milestone checks/required]   |   Downloaded ipnet v2.12.2
+[Required milestone checks/required]   |   Downloaded nohash-hasher v0.2.0
+[Required milestone checks/required]   |   Downloaded moka v0.12.16
+[Required milestone checks/required]   |   Downloaded netlink-packet-core v0.8.2
+[Required milestone checks/required]   |   Downloaded multistream-select v0.13.0
+[Required milestone checks/required]   |   Downloaded multibase v0.9.1
+[Required milestone checks/required]   |   Downloaded multiaddr v0.18.2
+[Required milestone checks/required]   |   Downloaded mio v1.2.3
+[Required milestone checks/required]   |   Downloaded want v0.3.1
+[Required milestone checks/required]   |   Downloaded nom v7.1.3
+[Required milestone checks/required]   |   Downloaded netlink-packet-route v0.28.0
+[Required milestone checks/required]   |   Downloaded lru v0.12.5
+[Required milestone checks/required]   |   Downloaded libp2p-tls v0.6.2
+[Required milestone checks/required]   |   Downloaded libp2p-identify v0.46.0
+[Required milestone checks/required]   |   Downloaded icu_provider v2.1.1
+[Required milestone checks/required]   |   Downloaded zerofrom-derive v0.1.7
+[Required milestone checks/required]   |   Downloaded rand v0.8.5
+[Required milestone checks/required]   |   Downloaded pin-project-internal v1.1.13
+[Required milestone checks/required]   |   Downloaded pin-project v1.1.13
+[Required milestone checks/required]   |   Downloaded percent-encoding v2.3.2
+[Required milestone checks/required]   |   Downloaded once_cell v1.21.4
+[Required milestone checks/required]   |   Downloaded netlink-sys v0.8.8
+[Required milestone checks/required]   |   Downloaded netlink-proto v0.12.2
+[Required milestone checks/required]   |   Downloaded toml v0.8.23
+[Required milestone checks/required]   |   Downloaded ring v0.17.14
+[Required milestone checks/required]   |   Downloaded time v0.3.44
+[Required milestone checks/required]   |   Downloaded tagptr v0.2.0
+[Required milestone checks/required]   |   Downloaded multihash v0.19.5
+[Required milestone checks/required]   |   Downloaded minimal-lexical v0.2.1
+[Required milestone checks/required]   |   Downloaded tracing-core v0.1.36
+[Required milestone checks/required]   |   Downloaded scopeguard v1.2.0
+[Required milestone checks/required]   |   Downloaded litemap v0.8.3
+[Required milestone checks/required]   |   Downloaded libp2p-quic v0.12.0
+[Required milestone checks/required]   |   Downloaded libp2p-ping v0.46.0
+[Required milestone checks/required]   |   Downloaded libp2p-noise v0.46.1
+[Required milestone checks/required]   |   Downloaded libp2p-autonat v0.14.0
+[Required milestone checks/required]   |   Downloaded libp2p-allow-block-list v0.5.0
+[Required milestone checks/required]   |   Downloaded itertools v0.14.0
+[Required milestone checks/required]   |   Downloaded toml_datetime v0.6.11
+[Required milestone checks/required]   |   Downloaded log v0.4.34
+[Required milestone checks/required]   |   Downloaded lock_api v0.4.14
+[Required milestone checks/required]   |   Downloaded libp2p-request-response v0.28.0
+[Required milestone checks/required]   |   Downloaded nix v0.30.1
+[Required milestone checks/required]   |   Downloaded rustls v0.23.44
+[Required milestone checks/required]   |   Downloaded icu_properties v2.1.2
+[Required milestone checks/required]   |   Downloaded zerovec v0.11.8
+[Required milestone checks/required]   |   Downloaded quinn v0.11.11
+[Required milestone checks/required]   |   Downloaded quick-protobuf-codec v0.3.1
+[Required milestone checks/required]   |   Downloaded stable_deref_trait v1.2.1
+[Required milestone checks/required]   |   Downloaded http-body-util v0.1.5
+[Required milestone checks/required]   |   Downloaded hkdf v0.12.4
+[Required milestone checks/required]   |   Downloaded hickory-proto v0.25.0-alpha.5
+[Required milestone checks/required]   |   Downloaded h2 v0.4.19
+[Required milestone checks/required]   |   Downloaded futures-util v0.3.34
+[Required milestone checks/required]   |   Downloaded curve25519-dalek v4.1.3
+[Required milestone checks/required]   |   Downloaded blake3 v1.8.2
+[Required milestone checks/required]   |   Downloaded unsigned-varint v0.7.2
+[Required milestone checks/required]   |   Downloaded serde_spanned v0.6.9
+[Required milestone checks/required]   |   Downloaded hashbrown v0.14.5
+[Required milestone checks/required]   |   Downloaded unicode-ident v1.0.24
+[Required milestone checks/required]   |   Downloaded socket2 v0.6.5
+[Required milestone checks/required]   |   Downloaded tinyvec_macros v0.1.1
+[Required milestone checks/required]   |   Downloaded zerovec-derive v0.11.6
+[Required milestone checks/required]   |   Downloaded mime v0.3.17
+[Required milestone checks/required]   |   Downloaded memchr v2.8.3
+[Required milestone checks/required]   |   Downloaded libp2p-yamux v0.47.0
+[Required milestone checks/required]   |   Downloaded libp2p-swarm-derive v0.35.0
+[Required milestone checks/required]   |   Downloaded lazy_static v1.5.0
+[Required milestone checks/required]   |   Downloaded libp2p-upnp v0.4.0
+[Required milestone checks/required]   |   Downloaded libp2p-swarm v0.46.0
+[Required milestone checks/required]   |   Downloaded libp2p-tcp v0.43.0
+[Required milestone checks/required]   |   Downloaded version_check v0.9.5
+[Required milestone checks/required]   |   Downloaded universal-hash v0.5.1
+[Required milestone checks/required]   |   Downloaded time-core v0.1.6
+[Required milestone checks/required]   |   Downloaded subtle v2.6.1
+[Required milestone checks/required]   |   Downloaded signature v2.2.0
+[Required milestone checks/required]   |   Downloaded inout v0.1.4
+[Required milestone checks/required]   |   Downloaded icu_properties_data v2.1.2
+[Required milestone checks/required]   |   Downloaded linux-raw-sys v0.4.15
+[Required milestone checks/required]   |   Downloaded yoke-derive v0.8.2
+[Required milestone checks/required]   |   Downloaded yamux v0.12.1
+[Required milestone checks/required]   |   Downloaded writeable v0.6.4
+[Required milestone checks/required]   |   Downloaded toml_write v0.1.2
+[Required milestone checks/required]   |   Downloaded zerofrom v0.1.8
+[Required milestone checks/required]   |   Downloaded xmltree v0.10.3
+[Required milestone checks/required]   |   Downloaded utf8_iter v1.0.4
+[Required milestone checks/required]   |   Downloaded unsigned-varint v0.8.0
+[Required milestone checks/required]   |   Downloaded try-lock v0.2.5
+[Required milestone checks/required]   |   Downloaded tokio-macros v2.5.0
+[Required milestone checks/required]   |   Downloaded untrusted v0.9.0
+[Required milestone checks/required]   |   Downloaded thiserror-impl v2.0.20
+[Required milestone checks/required]   |   Downloaded thiserror v1.0.69
+[Required milestone checks/required]   |   Downloaded synstructure v0.13.2
+[Required milestone checks/required]   |   Downloaded signal-hook-registry v1.4.8
+[Required milestone checks/required]   |   Downloaded serde_path_to_error v0.1.17
+[Required milestone checks/required]   |   Downloaded tower-layer v0.3.3
+[Required milestone checks/required]   |   Downloaded sha2 v0.10.9
+[Required milestone checks/required]   |   Downloaded time-macros v0.2.24
+[Required milestone checks/required]   |   Downloaded thiserror v2.0.20
+[Required milestone checks/required]   |   Downloaded libp2p-dns v0.43.0
+[Required milestone checks/required]   |   Downloaded libp2p-core v0.43.1
+[Required milestone checks/required]   |   Downloaded idna_adapter v1.2.1
+[Required milestone checks/required]   |   Downloaded static_assertions v1.1.0
+[Required milestone checks/required]   |   Downloaded spki v0.7.3
+[Required milestone checks/required]   |   Downloaded smallvec v1.16.1
+[Required milestone checks/required]   |   Downloaded serde v1.0.219
+[Required milestone checks/required]   |   Downloaded semver v1.0.28
+[Required milestone checks/required]   |   Downloaded yoke v0.8.3
+[Required milestone checks/required]   |   Downloaded yasna v0.5.2
+[Required milestone checks/required]   |   Downloaded yamux v0.13.10
+[Required milestone checks/required]   |   Downloaded web-time v1.1.0
+[Required milestone checks/required]   |   Downloaded idna v1.1.0
+[Required milestone checks/required]   |   Downloaded libp2p-connection-limits v0.5.0
+[Required milestone checks/required]   |   Downloaded igd-next v0.15.1
+[Required milestone checks/required]   |   Downloaded icu_normalizer v2.1.1
+[Required milestone checks/required]   |   Downloaded uint v0.10.1
+[Required milestone checks/required]   |   Downloaded thiserror-impl v1.0.69
+[Required milestone checks/required]   |   Downloaded tinyvec v1.13.2
+[Required milestone checks/required]   |   Downloaded icu_normalizer_data v2.1.1
+[Required milestone checks/required]   |   Downloaded xml-rs v0.8.29
+[Required milestone checks/required]   |   Downloaded tracing-attributes v0.1.31
+[Required milestone checks/required]   |   Downloaded socket2 v0.5.10
+[Required milestone checks/required]   |   Downloaded uuid v1.26.1
+[Required milestone checks/required]   |   Downloaded serde_derive v1.0.219
+[Required milestone checks/required]   |   Downloaded toml_edit v0.22.27
+[Required milestone checks/required]   |   Downloaded x25519-dalek v2.0.1
+[Required milestone checks/required]   |   Downloaded libc v0.2.189
+[Required milestone checks/required]   |   Downloaded x509-parser v0.17.0
+[Required milestone checks/required]   |   Downloaded tower v0.5.3
+[Required milestone checks/required]   |   Downloaded typenum v1.20.1
+[Required milestone checks/required]   |   Downloaded vcpkg v0.2.15
+[Required milestone checks/required]   |   Downloaded tokio-util v0.7.18
+[Required milestone checks/required]   |   Downloaded serde_json v1.0.140
+[Required milestone checks/required]   |   Downloaded winnow v0.7.15
+[Required milestone checks/required]   |   Downloaded pkg-config v0.3.34
+[Required milestone checks/required]   |   Downloaded polyval v0.6.2
+[Required milestone checks/required]   |   Downloaded poly1305 v0.8.0
+[Required milestone checks/required]   |   Downloaded portable-atomic v1.15.0
+[Required milestone checks/required]   |   Downloaded zerocopy v0.8.57
+[Required milestone checks/required]   |   Downloaded libsqlite3-sys v0.30.1
+[Required milestone checks/required]   |   Downloaded zeroize v1.9.0
+[Required milestone checks/required]   |   Downloaded quinn-udp v0.5.15
+[Required milestone checks/required]   |   Downloaded zerotrie v0.2.5
+[Required milestone checks/required]   |   Downloaded quick-protobuf v0.8.1
+[Required milestone checks/required]   |   Downloaded pem v3.0.5
+[Required milestone checks/required]   |   Downloaded quinn-proto v0.11.17
+[Required milestone checks/required]   |   Downloaded prometheus-client v0.22.3
+[Required milestone checks/required]   |   Downloaded zeroize_derive v1.5.0
+[Required milestone checks/required]   |   Downloaded opaque-debug v0.3.1
+[Required milestone checks/required]   |   Downloaded libp2p-kad v0.47.0
+[Required milestone checks/required]   |   Downloaded prost-derive v0.13.5
+[Required milestone checks/required]   |   Downloaded prost v0.13.5
+[Required milestone checks/required]   |   Downloaded prometheus-client-derive-encode v0.4.2
+[Required milestone checks/required]   |   Downloaded icu_collections v2.1.1
+[Required milestone checks/required]   |   Downloaded syn v3.0.5
+[Required milestone checks/required]   |   Downloaded syn v2.0.119
+[Required milestone checks/required]   |   Downloaded powerfmt v0.2.0
+[Required milestone checks/required]   |   Downloaded ppv-lite86 v0.2.21
+[Required milestone checks/required]   |   Downloaded num-traits v0.2.19
+[Required milestone checks/required]   |   Downloaded libp2p-mdns v0.47.0
+[Required milestone checks/required]   |   Downloaded pkcs8 v0.10.2
+[Required milestone checks/required]   |   Downloaded pin-project-lite v0.2.17
+[Required milestone checks/required]   |   Downloaded paste v1.0.15
+[Required milestone checks/required]   |   Downloaded oid-registry v0.8.1
+[Required milestone checks/required]   |   Downloaded libp2p-metrics v0.16.0
+[Required milestone checks/required]   |   Downloaded quote v1.0.47
+[Required milestone checks/required]   |   Downloaded if-watch v3.2.2
+[Required milestone checks/required]   |   Downloaded hyper-util v0.1.20
+[Required milestone checks/required]   |   Downloaded tracing v0.1.44
+[Required milestone checks/required]   |   Downloaded indexmap v2.14.2
+[Required milestone checks/required]   |   Downloaded snow v0.9.6
+[Required milestone checks/required]   |   Downloaded tokio v1.44.2
+[Required milestone checks/required]   |   Downloaded num-integer v0.1.47
+[Required milestone checks/required]   |   Downloaded matchit v0.8.4
+[Required milestone checks/required]   |   Downloaded lru-slab v0.1.2
+[Required milestone checks/required]   |   Downloaded num-bigint v0.4.8
+[Required milestone checks/required]   |   Downloaded num-conv v0.1.0
+[Required milestone checks/required]   |   Downloaded libp2p-identity v0.2.12
+[Required milestone checks/required]   |   Downloaded libp2p v0.55.0
+[Required milestone checks/required]   |   Downloaded proc-macro2 v1.0.107
+[Required milestone checks/required]   |   Downloaded potential_utf v0.1.6
+[Required milestone checks/required]   |   Downloaded icu_locale_core v2.1.1
+[Required milestone checks/required]   |   Downloaded parking_lot v0.12.5
+[Required milestone checks/required]   |   Downloaded parking_lot_core v0.9.12
+[Required milestone checks/required]   |   Downloaded httpdate v1.0.3
+[Required milestone checks/required]   |   Downloaded hyper v1.11.1
+[Required milestone checks/required]   |   Downloaded httparse v1.10.1
+[Required milestone checks/required]   |    Compiling proc-macro2 v1.0.107
+[Required milestone checks/required]   |    Compiling unicode-ident v1.0.24
+[Required milestone checks/required]   |    Compiling quote v1.0.47
+[Required milestone checks/required]   |    Compiling libc v0.2.189
+[Required milestone checks/required]   |    Compiling cfg-if v1.0.4
+[Required milestone checks/required]   |    Compiling pin-project-lite v0.2.17
+[Required milestone checks/required]   |    Compiling memchr v2.8.3
+[Required milestone checks/required]   |    Compiling version_check v0.9.5
+[Required milestone checks/required]   |    Compiling bytes v1.12.1
+[Required milestone checks/required]   |    Compiling zerocopy v0.8.57
+[Required milestone checks/required]   |    Compiling subtle v2.6.1
+[Required milestone checks/required]   |    Compiling futures-core v0.3.34
+[Required milestone checks/required]   |    Compiling thiserror v2.0.20
+[Required milestone checks/required]   |    Compiling once_cell v1.21.4
+[Required milestone checks/required]   |    Compiling futures-sink v0.3.34
+[Required milestone checks/required]   |    Compiling typenum v1.20.1
+[Required milestone checks/required]   |    Compiling smallvec v1.16.1
+[Required milestone checks/required]   |    Compiling semver v1.0.28
+[Required milestone checks/required]   |    Compiling futures-io v0.3.34
+[Required milestone checks/required]   |    Compiling futures-channel v0.3.34
+[Required milestone checks/required]   |    Compiling slab v0.4.12
+[Required milestone checks/required]   |    Compiling serde v1.0.219
+[Required milestone checks/required]   |    Compiling futures-task v0.3.34
+[Required milestone checks/required]   |    Compiling find-msvc-tools v0.1.12
+[Required milestone checks/required]   |    Compiling shlex v2.0.1
+[Required milestone checks/required]   |    Compiling stable_deref_trait v1.2.1
+[Required milestone checks/required]   |    Compiling tracing-core v0.1.36
+[Required milestone checks/required]   |    Compiling cpufeatures v0.2.17
+[Required milestone checks/required]   |    Compiling byteorder v1.5.0
+[Required milestone checks/required]   |    Compiling rustc_version v0.4.1
+[Required milestone checks/required]   |    Compiling cc v1.4.5
+[Required milestone checks/required]   |    Compiling signature v2.2.0
+[Required milestone checks/required]   |    Compiling unsigned-varint v0.8.0
+[Required milestone checks/required]   |    Compiling bs58 v0.5.1
+[Required milestone checks/required]   |    Compiling generic-array v0.14.7
+[Required milestone checks/required]   |    Compiling ed25519 v2.2.3
+[Required milestone checks/required]   |    Compiling multihash v0.19.5
+[Required milestone checks/required]   |    Compiling itoa v1.0.18
+[Required milestone checks/required]   |    Compiling arrayref v0.3.9
+[Required milestone checks/required]   |    Compiling litemap v0.8.3
+[Required milestone checks/required]   |    Compiling curve25519-dalek v4.1.3
+[Required milestone checks/required]   |    Compiling quick-protobuf v0.8.1
+[Required milestone checks/required]   |    Compiling log v0.4.34
+[Required milestone checks/required]   |    Compiling writeable v0.6.4
+[Required milestone checks/required]   |    Compiling icu_normalizer_data v2.1.1
+[Required milestone checks/required]   |    Compiling icu_properties_data v2.1.2
+[Required milestone checks/required]   |    Compiling parking_lot_core v0.9.12
+[Required milestone checks/required]   |    Compiling static_assertions v1.1.0
+[Required milestone checks/required]   |    Compiling data-encoding v2.11.1
+[Required milestone checks/required]   |    Compiling scopeguard v1.2.0
+[Required milestone checks/required]   |    Compiling percent-encoding v2.3.2
+[Required milestone checks/required]   |    Compiling lock_api v0.4.14
+[Required milestone checks/required]   |    Compiling utf8_iter v1.0.4
+[Required milestone checks/required]   |    Compiling base-x v0.2.11
+[Required milestone checks/required]   |    Compiling futures-timer v3.0.4
+[Required milestone checks/required]   |    Compiling form_urlencoded v1.2.2
+[Required milestone checks/required]   |    Compiling web-time v1.1.0
+[Required milestone checks/required]   |    Compiling unsigned-varint v0.7.2
+[Required milestone checks/required]   |    Compiling bitflags v2.13.2
+[Required milestone checks/required]   |    Compiling fnv v1.0.7
+[Required milestone checks/required]   |    Compiling either v1.18.0
+[Required milestone checks/required]   |    Compiling equivalent v1.0.2
+[Required milestone checks/required]   |    Compiling cfg_aliases v0.2.2
+[Required milestone checks/required]   |    Compiling anyhow v1.0.99
+[Required milestone checks/required]   |    Compiling untrusted v0.9.0
+[Required milestone checks/required]   |    Compiling autocfg v1.5.1
+[Required milestone checks/required]   |    Compiling powerfmt v0.2.0
+[Required milestone checks/required]   |    Compiling syn v2.0.119
+[Required milestone checks/required]   |    Compiling syn v3.0.5
+[Required milestone checks/required]   |    Compiling crypto-common v0.1.7
+[Required milestone checks/required]   |    Compiling block-buffer v0.10.4
+[Required milestone checks/required]   |    Compiling thiserror v1.0.69
+[Required milestone checks/required]   |    Compiling allocator-api2 v0.2.21
+[Required milestone checks/required]   |    Compiling digest v0.10.7
+[Required milestone checks/required]   |    Compiling time-core v0.1.6
+[Required milestone checks/required]   |    Compiling num-conv v0.1.0
+[Required milestone checks/required]   |    Compiling foldhash v0.1.5
+[Required milestone checks/required]   |    Compiling deranged v0.5.8
+[Required milestone checks/required]   |    Compiling hmac v0.12.1
+[Required milestone checks/required]   |    Compiling sha2 v0.10.9
+[Required milestone checks/required]   |    Compiling hkdf v0.12.4
+[Required milestone checks/required]   |    Compiling num-traits v0.2.19
+[Required milestone checks/required]   |    Compiling hashbrown v0.15.5
+[Required milestone checks/required]   |    Compiling ahash v0.8.12
+[Required milestone checks/required]   |    Compiling time-macros v0.2.24
+[Required milestone checks/required]   |    Compiling hex v0.4.3
+[Required milestone checks/required]   |    Compiling paste v1.0.15
+[Required milestone checks/required]   |    Compiling getrandom v0.2.17
+[Required milestone checks/required]   |    Compiling errno v0.3.14
+[Required milestone checks/required]   |    Compiling socket2 v0.5.10
+[Required milestone checks/required]   |    Compiling mio v1.2.3
+[Required milestone checks/required]   |    Compiling rand_core v0.6.4
+[Required milestone checks/required]   |    Compiling signal-hook-registry v1.4.8
+[Required milestone checks/required]   |    Compiling heck v0.5.0
+[Required milestone checks/required]   |    Compiling lru v0.12.5
+[Required milestone checks/required]   |    Compiling parking_lot v0.12.5
+[Required milestone checks/required]   |    Compiling pkg-config v0.3.34
+[Required milestone checks/required]   |    Compiling rustix v0.38.44
+[Required milestone checks/required]   |    Compiling ring v0.17.14
+[Required milestone checks/required]   |    Compiling minimal-lexical v0.2.1
+[Required milestone checks/required]   |    Compiling vcpkg v0.2.15
+[Required milestone checks/required]   |    Compiling blake3 v1.8.2
+[Required milestone checks/required]   |    Compiling nom v7.1.3
+[Required milestone checks/required]   |    Compiling rand_core v0.10.1
+[Required milestone checks/required]   |    Compiling linux-raw-sys v0.4.15
+[Required milestone checks/required]   |    Compiling itertools v0.14.0
+[Required milestone checks/required]   |    Compiling getrandom v0.3.4
+[Required milestone checks/required]   |    Compiling serde_json v1.0.140
+[Required milestone checks/required]   |    Compiling rustls v0.23.44
+[Required milestone checks/required]   |    Compiling netlink-packet-core v0.8.2
+[Required milestone checks/required]   |    Compiling nix v0.30.1
+[Required milestone checks/required]   |    Compiling getrandom v0.4.3
+[Required milestone checks/required]   |    Compiling constant_time_eq v0.3.1
+[Required milestone checks/required]   |    Compiling arrayvec v0.7.8
+[Required milestone checks/required]   |    Compiling ryu v1.0.23
+[Required milestone checks/required]   |    Compiling libsqlite3-sys v0.30.1
+[Required milestone checks/required]   |    Compiling num-integer v0.1.47
+[Required milestone checks/required]   |    Compiling time v0.3.44
+[Required milestone checks/required]   |    Compiling fallible-streaming-iterator v0.1.9
+[Required milestone checks/required]   |    Compiling cpufeatures v0.3.1
+[Required milestone checks/required]   |    Compiling fallible-iterator v0.3.0
+[Required milestone checks/required]   |    Compiling oid-registry v0.8.1
+[Required milestone checks/required]   |    Compiling num-bigint v0.4.8
+[Required milestone checks/required]   |    Compiling chacha20 v0.10.2
+[Required milestone checks/required]   |    Compiling netlink-packet-route v0.28.0
+[Required milestone checks/required]   |    Compiling rand_core v0.9.5
+[Required milestone checks/required]   |    Compiling quinn-udp v0.5.15
+[Required milestone checks/required]   |    Compiling crunchy v0.2.4
+[Required milestone checks/required]   |    Compiling tinyvec_macros v0.1.1
+[Required milestone checks/required]   |    Compiling base64 v0.22.1
+[Required milestone checks/required]   |    Compiling tinyvec v1.13.2
+[Required milestone checks/required]   |    Compiling rand v0.10.2
+[Required milestone checks/required]   |    Compiling rand_pcg v0.10.2
+[Required milestone checks/required]   |    Compiling pem v3.0.5
+[Required milestone checks/required]   |    Compiling socket2 v0.6.5
+[Required milestone checks/required]   |    Compiling ppv-lite86 v0.2.21
+[Required milestone checks/required]   |    Compiling quinn v0.11.11
+[Required milestone checks/required]   |    Compiling snow v0.9.6
+[Required milestone checks/required]   |    Compiling hashbrown v0.14.5
+[Required milestone checks/required]   |    Compiling yasna v0.5.2
+[Required milestone checks/required]   |    Compiling rusticata-macros v4.1.0
+[Required milestone checks/required]   |    Compiling rand_chacha v0.3.1
+[Required milestone checks/required]   |    Compiling rand_chacha v0.9.0
+[Required milestone checks/required]   |    Compiling synstructure v0.13.2
+[Required milestone checks/required]   |    Compiling ipnet v2.12.2
+[Required milestone checks/required]   |    Compiling rustc-hash v2.1.3
+[Required milestone checks/required]   |    Compiling lazy_static v1.5.0
+[Required milestone checks/required]   |    Compiling rand v0.8.5
+[Required milestone checks/required]   |    Compiling nohash-hasher v0.2.0
+[Required milestone checks/required]   |    Compiling lru-slab v0.1.2
+[Required milestone checks/required]   |    Compiling rand v0.9.5
+[Required milestone checks/required]   |    Compiling http v1.5.0
+[Required milestone checks/required]   |    Compiling uint v0.10.1
+[Required milestone checks/required]   |    Compiling httparse v1.10.1
+[Required milestone checks/required]   |    Compiling hashlink v0.9.1
+[Required milestone checks/required]   |    Compiling hashbrown v0.17.1
+[Required milestone checks/required]   |    Compiling tower-service v0.3.3
+[Required milestone checks/required]   |    Compiling winnow v0.7.15
+[Required milestone checks/required]   |    Compiling toml_write v0.1.2
+[Required milestone checks/required]   |    Compiling tower-layer v0.3.3
+[Required milestone checks/required]   |    Compiling atomic-waker v1.1.2
+[Required milestone checks/required]   |    Compiling sync_wrapper v1.0.2
+[Required milestone checks/required]   |    Compiling rustversion v1.0.23
+[Required milestone checks/required]   |    Compiling httpdate v1.0.3
+[Required milestone checks/required]   |    Compiling mime v0.3.17
+[Required milestone checks/required]   |    Compiling matchit v0.8.4
+[Required milestone checks/required]   |    Compiling http-body v1.1.0
+[Required milestone checks/required]   |    Compiling indexmap v2.14.2
+[Required milestone checks/required]   |    Compiling http-body-util v0.1.5
+[Required milestone checks/required]   |    Compiling axum-core v0.5.6
+[Required milestone checks/required]   |    Compiling zeroize_derive v1.5.0
+[Required milestone checks/required]   |    Compiling serde_derive v1.0.219
+[Required milestone checks/required]   |    Compiling zerofrom-derive v0.1.7
+[Required milestone checks/required]   |    Compiling yoke-derive v0.8.2
+[Required milestone checks/required]   |    Compiling tracing-attributes v0.1.31
+[Required milestone checks/required]   |    Compiling curve25519-dalek-derive v0.1.1
+[Required milestone checks/required]   |    Compiling tokio-macros v2.5.0
+[Required milestone checks/required]   |    Compiling pin-project-internal v1.1.13
+[Required milestone checks/required]   |    Compiling thiserror-impl v1.0.69
+[Required milestone checks/required]   |    Compiling libp2p-swarm-derive v0.35.0
+[Required milestone checks/required]   |    Compiling thiserror-impl v2.0.20
+[Required milestone checks/required]   |    Compiling futures-macro v0.3.34
+[Required milestone checks/required]   |    Compiling displaydoc v0.2.7
+[Required milestone checks/required]   |    Compiling zerovec-derive v0.11.6
+[Required milestone checks/required]   |    Compiling zeroize v1.9.0
+[Required milestone checks/required]   |    Compiling data-encoding-macro-internal v0.1.19
+[Required milestone checks/required]   |    Compiling tokio v1.44.2
+[Required milestone checks/required]   |    Compiling data-encoding-macro v0.1.21
+[Required milestone checks/required]   |    Compiling pin-project v1.1.13
+[Required milestone checks/required]   |    Compiling multibase v0.9.1
+[Required milestone checks/required]   |    Compiling rustls-pki-types v1.15.1
+[Required milestone checks/required]   |    Compiling futures-util v0.3.34
+[Required milestone checks/required]   |    Compiling asn1-rs-derive v0.6.0
+[Required milestone checks/required]   |    Compiling asn1-rs-impl v0.2.0
+[Required milestone checks/required]   |    Compiling prost-derive v0.13.5
+[Required milestone checks/required]   |    Compiling ed25519-dalek v2.2.0
+[Required milestone checks/required]   |    Compiling rustls-webpki v0.103.15
+[Required milestone checks/required]   |    Compiling tracing v0.1.44
+[Required milestone checks/required]   |    Compiling zerofrom v0.1.8
+[Required milestone checks/required]   |    Compiling rcgen v0.13.2
+[Required milestone checks/required]   |    Compiling async-trait v0.1.92
+[Required milestone checks/required]   |    Compiling x25519-dalek v2.0.1
+[Required milestone checks/required]   |    Compiling yoke v0.8.3
+[Required milestone checks/required]   |    Compiling libp2p-identity v0.2.12
+[Required milestone checks/required]   |    Compiling zerovec v0.11.8
+[Required milestone checks/required]   |    Compiling zerotrie v0.2.5
+[Required milestone checks/required]   |    Compiling dainet-identity v0.1.0-dev (/home/abn/decentralized-ai-network/crates/identity)
+[Required milestone checks/required]   |    Compiling asn1-rs v0.7.2
+[Required milestone checks/required]   |    Compiling tinystr v0.8.4
+[Required milestone checks/required]   |    Compiling potential_utf v0.1.6
+[Required milestone checks/required]   |    Compiling icu_collections v2.1.1
+[Required milestone checks/required]   |    Compiling icu_locale_core v2.1.1
+[Required milestone checks/required]   |    Compiling prost v0.13.5
+[Required milestone checks/required]   |    Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+[Required milestone checks/required]   |    Compiling icu_provider v2.1.1
+[Required milestone checks/required]   |    Compiling der-parser v10.0.0
+[Required milestone checks/required]   |    Compiling icu_properties v2.1.2
+[Required milestone checks/required]   |    Compiling icu_normalizer v2.1.1
+[Required milestone checks/required]   |    Compiling x509-parser v0.17.0
+[Required milestone checks/required]   |    Compiling futures-executor v0.3.34
+[Required milestone checks/required]   |    Compiling asynchronous-codec v0.7.0
+[Required milestone checks/required]   |    Compiling futures-bounded v0.2.4
+[Required milestone checks/required]   |    Compiling quick-protobuf-codec v0.3.1
+[Required milestone checks/required]   |    Compiling futures v0.3.31
+[Required milestone checks/required]   |    Compiling rw-stream-sink v0.4.0
+[Required milestone checks/required]   |    Compiling multistream-select v0.13.0
+[Required milestone checks/required]   |    Compiling yamux v0.12.1
+[Required milestone checks/required]   |    Compiling yamux v0.13.10
+[Required milestone checks/required]   |    Compiling idna_adapter v1.2.1
+[Required milestone checks/required]   |    Compiling netlink-sys v0.8.8
+[Required milestone checks/required]   |    Compiling hyper v1.11.1
+[Required milestone checks/required]   |    Compiling tower v0.5.3
+[Required milestone checks/required]   |    Compiling idna v1.1.0
+[Required milestone checks/required]   |    Compiling netlink-proto v0.12.2
+[Required milestone checks/required]   |    Compiling rtnetlink v0.20.0
+[Required milestone checks/required]   |    Compiling quinn-proto v0.11.17
+[Required milestone checks/required]   |    Compiling futures-rustls v0.26.0
+[Required milestone checks/required]   |    Compiling rusqlite v0.32.1
+[Required milestone checks/required]   |    Compiling url v2.5.8
+[Required milestone checks/required]   |    Compiling serde_spanned v0.6.9
+[Required milestone checks/required]   |    Compiling toml_datetime v0.6.11
+[Required milestone checks/required]   |    Compiling dainet-resource-agent v0.1.0-dev (/home/abn/decentralized-ai-network/crates/resource-agent)
+[Required milestone checks/required]   |    Compiling serde_path_to_error v0.1.17
+[Required milestone checks/required]   |    Compiling multiaddr v0.18.2
+[Required milestone checks/required]   |    Compiling toml_edit v0.22.27
+[Required milestone checks/required]   |    Compiling hyper-util v0.1.20
+[Required milestone checks/required]   |    Compiling libp2p-core v0.43.1
+[Required milestone checks/required]   |    Compiling if-watch v3.2.2
+[Required milestone checks/required]   |    Compiling dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+[Required milestone checks/required]   |    Compiling axum v0.8.1
+[Required milestone checks/required]   |    Compiling libp2p-swarm v0.46.0
+[Required milestone checks/required]   |    Compiling libp2p-tls v0.6.2
+[Required milestone checks/required]   |    Compiling libp2p-yamux v0.47.0
+[Required milestone checks/required]   |    Compiling libp2p-noise v0.46.1
+[Required milestone checks/required]   |    Compiling libp2p-tcp v0.43.0
+[Required milestone checks/required]   |    Compiling toml v0.8.23
+[Required milestone checks/required]   |    Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+[Required milestone checks/required]   |    Compiling dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+[Required milestone checks/required]   |    Compiling libp2p-request-response v0.28.0
+[Required milestone checks/required]   |    Compiling libp2p-connection-limits v0.5.0
+[Required milestone checks/required]   |    Compiling libp2p-allow-block-list v0.5.0
+[Required milestone checks/required]   |    Compiling libp2p-kad v0.47.0
+[Required milestone checks/required]   |    Compiling libp2p-autonat v0.14.0
+[Required milestone checks/required]   |    Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+[Required milestone checks/required]   |    Compiling libp2p-ping v0.46.0
+[Required milestone checks/required]   |    Compiling libp2p-quic v0.12.0
+[Required milestone checks/required]   |    Compiling libp2p-identify v0.46.0
+[Required milestone checks/required]   |    Compiling dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+[Required milestone checks/required]   |    Compiling libp2p v0.55.0
+[Required milestone checks/required]   |    Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+[Required milestone checks/required]   |    Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+[Required milestone checks/required]   |    Compiling dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+[Required milestone checks/required]   |    Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+[Required milestone checks/required]   |     Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 48s
+[Required milestone checks/required]   |    Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+[Required milestone checks/required]   |    Compiling dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+[Required milestone checks/required]   |    Compiling dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+[Required milestone checks/required]   |    Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+[Required milestone checks/required]   |    Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+[Required milestone checks/required]   |    Compiling dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+[Required milestone checks/required]   |    Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+[Required milestone checks/required]   |    Compiling dainet-identity v0.1.0-dev (/home/abn/decentralized-ai-network/crates/identity)
+[Required milestone checks/required]   |    Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+[Required milestone checks/required]   |    Compiling dainet-resource-agent v0.1.0-dev (/home/abn/decentralized-ai-network/crates/resource-agent)
+[Required milestone checks/required]   |    Compiling dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+[Required milestone checks/required]   |    Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+[Required milestone checks/required]   |     Finished `test` profile [unoptimized + debuginfo] target(s) in 26.88s
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_accounting-3656ad361bdf622c)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 3 tests
+[Required milestone checks/required]   | test tests::journal_is_append_only ... ok
+[Required milestone checks/required]   | test replay_tests::replay_nonce_sequence_and_restart_are_transactional ... ok
+[Required milestone checks/required]   | test credits::tests::missing_evidence_converges_and_conflicts_freeze_without_overwrite ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.88s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_api-2e2a2517005baa86)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 1 test
+[Required milestone checks/required]   | test tests::strict_config_rejects_unsafe_or_unsupported_values ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/main.rs (target/debug/deps/dainet-16a8b6503aca70e9)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/main.rs (target/debug/deps/dainetd-3613d12787f5aeea)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_identity-01f0f331495e1659)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_p2p-2291c2fbbe1b33b9)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 2 tests
+[Required milestone checks/required]   | test bandwidth::tests::token_budget_has_bounded_burst_and_preserves_fractional_credit ... ok
+[Required milestone checks/required]   | test tests::private_configuration_rejects_public_or_unbounded_networks ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_protocol-d3a469cfcf29fcdc)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 2 tests
+[Required milestone checks/required]   | test runtime::tests::stage_shape_finite_and_commitment_bounds ... ok
+[Required milestone checks/required]   | test tests::signatures_domains_canonical_encoding_and_expiry ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_registry-4f85bbb8eaecd1fc)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 3 tests
+[Required milestone checks/required]   | test tests::independent_quorum_signatures_and_revocation ... ok
+[Required milestone checks/required]   | test tests::journal_is_durable_idempotent_and_append_only ... ok
+[Required milestone checks/required]   | test tests::equivocation_remains_disputed_after_later_vote ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_reputation-7b1e97bebe82cdd9)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 1 test
+[Required milestone checks/required]   | test tests::evidence_deduplicates_isolates_dimensions_and_decays ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_resource_agent-358f0cb74292c9b7)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 1 test
+[Required milestone checks/required]   | test tests::reservations_and_policy_bounds ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_scheduler-71746053f4560ca3)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 4 tests
+[Required milestone checks/required]   | test tests::transitions_bound_retries_and_terminal_states ... ok
+[Required milestone checks/required]   | test evidence_tests::replay_cache_allows_reordered_unique_work_but_rejects_expiry ... ok
+[Required milestone checks/required]   | test evidence_tests::acknowledged_work_is_atomic_idempotent_and_survives_recovery ... ok
+[Required milestone checks/required]   | test tests::receipts_require_both_correct_parties ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |      Running unittests src/lib.rs (target/debug/deps/dainet_store-d100b8603eb983e1)
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 3 tests
+[Required milestone checks/required]   | test tests::canonical_manifest_identity_signature_and_merkle_integrity ... ok
+[Required milestone checks/required]   | test tests::inventory_pages_bound_verification_work ... ok
+[Required milestone checks/required]   | test tests::resume_corruption_quota_and_protected_gc ... ok
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_accounting
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_api
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_identity
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_p2p
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_protocol
+[Required milestone checks/required]   |    Doc-tests dainet_registry
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_reputation
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_resource_agent
+[Required milestone checks/required]   |    Doc-tests dainet_scheduler
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |    Doc-tests dainet_store
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | running 0 tests
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[Required milestone checks/required]   | 
+[Required milestone checks/required]   |     Checking libc v0.2.189
+[Required milestone checks/required]   |     Checking cfg-if v1.0.4
+[Required milestone checks/required]   |     Checking pin-project-lite v0.2.17
+[Required milestone checks/required]   |     Checking memchr v2.8.3
+[Required milestone checks/required]   |     Checking bytes v1.12.1
+[Required milestone checks/required]   |     Checking subtle v2.6.1
+[Required milestone checks/required]   |     Checking once_cell v1.21.4
+[Required milestone checks/required]   |     Checking typenum v1.20.1
+[Required milestone checks/required]   |     Checking smallvec v1.16.1
+[Required milestone checks/required]   |     Checking zeroize v1.9.0
+[Required milestone checks/required]   |     Checking zerocopy v0.8.57
+[Required milestone checks/required]   |     Checking thiserror v2.0.20
+[Required milestone checks/required]   |     Checking serde v1.0.219
+[Required milestone checks/required]   |     Checking futures-core v0.3.34
+[Required milestone checks/required]   |     Checking cpufeatures v0.2.17
+[Required milestone checks/required]   |     Checking byteorder v1.5.0
+[Required milestone checks/required]   |     Checking futures-sink v0.3.34
+[Required milestone checks/required]   |     Checking signature v2.2.0
+[Required milestone checks/required]   |     Checking unsigned-varint v0.8.0
+[Required milestone checks/required]   |     Checking futures-io v0.3.34
+[Required milestone checks/required]   |     Checking slab v0.4.12
+[Required milestone checks/required]   |     Checking bs58 v0.5.1
+[Required milestone checks/required]   |     Checking tracing-core v0.1.36
+[Required milestone checks/required]   |     Checking futures-task v0.3.34
+[Required milestone checks/required]   |     Checking arrayref v0.3.9
+[Required milestone checks/required]   |     Checking futures-channel v0.3.34
+[Required milestone checks/required]   |     Checking itoa v1.0.18
+[Required milestone checks/required]   |     Checking ed25519 v2.2.3
+[Required milestone checks/required]   |     Checking zerofrom v0.1.8
+[Required milestone checks/required]   |     Checking multihash v0.19.5
+[Required milestone checks/required]   |     Checking stable_deref_trait v1.2.1
+[Required milestone checks/required]   |     Checking quick-protobuf v0.8.1
+[Required milestone checks/required]   |     Checking bitflags v2.13.2
+[Required milestone checks/required]   |     Checking litemap v0.8.3
+[Required milestone checks/required]   |     Checking writeable v0.6.4
+[Required milestone checks/required]   |     Checking log v0.4.34
+[Required milestone checks/required]   |     Checking icu_properties_data v2.1.2
+[Required milestone checks/required]   |     Checking icu_normalizer_data v2.1.1
+[Required milestone checks/required]   |     Checking static_assertions v1.1.0
+[Required milestone checks/required]   |     Checking pin-project v1.1.13
+[Required milestone checks/required]   |     Checking percent-encoding v2.3.2
+[Required milestone checks/required]   |     Checking yoke v0.8.3
+[Required milestone checks/required]   |     Checking data-encoding v2.11.1
+[Required milestone checks/required]   |     Checking scopeguard v1.2.0
+[Required milestone checks/required]   |     Checking hex v0.4.3
+[Required milestone checks/required]   |     Checking lock_api v0.4.14
+[Required milestone checks/required]   |     Checking utf8_iter v1.0.4
+[Required milestone checks/required]   |     Checking form_urlencoded v1.2.2
+[Required milestone checks/required]   |     Checking anyhow v1.0.99
+[Required milestone checks/required]   |     Checking zerovec v0.11.8
+[Required milestone checks/required]   |     Checking zerotrie v0.2.5
+[Required milestone checks/required]   |     Checking base-x v0.2.11
+[Required milestone checks/required]   |     Checking fnv v1.0.7
+[Required milestone checks/required]   |     Checking web-time v1.1.0
+[Required milestone checks/required]   |     Checking linux-raw-sys v0.4.15
+[Required milestone checks/required]   |     Checking unsigned-varint v0.7.2
+[Required milestone checks/required]   |     Checking futures-util v0.3.34
+[Required milestone checks/required]   |     Checking tracing v0.1.44
+[Required milestone checks/required]   |     Checking futures-timer v3.0.4
+[Required milestone checks/required]   |     Checking either v1.18.0
+[Required milestone checks/required]   |     Checking constant_time_eq v0.3.1
+[Required milestone checks/required]   |     Checking equivalent v1.0.2
+[Required milestone checks/required]   |     Checking arrayvec v0.7.8
+[Required milestone checks/required]   |     Checking ryu v1.0.23
+[Required milestone checks/required]   |     Checking libsqlite3-sys v0.30.1
+[Required milestone checks/required]   |     Checking fallible-streaming-iterator v0.1.9
+[Required milestone checks/required]   |     Checking fallible-iterator v0.3.0
+[Required milestone checks/required]   |     Checking tinystr v0.8.4
+[Required milestone checks/required]   |     Checking potential_utf v0.1.6
+[Required milestone checks/required]   |     Checking icu_collections v2.1.1
+[Required milestone checks/required]   |     Checking rustix v0.38.44
+[Required milestone checks/required]   |    Compiling prost-derive v0.13.5
+[Required milestone checks/required]   |     Checking untrusted v0.9.0
+[Required milestone checks/required]   |     Checking data-encoding-macro v0.1.21
+[Required milestone checks/required]   |     Checking allocator-api2 v0.2.21
+[Required milestone checks/required]   |     Checking powerfmt v0.2.0
+[Required milestone checks/required]   |     Checking icu_locale_core v2.1.1
+[Required milestone checks/required]   |     Checking blake3 v1.8.2
+[Required milestone checks/required]   |     Checking multibase v0.9.1
+[Required milestone checks/required]   |     Checking foldhash v0.1.5
+[Required milestone checks/required]   |    Compiling num-conv v0.1.0
+[Required milestone checks/required]   |    Compiling time-core v0.1.6
+[Required milestone checks/required]   |     Checking deranged v0.5.8
+[Required milestone checks/required]   |     Checking thiserror v1.0.69
+[Required milestone checks/required]   |     Checking generic-array v0.14.7
+[Required milestone checks/required]   |     Checking num-traits v0.2.19
+[Required milestone checks/required]   |    Compiling time-macros v0.2.24
+[Required milestone checks/required]   |     Checking rustls-pki-types v1.15.1
+[Required milestone checks/required]   |     Checking minimal-lexical v0.2.1
+[Required milestone checks/required]   |     Checking hashbrown v0.15.5
+[Required milestone checks/required]   |     Checking rand_core v0.10.1
+[Required milestone checks/required]   |     Checking netlink-packet-core v0.8.2
+[Required milestone checks/required]   |     Checking icu_provider v2.1.1
+[Required milestone checks/required]   |     Checking nom v7.1.3
+[Required milestone checks/required]   |     Checking cpufeatures v0.3.1
+[Required milestone checks/required]   |     Checking chacha20 v0.10.2
+[Required milestone checks/required]   |     Checking getrandom v0.2.17
+[Required milestone checks/required]   |     Checking rand_core v0.6.4
+[Required milestone checks/required]   |     Checking errno v0.3.14
+[Required milestone checks/required]   |     Checking mio v1.2.3
+[Required milestone checks/required]   |     Checking signal-hook-registry v1.4.8
+[Required milestone checks/required]   |     Checking socket2 v0.5.10
+[Required milestone checks/required]   |     Checking icu_normalizer v2.1.1
+[Required milestone checks/required]   |     Checking icu_properties v2.1.2
+[Required milestone checks/required]   |     Checking parking_lot_core v0.9.12
+[Required milestone checks/required]   |     Checking ring v0.17.14
+[Required milestone checks/required]   |     Checking parking_lot v0.12.5
+[Required milestone checks/required]   |     Checking lru v0.12.5
+[Required milestone checks/required]   |     Checking getrandom v0.3.4
+[Required milestone checks/required]   |     Checking netlink-packet-route v0.28.0
+[Required milestone checks/required]   |     Checking num-integer v0.1.47
+[Required milestone checks/required]   |     Checking nix v0.30.1
+[Required milestone checks/required]   |     Checking getrandom v0.4.3
+[Required milestone checks/required]   |     Checking tokio v1.44.2
+[Required milestone checks/required]   |     Checking crypto-common v0.1.7
+[Required milestone checks/required]   |     Checking block-buffer v0.10.4
+[Required milestone checks/required]   |     Checking rand_core v0.9.5
+[Required milestone checks/required]   |     Checking num-bigint v0.4.8
+[Required milestone checks/required]   |     Checking digest v0.10.7
+[Required milestone checks/required]   |     Checking base64 v0.22.1
+[Required milestone checks/required]   |     Checking tinyvec_macros v0.1.1
+[Required milestone checks/required]   |     Checking time v0.3.44
+[Required milestone checks/required]   |     Checking curve25519-dalek v4.1.3
+[Required milestone checks/required]   |     Checking sha2 v0.10.9
+[Required milestone checks/required]   |     Checking hmac v0.12.1
+[Required milestone checks/required]   |     Checking rustls-webpki v0.103.15
+[Required milestone checks/required]   |     Checking hkdf v0.12.4
+[Required milestone checks/required]   |     Checking pem v3.0.5
+[Required milestone checks/required]   |     Checking idna_adapter v1.2.1
+[Required milestone checks/required]   |     Checking idna v1.1.0
+[Required milestone checks/required]   |     Checking tinyvec v1.13.2
+[Required milestone checks/required]   |     Checking rusticata-macros v4.1.0
+[Required milestone checks/required]   |     Checking rand v0.10.2
+[Required milestone checks/required]   |     Checking socket2 v0.6.5
+[Required milestone checks/required]   |     Checking ppv-lite86 v0.2.21
+[Required milestone checks/required]   |     Checking url v2.5.8
+[Required milestone checks/required]   |     Checking ahash v0.8.12
+[Required milestone checks/required]   |     Checking hashbrown v0.14.5
+[Required milestone checks/required]   |     Checking rand_chacha v0.3.1
+[Required milestone checks/required]   |     Checking prost v0.13.5
+[Required milestone checks/required]   |     Checking rand_chacha v0.9.0
+[Required milestone checks/required]   |     Checking rand_pcg v0.10.2
+[Required milestone checks/required]   |     Checking lazy_static v1.5.0
+[Required milestone checks/required]   |     Checking serde_json v1.0.140
+[Required milestone checks/required]   |     Checking rustc-hash v2.1.3
+[Required milestone checks/required]   |     Checking rustls v0.23.44
+[Required milestone checks/required]   |     Checking nohash-hasher v0.2.0
+[Required milestone checks/required]   |     Checking rand v0.8.5
+[Required milestone checks/required]   |     Checking lru-slab v0.1.2
+[Required milestone checks/required]   |     Checking futures-executor v0.3.34
+[Required milestone checks/required]   |     Checking asynchronous-codec v0.7.0
+[Required milestone checks/required]   |     Checking futures-bounded v0.2.4
+[Required milestone checks/required]   |     Checking ipnet v2.12.2
+[Required milestone checks/required]   |     Checking rand v0.9.5
+[Required milestone checks/required]   |     Checking quinn-udp v0.5.15
+[Required milestone checks/required]   |     Checking futures v0.3.31
+[Required milestone checks/required]   |     Checking quick-protobuf-codec v0.3.1
+[Required milestone checks/required]   |     Checking rw-stream-sink v0.4.0
+[Required milestone checks/required]   |     Checking multistream-select v0.13.0
+[Required milestone checks/required]   |     Checking crunchy v0.2.4
+[Required milestone checks/required]   |     Checking snow v0.9.6
+[Required milestone checks/required]   |     Checking ed25519-dalek v2.2.0
+[Required milestone checks/required]   |     Checking x25519-dalek v2.0.1
+[Required milestone checks/required]   |     Checking hashbrown v0.17.1
+[Required milestone checks/required]   |     Checking uint v0.10.1
+[Required milestone checks/required]   |     Checking serde_spanned v0.6.9
+[Required milestone checks/required]   |     Checking hashlink v0.9.1
+[Required milestone checks/required]   |     Checking toml_datetime v0.6.11
+[Required milestone checks/required]   |     Checking http v1.5.0
+[Required milestone checks/required]   |     Checking winnow v0.7.15
+[Required milestone checks/required]   |     Checking toml_write v0.1.2
+[Required milestone checks/required]   |     Checking dainet-resource-agent v0.1.0-dev (/home/abn/decentralized-ai-network/crates/resource-agent)
+[Required milestone checks/required]   |     Checking indexmap v2.14.2
+[Required milestone checks/required]   |     Checking tower-service v0.3.3
+[Required milestone checks/required]   |     Checking asn1-rs v0.7.2
+[Required milestone checks/required]   |     Checking yasna v0.5.2
+[Required milestone checks/required]   |     Checking httparse v1.10.1
+[Required milestone checks/required]   |     Checking tower-layer v0.3.3
+[Required milestone checks/required]   |     Checking httpdate v1.0.3
+[Required milestone checks/required]   |     Checking rusqlite v0.32.1
+[Required milestone checks/required]   |     Checking sync_wrapper v1.0.2
+[Required milestone checks/required]   |     Checking yamux v0.13.10
+[Required milestone checks/required]   |     Checking atomic-waker v1.1.2
+[Required milestone checks/required]   |     Checking mime v0.3.17
+[Required milestone checks/required]   |     Checking serde_path_to_error v0.1.17
+[Required milestone checks/required]   |     Checking matchit v0.8.4
+[Required milestone checks/required]   |     Checking libp2p-identity v0.2.12
+[Required milestone checks/required]   |     Checking yamux v0.12.1
+[Required milestone checks/required]   |     Checking multiaddr v0.18.2
+[Required milestone checks/required]   |     Checking dainet-identity v0.1.0-dev (/home/abn/decentralized-ai-network/crates/identity)
+[Required milestone checks/required]   |     Checking dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+[Required milestone checks/required]   |     Checking dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+[Required milestone checks/required]   |     Checking rcgen v0.13.2
+[Required milestone checks/required]   |     Checking http-body v1.1.0
+[Required milestone checks/required]   |     Checking http-body-util v0.1.5
+[Required milestone checks/required]   |     Checking libp2p-core v0.43.1
+[Required milestone checks/required]   |     Checking der-parser v10.0.0
+[Required milestone checks/required]   |     Checking oid-registry v0.8.1
+[Required milestone checks/required]   |     Checking axum-core v0.5.6
+[Required milestone checks/required]   |     Checking libp2p-yamux v0.47.0
+[Required milestone checks/required]   |     Checking libp2p-noise v0.46.1
+[Required milestone checks/required]   |     Checking dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+[Required milestone checks/required]   |     Checking dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+[Required milestone checks/required]   |     Checking x509-parser v0.17.0
+[Required milestone checks/required]   |     Checking futures-rustls v0.26.0
+[Required milestone checks/required]   |     Checking quinn-proto v0.11.17
+[Required milestone checks/required]   |     Checking toml_edit v0.22.27
+[Required milestone checks/required]   |     Checking dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+[Required milestone checks/required]   |     Checking libp2p-swarm v0.46.0
+[Required milestone checks/required]   |     Checking netlink-sys v0.8.8
+[Required milestone checks/required]   |     Checking hyper v1.11.1
+[Required milestone checks/required]   |     Checking tower v0.5.3
+[Required milestone checks/required]   |     Checking netlink-proto v0.12.2
+[Required milestone checks/required]   |     Checking libp2p-tls v0.6.2
+[Required milestone checks/required]   |     Checking dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+[Required milestone checks/required]   |     Checking hyper-util v0.1.20
+[Required milestone checks/required]   |     Checking axum v0.8.1
+[Required milestone checks/required]   |     Checking rtnetlink v0.20.0
+[Required milestone checks/required]   |     Checking libp2p-request-response v0.28.0
+[Required milestone checks/required]   |     Checking libp2p-connection-limits v0.5.0
+[Required milestone checks/required]   |     Checking libp2p-identify v0.46.0
+[Required milestone checks/required]   |     Checking libp2p-allow-block-list v0.5.0
+[Required milestone checks/required]   |     Checking libp2p-kad v0.47.0
+[Required milestone checks/required]   |     Checking libp2p-ping v0.46.0
+[Required milestone checks/required]   |     Checking if-watch v3.2.2
+[Required milestone checks/required]   |     Checking libp2p-autonat v0.14.0
+[Required milestone checks/required]   |     Checking libp2p-tcp v0.43.0
+[Required milestone checks/required]   |     Checking toml v0.8.23
+[Required milestone checks/required]   |     Checking quinn v0.11.11
+[Required milestone checks/required]   |     Checking libp2p-quic v0.12.0
+[Required milestone checks/required]   |     Checking libp2p v0.55.0
+[Required milestone checks/required]   |     Checking dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+[Required milestone checks/required]   |     Checking dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+[Required milestone checks/required]   |     Checking dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+[Required milestone checks/required]   |     Checking dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+[Required milestone checks/required]   |     Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 22s
+[Required milestone checks/required]   | dainet 0.1.0-dev (experimental M9)
+[Required milestone checks/required]   | dainetd 0.1.0-dev (experimental M9)
+[Required milestone checks/required]   | Redacted diagnostics created. Review before sharing; private keys and network identifiers are excluded.
+[Required milestone checks/required]   | IDENTITY_RESTART_DIAGNOSTICS_GATE_PASS
+[Required milestone checks/required]   | Peer policy updated.
+[Required milestone checks/required]   | Peer policy updated.
+[Required milestone checks/required]   | DISCOVERY_BOOTSTRAP_SHUTDOWN_GATE_PASS
+[Required milestone checks/required]   | Peer policy updated.
+[Required milestone checks/required]   | Peer policy updated.
+[Required milestone checks/required]   | DISCOVERY_BOOTSTRAP_SHUTDOWN_GATE_PASS
+[Required milestone checks/required]   | STORE_MULTISOURCE_RESUME_CORRUPTION_GATE_PASS
+[Required milestone checks/required]   ✅  Success - Main Required build, formatting, lint and version checks [5m36.822418152s]
+[Required milestone checks/required] ⭐ Run Main Repository license gate
+[Required milestone checks/required]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/3.sh] user= workdir=
+[Required milestone checks/required]   ✅  Success - Main Repository license gate [840.14462ms]
+[Required milestone checks/required] ⭐ Run Complete job
+[Required milestone checks/required] Cleaning up container for job required
+[Required milestone checks/required]   ✅  Success - Complete job
+[Required milestone checks/required] 🏁  Job succeeded

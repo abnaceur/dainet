@@ -1,0 +1,15 @@
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+   Compiling dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+error[E0277]: can't compare `[u8; 32]` with `Vec<u8>`
+   --> crates/finality-verifier/tests/work.rs:203:5
+    |
+203 |     assert_eq!(accepted.application_root(), &app.state_root());
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no implementation for `[u8; 32] == Vec<u8>`
+    |
+    = help: the trait `PartialEq<Vec<u8>>` is not implemented for `[u8; 32]`
+    = note: required for `&[u8; 32]` to implement `PartialEq<&Vec<u8>>`
+    = note: this error originates in the macro `assert_eq` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `dainet-finality-verifier` (test "work") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...

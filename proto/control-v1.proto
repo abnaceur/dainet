@@ -1,0 +1,9 @@
+syntax = "proto3";
+package dainet.control.v1;
+// AF_UNIX stream; each canonical message prefixed by a big-endian uint32 length.
+// Maximum frame 4096 bytes, 3-second read/write deadline, one request per session.
+message ControlRequest { uint32 version = 1; string command = 2; }
+message ControlResponse {
+  uint32 version = 1; bool healthy = 2; string software_version = 3;
+  string maturity = 4; bool sharing = 5; uint64 uptime_seconds = 6; string error = 7;
+}

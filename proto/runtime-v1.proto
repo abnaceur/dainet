@@ -1,0 +1,7 @@
+syntax = "proto3";
+package dainet.runtime.v1;
+// Fixed adapter only. No executable code or paths are accepted from the client.
+message Request { uint32 version=1; string job_id=2; string model_root=3; string prompt=4; uint32 max_tokens=5; uint64 memory_bytes=6; uint32 cores=7; uint32 timeout_seconds=8; string device=9; uint32 purpose=10; bytes certificate=11; string mode=12; repeated string providers=13; uint64 max_budget=14; bytes stage_input=15; string budget_parent=16; }
+message Event { uint32 version=1; string job_id=2; uint32 kind=3; uint32 token_id=4; string text=5; string error=6; uint32 generated_tokens=7; uint64 elapsed_ms=8; uint32 input_tokens=9; bytes receipt=10; bytes activation=11; }
+
+message StageInput {uint32 stage=1;bytes activation=2;bytes generated=3;uint32 prompt_tokens=4;}

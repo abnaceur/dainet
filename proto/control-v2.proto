@@ -1,0 +1,7 @@
+syntax = "proto3";
+package dainet.control.v2;
+// Version 2: 64 KiB frame limit and optional private-network snapshot.
+message ControlRequest { uint32 version=1; string command=2; }
+message PeerStatus { string peer_id=1; string node_id=2; bool connected=3; bool signed_record_fresh=4; uint64 latency_ms=5; bool banned=6; uint64 record_sequence=7; }
+message Snapshot { string peer_id=1; repeated string listeners=2; repeated PeerStatus peers=3; }
+message ControlResponse { uint32 version=1; bool healthy=2; string software_version=3; string maturity=4; bool sharing=5; uint64 uptime_seconds=6; string error=7; Snapshot network=8; }

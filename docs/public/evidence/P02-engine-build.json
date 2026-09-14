@@ -1,0 +1,11 @@
+{
+  "purpose": "experimental local integration, not production release",
+  "version": "0.38.25",
+  "source_commit": "baaa61e6398fa71349f7a1e7f5d3eb17711a584b",
+  "source_archive_sha256": "4110a7843762ced5d5b7bc759b90a7c5c7ab50e543bc4b981a2ed1312baaccbf",
+  "go_archive": "go1.26.8.linux-amd64.tar.gz",
+  "go_archive_sha256": "d0f743b33e8d8945e6b1f432edd15785c70507121d6e2a723b21285eddf8b57b",
+  "binary_sha256": "348463586476e618b41fa69bfe1c83b9327482d01687a5bf37a741c6aa97d8d3",
+  "cgo_enabled": false,
+  "dependency_integrity": "upstream go.sum and go mod verify"
+}

@@ -1,0 +1,41 @@
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.27s
+     Running unittests src/lib.rs (target/debug/deps/dainet_finality_verifier-acd29f0d1504740e)
+
+running 1 test
+test work::tests::used_expired_wrong_job_provider_quote_and_budget_fail_closed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/verification.rs (target/debug/deps/verification-758d9afba344a8c7)
+
+running 11 tests
+test decoding_is_bounded_and_commit_height_and_shape_are_checked ... ok
+test no_implicit_trust_from_provider_and_no_expired_or_future_checkpoint ... ok
+test duplicate_missing_and_corrupt_votes_do_not_form_a_quorum ... ok
+test authenticates_state_only_at_following_header_and_advances_committee ... ok
+test valid_conflicting_witnesses_latch_across_restart_but_invalid_bytes_do_not ... ok
+test durable_restart_stale_writer_expiry_and_pin_substitution_fail_closed ... ok
+test additive_work_schema_preserves_existing_v1_checkpoint_history ... ok
+test exactly_two_thirds_is_insufficient ... ok
+test stale_trust_future_headers_and_clock_rollback_fail_closed ... ok
+test validator_substitution_address_forgery_and_power_changes_reject ... ok
+test tampered_root_foreign_chain_skipped_replayed_and_broken_links_reject_atomically ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+
+     Running tests/work.rs (target/debug/deps/work-6faf3d38fc2be731)
+
+running 1 test
+test funded_job_requires_successor_and_is_consumed_across_concurrent_clients_and_restart ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+   Doc-tests dainet_finality_verifier
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.01s

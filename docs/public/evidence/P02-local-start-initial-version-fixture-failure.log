@@ -1,0 +1,42 @@
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.92s
+     Running unittests src/lib.rs (target/debug/deps/dainet_finality_verifier-d31b4f2f300f46e6)
+
+running 1 test
+test work::tests::used_expired_wrong_job_provider_quote_and_budget_fail_closed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/verification.rs (target/debug/deps/verification-f34a1ba92521ec24)
+
+running 12 tests
+test decoding_is_bounded_and_commit_height_and_shape_are_checked ... ok
+test no_implicit_trust_from_provider_and_no_expired_or_future_checkpoint ... ok
+test authenticates_state_only_at_following_header_and_advances_committee ... ok
+test duplicate_missing_and_corrupt_votes_do_not_form_a_quorum ... ok
+test authorization_clock_floor_survives_restart_and_rejects_older_queries ... ok
+test valid_conflicting_witnesses_latch_across_restart_but_invalid_bytes_do_not ... ok
+test durable_restart_stale_writer_expiry_and_pin_substitution_fail_closed ... ok
+test stale_trust_future_headers_and_clock_rollback_fail_closed ... ok
+test additive_work_schema_preserves_existing_v1_checkpoint_history ... FAILED
+test validator_substitution_address_forgery_and_power_changes_reject ... ok
+test exactly_two_thirds_is_insufficient ... ok
+test tampered_root_foreign_chain_skipped_replayed_and_broken_links_reject_atomically ... ok
+
+failures:
+
+---- additive_work_schema_preserves_existing_v1_checkpoint_history stdout ----
+
+thread 'additive_work_schema_preserves_existing_v1_checkpoint_history' panicked at crates/finality-verifier/tests/verification.rs:347:5:
+assertion `left == right` failed
+  left: 4
+ right: 3
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    additive_work_schema_preserves_existing_v1_checkpoint_history
+
+test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+
+error: test failed, to rerun pass `-p dainet-finality-verifier --test verification`

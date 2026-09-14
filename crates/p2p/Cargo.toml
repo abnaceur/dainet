@@ -1,0 +1,26 @@
+[package]
+name = "dainet-p2p"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+[lints]
+workspace = true
+[dependencies]
+libp2p.workspace = true
+futures.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+prost.workspace = true
+hex.workspace = true
+dainet-identity = { path = "../identity" }
+dainet-protocol = { path = "../protocol" }
+dainet-accounting = { path = "../accounting" }
+serde.workspace = true
+# Compatibility constraint for the pinned compiler; see ADR-0008.
+multibase.workspace = true
+dainet-store = { path = "../store" }
+async-trait.workspace = true
+
+dainet-registry = { path = "../registry" }

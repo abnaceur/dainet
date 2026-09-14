@@ -1,0 +1,6 @@
+schema_version = 1
+mode = "private"
+sharing = false
+data_dir = "/var/lib/dainet"
+cache_dir = "/var/cache/dainet/models"
+socket_path = "/run/dainet/control.sock"

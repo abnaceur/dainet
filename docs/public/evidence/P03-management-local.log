@@ -1,0 +1,5 @@
+   Compiling dainet-cli v0.1.0-dev (/workspace/crates/cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 30.22s
+    Checking dainet-cli v0.1.0-dev (/workspace/crates/cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.52s
+MANAGEMENT_AUTHENTICATED_REVISION_PREVIEW_RESTART_GATE_PASS

@@ -1,0 +1,39 @@
+time="2026-09-12T13:09:52+04:00" level=info msg="Using docker host 'unix:///var/run/docker.sock', and daemon socket 'unix:///var/run/docker.sock'"
+[M0 required checks/m0] ⭐ Run Set up job
+[M0 required checks/m0] 🚀  Start image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4
+[M0 required checks/m0]   🐳  docker pull image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4 platform= username= forcePull=false
+[M0 required checks/m0]   🐳  docker create image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4 platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[M0 required checks/m0]   🐳  docker run image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4 platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[M0 required checks/m0]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[M0 required checks/m0]   ✅  Success - Set up job
+[M0 required checks/m0] ⭐ Run Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+[M0 required checks/m0]   🐳  docker cp src=/home/abn/decentralized-ai-network/. dst=/home/abn/decentralized-ai-network
+[M0 required checks/m0]   ✅  Success - Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 [296.606437ms]
+[M0 required checks/m0] ⭐ Run Main Install pinned formatting and lint components
+[M0 required checks/m0]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/1.sh] user= workdir=
+[M0 required checks/m0]   | info: downloading component 'rustfmt'
+[M0 required checks/m0]   | info: installing component 'rustfmt'
+[M0 required checks/m0]   | info: downloading component 'clippy'
+[M0 required checks/m0]   | info: installing component 'clippy'
+[M0 required checks/m0]   ✅  Success - Main Install pinned formatting and lint components [12.74715254s]
+[M0 required checks/m0] ⭐ Run Main Required build, formatting, lint and version checks
+[M0 required checks/m0]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/2.sh] user= workdir=
+[M0 required checks/m0]   |    Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+[M0 required checks/m0]   |    Compiling dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+[M0 required checks/m0]   |     Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.37s
+[M0 required checks/m0]   |     Checking dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+[M0 required checks/m0]   |     Checking dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+[M0 required checks/m0]   |     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.60s
+[M0 required checks/m0]   | dainet 0.1.0-dev (M0 development skeleton)
+[M0 required checks/m0]   | dainetd 0.1.0-dev (M0 development skeleton)
+[M0 required checks/m0]   ✅  Success - Main Required build, formatting, lint and version checks [5.465427522s]
+[M0 required checks/m0] ⭐ Run Main M0 license gate
+[M0 required checks/m0]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/3.sh] user= workdir=
+[M0 required checks/m0]   ✅  Success - Main M0 license gate [783.338141ms]
+[M0 required checks/m0] ⭐ Run Complete job
+[M0 required checks/m0] Cleaning up container for job m0
+[M0 required checks/m0]   ✅  Success - Complete job
+[M0 required checks/m0] 🏁  Job succeeded
+
+level=info msg=️📣 A newer version of 'act' is available - consider ugrading to 0.2.89.
+level=error msg=🚨 This version of 'act' is vulnerable to CVE-2026-34041 and CVE-2026-34042 - please upgrade to 0.2.86 or later.

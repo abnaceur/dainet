@@ -1,0 +1,282 @@
+{
+  "date": "2026-09-12",
+  "cargo_audit": "0.22.2",
+  "rustsec_revision": "b50980aad8b8f14f77e25a97b32dd94bf008b0af",
+  "rust": [
+    {
+      "category": "vulnerability",
+      "package": "hickory-proto",
+      "version": "0.25.0-alpha.5",
+      "id": "RUSTSEC-2026-0119",
+      "patched": [
+        ">=0.26.1"
+      ]
+    },
+    {
+      "category": "vulnerability",
+      "package": "hickory-proto",
+      "version": "0.25.0-alpha.5",
+      "id": "RUSTSEC-2026-0118",
+      "patched": []
+    },
+    {
+      "category": "vulnerability",
+      "package": "time",
+      "version": "0.3.44",
+      "id": "RUSTSEC-2026-0009",
+      "patched": [
+        ">=0.3.47"
+      ]
+    },
+    {
+      "category": "unmaintained",
+      "package": "paste",
+      "version": "1.0.15",
+      "id": "RUSTSEC-2024-0436",
+      "patched": []
+    },
+    {
+      "category": "unsound",
+      "package": "lru",
+      "version": "0.12.5",
+      "id": "RUSTSEC-2026-0253",
+      "patched": [
+        ">=0.18.2"
+      ]
+    },
+    {
+      "category": "unsound",
+      "package": "lru",
+      "version": "0.12.5",
+      "id": "RUSTSEC-2026-0002",
+      "patched": [
+        ">=0.16.3"
+      ]
+    }
+  ],
+  "pip_audit": "2.9.0",
+  "python": {
+    "python-security-audit-final": [
+      {
+        "package": "torch",
+        "version": null,
+        "skip_reason": "Dependency not found on PyPI and could not be audited: torch (2.8.0+cpu)",
+        "advisories": []
+      },
+      {
+        "package": "transformers",
+        "version": "4.56.2",
+        "skip_reason": null,
+        "advisories": [
+          {
+            "id": "PYSEC-2025-217",
+            "fix_versions": []
+          },
+          {
+            "id": "PYSEC-2025-214",
+            "fix_versions": []
+          },
+          {
+            "id": "PYSEC-2025-218",
+            "fix_versions": []
+          },
+          {
+            "id": "PYSEC-2025-215",
+            "fix_versions": []
+          },
+          {
+            "id": "PYSEC-2025-216",
+            "fix_versions": []
+          },
+          {
+            "id": "PYSEC-2026-2290",
+            "fix_versions": []
+          },
+          {
+            "id": "PYSEC-2026-2288",
+            "fix_versions": [
+              "5.0.0"
+            ]
+          },
+          {
+            "id": "PYSEC-2026-2289",
+            "fix_versions": [
+              "5.3.0"
+            ]
+          },
+          {
+            "id": "PYSEC-2026-3929",
+            "fix_versions": [
+              "5.10.0"
+            ]
+          }
+        ]
+      }
+    ],
+    "torch-security-audit": [
+      {
+        "package": "torch",
+        "version": "2.8.0",
+        "skip_reason": null,
+        "advisories": [
+          {
+            "id": "PYSEC-2025-206",
+            "fix_versions": [
+              "2.9.0"
+            ]
+          },
+          {
+            "id": "PYSEC-2025-204",
+            "fix_versions": [
+              "2.9.0"
+            ]
+          },
+          {
+            "id": "PYSEC-2026-139",
+            "fix_versions": []
+          },
+          {
+            "id": "PYSEC-2025-203",
+            "fix_versions": [
+              "2.9.0"
+            ]
+          },
+          {
+            "id": "PYSEC-2026-2286",
+            "fix_versions": [
+              "2.10.0"
+            ]
+          },
+          {
+            "id": "GHSA-vgrw-7cvw-pwgx",
+            "fix_versions": [
+              "2.9.1"
+            ]
+          },
+          {
+            "id": "GHSA-rrmf-rvhw-rf47",
+            "fix_versions": [
+              "2.13.0"
+            ]
+          },
+          {
+            "id": "GHSA-qfhq-4f3w-5fph",
+            "fix_versions": [
+              "2.10.0"
+            ]
+          }
+        ]
+      }
+    ],
+    "cuda-security-audit": [
+      {
+        "package": "torch",
+        "version": "2.8.0",
+        "skip_reason": null,
+        "advisories": [
+          {
+            "id": "PYSEC-2025-206",
+            "fix_versions": [
+              "2.9.0"
+            ]
+          },
+          {
+            "id": "PYSEC-2025-204",
+            "fix_versions": [
+              "2.9.0"
+            ]
+          },
+          {
+            "id": "PYSEC-2026-139",
+            "fix_versions": []
+          },
+          {
+            "id": "PYSEC-2025-203",
+            "fix_versions": [
+              "2.9.0"
+            ]
+          },
+          {
+            "id": "PYSEC-2026-2286",
+            "fix_versions": [
+              "2.10.0"
+            ]
+          },
+          {
+            "id": "GHSA-vgrw-7cvw-pwgx",
+            "fix_versions": [
+              "2.9.1"
+            ]
+          },
+          {
+            "id": "GHSA-rrmf-rvhw-rf47",
+            "fix_versions": [
+              "2.13.0"
+            ]
+          },
+          {
+            "id": "GHSA-qfhq-4f3w-5fph",
+            "fix_versions": [
+              "2.10.0"
+            ]
+          }
+        ]
+      },
+      {
+        "package": "transformers",
+        "version": "4.56.2",
+        "skip_reason": null,
+        "advisories": [
+          {
+            "id": "PYSEC-2025-217",
+            "fix_versions": []
+          },
+          {
+            "id": "PYSEC-2025-214",
+            "fix_versions": []
+          },
+          {
+            "id": "PYSEC-2025-218",
+            "fix_versions": []
+          },
+          {
+            "id": "PYSEC-2025-215",
+            "fix_versions": []
+          },
+          {
+            "id": "PYSEC-2025-216",
+            "fix_versions": []
+          },
+          {
+            "id": "PYSEC-2026-2290",
+            "fix_versions": []
+          },
+          {
+            "id": "PYSEC-2026-2288",
+            "fix_versions": [
+              "5.0.0"
+            ]
+          },
+          {
+            "id": "PYSEC-2026-2289",
+            "fix_versions": [
+              "5.3.0"
+            ]
+          },
+          {
+            "id": "PYSEC-2026-3929",
+            "fix_versions": [
+              "5.10.0"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "raw_hashes": {
+    "security-audit-final": "95e7db4bc538b384facdbe1901dc5187602fb379f3fa581dce0f953dd44b58ce",
+    "python-security-audit-final": "02f8f1e8544cf89d324e08fd859595c09ea22b3088147eb8a107691817ea362a",
+    "torch-security-audit": "2af4387b8ca8142cede6c8429263eb430919363255b4eaa8a34b2110e86b57b6",
+    "cuda-security-audit": "ffe05eca3c58211b9489a0794136539c77016042bb7d4d964eae3f8b81ff3688"
+  }
+}

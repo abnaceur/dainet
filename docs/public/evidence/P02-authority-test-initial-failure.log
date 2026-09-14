@@ -1,0 +1,57 @@
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.45s
+     Running unittests src/lib.rs (target/debug/deps/dainet_consensus_adapter-e6eef69f4b4b4064)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/dainet_consensus_adapter-33a32a92a07ec634)
+     Running tests/adapter.rs (target/debug/deps/adapter-55f39c45f9f028e0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test bounded_socket_framing_rejects_before_payload_allocation ... ok
+test unsupported_proofs_versions_and_invalid_proposals_fail_closed ... ok
+     Running unittests src/lib.rs (target/debug/deps/dainet_public_application-811ea65eb9a73a30)
+test staged_finalization_commit_restart_and_conflict ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/application.rs (target/debug/deps/application-923d371ce6cd166b)
+
+running 5 tests
+test complete_genesis_binds_both_component_signatures ... ok
+test competing_spends_ordered_once_and_replay_same_atomic_root ... ok
+test version_two_follows_governed_replacement_and_version_one_stays_static ... FAILED
+test unsupported_governed_upgrade_cannot_partially_advance_credit_state ... ok
+test separate_journal_replays_both_components_and_rejects_stale_writers ... ok
+
+failures:
+
+---- version_two_follows_governed_replacement_and_version_one_stays_static stdout ----
+
+thread 'version_two_follows_governed_replacement_and_version_one_stays_static' panicked at crates/public-application/tests/application.rs:317:9:
+assertion `left == right` failed
+  left: [Rejected, Accepted, Accepted]
+ right: [Accepted, Accepted, Accepted]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    version_two_follows_governed_replacement_and_version_one_stays_static
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+error: test failed, to rerun pass `-p dainet-public-application --test application`

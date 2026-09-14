@@ -1,0 +1,136 @@
+time="2026-09-12T19:19:58+04:00" level=info msg="Using docker host 'unix:///var/run/docker.sock', and daemon socket 'unix:///var/run/docker.sock'"
+[Controlled four-host protocol gate/network] ⭐ Run Set up job
+[Controlled four-host protocol gate/network] 🚀  Start image=dainet-vm-test:bookworm
+[Controlled four-host protocol gate/network]   🐳  docker pull image=dainet-vm-test:bookworm platform= username= forcePull=false
+[Controlled four-host protocol gate/network]   🐳  docker create image=dainet-vm-test:bookworm platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Controlled four-host protocol gate/network]   🐳  docker run image=dainet-vm-test:bookworm platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Controlled four-host protocol gate/network]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[Controlled four-host protocol gate/network]   ✅  Success - Set up job
+[Controlled four-host protocol gate/network] ⭐ Run Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+[Controlled four-host protocol gate/network]   ✅  Success - Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 [1.201611ms]
+[Controlled four-host protocol gate/network] ⭐ Run Main Independent Linux identities, validation and registry exchange
+[Controlled four-host protocol gate/network]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/1.sh] user= workdir=
+[Controlled four-host protocol gate/network]   | node 1: installed pinned runtime; unique identity created
+[Controlled four-host protocol gate/network]   | node 0: installed pinned runtime; unique identity created
+[Controlled four-host protocol gate/network]   | node 2: installed pinned runtime; unique identity created
+[Controlled four-host protocol gate/network]   | node 3: installed pinned runtime; unique identity created
+[Controlled four-host protocol gate/network]   | USEFUL_CONTRIBUTION_EARNS_SPENDABLE_PROVISIONAL_CREDITS_GATE_PASS
+[Controlled four-host protocol gate/network]   | COMMUNITY_STREAM_AND_SIGNED_RECEIPT_GATE_PASS
+[Controlled four-host protocol gate/network]   | REMOTE_RESERVATION_LOSS_CANCEL_NO_DOUBLE_CHARGE_GATE_PASS
+[Controlled four-host protocol gate/network]   | TWO_PEER_REAL_SHARDS_REFERENCE_GATE_PASS elapsed_seconds=91.66
+[Controlled four-host protocol gate/network]   | HYBRID_LOCAL_STAGE_REMOTE_STAGE_GATE_PASS
+[Controlled four-host protocol gate/network]   | PIPELINE_STAGE_LOSS_BOUNDED_FAILURE_GATE_PASS
+[Controlled four-host protocol gate/network]   | FOUR_HOST_MODEL_ADMISSION_REJECTION_REVOCATION_GATE_PASS
+[Controlled four-host protocol gate/network]   | node 0 logs: Sep 12 15:26:21 dainet-0 systemd[1]: Stopped dainet-runtime.service - DAInet restricted local runtime broker.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:22 dainet-0 systemd[1]: Started dainet-runtime.service - DAInet restricted local runtime broker.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:22 dainet-0 systemd[1]: Stopping dainet.service - DAInet experimental private node...
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:22 dainet-0 dainetd[1098]: {"event":"daemon_stopped"}
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:22 dainet-0 systemd[1]: dainet.service: Deactivated successfully.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:22 dainet-0 systemd[1]: Stopped dainet.service - DAInet experimental private node.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:22 dainet-0 systemd[1]: Starting dainet.service - DAInet experimental private node...
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:23 dainet-0 dainetd[1827]: {"event":"daemon_ready","maturity":"experimental","sharing":false}
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:24 dainet-0 systemd[1]: Started dainet.service - DAInet experimental private node.
+[Controlled four-host protocol gate/network]   | Sep 12 15:28:35 dainet-0 systemd[1]: Stopping dainet.service - DAInet experimental private node...
+[Controlled four-host protocol gate/network]   | Sep 12 15:28:35 dainet-0 dainetd[1827]: {"event":"daemon_stopped"}
+[Controlled four-host protocol gate/network]   | Sep 12 15:28:35 dainet-0 systemd[1]: dainet.service: Deactivated successfully.
+[Controlled four-host protocol gate/network]   | Sep 12 15:28:35 dainet-0 systemd[1]: Stopped dainet.service - DAInet experimental private node.
+[Controlled four-host protocol gate/network]   | Sep 12 15:28:35 dainet-0 systemd[1]: dainet.service: Consumed 7.514s CPU time.
+[Controlled four-host protocol gate/network]   | Sep 12 15:31:24 dainet-0 systemd[1]: Starting dainet.service - DAInet experimental private node...
+[Controlled four-host protocol gate/network]   | Sep 12 15:31:24 dainet-0 dainetd[2057]: {"event":"daemon_ready","maturity":"experimental","sharing":false}
+[Controlled four-host protocol gate/network]   | Sep 12 15:31:25 dainet-0 systemd[1]: Started dainet.service - DAInet experimental private node.
+[Controlled four-host protocol gate/network]   | Sep 12 15:35:09 dainet-0 systemd[1]: Stopping dainet.service - DAInet experimental private node...
+[Controlled four-host protocol gate/network]   | Sep 12 15:35:09 dainet-0 dainetd[2057]: {"event":"daemon_stopped"}
+[Controlled four-host protocol gate/network]   | Sep 12 15:35:09 dainet-0 systemd[1]: dainet.service: Deactivated successfully.
+[Controlled four-host protocol gate/network]   | Sep 12 15:35:09 dainet-0 systemd[1]: Stopped dainet.service - DAInet experimental private node.
+[Controlled four-host protocol gate/network]   | Sep 12 15:35:09 dainet-0 systemd[1]: dainet.service: Consumed 8.073s CPU time.
+[Controlled four-host protocol gate/network]   | Sep 12 15:37:22 dainet-0 systemd[1]: Starting dainet.service - DAInet experimental private node...
+[Controlled four-host protocol gate/network]   | Sep 12 15:37:22 dainet-0 dainetd[2240]: {"event":"daemon_ready","maturity":"experimental","sharing":false}
+[Controlled four-host protocol gate/network]   | Sep 12 15:37:22 dainet-0 systemd[1]: Started dainet.service - DAInet experimental private node.
+[Controlled four-host protocol gate/network]   | 
+[Controlled four-host protocol gate/network]   | node 1 logs: Sep 12 15:26:31 dainet-1 dainetd[1103]: {"event":"daemon_stopped"}
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:31 dainet-1 systemd[1]: dainet.service: Deactivated successfully.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:31 dainet-1 systemd[1]: Stopped dainet.service - DAInet experimental private node.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:31 dainet-1 systemd[1]: dainet.service: Consumed 1.635s CPU time, 3.1M memory peak, 0B memory swap peak.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:32 dainet-1 systemd[1]: Starting dainet.service - DAInet experimental private node...
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:33 dainet-1 dainetd[1828]: {"event":"daemon_ready","maturity":"experimental","sharing":true}
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:33 dainet-1 systemd[1]: Started dainet.service - DAInet experimental private node.
+[Controlled four-host protocol gate/network]   | Sep 12 15:30:27 dainet-1 dainetd[1828]: {"count":1,"error":"job commitment or budget","event":"work_rejected","operation":30}
+[Controlled four-host protocol gate/network]   | Sep 12 15:31:06 dainet-1 dainetd[1828]: {"count":2,"error":"resource policy rejects reservation","event":"work_rejected","operation":30}
+[Controlled four-host protocol gate/network]   | Sep 12 15:31:07 dainet-1 systemd[1]: Stopping dainet.service - DAInet experimental private node...
+[Controlled four-host protocol gate/network]   | Sep 12 15:31:07 dainet-1 dainetd[1828]: {"event":"daemon_stopped"}
+[Controlled four-host protocol gate/network]   | Sep 12 15:31:07 dainet-1 systemd[1]: dainet.service: Deactivated successfully.
+[Controlled four-host protocol gate/network]   | Sep 12 15:31:07 dainet-1 systemd[1]: Stopped dainet.service - DAInet experimental private node.
+[Controlled four-host protocol gate/network]   | Sep 12 15:31:07 dainet-1 systemd[1]: dainet.service: Consumed 11.576s CPU time.
+[Controlled four-host protocol gate/network]   | Sep 12 15:31:09 dainet-1 systemd[1]: Starting dainet.service - DAInet experimental private node...
+[Controlled four-host protocol gate/network]   | Sep 12 15:31:10 dainet-1 dainetd[2296]: {"event":"daemon_ready","maturity":"experimental","sharing":true}
+[Controlled four-host protocol gate/network]   | Sep 12 15:31:10 dainet-1 systemd[1]: Started dainet.service - DAInet experimental private node.
+[Controlled four-host protocol gate/network]   | Sep 12 15:37:15 dainet-1 systemd[1]: Stopping dainet.service - DAInet experimental private node...
+[Controlled four-host protocol gate/network]   | Sep 12 15:37:15 dainet-1 dainetd[2296]: {"event":"daemon_stopped"}
+[Controlled four-host protocol gate/network]   | Sep 12 15:37:15 dainet-1 systemd[1]: dainet.service: Deactivated successfully.
+[Controlled four-host protocol gate/network]   | Sep 12 15:37:15 dainet-1 systemd[1]: Stopped dainet.service - DAInet experimental private node.
+[Controlled four-host protocol gate/network]   | Sep 12 15:37:15 dainet-1 systemd[1]: dainet.service: Consumed 11.832s CPU time.
+[Controlled four-host protocol gate/network]   | Sep 12 15:37:15 dainet-1 systemd[1]: Starting dainet.service - DAInet experimental private node...
+[Controlled four-host protocol gate/network]   | Sep 12 15:37:15 dainet-1 dainetd[2777]: {"event":"daemon_ready","maturity":"experimental","sharing":true}
+[Controlled four-host protocol gate/network]   | Sep 12 15:37:16 dainet-1 systemd[1]: Started dainet.service - DAInet experimental private node.
+[Controlled four-host protocol gate/network]   | 
+[Controlled four-host protocol gate/network]   | node 2 logs: Sep 12 15:21:38 dainet-2 systemd[1]: Starting dainet.service - DAInet experimental private node...
+[Controlled four-host protocol gate/network]   | Sep 12 15:21:40 dainet-2 dainetd[1096]: {"event":"daemon_ready","maturity":"experimental","sharing":false}
+[Controlled four-host protocol gate/network]   | Sep 12 15:21:40 dainet-2 systemd[1]: Started dainet.service - DAInet experimental private node.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:02 dainet-2 systemd[1]: Started dainet-runtime.service - DAInet restricted local runtime broker.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:39 dainet-2 systemd[1]: Stopping dainet-runtime.service - DAInet restricted local runtime broker...
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:39 dainet-2 systemd[1]: dainet-runtime.service: Deactivated successfully.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:39 dainet-2 systemd[1]: Stopped dainet-runtime.service - DAInet restricted local runtime broker.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:39 dainet-2 systemd[1]: Started dainet-runtime.service - DAInet restricted local runtime broker.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:39 dainet-2 systemd[1]: Stopping dainet.service - DAInet experimental private node...
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:39 dainet-2 dainetd[1096]: {"event":"daemon_stopped"}
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:40 dainet-2 systemd[1]: dainet.service: Deactivated successfully.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:40 dainet-2 systemd[1]: Stopped dainet.service - DAInet experimental private node.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:40 dainet-2 systemd[1]: Starting dainet.service - DAInet experimental private node...
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:41 dainet-2 dainetd[1818]: {"event":"daemon_ready","maturity":"experimental","sharing":true}
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:42 dainet-2 systemd[1]: Started dainet.service - DAInet experimental private node.
+[Controlled four-host protocol gate/network]   | Sep 12 15:30:27 dainet-2 dainetd[1818]: {"count":1,"error":"job commitment or budget","event":"work_rejected","operation":30}
+[Controlled four-host protocol gate/network]   | 
+[Controlled four-host protocol gate/network]   | node 3 logs: Sep 12 15:26:13 dainet-3 systemd[1]: Started dainet-runtime.service - DAInet restricted local runtime broker.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:47 dainet-3 systemd[1]: Stopping dainet-runtime.service - DAInet restricted local runtime broker...
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:47 dainet-3 systemd[1]: dainet-runtime.service: Deactivated successfully.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:47 dainet-3 systemd[1]: Stopped dainet-runtime.service - DAInet restricted local runtime broker.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:47 dainet-3 systemd[1]: Started dainet-runtime.service - DAInet restricted local runtime broker.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:47 dainet-3 systemd[1]: Stopping dainet.service - DAInet experimental private node...
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:47 dainet-3 dainetd[1103]: {"event":"daemon_stopped"}
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:47 dainet-3 systemd[1]: dainet.service: Deactivated successfully.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:47 dainet-3 systemd[1]: Stopped dainet.service - DAInet experimental private node.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:47 dainet-3 systemd[1]: dainet.service: Consumed 1.016s CPU time, 3.1M memory peak, 0B memory swap peak.
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:47 dainet-3 systemd[1]: Starting dainet.service - DAInet experimental private node...
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:49 dainet-3 dainetd[1831]: {"event":"daemon_ready","maturity":"experimental","sharing":true}
+[Controlled four-host protocol gate/network]   | Sep 12 15:26:49 dainet-3 systemd[1]: Started dainet.service - DAInet experimental private node.
+[Controlled four-host protocol gate/network]   | Sep 12 15:30:26 dainet-3 systemd[1]: Stopping dainet-runtime.service - DAInet restricted local runtime broker...
+[Controlled four-host protocol gate/network]   | Sep 12 15:30:26 dainet-3 systemd[1]: dainet-runtime.service: Deactivated successfully.
+[Controlled four-host protocol gate/network]   | Sep 12 15:30:26 dainet-3 systemd[1]: Stopped dainet-runtime.service - DAInet restricted local runtime broker.
+[Controlled four-host protocol gate/network]   | Sep 12 15:36:43 dainet-3 systemd[1]: Started dainet-runtime.service - DAInet restricted local runtime broker.
+[Controlled four-host protocol gate/network]   | Sep 12 15:37:20 dainet-3 systemd[1]: Stopping dainet.service - DAInet experimental private node...
+[Controlled four-host protocol gate/network]   | Sep 12 15:37:20 dainet-3 dainetd[1831]: {"event":"daemon_stopped"}
+[Controlled four-host protocol gate/network]   | Sep 12 15:37:21 dainet-3 systemd[1]: dainet.service: Deactivated successfully.
+[Controlled four-host protocol gate/network]   | Sep 12 15:37:21 dainet-3 systemd[1]: Stopped dainet.service - DAInet experimental private node.
+[Controlled four-host protocol gate/network]   | Sep 12 15:37:21 dainet-3 systemd[1]: dainet.service: Consumed 26.398s CPU time.
+[Controlled four-host protocol gate/network]   | Sep 12 15:37:21 dainet-3 systemd[1]: Starting dainet.service - DAInet experimental private node...
+[Controlled four-host protocol gate/network]   | Sep 12 15:37:21 dainet-3 dainetd[2986]: {"event":"daemon_ready","maturity":"experimental","sharing":true}
+[Controlled four-host protocol gate/network]   | Sep 12 15:37:21 dainet-3 systemd[1]: Started dainet.service - DAInet experimental private node.
+[Controlled four-host protocol gate/network]   | 
+[Controlled four-host protocol gate/network]   | Traceback (most recent call last):
+[Controlled four-host protocol gate/network]   |   File "/home/abn/decentralized-ai-network/scripts/test-network-vms.py", line 219, in <module>
+[Controlled four-host protocol gate/network]   |     merged=json.loads(observer.cli('credits','reconcile',all_other).stdout);assert merged['converged']
+[Controlled four-host protocol gate/network]   |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[Controlled four-host protocol gate/network]   |   File "/home/abn/decentralized-ai-network/scripts/test-network-vms.py", line 62, in cli
+[Controlled four-host protocol gate/network]   |     def cli(self,*args,check=True):return self.command('sudo','dainet',*args,check=check,timeout=240)
+[Controlled four-host protocol gate/network]   |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[Controlled four-host protocol gate/network]   |   File "/home/abn/decentralized-ai-network/scripts/test-network-vms.py", line 60, in command
+[Controlled four-host protocol gate/network]   |     if check and value.returncode:raise RuntimeError(f'node {self.index}: {args[:3]} failed: {value.stdout[-2000:]} {value.stderr[-2000:]}')
+[Controlled four-host protocol gate/network]   |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[Controlled four-host protocol gate/network]   | RuntimeError: node 3: ('sudo', 'dainet', 'credits') failed:  dainet: store request failed: peer_transfer_failed
+[Controlled four-host protocol gate/network]   | 
+[Controlled four-host protocol gate/network]   ❌  Failure - Main Independent Linux identities, validation and registry exchange [17m17.787386995s]
+[Controlled four-host protocol gate/network] exitcode '1': failure
+[Controlled four-host protocol gate/network] ⭐ Run Complete job
+[Controlled four-host protocol gate/network]   ✅  Success - Complete job
+[Controlled four-host protocol gate/network] 🏁  Job failed
+Error: Job 'network' failed

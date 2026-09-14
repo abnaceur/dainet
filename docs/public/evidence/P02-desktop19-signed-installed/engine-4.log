@@ -1,0 +1,13 @@
+E[2026-09-14|08:10:21.474] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:54061} bc5de8d043a3fedf8a3ec5fe547925ed93172e5f out}" err=EOF
+E[2026-09-14|08:10:21.481] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:54061} bc5de8d043a3fedf8a3ec5fe547925ed93172e5f out}" err=EOF
+E[2026-09-14|08:10:21.490] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:46253} ffa98b2130fb1a6b649f5df35948ec4ae62cda60 out}" err=EOF
+E[2026-09-14|08:10:21.499] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:46253} ffa98b2130fb1a6b649f5df35948ec4ae62cda60 out}" err=EOF
+E[2026-09-14|08:13:31.432] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:59642} 9dac9f6d40380b6d652734fb7eb8a4cc2728e17c in}" err=EOF
+E[2026-09-14|08:13:31.444] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:35717} 9dac9f6d40380b6d652734fb7eb8a4cc2728e17c out}" err=EOF
+E[2026-09-14|08:13:35.549] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:34076} 9dac9f6d40380b6d652734fb7eb8a4cc2728e17c in}" err=EOF
+E[2026-09-14|08:13:35.552] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:59634} bb7c64930c0033d289fe97083ebb1b2ac31cb3c2 in}" err=EOF
+E[2026-09-14|08:13:35.559] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:42192} bc5de8d043a3fedf8a3ec5fe547925ed93172e5f in}" err=EOF
+E[2026-09-14|08:13:35.567] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:42198} ffa98b2130fb1a6b649f5df35948ec4ae62cda60 in}" err=EOF
+E[2026-09-14|08:13:35.574] Error stopping pool                          module=blocksync err="already stopped"
+E[2026-09-14|08:13:35.575] Stopped accept routine, as transport is closed module=p2p numPeers=0
+E[2026-09-14|08:13:35.575] Error serving server                         module=main err="accept tcp 127.0.0.1:58773: use of closed network connection"

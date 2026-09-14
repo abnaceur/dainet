@@ -1,0 +1,888 @@
+time="2026-09-12T14:11:49+04:00" level=info msg="Using docker host 'unix:///var/run/docker.sock', and daemon socket 'unix:///var/run/docker.sock'"
+[M0 required checks/m0] ⭐ Run Set up job
+[M0 required checks/m0] 🚀  Start image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4
+[M0 required checks/m0]   🐳  docker pull image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4 platform= username= forcePull=false
+[M0 required checks/m0]   🐳  docker create image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4 platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[M0 required checks/m0]   🐳  docker run image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4 platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[M0 required checks/m0]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[M0 required checks/m0]   ✅  Success - Set up job
+[M0 required checks/m0] ⭐ Run Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+[M0 required checks/m0]   🐳  docker cp src=/home/abn/decentralized-ai-network/. dst=/home/abn/decentralized-ai-network
+[M0 required checks/m0]   ✅  Success - Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 [119.286076ms]
+[M0 required checks/m0] ⭐ Run Main Install pinned formatting and lint components
+[M0 required checks/m0]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/1.sh] user= workdir=
+[M0 required checks/m0]   | info: downloading component 'rustfmt'
+[M0 required checks/m0]   | info: installing component 'rustfmt'
+[M0 required checks/m0]   | info: downloading component 'clippy'
+[M0 required checks/m0]   | info: installing component 'clippy'
+[M0 required checks/m0]   ✅  Success - Main Install pinned formatting and lint components [7.525675297s]
+[M0 required checks/m0] ⭐ Run Main Required build, formatting, lint and version checks
+[M0 required checks/m0]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/2.sh] user= workdir=
+[M0 required checks/m0]   |     Updating crates.io index
+[M0 required checks/m0]   |  Downloading crates ...
+[M0 required checks/m0]   |   Downloaded arrayref v0.3.9
+[M0 required checks/m0]   |   Downloaded base-x v0.2.11
+[M0 required checks/m0]   |   Downloaded asn1-rs-impl v0.2.0
+[M0 required checks/m0]   |   Downloaded rusticata-macros v4.1.0
+[M0 required checks/m0]   |   Downloaded autocfg v1.5.1
+[M0 required checks/m0]   |   Downloaded attohttpc v0.24.1
+[M0 required checks/m0]   |   Downloaded arrayvec v0.7.8
+[M0 required checks/m0]   |   Downloaded atomic-waker v1.1.2
+[M0 required checks/m0]   |   Downloaded asn1-rs v0.7.2
+[M0 required checks/m0]   |   Downloaded aead v0.5.2
+[M0 required checks/m0]   |   Downloaded allocator-api2 v0.2.21
+[M0 required checks/m0]   |   Downloaded base64 v0.22.1
+[M0 required checks/m0]   |   Downloaded asynchronous-codec v0.7.0
+[M0 required checks/m0]   |   Downloaded async-recursion v1.1.1
+[M0 required checks/m0]   |   Downloaded data-encoding-macro v0.1.21
+[M0 required checks/m0]   |   Downloaded asn1-rs-derive v0.6.0
+[M0 required checks/m0]   |   Downloaded crunchy v0.2.4
+[M0 required checks/m0]   |   Downloaded rustls-pki-types v1.15.1
+[M0 required checks/m0]   |   Downloaded aes-gcm v0.10.3
+[M0 required checks/m0]   |   Downloaded displaydoc v0.2.7
+[M0 required checks/m0]   |   Downloaded cpufeatures v0.3.1
+[M0 required checks/m0]   |   Downloaded const-oid v0.9.6
+[M0 required checks/m0]   |   Downloaded ahash v0.8.12
+[M0 required checks/m0]   |   Downloaded toml_write v0.1.2
+[M0 required checks/m0]   |   Downloaded crossbeam-channel v0.5.17
+[M0 required checks/m0]   |   Downloaded aes v0.8.4
+[M0 required checks/m0]   |   Downloaded shlex v2.0.1
+[M0 required checks/m0]   |   Downloaded find-msvc-tools v0.1.12
+[M0 required checks/m0]   |   Downloaded getrandom v0.4.3
+[M0 required checks/m0]   |   Downloaded cpufeatures v0.2.17
+[M0 required checks/m0]   |   Downloaded equivalent v1.0.2
+[M0 required checks/m0]   |   Downloaded futures-channel v0.3.34
+[M0 required checks/m0]   |   Downloaded deranged v0.5.8
+[M0 required checks/m0]   |   Downloaded der-parser v10.0.0
+[M0 required checks/m0]   |   Downloaded ctr v0.9.2
+[M0 required checks/m0]   |   Downloaded anyhow v1.0.99
+[M0 required checks/m0]   |   Downloaded crossbeam-utils v0.8.23
+[M0 required checks/m0]   |   Downloaded futures-bounded v0.2.4
+[M0 required checks/m0]   |   Downloaded errno v0.3.14
+[M0 required checks/m0]   |   Downloaded cfg_aliases v0.2.2
+[M0 required checks/m0]   |   Downloaded futures-macro v0.3.34
+[M0 required checks/m0]   |   Downloaded data-encoding v2.11.1
+[M0 required checks/m0]   |   Downloaded blake2 v0.10.6
+[M0 required checks/m0]   |   Downloaded hex v0.4.3
+[M0 required checks/m0]   |   Downloaded fnv v1.0.7
+[M0 required checks/m0]   |   Downloaded enum-as-inner v0.6.1
+[M0 required checks/m0]   |   Downloaded tagptr v0.2.0
+[M0 required checks/m0]   |   Downloaded rusqlite v0.32.1
+[M0 required checks/m0]   |   Downloaded generic-array v0.14.7
+[M0 required checks/m0]   |   Downloaded futures-timer v3.0.4
+[M0 required checks/m0]   |   Downloaded futures-executor v0.3.34
+[M0 required checks/m0]   |   Downloaded fallible-iterator v0.3.0
+[M0 required checks/m0]   |   Downloaded ed25519 v2.2.3
+[M0 required checks/m0]   |   Downloaded digest v0.10.7
+[M0 required checks/m0]   |   Downloaded der v0.7.10
+[M0 required checks/m0]   |   Downloaded bs58 v0.5.1
+[M0 required checks/m0]   |   Downloaded base64ct v1.8.3
+[M0 required checks/m0]   |   Downloaded http-body-util v0.1.5
+[M0 required checks/m0]   |   Downloaded http-body v1.1.0
+[M0 required checks/m0]   |   Downloaded hmac v0.12.1
+[M0 required checks/m0]   |   Downloaded heck v0.5.0
+[M0 required checks/m0]   |   Downloaded hashlink v0.9.1
+[M0 required checks/m0]   |   Downloaded hashbrown v0.14.5
+[M0 required checks/m0]   |   Downloaded ghash v0.5.1
+[M0 required checks/m0]   |   Downloaded futures-task v0.3.34
+[M0 required checks/m0]   |   Downloaded futures-sink v0.3.34
+[M0 required checks/m0]   |   Downloaded futures-io v0.3.34
+[M0 required checks/m0]   |   Downloaded futures-core v0.3.34
+[M0 required checks/m0]   |   Downloaded form_urlencoded v1.2.2
+[M0 required checks/m0]   |   Downloaded foldhash v0.1.5
+[M0 required checks/m0]   |   Downloaded fallible-streaming-iterator v0.1.9
+[M0 required checks/m0]   |   Downloaded either v1.18.0
+[M0 required checks/m0]   |   Downloaded dtoa v1.0.11
+[M0 required checks/m0]   |   Downloaded data-encoding-macro-internal v0.1.19
+[M0 required checks/m0]   |   Downloaded curve25519-dalek-derive v0.1.1
+[M0 required checks/m0]   |   Downloaded crypto-common v0.1.7
+[M0 required checks/m0]   |   Downloaded crossbeam-epoch v0.9.21
+[M0 required checks/m0]   |   Downloaded constant_time_eq v0.3.1
+[M0 required checks/m0]   |   Downloaded cipher v0.4.4
+[M0 required checks/m0]   |   Downloaded chacha20 v0.9.1
+[M0 required checks/m0]   |   Downloaded cfg-if v1.0.4
+[M0 required checks/m0]   |   Downloaded block-buffer v0.10.4
+[M0 required checks/m0]   |   Downloaded subtle v2.6.1
+[M0 required checks/m0]   |   Downloaded stable_deref_trait v1.2.1
+[M0 required checks/m0]   |   Downloaded spki v0.7.3
+[M0 required checks/m0]   |   Downloaded httparse v1.10.1
+[M0 required checks/m0]   |   Downloaded signature v2.2.0
+[M0 required checks/m0]   |   Downloaded byteorder v1.5.0
+[M0 required checks/m0]   |   Downloaded bitflags v2.13.2
+[M0 required checks/m0]   |   Downloaded getrandom v0.2.17
+[M0 required checks/m0]   |   Downloaded futures-rustls v0.26.0
+[M0 required checks/m0]   |   Downloaded chacha20 v0.10.2
+[M0 required checks/m0]   |   Downloaded async-trait v0.1.92
+[M0 required checks/m0]   |   Downloaded futures v0.3.31
+[M0 required checks/m0]   |   Downloaded getrandom v0.3.4
+[M0 required checks/m0]   |   Downloaded http v0.2.12
+[M0 required checks/m0]   |   Downloaded cc v1.4.5
+[M0 required checks/m0]   |   Downloaded hickory-resolver v0.25.0-alpha.5
+[M0 required checks/m0]   |   Downloaded bytes v1.12.1
+[M0 required checks/m0]   |   Downloaded chacha20poly1305 v0.10.1
+[M0 required checks/m0]   |   Downloaded ed25519-dalek v2.2.0
+[M0 required checks/m0]   |   Downloaded http v1.5.0
+[M0 required checks/m0]   |   Downloaded hashbrown v0.17.1
+[M0 required checks/m0]   |   Downloaded hashbrown v0.15.5
+[M0 required checks/m0]   |   Downloaded synstructure v0.13.2
+[M0 required checks/m0]   |   Downloaded static_assertions v1.1.0
+[M0 required checks/m0]   |   Downloaded slab v0.4.12
+[M0 required checks/m0]   |   Downloaded sha2 v0.10.9
+[M0 required checks/m0]   |   Downloaded semver v1.0.28
+[M0 required checks/m0]   |   Downloaded serde_derive v1.0.219
+[M0 required checks/m0]   |   Downloaded serde_spanned v0.6.9
+[M0 required checks/m0]   |   Downloaded log v0.4.34
+[M0 required checks/m0]   |   Downloaded libp2p-yamux v0.47.0
+[M0 required checks/m0]   |   Downloaded libp2p-swarm v0.46.0
+[M0 required checks/m0]   |   Downloaded libp2p-identify v0.46.0
+[M0 required checks/m0]   |   Downloaded libp2p-dns v0.43.0
+[M0 required checks/m0]   |   Downloaded inout v0.1.4
+[M0 required checks/m0]   |   Downloaded idna_adapter v1.2.1
+[M0 required checks/m0]   |   Downloaded rand_core v0.9.5
+[M0 required checks/m0]   |   Downloaded hkdf v0.12.4
+[M0 required checks/m0]   |   Downloaded hickory-proto v0.25.0-alpha.5
+[M0 required checks/m0]   |   Downloaded h2 v0.4.19
+[M0 required checks/m0]   |   Downloaded futures-util v0.3.34
+[M0 required checks/m0]   |   Downloaded curve25519-dalek v4.1.3
+[M0 required checks/m0]   |   Downloaded blake3 v1.8.2
+[M0 required checks/m0]   |   Downloaded num-conv v0.1.0
+[M0 required checks/m0]   |   Downloaded nix v0.30.1
+[M0 required checks/m0]   |   Downloaded multistream-select v0.13.0
+[M0 required checks/m0]   |   Downloaded mio v1.2.3
+[M0 required checks/m0]   |   Downloaded rtnetlink v0.20.0
+[M0 required checks/m0]   |   Downloaded socket2 v0.6.5
+[M0 required checks/m0]   |   Downloaded serde v1.0.219
+[M0 required checks/m0]   |   Downloaded parking_lot v0.12.5
+[M0 required checks/m0]   |   Downloaded libp2p-allow-block-list v0.5.0
+[M0 required checks/m0]   |   Downloaded ipnet v2.12.2
+[M0 required checks/m0]   |   Downloaded rand_core v0.6.4
+[M0 required checks/m0]   |   Downloaded quick-protobuf v0.8.1
+[M0 required checks/m0]   |   Downloaded prost-derive v0.13.5
+[M0 required checks/m0]   |   Downloaded ppv-lite86 v0.2.21
+[M0 required checks/m0]   |   Downloaded pin-project v1.1.13
+[M0 required checks/m0]   |   Downloaded percent-encoding v2.3.2
+[M0 required checks/m0]   |   Downloaded netlink-sys v0.8.8
+[M0 required checks/m0]   |   Downloaded lock_api v0.4.14
+[M0 required checks/m0]   |   Downloaded libp2p-upnp v0.4.0
+[M0 required checks/m0]   |   Downloaded libp2p-identity v0.2.12
+[M0 required checks/m0]   |   Downloaded netlink-proto v0.12.2
+[M0 required checks/m0]   |   Downloaded powerfmt v0.2.0
+[M0 required checks/m0]   |   Downloaded proc-macro2 v1.0.107
+[M0 required checks/m0]   |   Downloaded potential_utf v0.1.6
+[M0 required checks/m0]   |   Downloaded libp2p-swarm-derive v0.35.0
+[M0 required checks/m0]   |   Downloaded litemap v0.8.3
+[M0 required checks/m0]   |   Downloaded lazy_static v1.5.0
+[M0 required checks/m0]   |   Downloaded igd-next v0.15.1
+[M0 required checks/m0]   |   Downloaded rand_core v0.10.1
+[M0 required checks/m0]   |   Downloaded pkcs8 v0.10.2
+[M0 required checks/m0]   |   Downloaded once_cell v1.21.4
+[M0 required checks/m0]   |   Downloaded serde_json v1.0.140
+[M0 required checks/m0]   |   Downloaded socket2 v0.5.10
+[M0 required checks/m0]   |   Downloaded hyper v1.11.1
+[M0 required checks/m0]   |   Downloaded opaque-debug v0.3.1
+[M0 required checks/m0]   |   Downloaded num-traits v0.2.19
+[M0 required checks/m0]   |   Downloaded nohash-hasher v0.2.0
+[M0 required checks/m0]   |   Downloaded linux-raw-sys v0.4.15
+[M0 required checks/m0]   |   Downloaded multibase v0.9.1
+[M0 required checks/m0]   |   Downloaded oid-registry v0.8.1
+[M0 required checks/m0]   |   Downloaded multiaddr v0.18.2
+[M0 required checks/m0]   |   Downloaded rustls v0.23.44
+[M0 required checks/m0]   |   Downloaded libc v0.2.189
+[M0 required checks/m0]   |   Downloaded netlink-packet-core v0.8.2
+[M0 required checks/m0]   |   Downloaded pin-project-lite v0.2.17
+[M0 required checks/m0]   |   Downloaded paste v1.0.15
+[M0 required checks/m0]   |   Downloaded num-integer v0.1.47
+[M0 required checks/m0]   |   Downloaded lru-slab v0.1.2
+[M0 required checks/m0]   |   Downloaded libp2p-tls v0.6.2
+[M0 required checks/m0]   |   Downloaded libp2p-tcp v0.43.0
+[M0 required checks/m0]   |   Downloaded libp2p-quic v0.12.0
+[M0 required checks/m0]   |   Downloaded libp2p-ping v0.46.0
+[M0 required checks/m0]   |   Downloaded libp2p-metrics v0.16.0
+[M0 required checks/m0]   |   Downloaded libp2p-connection-limits v0.5.0
+[M0 required checks/m0]   |   Downloaded syn v3.0.5
+[M0 required checks/m0]   |   Downloaded pkg-config v0.3.34
+[M0 required checks/m0]   |   Downloaded smallvec v1.16.1
+[M0 required checks/m0]   |   Downloaded pin-project-internal v1.1.13
+[M0 required checks/m0]   |   Downloaded libp2p-request-response v0.28.0
+[M0 required checks/m0]   |   Downloaded libp2p-noise v0.46.1
+[M0 required checks/m0]   |   Downloaded libp2p-mdns v0.47.0
+[M0 required checks/m0]   |   Downloaded parking_lot_core v0.9.12
+[M0 required checks/m0]   |   Downloaded multihash v0.19.5
+[M0 required checks/m0]   |   Downloaded libp2p-core v0.43.1
+[M0 required checks/m0]   |   Downloaded minimal-lexical v0.2.1
+[M0 required checks/m0]   |   Downloaded memchr v2.8.3
+[M0 required checks/m0]   |   Downloaded num-bigint v0.4.8
+[M0 required checks/m0]   |   Downloaded moka v0.12.16
+[M0 required checks/m0]   |   Downloaded nom v7.1.3
+[M0 required checks/m0]   |   Downloaded netlink-packet-route v0.28.0
+[M0 required checks/m0]   |   Downloaded snow v0.9.6
+[M0 required checks/m0]   |   Downloaded syn v2.0.119
+[M0 required checks/m0]   |   Downloaded signal-hook-registry v1.4.8
+[M0 required checks/m0]   |   Downloaded thiserror v2.0.20
+[M0 required checks/m0]   |   Downloaded tokio-macros v2.5.0
+[M0 required checks/m0]   |   Downloaded thiserror v1.0.69
+[M0 required checks/m0]   |   Downloaded tinyvec_macros v0.1.1
+[M0 required checks/m0]   |   Downloaded toml_datetime v0.6.11
+[M0 required checks/m0]   |   Downloaded thiserror-impl v1.0.69
+[M0 required checks/m0]   |   Downloaded tinystr v0.8.4
+[M0 required checks/m0]   |   Downloaded time-macros v0.2.24
+[M0 required checks/m0]   |   Downloaded tracing-attributes v0.1.31
+[M0 required checks/m0]   |   Downloaded tokio-util v0.7.18
+[M0 required checks/m0]   |   Downloaded prometheus-client-derive-encode v0.4.2
+[M0 required checks/m0]   |   Downloaded prost v0.13.5
+[M0 required checks/m0]   |   Downloaded polyval v0.6.2
+[M0 required checks/m0]   |   Downloaded poly1305 v0.8.0
+[M0 required checks/m0]   |   Downloaded prometheus-client v0.22.3
+[M0 required checks/m0]   |   Downloaded yoke-derive v0.8.2
+[M0 required checks/m0]   |   Downloaded portable-atomic v1.15.0
+[M0 required checks/m0]   |   Downloaded libsqlite3-sys v0.30.1
+[M0 required checks/m0]   |   Downloaded itoa v1.0.18
+[M0 required checks/m0]   |   Downloaded rand v0.9.5
+[M0 required checks/m0]   |   Downloaded rand_chacha v0.3.1
+[M0 required checks/m0]   |   Downloaded quinn v0.11.11
+[M0 required checks/m0]   |   Downloaded rand v0.10.2
+[M0 required checks/m0]   |   Downloaded libp2p-autonat v0.14.0
+[M0 required checks/m0]   |   Downloaded utf8_iter v1.0.4
+[M0 required checks/m0]   |   Downloaded time v0.3.44
+[M0 required checks/m0]   |   Downloaded rand_pcg v0.10.2
+[M0 required checks/m0]   |   Downloaded itertools v0.14.0
+[M0 required checks/m0]   |   Downloaded if-watch v3.2.2
+[M0 required checks/m0]   |   Downloaded rcgen v0.13.2
+[M0 required checks/m0]   |   Downloaded zerotrie v0.2.5
+[M0 required checks/m0]   |   Downloaded resolv-conf v0.7.6
+[M0 required checks/m0]   |   Downloaded indexmap v2.14.2
+[M0 required checks/m0]   |   Downloaded uuid v1.26.1
+[M0 required checks/m0]   |   Downloaded unsigned-varint v0.8.0
+[M0 required checks/m0]   |   Downloaded tracing-core v0.1.36
+[M0 required checks/m0]   |   Downloaded writeable v0.6.4
+[M0 required checks/m0]   |   Downloaded version_check v0.9.5
+[M0 required checks/m0]   |   Downloaded time-core v0.1.6
+[M0 required checks/m0]   |   Downloaded rw-stream-sink v0.4.0
+[M0 required checks/m0]   |   Downloaded rustc_version v0.4.1
+[M0 required checks/m0]   |   Downloaded untrusted v0.9.0
+[M0 required checks/m0]   |   Downloaded want v0.3.1
+[M0 required checks/m0]   |   Downloaded tower-service v0.3.3
+[M0 required checks/m0]   |   Downloaded zeroize v1.9.0
+[M0 required checks/m0]   |   Downloaded unsigned-varint v0.7.2
+[M0 required checks/m0]   |   Downloaded zeroize_derive v1.5.0
+[M0 required checks/m0]   |   Downloaded universal-hash v0.5.1
+[M0 required checks/m0]   |   Downloaded scopeguard v1.2.0
+[M0 required checks/m0]   |   Downloaded zerofrom-derive v0.1.7
+[M0 required checks/m0]   |   Downloaded try-lock v0.2.5
+[M0 required checks/m0]   |   Downloaded xmltree v0.10.3
+[M0 required checks/m0]   |   Downloaded rustc-hash v2.1.3
+[M0 required checks/m0]   |   Downloaded zerofrom v0.1.8
+[M0 required checks/m0]   |   Downloaded zerovec-derive v0.11.6
+[M0 required checks/m0]   |   Downloaded yamux v0.13.10
+[M0 required checks/m0]   |   Downloaded yamux v0.12.1
+[M0 required checks/m0]   |   Downloaded yoke v0.8.3
+[M0 required checks/m0]   |   Downloaded toml v0.8.23
+[M0 required checks/m0]   |   Downloaded thiserror-impl v2.0.20
+[M0 required checks/m0]   |   Downloaded tinyvec v1.13.2
+[M0 required checks/m0]   |   Downloaded yasna v0.5.2
+[M0 required checks/m0]   |   Downloaded web-time v1.1.0
+[M0 required checks/m0]   |   Downloaded uint v0.10.1
+[M0 required checks/m0]   |   Downloaded xml-rs v0.8.29
+[M0 required checks/m0]   |   Downloaded unicode-ident v1.0.24
+[M0 required checks/m0]   |   Downloaded ryu v1.0.23
+[M0 required checks/m0]   |   Downloaded icu_provider v2.1.1
+[M0 required checks/m0]   |   Downloaded icu_properties v2.1.2
+[M0 required checks/m0]   |   Downloaded icu_collections v2.1.1
+[M0 required checks/m0]   |   Downloaded x509-parser v0.17.0
+[M0 required checks/m0]   |   Downloaded icu_normalizer_data v2.1.1
+[M0 required checks/m0]   |   Downloaded toml_edit v0.22.27
+[M0 required checks/m0]   |   Downloaded icu_normalizer v2.1.1
+[M0 required checks/m0]   |   Downloaded icu_locale_core v2.1.1
+[M0 required checks/m0]   |   Downloaded url v2.5.8
+[M0 required checks/m0]   |   Downloaded typenum v1.20.1
+[M0 required checks/m0]   |   Downloaded x25519-dalek v2.0.1
+[M0 required checks/m0]   |   Downloaded rustls-webpki v0.103.15
+[M0 required checks/m0]   |   Downloaded hyper-util v0.1.20
+[M0 required checks/m0]   |   Downloaded zerovec v0.11.8
+[M0 required checks/m0]   |   Downloaded idna v1.1.0
+[M0 required checks/m0]   |   Downloaded icu_properties_data v2.1.2
+[M0 required checks/m0]   |   Downloaded winnow v0.7.15
+[M0 required checks/m0]   |   Downloaded vcpkg v0.2.15
+[M0 required checks/m0]   |   Downloaded zerocopy v0.8.57
+[M0 required checks/m0]   |   Downloaded tracing v0.1.44
+[M0 required checks/m0]   |   Downloaded rustix v0.38.44
+[M0 required checks/m0]   |   Downloaded tokio v1.44.2
+[M0 required checks/m0]   |   Downloaded libp2p v0.55.0
+[M0 required checks/m0]   |   Downloaded ring v0.17.14
+[M0 required checks/m0]   |   Downloaded quick-protobuf-codec v0.3.1
+[M0 required checks/m0]   |   Downloaded libp2p-kad v0.47.0
+[M0 required checks/m0]   |   Downloaded lru v0.12.5
+[M0 required checks/m0]   |   Downloaded quinn-proto v0.11.17
+[M0 required checks/m0]   |   Downloaded pem v3.0.5
+[M0 required checks/m0]   |   Downloaded quote v1.0.47
+[M0 required checks/m0]   |   Downloaded quinn-udp v0.5.15
+[M0 required checks/m0]   |   Downloaded rand v0.8.5
+[M0 required checks/m0]   |   Downloaded rand_chacha v0.9.0
+[M0 required checks/m0]   |    Compiling proc-macro2 v1.0.107
+[M0 required checks/m0]   |    Compiling unicode-ident v1.0.24
+[M0 required checks/m0]   |    Compiling quote v1.0.47
+[M0 required checks/m0]   |    Compiling libc v0.2.189
+[M0 required checks/m0]   |    Compiling cfg-if v1.0.4
+[M0 required checks/m0]   |    Compiling pin-project-lite v0.2.17
+[M0 required checks/m0]   |    Compiling version_check v0.9.5
+[M0 required checks/m0]   |    Compiling memchr v2.8.3
+[M0 required checks/m0]   |    Compiling zerocopy v0.8.57
+[M0 required checks/m0]   |    Compiling subtle v2.6.1
+[M0 required checks/m0]   |    Compiling thiserror v2.0.20
+[M0 required checks/m0]   |    Compiling futures-io v0.3.34
+[M0 required checks/m0]   |    Compiling slab v0.4.12
+[M0 required checks/m0]   |    Compiling once_cell v1.21.4
+[M0 required checks/m0]   |    Compiling futures-core v0.3.34
+[M0 required checks/m0]   |    Compiling futures-sink v0.3.34
+[M0 required checks/m0]   |    Compiling typenum v1.20.1
+[M0 required checks/m0]   |    Compiling stable_deref_trait v1.2.1
+[M0 required checks/m0]   |    Compiling futures-task v0.3.34
+[M0 required checks/m0]   |    Compiling semver v1.0.28
+[M0 required checks/m0]   |    Compiling bytes v1.12.1
+[M0 required checks/m0]   |    Compiling smallvec v1.16.1
+[M0 required checks/m0]   |    Compiling futures-channel v0.3.34
+[M0 required checks/m0]   |    Compiling shlex v2.0.1
+[M0 required checks/m0]   |    Compiling find-msvc-tools v0.1.12
+[M0 required checks/m0]   |    Compiling tracing-core v0.1.36
+[M0 required checks/m0]   |    Compiling cpufeatures v0.2.17
+[M0 required checks/m0]   |    Compiling serde v1.0.219
+[M0 required checks/m0]   |    Compiling log v0.4.34
+[M0 required checks/m0]   |    Compiling generic-array v0.14.7
+[M0 required checks/m0]   |    Compiling writeable v0.6.4
+[M0 required checks/m0]   |    Compiling rustc_version v0.4.1
+[M0 required checks/m0]   |    Compiling litemap v0.8.3
+[M0 required checks/m0]   |    Compiling cc v1.4.5
+[M0 required checks/m0]   |    Compiling byteorder v1.5.0
+[M0 required checks/m0]   |    Compiling signature v2.2.0
+[M0 required checks/m0]   |    Compiling icu_properties_data v2.1.2
+[M0 required checks/m0]   |    Compiling unsigned-varint v0.8.0
+[M0 required checks/m0]   |    Compiling icu_normalizer_data v2.1.1
+[M0 required checks/m0]   |    Compiling static_assertions v1.1.0
+[M0 required checks/m0]   |    Compiling bs58 v0.5.1
+[M0 required checks/m0]   |    Compiling parking_lot_core v0.9.12
+[M0 required checks/m0]   |    Compiling ed25519 v2.2.3
+[M0 required checks/m0]   |    Compiling curve25519-dalek v4.1.3
+[M0 required checks/m0]   |    Compiling quick-protobuf v0.8.1
+[M0 required checks/m0]   |    Compiling multihash v0.19.5
+[M0 required checks/m0]   |    Compiling data-encoding v2.11.1
+[M0 required checks/m0]   |    Compiling arrayref v0.3.9
+[M0 required checks/m0]   |    Compiling scopeguard v1.2.0
+[M0 required checks/m0]   |    Compiling utf8_iter v1.0.4
+[M0 required checks/m0]   |    Compiling lock_api v0.4.14
+[M0 required checks/m0]   |    Compiling percent-encoding v2.3.2
+[M0 required checks/m0]   |    Compiling base-x v0.2.11
+[M0 required checks/m0]   |    Compiling form_urlencoded v1.2.2
+[M0 required checks/m0]   |    Compiling fnv v1.0.7
+[M0 required checks/m0]   |    Compiling futures-timer v3.0.4
+[M0 required checks/m0]   |    Compiling web-time v1.1.0
+[M0 required checks/m0]   |    Compiling unsigned-varint v0.7.2
+[M0 required checks/m0]   |    Compiling either v1.18.0
+[M0 required checks/m0]   |    Compiling cfg_aliases v0.2.2
+[M0 required checks/m0]   |    Compiling equivalent v1.0.2
+[M0 required checks/m0]   |    Compiling autocfg v1.5.1
+[M0 required checks/m0]   |    Compiling untrusted v0.9.0
+[M0 required checks/m0]   |    Compiling bitflags v2.13.2
+[M0 required checks/m0]   |    Compiling thiserror v1.0.69
+[M0 required checks/m0]   |    Compiling powerfmt v0.2.0
+[M0 required checks/m0]   |    Compiling foldhash v0.1.5
+[M0 required checks/m0]   |    Compiling time-core v0.1.6
+[M0 required checks/m0]   |    Compiling syn v2.0.119
+[M0 required checks/m0]   |    Compiling syn v3.0.5
+[M0 required checks/m0]   |    Compiling itoa v1.0.18
+[M0 required checks/m0]   |    Compiling allocator-api2 v0.2.21
+[M0 required checks/m0]   |    Compiling num-conv v0.1.0
+[M0 required checks/m0]   |    Compiling deranged v0.5.8
+[M0 required checks/m0]   |    Compiling block-buffer v0.10.4
+[M0 required checks/m0]   |    Compiling crypto-common v0.1.7
+[M0 required checks/m0]   |    Compiling time-macros v0.2.24
+[M0 required checks/m0]   |    Compiling paste v1.0.15
+[M0 required checks/m0]   |    Compiling digest v0.10.7
+[M0 required checks/m0]   |    Compiling heck v0.5.0
+[M0 required checks/m0]   |    Compiling minimal-lexical v0.2.1
+[M0 required checks/m0]   |    Compiling num-traits v0.2.19
+[M0 required checks/m0]   |    Compiling hashbrown v0.15.5
+[M0 required checks/m0]   |    Compiling rustls v0.23.44
+[M0 required checks/m0]   |    Compiling getrandom v0.3.4
+[M0 required checks/m0]   |    Compiling sha2 v0.10.9
+[M0 required checks/m0]   |    Compiling hmac v0.12.1
+[M0 required checks/m0]   |    Compiling nom v7.1.3
+[M0 required checks/m0]   |    Compiling hkdf v0.12.4
+[M0 required checks/m0]   |    Compiling rand_core v0.10.1
+[M0 required checks/m0]   |    Compiling nix v0.30.1
+[M0 required checks/m0]   |    Compiling anyhow v1.0.99
+[M0 required checks/m0]   |    Compiling getrandom v0.2.17
+[M0 required checks/m0]   |    Compiling errno v0.3.14
+[M0 required checks/m0]   |    Compiling rand_core v0.6.4
+[M0 required checks/m0]   |    Compiling signal-hook-registry v1.4.8
+[M0 required checks/m0]   |    Compiling socket2 v0.5.10
+[M0 required checks/m0]   |    Compiling parking_lot v0.12.5
+[M0 required checks/m0]   |    Compiling mio v1.2.3
+[M0 required checks/m0]   |    Compiling ring v0.17.14
+[M0 required checks/m0]   |    Compiling netlink-packet-core v0.8.2
+[M0 required checks/m0]   |    Compiling getrandom v0.4.3
+[M0 required checks/m0]   |    Compiling lru v0.12.5
+[M0 required checks/m0]   |    Compiling num-integer v0.1.47
+[M0 required checks/m0]   |    Compiling ahash v0.8.12
+[M0 required checks/m0]   |    Compiling cpufeatures v0.3.1
+[M0 required checks/m0]   |    Compiling oid-registry v0.8.1
+[M0 required checks/m0]   |    Compiling hex v0.4.3
+[M0 required checks/m0]   |    Compiling chacha20 v0.10.2
+[M0 required checks/m0]   |    Compiling rand_core v0.9.5
+[M0 required checks/m0]   |    Compiling time v0.3.44
+[M0 required checks/m0]   |    Compiling netlink-packet-route v0.28.0
+[M0 required checks/m0]   |    Compiling num-bigint v0.4.8
+[M0 required checks/m0]   |    Compiling quinn-udp v0.5.15
+[M0 required checks/m0]   |    Compiling vcpkg v0.2.15
+[M0 required checks/m0]   |    Compiling crunchy v0.2.4
+[M0 required checks/m0]   |    Compiling rustix v0.38.44
+[M0 required checks/m0]   |    Compiling tinyvec_macros v0.1.1
+[M0 required checks/m0]   |    Compiling pkg-config v0.3.34
+[M0 required checks/m0]   |    Compiling base64 v0.22.1
+[M0 required checks/m0]   |    Compiling itertools v0.14.0
+[M0 required checks/m0]   |    Compiling tinyvec v1.13.2
+[M0 required checks/m0]   |    Compiling rand v0.10.2
+[M0 required checks/m0]   |    Compiling rand_pcg v0.10.2
+[M0 required checks/m0]   |    Compiling pem v3.0.5
+[M0 required checks/m0]   |    Compiling blake3 v1.8.2
+[M0 required checks/m0]   |    Compiling socket2 v0.6.5
+[M0 required checks/m0]   |    Compiling quinn v0.11.11
+[M0 required checks/m0]   |    Compiling rusticata-macros v4.1.0
+[M0 required checks/m0]   |    Compiling libsqlite3-sys v0.30.1
+[M0 required checks/m0]   |    Compiling snow v0.9.6
+[M0 required checks/m0]   |    Compiling nohash-hasher v0.2.0
+[M0 required checks/m0]   |    Compiling rustc-hash v2.1.3
+[M0 required checks/m0]   |    Compiling lazy_static v1.5.0
+[M0 required checks/m0]   |    Compiling ipnet v2.12.2
+[M0 required checks/m0]   |    Compiling linux-raw-sys v0.4.15
+[M0 required checks/m0]   |    Compiling lru-slab v0.1.2
+[M0 required checks/m0]   |    Compiling arrayvec v0.7.8
+[M0 required checks/m0]   |    Compiling constant_time_eq v0.3.1
+[M0 required checks/m0]   |    Compiling uint v0.10.1
+[M0 required checks/m0]   |    Compiling hashbrown v0.17.1
+[M0 required checks/m0]   |    Compiling fallible-streaming-iterator v0.1.9
+[M0 required checks/m0]   |    Compiling fallible-iterator v0.3.0
+[M0 required checks/m0]   |    Compiling ppv-lite86 v0.2.21
+[M0 required checks/m0]   |    Compiling yasna v0.5.2
+[M0 required checks/m0]   |    Compiling winnow v0.7.15
+[M0 required checks/m0]   |    Compiling toml_write v0.1.2
+[M0 required checks/m0]   |    Compiling hashbrown v0.14.5
+[M0 required checks/m0]   |    Compiling serde_json v1.0.140
+[M0 required checks/m0]   |    Compiling rand_chacha v0.3.1
+[M0 required checks/m0]   |    Compiling rand_chacha v0.9.0
+[M0 required checks/m0]   |    Compiling ryu v1.0.23
+[M0 required checks/m0]   |    Compiling indexmap v2.14.2
+[M0 required checks/m0]   |    Compiling rand v0.8.5
+[M0 required checks/m0]   |    Compiling rand v0.9.5
+[M0 required checks/m0]   |    Compiling hashlink v0.9.1
+[M0 required checks/m0]   |    Compiling synstructure v0.13.2
+[M0 required checks/m0]   |    Compiling thiserror-impl v2.0.20
+[M0 required checks/m0]   |    Compiling displaydoc v0.2.7
+[M0 required checks/m0]   |    Compiling futures-macro v0.3.34
+[M0 required checks/m0]   |    Compiling zerovec-derive v0.11.6
+[M0 required checks/m0]   |    Compiling data-encoding-macro-internal v0.1.19
+[M0 required checks/m0]   |    Compiling async-trait v0.1.92
+[M0 required checks/m0]   |    Compiling zeroize_derive v1.5.0
+[M0 required checks/m0]   |    Compiling zerofrom-derive v0.1.7
+[M0 required checks/m0]   |    Compiling yoke-derive v0.8.2
+[M0 required checks/m0]   |    Compiling tracing-attributes v0.1.31
+[M0 required checks/m0]   |    Compiling serde_derive v1.0.219
+[M0 required checks/m0]   |    Compiling curve25519-dalek-derive v0.1.1
+[M0 required checks/m0]   |    Compiling pin-project-internal v1.1.13
+[M0 required checks/m0]   |    Compiling zeroize v1.9.0
+[M0 required checks/m0]   |    Compiling futures-util v0.3.34
+[M0 required checks/m0]   |    Compiling data-encoding-macro v0.1.21
+[M0 required checks/m0]   |    Compiling tokio-macros v2.5.0
+[M0 required checks/m0]   |    Compiling multibase v0.9.1
+[M0 required checks/m0]   |    Compiling thiserror-impl v1.0.69
+[M0 required checks/m0]   |    Compiling rustls-pki-types v1.15.1
+[M0 required checks/m0]   |    Compiling tracing v0.1.44
+[M0 required checks/m0]   |    Compiling libp2p-swarm-derive v0.35.0
+[M0 required checks/m0]   |    Compiling rustls-webpki v0.103.15
+[M0 required checks/m0]   |    Compiling asn1-rs-derive v0.6.0
+[M0 required checks/m0]   |    Compiling asn1-rs-impl v0.2.0
+[M0 required checks/m0]   |    Compiling tokio v1.44.2
+[M0 required checks/m0]   |    Compiling pin-project v1.1.13
+[M0 required checks/m0]   |    Compiling rcgen v0.13.2
+[M0 required checks/m0]   |    Compiling zerofrom v0.1.8
+[M0 required checks/m0]   |    Compiling prost-derive v0.13.5
+[M0 required checks/m0]   |    Compiling ed25519-dalek v2.2.0
+[M0 required checks/m0]   |    Compiling yoke v0.8.3
+[M0 required checks/m0]   |    Compiling zerovec v0.11.8
+[M0 required checks/m0]   |    Compiling zerotrie v0.2.5
+[M0 required checks/m0]   |    Compiling libp2p-identity v0.2.12
+[M0 required checks/m0]   |    Compiling x25519-dalek v2.0.1
+[M0 required checks/m0]   |    Compiling dainet-identity v0.1.0-dev (/home/abn/decentralized-ai-network/crates/identity)
+[M0 required checks/m0]   |    Compiling tinystr v0.8.4
+[M0 required checks/m0]   |    Compiling potential_utf v0.1.6
+[M0 required checks/m0]   |    Compiling asn1-rs v0.7.2
+[M0 required checks/m0]   |    Compiling icu_collections v2.1.1
+[M0 required checks/m0]   |    Compiling icu_locale_core v2.1.1
+[M0 required checks/m0]   |    Compiling futures-executor v0.3.34
+[M0 required checks/m0]   |    Compiling asynchronous-codec v0.7.0
+[M0 required checks/m0]   |    Compiling futures-bounded v0.2.4
+[M0 required checks/m0]   |    Compiling quick-protobuf-codec v0.3.1
+[M0 required checks/m0]   |    Compiling futures v0.3.31
+[M0 required checks/m0]   |    Compiling rw-stream-sink v0.4.0
+[M0 required checks/m0]   |    Compiling multistream-select v0.13.0
+[M0 required checks/m0]   |    Compiling yamux v0.13.10
+[M0 required checks/m0]   |    Compiling yamux v0.12.1
+[M0 required checks/m0]   |    Compiling icu_provider v2.1.1
+[M0 required checks/m0]   |    Compiling prost v0.13.5
+[M0 required checks/m0]   |    Compiling icu_properties v2.1.2
+[M0 required checks/m0]   |    Compiling icu_normalizer v2.1.1
+[M0 required checks/m0]   |    Compiling der-parser v10.0.0
+[M0 required checks/m0]   |    Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+[M0 required checks/m0]   |    Compiling x509-parser v0.17.0
+[M0 required checks/m0]   |    Compiling idna_adapter v1.2.1
+[M0 required checks/m0]   |    Compiling idna v1.1.0
+[M0 required checks/m0]   |    Compiling quinn-proto v0.11.17
+[M0 required checks/m0]   |    Compiling futures-rustls v0.26.0
+[M0 required checks/m0]   |    Compiling url v2.5.8
+[M0 required checks/m0]   |    Compiling netlink-sys v0.8.8
+[M0 required checks/m0]   |    Compiling netlink-proto v0.12.2
+[M0 required checks/m0]   |    Compiling multiaddr v0.18.2
+[M0 required checks/m0]   |    Compiling toml_datetime v0.6.11
+[M0 required checks/m0]   |    Compiling serde_spanned v0.6.9
+[M0 required checks/m0]   |    Compiling rtnetlink v0.20.0
+[M0 required checks/m0]   |    Compiling toml_edit v0.22.27
+[M0 required checks/m0]   |    Compiling libp2p-core v0.43.1
+[M0 required checks/m0]   |    Compiling rusqlite v0.32.1
+[M0 required checks/m0]   |    Compiling libp2p-swarm v0.46.0
+[M0 required checks/m0]   |    Compiling libp2p-tls v0.6.2
+[M0 required checks/m0]   |    Compiling libp2p-noise v0.46.1
+[M0 required checks/m0]   |    Compiling libp2p-yamux v0.47.0
+[M0 required checks/m0]   |    Compiling if-watch v3.2.2
+[M0 required checks/m0]   |    Compiling libp2p-tcp v0.43.0
+[M0 required checks/m0]   |    Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+[M0 required checks/m0]   |    Compiling libp2p-quic v0.12.0
+[M0 required checks/m0]   |    Compiling toml v0.8.23
+[M0 required checks/m0]   |    Compiling libp2p-request-response v0.28.0
+[M0 required checks/m0]   |    Compiling libp2p-connection-limits v0.5.0
+[M0 required checks/m0]   |    Compiling libp2p-allow-block-list v0.5.0
+[M0 required checks/m0]   |    Compiling libp2p-ping v0.46.0
+[M0 required checks/m0]   |    Compiling libp2p-kad v0.47.0
+[M0 required checks/m0]   |    Compiling libp2p-identify v0.46.0
+[M0 required checks/m0]   |    Compiling libp2p-autonat v0.14.0
+[M0 required checks/m0]   |    Compiling libp2p v0.55.0
+[M0 required checks/m0]   |    Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+[M0 required checks/m0]   |    Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+[M0 required checks/m0]   |    Compiling dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+[M0 required checks/m0]   |    Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+[M0 required checks/m0]   |     Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 10s
+[M0 required checks/m0]   |    Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+[M0 required checks/m0]   |    Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+[M0 required checks/m0]   |    Compiling dainet-identity v0.1.0-dev (/home/abn/decentralized-ai-network/crates/identity)
+[M0 required checks/m0]   |    Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+[M0 required checks/m0]   |    Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+[M0 required checks/m0]   |    Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+[M0 required checks/m0]   |    Compiling dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+[M0 required checks/m0]   |     Finished `test` profile [unoptimized + debuginfo] target(s) in 9.78s
+[M0 required checks/m0]   |      Running unittests src/lib.rs (target/debug/deps/dainet_accounting-8b5beff7585e6c81)
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | running 2 tests
+[M0 required checks/m0]   | test tests::journal_is_append_only ... ok
+[M0 required checks/m0]   | test replay_tests::replay_nonce_sequence_and_restart_are_transactional ... ok
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   |      Running unittests src/lib.rs (target/debug/deps/dainet_api-0bf7410bcfc89681)
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | running 1 test
+[M0 required checks/m0]   | test tests::strict_config_rejects_unsafe_or_unsupported_values ... ok
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   |      Running unittests src/main.rs (target/debug/deps/dainet-638459fcab4886c2)
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | running 0 tests
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   |      Running unittests src/main.rs (target/debug/deps/dainetd-8fccc970825bd84e)
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | running 0 tests
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   |      Running unittests src/lib.rs (target/debug/deps/dainet_identity-01f0f331495e1659)
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | running 0 tests
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   |      Running unittests src/lib.rs (target/debug/deps/dainet_p2p-57277980ac4144ed)
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | running 1 test
+[M0 required checks/m0]   | test tests::private_configuration_rejects_public_or_unbounded_networks ... ok
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   |      Running unittests src/lib.rs (target/debug/deps/dainet_protocol-d3a469cfcf29fcdc)
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | running 1 test
+[M0 required checks/m0]   | test tests::signatures_domains_canonical_encoding_and_expiry ... ok
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   |    Doc-tests dainet_accounting
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | running 0 tests
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   |    Doc-tests dainet_api
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | running 0 tests
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   |    Doc-tests dainet_identity
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | running 0 tests
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   |    Doc-tests dainet_p2p
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | running 0 tests
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   |    Doc-tests dainet_protocol
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | running 0 tests
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   |     Checking cfg-if v1.0.4
+[M0 required checks/m0]   |     Checking pin-project-lite v0.2.17
+[M0 required checks/m0]   |     Checking memchr v2.8.3
+[M0 required checks/m0]   |     Checking subtle v2.6.1
+[M0 required checks/m0]   |     Checking once_cell v1.21.4
+[M0 required checks/m0]   |     Checking typenum v1.20.1
+[M0 required checks/m0]   |     Checking futures-io v0.3.34
+[M0 required checks/m0]   |     Checking slab v0.4.12
+[M0 required checks/m0]   |     Checking bytes v1.12.1
+[M0 required checks/m0]   |     Checking libc v0.2.189
+[M0 required checks/m0]   |     Checking zerocopy v0.8.57
+[M0 required checks/m0]   |     Checking futures-core v0.3.34
+[M0 required checks/m0]   |     Checking futures-sink v0.3.34
+[M0 required checks/m0]   |     Checking futures-task v0.3.34
+[M0 required checks/m0]   |     Checking zeroize v1.9.0
+[M0 required checks/m0]   |     Checking thiserror v2.0.20
+[M0 required checks/m0]   |     Checking zerofrom v0.1.8
+[M0 required checks/m0]   |     Checking stable_deref_trait v1.2.1
+[M0 required checks/m0]   |     Checking smallvec v1.16.1
+[M0 required checks/m0]   |     Checking cpufeatures v0.2.17
+[M0 required checks/m0]   |     Checking byteorder v1.5.0
+[M0 required checks/m0]   |     Checking signature v2.2.0
+[M0 required checks/m0]   |     Checking unsigned-varint v0.8.0
+[M0 required checks/m0]   |     Checking futures-channel v0.3.34
+[M0 required checks/m0]   |     Checking serde v1.0.219
+[M0 required checks/m0]   |     Checking yoke v0.8.3
+[M0 required checks/m0]   |     Checking writeable v0.6.4
+[M0 required checks/m0]   |     Checking ed25519 v2.2.3
+[M0 required checks/m0]   |     Checking log v0.4.34
+[M0 required checks/m0]   |     Checking tracing-core v0.1.36
+[M0 required checks/m0]   |     Checking bs58 v0.5.1
+[M0 required checks/m0]   |     Checking litemap v0.8.3
+[M0 required checks/m0]   |     Checking multihash v0.19.5
+[M0 required checks/m0]   |     Checking arrayref v0.3.9
+[M0 required checks/m0]   |     Checking icu_properties_data v2.1.2
+[M0 required checks/m0]   |     Checking icu_normalizer_data v2.1.1
+[M0 required checks/m0]   |     Checking zerovec v0.11.8
+[M0 required checks/m0]   |     Checking zerotrie v0.2.5
+[M0 required checks/m0]   |     Checking static_assertions v1.1.0
+[M0 required checks/m0]   |     Checking pin-project v1.1.13
+[M0 required checks/m0]   |     Checking data-encoding v2.11.1
+[M0 required checks/m0]   |     Checking scopeguard v1.2.0
+[M0 required checks/m0]   |     Checking percent-encoding v2.3.2
+[M0 required checks/m0]   |     Checking utf8_iter v1.0.4
+[M0 required checks/m0]   |     Checking lock_api v0.4.14
+[M0 required checks/m0]   |     Checking base-x v0.2.11
+[M0 required checks/m0]   |     Checking quick-protobuf v0.8.1
+[M0 required checks/m0]   |     Checking futures-util v0.3.34
+[M0 required checks/m0]   |     Checking fnv v1.0.7
+[M0 required checks/m0]   |     Checking form_urlencoded v1.2.2
+[M0 required checks/m0]   |     Checking futures-timer v3.0.4
+[M0 required checks/m0]   |     Checking unsigned-varint v0.7.2
+[M0 required checks/m0]   |     Checking web-time v1.1.0
+[M0 required checks/m0]   |     Checking either v1.18.0
+[M0 required checks/m0]   |     Checking bitflags v2.13.2
+[M0 required checks/m0]   |     Checking equivalent v1.0.2
+[M0 required checks/m0]   |     Checking untrusted v0.9.0
+[M0 required checks/m0]   |     Checking foldhash v0.1.5
+[M0 required checks/m0]   |     Checking tracing v0.1.44
+[M0 required checks/m0]   |     Checking allocator-api2 v0.2.21
+[M0 required checks/m0]   |     Checking powerfmt v0.2.0
+[M0 required checks/m0]   |    Compiling num-conv v0.1.0
+[M0 required checks/m0]   |    Compiling time-core v0.1.6
+[M0 required checks/m0]   |     Checking itoa v1.0.18
+[M0 required checks/m0]   |     Checking data-encoding-macro v0.1.21
+[M0 required checks/m0]   |     Checking thiserror v1.0.69
+[M0 required checks/m0]   |     Checking multibase v0.9.1
+[M0 required checks/m0]   |     Checking deranged v0.5.8
+[M0 required checks/m0]   |     Checking num-traits v0.2.19
+[M0 required checks/m0]   |     Checking generic-array v0.14.7
+[M0 required checks/m0]   |     Checking rustls-pki-types v1.15.1
+[M0 required checks/m0]   |     Checking hex v0.4.3
+[M0 required checks/m0]   |    Compiling time-macros v0.2.24
+[M0 required checks/m0]   |     Checking minimal-lexical v0.2.1
+[M0 required checks/m0]   |     Checking rand_core v0.10.1
+[M0 required checks/m0]   |     Checking netlink-packet-core v0.8.2
+[M0 required checks/m0]   |     Checking hashbrown v0.15.5
+[M0 required checks/m0]   |     Checking tinystr v0.8.4
+[M0 required checks/m0]   |     Checking potential_utf v0.1.6
+[M0 required checks/m0]   |     Checking linux-raw-sys v0.4.15
+[M0 required checks/m0]   |     Checking anyhow v1.0.99
+[M0 required checks/m0]   |     Checking icu_collections v2.1.1
+[M0 required checks/m0]   |     Checking icu_locale_core v2.1.1
+[M0 required checks/m0]   |     Checking nom v7.1.3
+[M0 required checks/m0]   |     Checking cpufeatures v0.3.1
+[M0 required checks/m0]   |     Checking arrayvec v0.7.8
+[M0 required checks/m0]   |     Checking chacha20 v0.10.2
+[M0 required checks/m0]   |     Checking tinyvec_macros v0.1.1
+[M0 required checks/m0]   |     Checking block-buffer v0.10.4
+[M0 required checks/m0]   |     Checking crypto-common v0.1.7
+[M0 required checks/m0]   |     Checking constant_time_eq v0.3.1
+[M0 required checks/m0]   |     Checking rustix v0.38.44
+[M0 required checks/m0]   |     Checking base64 v0.22.1
+[M0 required checks/m0]   |     Checking tinyvec v1.13.2
+[M0 required checks/m0]   |     Checking blake3 v1.8.2
+[M0 required checks/m0]   |     Checking digest v0.10.7
+[M0 required checks/m0]   |     Checking getrandom v0.2.17
+[M0 required checks/m0]   |     Checking parking_lot_core v0.9.12
+[M0 required checks/m0]   |     Checking errno v0.3.14
+[M0 required checks/m0]   |     Checking mio v1.2.3
+[M0 required checks/m0]   |     Checking curve25519-dalek v4.1.3
+[M0 required checks/m0]   |     Checking hmac v0.12.1
+[M0 required checks/m0]   |     Checking sha2 v0.10.9
+[M0 required checks/m0]   |     Checking parking_lot v0.12.5
+[M0 required checks/m0]   |     Checking signal-hook-registry v1.4.8
+[M0 required checks/m0]   |     Checking socket2 v0.5.10
+[M0 required checks/m0]   |     Checking rand_core v0.6.4
+[M0 required checks/m0]   |     Checking hkdf v0.12.4
+[M0 required checks/m0]   |     Checking icu_provider v2.1.1
+[M0 required checks/m0]   |     Checking ring v0.17.14
+[M0 required checks/m0]   |     Checking lru v0.12.5
+[M0 required checks/m0]   |     Checking num-integer v0.1.47
+[M0 required checks/m0]   |     Checking getrandom v0.3.4
+[M0 required checks/m0]   |    Compiling prost-derive v0.13.5
+[M0 required checks/m0]   |     Checking nix v0.30.1
+[M0 required checks/m0]   |     Checking tokio v1.44.2
+[M0 required checks/m0]   |     Checking getrandom v0.4.3
+[M0 required checks/m0]   |     Checking rand_core v0.9.5
+[M0 required checks/m0]   |     Checking icu_properties v2.1.2
+[M0 required checks/m0]   |     Checking icu_normalizer v2.1.1
+[M0 required checks/m0]   |     Checking netlink-packet-route v0.28.0
+[M0 required checks/m0]   |     Checking num-bigint v0.4.8
+[M0 required checks/m0]   |     Checking time v0.3.44
+[M0 required checks/m0]   |     Checking rand v0.10.2
+[M0 required checks/m0]   |     Checking pem v3.0.5
+[M0 required checks/m0]   |     Checking ed25519-dalek v2.2.0
+[M0 required checks/m0]   |     Checking rusticata-macros v4.1.0
+[M0 required checks/m0]   |     Checking socket2 v0.6.5
+[M0 required checks/m0]   |     Checking rand_pcg v0.10.2
+[M0 required checks/m0]   |     Checking rustc-hash v2.1.3
+[M0 required checks/m0]   |     Checking nohash-hasher v0.2.0
+[M0 required checks/m0]   |     Checking lru-slab v0.1.2
+[M0 required checks/m0]   |     Checking ipnet v2.12.2
+[M0 required checks/m0]   |     Checking lazy_static v1.5.0
+[M0 required checks/m0]   |     Checking libsqlite3-sys v0.30.1
+[M0 required checks/m0]   |     Checking crunchy v0.2.4
+[M0 required checks/m0]   |     Checking fallible-streaming-iterator v0.1.9
+[M0 required checks/m0]   |     Checking quinn-udp v0.5.15
+[M0 required checks/m0]   |     Checking fallible-iterator v0.3.0
+[M0 required checks/m0]   |     Checking uint v0.10.1
+[M0 required checks/m0]   |     Checking x25519-dalek v2.0.1
+[M0 required checks/m0]   |     Checking hashbrown v0.17.1
+[M0 required checks/m0]   |     Checking serde_spanned v0.6.9
+[M0 required checks/m0]   |     Checking toml_datetime v0.6.11
+[M0 required checks/m0]   |     Checking winnow v0.7.15
+[M0 required checks/m0]   |     Checking toml_write v0.1.2
+[M0 required checks/m0]   |     Checking ryu v1.0.23
+[M0 required checks/m0]   |     Checking idna_adapter v1.2.1
+[M0 required checks/m0]   |     Checking serde_json v1.0.140
+[M0 required checks/m0]   |     Checking rustls-webpki v0.103.15
+[M0 required checks/m0]   |     Checking idna v1.1.0
+[M0 required checks/m0]   |     Checking snow v0.9.6
+[M0 required checks/m0]   |     Checking url v2.5.8
+[M0 required checks/m0]   |     Checking futures-executor v0.3.34
+[M0 required checks/m0]   |     Checking asynchronous-codec v0.7.0
+[M0 required checks/m0]   |     Checking futures-bounded v0.2.4
+[M0 required checks/m0]   |     Checking quick-protobuf-codec v0.3.1
+[M0 required checks/m0]   |     Checking futures v0.3.31
+[M0 required checks/m0]   |     Checking ppv-lite86 v0.2.21
+[M0 required checks/m0]   |     Checking ahash v0.8.12
+[M0 required checks/m0]   |     Checking asn1-rs v0.7.2
+[M0 required checks/m0]   |     Checking rw-stream-sink v0.4.0
+[M0 required checks/m0]   |     Checking multistream-select v0.13.0
+[M0 required checks/m0]   |     Checking yasna v0.5.2
+[M0 required checks/m0]   |     Checking rustls v0.23.44
+[M0 required checks/m0]   |     Checking indexmap v2.14.2
+[M0 required checks/m0]   |     Checking hashbrown v0.14.5
+[M0 required checks/m0]   |     Checking prost v0.13.5
+[M0 required checks/m0]   |     Checking rand_chacha v0.3.1
+[M0 required checks/m0]   |     Checking rand_chacha v0.9.0
+[M0 required checks/m0]   |     Checking rand v0.9.5
+[M0 required checks/m0]   |     Checking rcgen v0.13.2
+[M0 required checks/m0]   |     Checking rand v0.8.5
+[M0 required checks/m0]   |     Checking hashlink v0.9.1
+[M0 required checks/m0]   |     Checking yamux v0.13.10
+[M0 required checks/m0]   |     Checking rusqlite v0.32.1
+[M0 required checks/m0]   |     Checking oid-registry v0.8.1
+[M0 required checks/m0]   |     Checking der-parser v10.0.0
+[M0 required checks/m0]   |     Checking libp2p-identity v0.2.12
+[M0 required checks/m0]   |     Checking yamux v0.12.1
+[M0 required checks/m0]   |     Checking toml_edit v0.22.27
+[M0 required checks/m0]   |     Checking multiaddr v0.18.2
+[M0 required checks/m0]   |     Checking dainet-identity v0.1.0-dev (/home/abn/decentralized-ai-network/crates/identity)
+[M0 required checks/m0]   |     Checking dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+[M0 required checks/m0]   |     Checking x509-parser v0.17.0
+[M0 required checks/m0]   |     Checking libp2p-core v0.43.1
+[M0 required checks/m0]   |     Checking netlink-sys v0.8.8
+[M0 required checks/m0]   |     Checking dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+[M0 required checks/m0]   |     Checking netlink-proto v0.12.2
+[M0 required checks/m0]   |     Checking libp2p-swarm v0.46.0
+[M0 required checks/m0]   |     Checking libp2p-yamux v0.47.0
+[M0 required checks/m0]   |     Checking libp2p-noise v0.46.1
+[M0 required checks/m0]   |     Checking rtnetlink v0.20.0
+[M0 required checks/m0]   |     Checking futures-rustls v0.26.0
+[M0 required checks/m0]   |     Checking quinn-proto v0.11.17
+[M0 required checks/m0]   |     Checking if-watch v3.2.2
+[M0 required checks/m0]   |     Checking libp2p-tcp v0.43.0
+[M0 required checks/m0]   |     Checking libp2p-tls v0.6.2
+[M0 required checks/m0]   |     Checking toml v0.8.23
+[M0 required checks/m0]   |     Checking libp2p-request-response v0.28.0
+[M0 required checks/m0]   |     Checking libp2p-identify v0.46.0
+[M0 required checks/m0]   |     Checking libp2p-kad v0.47.0
+[M0 required checks/m0]   |     Checking libp2p-connection-limits v0.5.0
+[M0 required checks/m0]   |     Checking libp2p-ping v0.46.0
+[M0 required checks/m0]   |     Checking libp2p-allow-block-list v0.5.0
+[M0 required checks/m0]   |     Checking libp2p-autonat v0.14.0
+[M0 required checks/m0]   |     Checking quinn v0.11.11
+[M0 required checks/m0]   |     Checking libp2p-quic v0.12.0
+[M0 required checks/m0]   |     Checking libp2p v0.55.0
+[M0 required checks/m0]   |     Checking dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+[M0 required checks/m0]   |     Checking dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+[M0 required checks/m0]   |     Checking dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+[M0 required checks/m0]   |     Checking dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+[M0 required checks/m0]   |     Finished `dev` profile [unoptimized + debuginfo] target(s) in 36.03s
+[M0 required checks/m0]   | dainet 0.1.0-dev (experimental M3)
+[M0 required checks/m0]   | dainetd 0.1.0-dev (experimental M3)
+[M0 required checks/m0]   | Redacted diagnostics created. Review before sharing; private keys and network identifiers are excluded.
+[M0 required checks/m0]   | IDENTITY_RESTART_DIAGNOSTICS_GATE_PASS
+[M0 required checks/m0]   | Peer policy updated.
+[M0 required checks/m0]   | Peer policy updated.
+[M0 required checks/m0]   | DISCOVERY_BOOTSTRAP_SHUTDOWN_GATE_PASS
+[M0 required checks/m0]   | Peer policy updated.
+[M0 required checks/m0]   | Peer policy updated.
+[M0 required checks/m0]   | DISCOVERY_BOOTSTRAP_SHUTDOWN_GATE_PASS
+[M0 required checks/m0]   ✅  Success - Main Required build, formatting, lint and version checks [3m23.984635525s]
+[M0 required checks/m0] ⭐ Run Main M0 license gate
+[M0 required checks/m0]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/3.sh] user= workdir=
+[M0 required checks/m0]   ✅  Success - Main M0 license gate [652.320006ms]
+[M0 required checks/m0] ⭐ Run Complete job
+[M0 required checks/m0] Cleaning up container for job m0
+[M0 required checks/m0]   ✅  Success - Complete job
+[M0 required checks/m0] 🏁  Job succeeded

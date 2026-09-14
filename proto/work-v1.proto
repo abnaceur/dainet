@@ -1,0 +1,9 @@
+syntax="proto3";
+package dainet.work.v1;
+message Spec {string job=1;string model=2;bytes input=3;uint32 tokens=4;uint64 budget=5;uint64 deadline=6;uint32 verification=7;string strategy=8;string policy=9;}
+message Offer {bytes request=1;uint64 price=2;uint64 expires=3;uint64 memory=4;}
+message Acceptance {bytes request=1;bytes offer=2;string prompt=3;bytes stage_input=4;}
+message Receipt {string job=1;string model=2;bytes requester=3;bytes provider=4;bytes input=5;bytes output=6;bytes offer=7;uint32 units=8;uint64 price=9;string work=10;uint32 pricing_version=11;string policy=12;}
+message Ack {string job=1;bytes receipt=2;}
+message Settlement {bytes receipt=1;bytes ack=2;}
+// Poll carries repeated runtime.v1.Event (field 1), receipt bytes (2), state string (3).

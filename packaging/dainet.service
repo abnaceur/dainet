@@ -1,0 +1,47 @@
+[Unit]
+Description=DAInet experimental private node
+After=local-fs.target
+
+[Service]
+Type=simple
+User=dainet
+Group=dainet
+UMask=0077
+RuntimeDirectory=dainet
+RuntimeDirectoryMode=0700
+StateDirectory=dainet
+StateDirectoryMode=0700
+CacheDirectory=dainet
+CacheDirectoryMode=0700
+ExecStart=/usr/bin/dainetd --config /etc/dainet/config.toml
+ExecStartPost=/usr/lib/dainet/wait-health
+Restart=on-failure
+RestartSec=2
+TimeoutStartSec=10
+TimeoutStopSec=5
+KillMode=control-group
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectKernelLogs=true
+ProtectClock=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadWritePaths=/var/lib/dainet /var/cache/dainet
+TasksMax=64
+MemoryMax=256M
+CPUQuota=100%
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

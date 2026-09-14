@@ -1,0 +1,47 @@
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.08s
+     Running unittests src/lib.rs (target/debug/deps/dainet_finality_verifier-23159e20f9578036)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/verification.rs (target/debug/deps/verification-eac3da669cf87676)
+
+running 10 tests
+test decoding_is_bounded_and_commit_height_and_shape_are_checked ... ok
+test no_implicit_trust_from_provider_and_no_expired_or_future_checkpoint ... ok
+test duplicate_missing_and_corrupt_votes_do_not_form_a_quorum ... ok
+test authenticates_state_only_at_following_header_and_advances_committee ... ok
+test durable_restart_stale_writer_expiry_and_pin_substitution_fail_closed ... ok
+test valid_conflicting_witnesses_latch_across_restart_but_invalid_bytes_do_not ... ok
+test exactly_two_thirds_is_insufficient ... ok
+test stale_trust_future_headers_and_clock_rollback_fail_closed ... ok
+test validator_substitution_address_forgery_and_power_changes_reject ... ok
+test tampered_root_foreign_chain_skipped_replayed_and_broken_links_reject_atomically ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+
+   Doc-tests dainet_finality_verifier
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking once_cell v1.21.4
+    Checking serde v1.0.219
+    Checking ahash v0.8.12
+    Checking tempfile v3.27.0
+    Checking hashbrown v0.14.5
+    Checking hashlink v0.9.1
+    Checking rusqlite v0.32.1
+    Checking bytes v1.12.1
+    Checking serde_bytes v0.11.17
+    Checking serde_json v1.0.140
+    Checking prost v0.13.5
+    Checking tendermint-proto v0.40.4
+    Checking tendermint v0.40.4
+    Checking tendermint-light-client-verifier v0.40.4
+    Checking tendermint-testgen v0.40.4
+    Checking dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 19.89s

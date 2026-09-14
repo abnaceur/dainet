@@ -1,0 +1,90 @@
+time="2026-09-13T22:28:01+04:00" level=info msg="Using docker host 'unix:///var/run/docker.sock', and daemon socket 'unix:///var/run/docker.sock'"
+[Experimental consensus integration/engine] ⭐ Run Set up job
+[Experimental consensus integration/engine] 🚀  Start image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4
+[Experimental consensus integration/engine]   🐳  docker pull image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4 platform= username= forcePull=false
+[Experimental consensus integration/engine]   🐳  docker create image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4 platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Experimental consensus integration/engine]   🐳  docker run image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4 platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Experimental consensus integration/engine]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[Experimental consensus integration/engine]   ✅  Success - Set up job
+[Experimental consensus integration/engine] ⭐ Run Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+[Experimental consensus integration/engine]   ✅  Success - Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 [565.724µs]
+[Experimental consensus integration/engine] ⭐ Run Main Build locked application and verification tools
+[Experimental consensus integration/engine]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/1.sh] user= workdir=
+[Experimental consensus integration/engine]   |    Compiling pem v3.0.5
+[Experimental consensus integration/engine]   |    Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+[Experimental consensus integration/engine]   |    Compiling rcgen v0.13.2
+[Experimental consensus integration/engine]   |    Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+[Experimental consensus integration/engine]   |    Compiling libp2p-tls v0.6.2
+[Experimental consensus integration/engine]   |    Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+[Experimental consensus integration/engine]   |    Compiling libp2p-quic v0.12.0
+[Experimental consensus integration/engine]   |    Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+[Experimental consensus integration/engine]   |    Compiling libp2p v0.55.0
+[Experimental consensus integration/engine]   |    Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+[Experimental consensus integration/engine]   |    Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+[Experimental consensus integration/engine]   |    Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+[Experimental consensus integration/engine]   |    Compiling dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+[Experimental consensus integration/engine]   |     Finished `dev` profile [unoptimized + debuginfo] target(s) in 25.78s
+[Experimental consensus integration/engine]   ✅  Success - Main Build locked application and verification tools [26.01281984s]
+[Experimental consensus integration/engine] ⭐ Run Main Build checksum-pinned upstream engine
+[Experimental consensus integration/engine]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/2.sh] user= workdir=
+[Experimental consensus integration/engine]   | all modules verified
+[Experimental consensus integration/engine]   | {"purpose": "experimental local integration, not production release", "version": "0.38.25", "source_commit": "baaa61e6398fa71349f7a1e7f5d3eb17711a584b", "source_archive_sha256": "4110a7843762ced5d5b7bc759b90a7c5c7ab50e543bc4b981a2ed1312baaccbf", "go_archive": "go1.26.8.linux-amd64.tar.gz", "go_archive_sha256": "d0f743b33e8d8945e6b1f432edd15785c70507121d6e2a723b21285eddf8b57b", "binary_sha256": "348463586476e618b41fa69bfe1c83b9327482d01687a5bf37a741c6aa97d8d3", "cgo_enabled": false, "dependency_integrity": "upstream go.sum and go mod verify"}
+[Experimental consensus integration/engine]   ✅  Success - Main Build checksum-pinned upstream engine [9.909447639s]
+[Experimental consensus integration/engine] ⭐ Run Main Real engine governance, quorum, recovery and client proofs
+[Experimental consensus integration/engine]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/3.sh] user= workdir=
+[Experimental consensus integration/engine]   | REAL_COMET_ABCI_GENESIS_AND_REPLICATION_PASS
+[Experimental consensus integration/engine]   | REAL_COMET_QUORUM_LOSS_HALTS_AND_RESTORATION_RECOVERS_PASS
+[Experimental consensus integration/engine]   | REAL_COMET_GOVERNED_ADMISSION_H_PLUS_TWO_PASS
+[Experimental consensus integration/engine]   | REAL_COMET_APP_ROOT_H_PLUS_ONE_PASS
+[Experimental consensus integration/engine]   | REAL_COMET_APPLICATION_AND_ENGINE_RESTART_PASS
+[Experimental consensus integration/engine]   | verified engine header 44 -> application state 43
+[Experimental consensus integration/engine]   | verified engine header 45 -> application state 44
+[Experimental consensus integration/engine]   | verified engine header 46 -> application state 45
+[Experimental consensus integration/engine]   | REAL_ENGINE_TWO_SOURCE_DURABLE_CLIENT_RESTART_PASS (controlled processes)
+[Experimental consensus integration/engine]   | actual engine fixture verified; public trust and service deployment are separate gates
+[Experimental consensus integration/engine]   ✅  Success - Main Real engine governance, quorum, recovery and client proofs [56.985096498s]
+[Experimental consensus integration/engine] ⭐ Run Main Real engine competing credit holds and atomic application recovery
+[Experimental consensus integration/engine]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/4.sh] user= workdir=
+[Experimental consensus integration/engine]   | REAL_COMET_ABCI_GENESIS_AND_REPLICATION_PASS
+[Experimental consensus integration/engine]   | REAL_COMET_UNAVAILABLE_QUORUM_CANNOT_AUTHORIZE_COMPETING_SPENDS_PASS
+[Experimental consensus integration/engine]   | REAL_COMET_QUORUM_LOSS_HALTS_AND_RESTORATION_RECOVERS_PASS
+[Experimental consensus integration/engine]   | REAL_COMET_CONCURRENT_SPEND_REPLAY_AND_ORDERED_REFUND_PASS
+[Experimental consensus integration/engine]   | REAL_COMET_GOVERNED_WORK_AUTHORITY_ROTATION_PASS
+[Experimental consensus integration/engine]   | REAL_COMET_GOVERNED_ADMISSION_H_PLUS_TWO_PASS
+[Experimental consensus integration/engine]   | REAL_COMET_APP_ROOT_H_PLUS_ONE_PASS
+[Experimental consensus integration/engine]   | REAL_COMET_APPLICATION_AND_ENGINE_RESTART_PASS
+[Experimental consensus integration/engine]   | verified engine header 46 -> application state 45
+[Experimental consensus integration/engine]   | verified engine header 47 -> application state 46
+[Experimental consensus integration/engine]   | verified engine header 48 -> application state 47
+[Experimental consensus integration/engine]   | verified engine header 49 -> application state 48
+[Experimental consensus integration/engine]   | verified engine header 50 -> application state 49
+[Experimental consensus integration/engine]   | REAL_ENGINE_AUTHENTICATED_ACCOUNT_PROOF_PASS
+[Experimental consensus integration/engine]   | REAL_ENGINE_AUTHENTICATED_HOLD_PROOF_PASS
+[Experimental consensus integration/engine]   | REAL_ENGINE_TWO_SOURCE_DURABLE_CLIENT_RESTART_PASS (controlled processes)
+[Experimental consensus integration/engine]   | actual engine fixture verified; public trust and service deployment are separate gates
+[Experimental consensus integration/engine]   ✅  Success - Main Real engine competing credit holds and atomic application recovery [1m1.422916872s]
+[Experimental consensus integration/engine] ⭐ Run Main Actual 2/2 communication partition and competing spend recovery
+[Experimental consensus integration/engine]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/5.sh] user= workdir=
+[Experimental consensus integration/engine]   | REAL_COMET_ABCI_GENESIS_AND_REPLICATION_PASS
+[Experimental consensus integration/engine]   | REAL_COMET_TWO_TWO_COMMUNICATION_PARTITION_NO_SPEND_PASS (controlled loopback)
+[Experimental consensus integration/engine]   | REAL_COMET_UNAVAILABLE_QUORUM_CANNOT_AUTHORIZE_COMPETING_SPENDS_PASS
+[Experimental consensus integration/engine]   | REAL_COMET_QUORUM_LOSS_HALTS_AND_RESTORATION_RECOVERS_PASS
+[Experimental consensus integration/engine]   | REAL_COMET_CONCURRENT_SPEND_REPLAY_AND_ORDERED_REFUND_PASS
+[Experimental consensus integration/engine]   | REAL_COMET_GOVERNED_WORK_AUTHORITY_ROTATION_PASS
+[Experimental consensus integration/engine]   | REAL_COMET_GOVERNED_ADMISSION_H_PLUS_TWO_PASS
+[Experimental consensus integration/engine]   | REAL_COMET_APP_ROOT_H_PLUS_ONE_PASS
+[Experimental consensus integration/engine]   | REAL_COMET_APPLICATION_AND_ENGINE_RESTART_PASS
+[Experimental consensus integration/engine]   | verified engine header 46 -> application state 45
+[Experimental consensus integration/engine]   | verified engine header 47 -> application state 46
+[Experimental consensus integration/engine]   | verified engine header 48 -> application state 47
+[Experimental consensus integration/engine]   | verified engine header 49 -> application state 48
+[Experimental consensus integration/engine]   | verified engine header 50 -> application state 49
+[Experimental consensus integration/engine]   | REAL_ENGINE_AUTHENTICATED_ACCOUNT_PROOF_PASS
+[Experimental consensus integration/engine]   | REAL_ENGINE_AUTHENTICATED_HOLD_PROOF_PASS
+[Experimental consensus integration/engine]   | REAL_ENGINE_TWO_SOURCE_DURABLE_CLIENT_RESTART_PASS (controlled processes)
+[Experimental consensus integration/engine]   | actual engine fixture verified; public trust and service deployment are separate gates
+[Experimental consensus integration/engine]   ✅  Success - Main Actual 2/2 communication partition and competing spend recovery [1m5.844729813s]
+[Experimental consensus integration/engine] ⭐ Run Complete job
+[Experimental consensus integration/engine] Cleaning up container for job engine
+[Experimental consensus integration/engine]   ✅  Success - Complete job
+[Experimental consensus integration/engine] 🏁  Job succeeded

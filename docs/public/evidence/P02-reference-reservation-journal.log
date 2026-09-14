@@ -1,0 +1,57 @@
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.68s
+     Running unittests src/lib.rs (target/debug/deps/dainet_public_application-60e2e03288634cf2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/application.rs (target/debug/deps/application-dc26925288263d50)
+
+running 8 tests
+test complete_genesis_binds_both_component_signatures ... ok
+test existing_combined_versions_reject_standalone_ordered_start_rules ... ok
+test account_and_hold_inclusion_binds_object_height_network_count_and_path ... ok
+test unsupported_governed_upgrade_cannot_partially_advance_credit_state ... ok
+test competing_spends_ordered_once_and_replay_same_atomic_root ... ok
+test version_two_follows_governed_replacement_and_version_one_stays_static ... ok
+test separate_journal_replays_both_components_and_rejects_stale_writers ... ok
+test version_four_start_nonce_proof_is_exact_rule_bound_and_durable ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+
+     Running tests/reference_reservations.rs (target/debug/deps/reference_reservations-ebcbdebb1bd208f5)
+
+running 3 tests
+test rejected_disk_append_preserves_memory_and_symlinks_are_refused ... ok
+test foreign_genesis_and_corrupted_replay_fail_closed ... ok
+test durable_reservations_survive_restart_reject_stale_writers_and_refund_once ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+   Doc-tests dainet_public_application
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.37s
+    Checking dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+    Checking dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+    Checking dainet-governance v0.1.0-dev (/home/abn/decentralized-ai-network/crates/governance)
+    Checking dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+    Checking libp2p-tls v0.6.2
+    Checking libp2p-quic v0.12.0
+    Checking dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+    Checking dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+    Checking libp2p v0.55.0
+    Checking dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+    Checking dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+    Checking dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Checking dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Checking dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+    Checking dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+    Checking dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+    Checking dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.89s

@@ -1,0 +1,23 @@
+name: Controlled four-host protocol gate
+on:
+  workflow_dispatch:
+    inputs:
+      package_version:
+        description: Prepared signed protocol candidate
+        default: '0.1.0~m10'
+        required: true
+permissions:
+  contents: read
+jobs:
+  network:
+    runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 25
+    container:
+      image: dainet-vm-test:bookworm
+      options: --device=/dev/kvm
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Independent Linux identities, validation and registry exchange
+        env:
+          DAINET_TEST_PACKAGE_VERSION: ${{ inputs.package_version }}
+        run: python3 scripts/test-network-vms.py --package-version "$DAINET_TEST_PACKAGE_VERSION"

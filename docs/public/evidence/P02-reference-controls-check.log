@@ -1,0 +1,194 @@
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.16s
+     Running unittests src/lib.rs (target/debug/deps/dainet_consensus_adapter-50260a56cf0908f6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/dainet_consensus_adapter-37bc2a09a3f4f59d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adapter.rs (target/debug/deps/adapter-b0df244be9e74b15)
+
+running 6 tests
+test bounded_socket_framing_rejects_before_payload_allocation ... ok
+test unsupported_proofs_versions_and_invalid_proposals_fail_closed ... ok
+test proof_queries_expose_committed_state_only_and_reject_unsupported_requests ... ok
+test staged_finalization_commit_restart_and_conflict ... ok
+test governed_reference_backend_requires_explicit_genesis_and_commits_policy_durably ... ok
+test reference_v2_queries_return_verifiable_committed_policy ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_finality_verifier-d31b4f2f300f46e6)
+
+running 1 test
+test work::tests::used_expired_wrong_job_provider_quote_and_budget_fail_closed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reference.rs (target/debug/deps/reference-94e09642f91dc958)
+
+running 1 test
+test durable_reference_snapshot_binds_finality_freshness_and_clock_floor ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+     Running tests/verification.rs (target/debug/deps/verification-dea82624282e7929)
+
+running 12 tests
+test decoding_is_bounded_and_commit_height_and_shape_are_checked ... ok
+test no_implicit_trust_from_provider_and_no_expired_or_future_checkpoint ... ok
+test authenticates_state_only_at_following_header_and_advances_committee ... ok
+test duplicate_missing_and_corrupt_votes_do_not_form_a_quorum ... ok
+test authorization_clock_floor_survives_restart_and_rejects_older_queries ... ok
+test valid_conflicting_witnesses_latch_across_restart_but_invalid_bytes_do_not ... ok
+test durable_restart_stale_writer_expiry_and_pin_substitution_fail_closed ... ok
+test additive_work_schema_preserves_existing_v1_checkpoint_history ... ok
+test exactly_two_thirds_is_insufficient ... ok
+test stale_trust_future_headers_and_clock_rollback_fail_closed ... ok
+test validator_substitution_address_forgery_and_power_changes_reject ... ok
+test tampered_root_foreign_chain_skipped_replayed_and_broken_links_reject_atomically ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.41s
+
+     Running tests/work.rs (target/debug/deps/work-b75fbb8c04b91a3e)
+
+running 3 tests
+test funded_job_requires_successor_and_is_consumed_across_concurrent_clients_and_restart ... ok
+test prepared_signing_authenticates_scope_reserves_sequence_and_preserves_retransmission ... ok
+test local_nonce_preparation_is_durable_exact_retryable_until_consumed_and_not_transferable ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_public_application-5fd8943668355b46)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/application.rs (target/debug/deps/application-d4f76b62df2a619d)
+
+running 8 tests
+test complete_genesis_binds_both_component_signatures ... ok
+test existing_combined_versions_reject_standalone_ordered_start_rules ... ok
+test account_and_hold_inclusion_binds_object_height_network_count_and_path ... ok
+test unsupported_governed_upgrade_cannot_partially_advance_credit_state ... ok
+test competing_spends_ordered_once_and_replay_same_atomic_root ... ok
+test separate_journal_replays_both_components_and_rejects_stale_writers ... ok
+test version_two_follows_governed_replacement_and_version_one_stays_static ... ok
+test version_four_start_nonce_proof_is_exact_rule_bound_and_durable ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+     Running tests/reference_reservations.rs (target/debug/deps/reference_reservations-9d98a3b80f443e6c)
+
+running 6 tests
+test rejected_disk_append_preserves_memory_and_symlinks_are_refused ... ok
+test foreign_genesis_and_corrupted_replay_fail_closed ... ok
+test durable_reservations_survive_restart_reject_stale_writers_and_refund_once ... ok
+test governed_policy_gates_funding_and_retirement_survives_replay ... ok
+test reference_v2_proofs_bind_objects_state_and_rules ... ok
+test reference_v3_retirement_drains_funded_controls_and_preserves_replay ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.51s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_settlement-618a2a8cde10846e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/application.rs (target/debug/deps/application-5c64ef98ecaa8c43)
+
+running 18 tests
+test arithmetic_unknown_policy_and_genesis_bounds_fail_atomically ... ok
+test transaction_domain_foreign_network_and_malformed_block_do_not_mutate_state ... ok
+test conflicting_certificates_dispute_and_expiry_refunds_without_silent_payment ... ok
+test serialized_concurrent_spends_replay_and_conservation ... ok
+test ordered_start_history_replay_preserves_tombstone_and_budget ... ok
+test start_scope_version_replay_and_unstarted_claim_rejection ... ok
+test cancellation_preserves_existing_claim_and_rejects_new_work ... ok
+test newcomer_earns_from_funded_work_without_registration_or_faucet ... ok
+test multi_payee_route_shares_exact_parent_cap_and_cannot_spend_another_line ... ok
+test ordered_replay_has_same_state_without_asserting_finality ... ok
+test verification_needs_independent_quorum_and_exact_scope ... ok
+test ordered_start_cancel_race_and_zero_balance_provider ... ok
+test cancelled_started_work_has_bounded_claim_and_dispute_windows ... ok
+test governed_authority_rejects_rollback_gaps_stale_keys_and_stale_epochs ... ok
+test cumulative_rounding_and_line_caps_prevent_fragmentation_rewards ... ok
+test scoped_dispute_blocks_only_pending_line_until_reviewed_quorum ... ok
+test governed_disputes_use_current_independent_votes_and_keep_rejections ... ok
+test rejected_dispute_late_claim_and_expired_transaction_release_no_rewards ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+
+     Running tests/reference_funding.rs (target/debug/deps/reference_funding-c941f38a8a5c8fd8)
+
+running 12 tests
+test assignment_and_payer_signature_bind_every_term ... ok
+test expiration_requires_ordered_progress_and_retains_work_replay_tombstones ... ok
+test payer_authorizes_all_compute_review_and_recovery_shares ... ok
+test atomic_reservation_prevents_concurrent_spending_and_mints_no_newcomer_balance ... ok
+test control_signatures_genesis_roles_and_old_rules_fail_closed ... ok
+test conflicting_result_stops_new_reviews_without_replacing_original ... ok
+test allocation_history_is_bound_and_ordered_replay_is_deterministic ... ok
+test arithmetic_and_decision_units_are_bounded ... ok
+test deadline_window_preserves_review_challenge_and_resolution_time ... ok
+test ordered_roles_require_provider_start_and_result_then_deduplicate ... ok
+test role_collisions_unassigned_workers_and_duplicate_work_fail ... ok
+test cancellation_order_preserves_only_existing_started_opportunities ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+   Doc-tests dainet_consensus_adapter
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dainet_finality_verifier
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dainet_public_application
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dainet_settlement
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+    Checking dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+error: this OR pattern can be rewritten using a range
+  --> crates/public-application/src/reference.rs:59:39
+   |
+59 |             matches!(genesis.version, 1 | 2 | 3)
+   |                                       ^^^^^^^^^ help: try: `1..=3`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#manual_range_patterns
+   = note: `-D clippy::manual-range-patterns` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::manual_range_patterns)]`
+
+error: could not compile `dainet-public-application` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `dainet-public-application` (lib test) due to 1 previous error
+
+--- Corrected range pattern; affected Clippy rerun ---
+    Checking dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+    Checking dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Checking dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.22s

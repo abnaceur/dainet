@@ -1,0 +1,11 @@
+syntax = "proto3";
+package dainet.protocol.v1;
+message EnvelopeBody {
+ string protocol=1; uint32 version=2; uint32 kind=3; bytes issuer=4;
+ uint64 sequence=5; bytes nonce=6; uint64 issued_at=7; uint64 expires_at=8;
+ bytes payload_hash=9; bytes payload=10;
+}
+message SignedEnvelope { EnvelopeBody body=1; bytes signature=2; }
+// kind: 1 capability, 2 inventory, 3 availability, 4 pricing, 5 reservation,
+// 6 receipt, 7 validation, 8 registry, 9 reputation, 10 audit.
+// Timestamp unit: Unix seconds. Signature domain: dainet/signed-envelope/v1\0.

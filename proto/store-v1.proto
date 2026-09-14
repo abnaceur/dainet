@@ -1,0 +1,21 @@
+syntax = "proto3";
+package dainet.store.v1;
+// Canonical decode/reencode equality required before signing or acceptance.
+message Request {
+  uint32 operation = 1;
+  string id = 2;
+  uint64 offset = 3;
+  bytes data = 4;
+  string peer = 5;
+  string path = 6;
+}
+message Response {
+  bytes data = 1;
+  uint64 total = 2;
+  repeated string ids = 3;
+  string error = 4;
+  uint64 next_offset=5;
+}
+
+// Signed-envelope kind 2, expiry at most 60 seconds.
+message Inventory { string root=1; uint64 offset=2; uint64 total=3; repeated string ids=4; uint64 next_offset=5; }

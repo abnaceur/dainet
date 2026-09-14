@@ -1,0 +1,54 @@
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.59s
+     Running unittests src/lib.rs (target/debug/deps/dainet_settlement-065f3adab12a6f22)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/application.rs (target/debug/deps/application-cd5991c51332999d)
+
+running 18 tests
+test arithmetic_unknown_policy_and_genesis_bounds_fail_atomically ... ok
+test transaction_domain_foreign_network_and_malformed_block_do_not_mutate_state ... ok
+test serialized_concurrent_spends_replay_and_conservation ... ok
+test cancellation_preserves_existing_claim_and_rejects_new_work ... ok
+test ordered_start_history_replay_preserves_tombstone_and_budget ... ok
+test governed_authority_rejects_rollback_gaps_stale_keys_and_stale_epochs ... ok
+test ordered_replay_has_same_state_without_asserting_finality ... ok
+test conflicting_certificates_dispute_and_expiry_refunds_without_silent_payment ... ok
+test cancelled_started_work_has_bounded_claim_and_dispute_windows ... ok
+test newcomer_earns_from_funded_work_without_registration_or_faucet ... ok
+test multi_payee_route_shares_exact_parent_cap_and_cannot_spend_another_line ... ok
+test verification_needs_independent_quorum_and_exact_scope ... ok
+test cumulative_rounding_and_line_caps_prevent_fragmentation_rewards ... ok
+test ordered_start_cancel_race_and_zero_balance_provider ... ok
+test start_scope_version_replay_and_unstarted_claim_rejection ... ok
+test scoped_dispute_blocks_only_pending_line_until_reviewed_quorum ... ok
+test governed_disputes_use_current_independent_votes_and_keep_rejections ... ok
+test rejected_dispute_late_claim_and_expired_transaction_release_no_rewards ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/reference_funding.rs (target/debug/deps/reference_funding-6f04bd90d9772df1)
+
+running 8 tests
+test assignment_and_payer_signature_bind_every_term ... ok
+test expiration_requires_ordered_progress_and_retains_work_replay_tombstones ... ok
+test payer_authorizes_all_compute_review_and_recovery_shares ... ok
+test atomic_reservation_prevents_concurrent_spending_and_mints_no_newcomer_balance ... ok
+test deadline_window_preserves_review_challenge_and_resolution_time ... ok
+test arithmetic_and_decision_units_are_bounded ... ok
+test allocation_history_is_bound_and_ordered_replay_is_deterministic ... ok
+test role_collisions_unassigned_workers_and_duplicate_work_fail ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+   Doc-tests dainet_settlement
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.58s

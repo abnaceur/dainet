@@ -1,0 +1,137 @@
+   Compiling byteorder v1.5.0
+   Compiling syn v2.0.119
+   Compiling getrandom v0.2.17
+   Compiling rand_core v0.6.4
+   Compiling quick-protobuf v0.8.1
+   Compiling rand_chacha v0.3.1
+   Compiling rand v0.8.6
+   Compiling serde_derive v1.0.219
+   Compiling zeroize_derive v1.5.0
+   Compiling prost-derive v0.13.5
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling tracing-attributes v0.1.31
+   Compiling derive_more v0.99.20
+   Compiling tokio-macros v2.5.0
+   Compiling zeroize v1.9.0
+   Compiling curve25519-dalek v4.1.3
+   Compiling subtle-encoding v0.5.1
+   Compiling curve25519-dalek-ng v4.1.1
+   Compiling tracing v0.1.44
+   Compiling ed25519-consensus v2.1.0
+   Compiling ed25519-dalek v2.2.0
+   Compiling libp2p-identity v0.2.12
+   Compiling dainet-identity v0.1.0-dev (/home/abn/decentralized-ai-network/crates/identity)
+   Compiling serde v1.0.219
+   Compiling bytes v1.12.1
+   Compiling serde_bytes v0.11.17
+   Compiling serde_json v1.0.140
+   Compiling prost v0.13.5
+   Compiling tokio v1.44.2
+   Compiling tendermint-proto v0.40.4
+   Compiling dainet-governance v0.1.0-dev (/home/abn/decentralized-ai-network/crates/governance)
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+   Compiling dainet-resource-agent v0.1.0-dev (/home/abn/decentralized-ai-network/crates/resource-agent)
+   Compiling tendermint v0.40.4
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+   Compiling tendermint-light-client-verifier v0.40.4
+   Compiling tendermint-testgen v0.40.4
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 38.54s
+     Running unittests src/lib.rs (target/debug/deps/dainet_consensus_adapter-c1db1b7976035270)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/dainet_consensus_adapter-a8e390805ffee9b3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adapter.rs (target/debug/deps/adapter-73be134114436cb0)
+
+running 3 tests
+test bounded_socket_framing_rejects_before_payload_allocation ... ok
+test unsupported_proofs_versions_and_invalid_proposals_fail_closed ... ok
+test staged_finalization_commit_restart_and_conflict ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_finality_verifier-5a6b30cf719b81bb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/verification.rs (target/debug/deps/verification-4d9c4780c2318297)
+
+running 8 tests
+test decoding_is_bounded_and_commit_height_and_shape_are_checked ... ok
+test no_implicit_trust_from_provider_and_no_expired_or_future_checkpoint ... ok
+test authenticates_state_only_at_following_header_and_advances_committee ... ok
+test duplicate_missing_and_corrupt_votes_do_not_form_a_quorum ... ok
+test stale_trust_future_headers_and_clock_rollback_fail_closed ... ok
+test exactly_two_thirds_is_insufficient ... ok
+test validator_substitution_address_forgery_and_power_changes_reject ... ok
+test tampered_root_foreign_chain_skipped_replayed_and_broken_links_reject_atomically ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_resource_agent-f5c62406c39bbf6b)
+
+running 3 tests
+test tests::reservations_and_policy_bounds ... ok
+test inventory::tests::inventory_rejects_ambiguous_or_unbounded_device_claims ... ok
+test inventory::tests::inventory_query_bounds_real_processes_and_missing_tool ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_settlement-35ed22cea0ffa3e9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/application.rs (target/debug/deps/application-a777d6015693f3df)
+
+running 12 tests
+test transaction_domain_foreign_network_and_malformed_block_do_not_mutate_state ... ok
+test arithmetic_unknown_policy_and_genesis_bounds_fail_atomically ... ok
+test serialized_concurrent_spends_replay_and_conservation ... ok
+test cancellation_preserves_existing_claim_and_rejects_new_work ... ok
+test conflicting_certificates_dispute_and_expiry_refunds_without_silent_payment ... ok
+test ordered_replay_has_same_state_without_asserting_finality ... ok
+test verification_needs_independent_quorum_and_exact_scope ... ok
+test multi_payee_route_shares_exact_parent_cap_and_cannot_spend_another_line ... ok
+test newcomer_earns_from_funded_work_without_registration_or_faucet ... ok
+test cumulative_rounding_and_line_caps_prevent_fragmentation_rewards ... ok
+test scoped_dispute_blocks_only_pending_line_until_reviewed_quorum ... ok
+test rejected_dispute_late_claim_and_expired_transaction_release_no_rewards ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+   Doc-tests dainet_consensus_adapter
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dainet_finality_verifier
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dainet_resource_agent
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dainet_settlement
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

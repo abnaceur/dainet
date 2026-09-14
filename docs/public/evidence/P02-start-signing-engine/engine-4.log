@@ -1,0 +1,17 @@
+E[2026-09-14|10:39:47.572] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:59413} 85aaabbc128f1417358a872c7260960e772af42f out}" err=EOF
+E[2026-09-14|10:39:47.582] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:59413} 85aaabbc128f1417358a872c7260960e772af42f out}" err=EOF
+E[2026-09-14|10:39:47.588] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:56239} 9c86b3e18e9ab9a409bd98967a34fea5e8638900 out}" err=EOF
+E[2026-09-14|10:39:47.598] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:56239} 9c86b3e18e9ab9a409bd98967a34fea5e8638900 out}" err=EOF
+E[2026-09-14|10:40:00.949] SendTimeout                                  module=blocksync peer=fc2b001f9cc2425545fd3c320c277f738e437867 reason="peer did not send us anything" timeout=15s
+E[2026-09-14|10:41:48.646] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:40185} fc2b001f9cc2425545fd3c320c277f738e437867 out}" err=EOF
+E[2026-09-14|10:41:48.685] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:40185} fc2b001f9cc2425545fd3c320c277f738e437867 out}" err=EOF
+E[2026-09-14|10:41:53.243] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:35446} fc2b001f9cc2425545fd3c320c277f738e437867 in}" err=EOF
+E[2026-09-14|10:41:53.262] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:36581} 123a1dbba50bde85a75cd6f87bed97ccc148671e out}" err=EOF
+E[2026-09-14|10:41:53.289] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:36581} 123a1dbba50bde85a75cd6f87bed97ccc148671e out}" err=EOF
+E[2026-09-14|10:41:53.294] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:56300} 85aaabbc128f1417358a872c7260960e772af42f in}" err=EOF
+E[2026-09-14|10:41:53.320] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:59413} 85aaabbc128f1417358a872c7260960e772af42f out}" err=EOF
+E[2026-09-14|10:41:53.325] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:56288} 9c86b3e18e9ab9a409bd98967a34fea5e8638900 in}" err=EOF
+E[2026-09-14|10:41:53.340] Stopping peer for error                      module=p2p peer="Peer{MConn{127.0.0.1:56239} 9c86b3e18e9ab9a409bd98967a34fea5e8638900 out}" err=EOF
+E[2026-09-14|10:41:53.340] Error stopping pool                          module=blocksync err="already stopped"
+E[2026-09-14|10:41:53.348] Stopped accept routine, as transport is closed module=p2p numPeers=0
+E[2026-09-14|10:41:53.348] Error serving server                         module=main err="accept tcp 127.0.0.1:35425: use of closed network connection"

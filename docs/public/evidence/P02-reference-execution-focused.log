@@ -1,0 +1,79 @@
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+   Compiling dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.45s
+     Running unittests src/lib.rs (target/debug/deps/dainet_finality_verifier-46149ba3657ad092)
+
+running 1 test
+test work::tests::used_expired_wrong_job_provider_quote_and_budget_fail_closed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/verification.rs (target/debug/deps/verification-6f4cab1c84089d69)
+
+running 12 tests
+test decoding_is_bounded_and_commit_height_and_shape_are_checked ... ok
+test no_implicit_trust_from_provider_and_no_expired_or_future_checkpoint ... ok
+test duplicate_missing_and_corrupt_votes_do_not_form_a_quorum ... ok
+test authenticates_state_only_at_following_header_and_advances_committee ... ok
+test authorization_clock_floor_survives_restart_and_rejects_older_queries ... ok
+test additive_work_schema_preserves_existing_v1_checkpoint_history ... ok
+test durable_restart_stale_writer_expiry_and_pin_substitution_fail_closed ... ok
+test stale_trust_future_headers_and_clock_rollback_fail_closed ... ok
+test valid_conflicting_witnesses_latch_across_restart_but_invalid_bytes_do_not ... ok
+test validator_substitution_address_forgery_and_power_changes_reject ... ok
+test exactly_two_thirds_is_insufficient ... ok
+test tampered_root_foreign_chain_skipped_replayed_and_broken_links_reject_atomically ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
+
+     Running tests/work.rs (target/debug/deps/work-de8fa222abdf7bab)
+
+running 1 test
+test funded_job_requires_successor_and_is_consumed_across_concurrent_clients_and_restart ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_protocol-631fab20006284cb)
+
+running 8 tests
+test reference_result::tests::constructor_limits_and_context_fail_closed ... ok
+test reference_result::tests::completion_is_exact_and_required_and_cannot_be_repeated ... ok
+test reference_result::tests::event_scope_errors_counts_and_attachments_are_sticky_failures ... ok
+test reference_result::tests::tokens_after_eos_over_budget_or_changed_input_are_rejected ... ok
+test reference_result::tests::total_encoded_bytes_include_completion_and_multibyte_text ... ok
+test runtime::tests::stage_shape_finite_and_commitment_bounds ... ok
+test reference_result::tests::eos_and_length_completion_bind_exact_result_but_not_run_timing ... ok
+test tests::signatures_domains_canonical_encoding_and_expiry ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_reference_execution-d3c0eeecd4b58ae7)
+
+running 1 test
+test tests::runtime_files_reject_mismatches_symlinks_and_writable_inputs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dainet_finality_verifier
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dainet_protocol
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dainet_reference_execution
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Checking dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.98s
+   Compiling dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.47s

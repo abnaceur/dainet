@@ -1,0 +1,40 @@
+name: Experimental funded reference execution
+on:
+  workflow_dispatch:
+    inputs:
+      package_version:
+        description: Prepared private desktop/runtime package to exercise
+        default: '0.2.0~desktop15'
+        required: true
+      ordered_start:
+        description: Use durable provider nonce and ordered v4 execution authorization
+        type: boolean
+        default: true
+      signed_start:
+        description: Sign the ordered start using witnessed account state and local sequence reservation
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 55
+    container:
+      image: dainet-vm-test:bookworm
+      options: --device=/dev/kvm
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Run prepared experimental tools with actual installed CPU broker
+        env:
+          DAINET_TEST_PACKAGE_VERSION: ${{ inputs.package_version }}
+          DAINET_SIGNED_REFERENCE: ${{ inputs.signed_start }}
+          DAINET_ORDERED_REFERENCE: ${{ inputs.ordered_start }}
+        run: |
+          if [ "$DAINET_SIGNED_REFERENCE" = true ]; then
+            python3 scripts/test-installer-vms.py noble --package-version "$DAINET_TEST_PACKAGE_VERSION" --runtime --trained --reference-execution --ordered-reference --signed-reference
+          elif [ "$DAINET_ORDERED_REFERENCE" = true ]; then
+            python3 scripts/test-installer-vms.py noble --package-version "$DAINET_TEST_PACKAGE_VERSION" --runtime --trained --reference-execution --ordered-reference
+          else
+            python3 scripts/test-installer-vms.py noble --package-version "$DAINET_TEST_PACKAGE_VERSION" --runtime --trained --reference-execution
+          fi

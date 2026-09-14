@@ -1,0 +1,5 @@
+syntax = "proto3";
+package dainet.discovery.v1;
+// Payload of signed envelope kind 1; DHT key /dainet/cap/<peer_id>.
+// Sharing is false until resource enforcement and execution are implemented.
+message Capability { string node_id=1; string peer_id=2; repeated string addresses=3; bool sharing=4; }

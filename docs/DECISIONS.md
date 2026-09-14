@@ -1,0 +1,213 @@
+# Architecture decisions
+
+## ADR-0001 — Preserve the implementation contract (accepted)
+
+The user-supplied version 1.0 contract is authoritative. Markdown headings are presentation only; requirements remain unchanged. Milestones execute sequentially, starting with M0 and host packaging in M1. No production functionality is claimed by the initial skeleton.
+
+## ADR-0002 — Reproducible M0 toolchain (accepted)
+
+The host has no Rust installation. Use Rust 1.85.1, edition 2021, pinned in `rust-toolchain.toml`, with the official `rust:1.85.1-bookworm` development container as an alternative to a host toolchain. This is a known stable baseline, not a claim to use the newest Rust release. Record the pulled image digest in DEVELOPMENT.md. The development image explicitly installs rustfmt/Clippy, which are absent from the official base. Use host networking only during the image build to avoid the observed container-network download timeout. Review compatibility and security before introducing dependencies at M1; upgrade the toolchain deliberately when needed.
+
+M0 has no third-party Rust dependencies. Cargo.lock is checked in. Only CLI and daemon crates exist initially; add remaining contract crates with their implementations at the appropriate milestones. Do not introduce nonfunctional libraries to imply completeness.
+
+## ADR-0003 — Project license (pending owner decision)
+
+M0 requires a license choice. The empty repository provides no existing license or copyright attribution. The owner has been asked to select Apache-2.0, MIT, or AGPL-3.0-only (or provide another choice). No license grant is presumed. Packages are marked `publish = false`. M0 remains unaccepted until the selected license text and metadata are installed.
+
+## ADR-0004 — CI acceptance evidence (pending infrastructure)
+
+Contract §28 requires milestone tests to pass in CI. A GitHub Actions skeleton runs the same checks as local development and separately requires LICENSE. No Git remote or CI run has been supplied. Local container success is recorded as local evidence only. No remote is created or public release published by this initialization.
+
+## ADR-0005 — Resume with implementation defaults (accepted, 2026-09-12)
+
+The owner instructed the agent to proceed end to end after being informed of the pending M0 choices. Select the previously suggested Apache-2.0 license as the implementation default; the owner did not explicitly name a license. This supersedes ADR-0003. No external publication occurs.
+
+Use nektos/act 0.2.80 to execute the actual checked-in CI workflow locally, retaining run evidence. The contract requires CI but does not require hosted GitHub infrastructure. This supersedes the remote-only assumption in ADR-0004; a plain local check script is still not CI evidence. See https://nektosact.com/usage/index.html for runner usage. All required job checks execute; no acceptance check is skipped.
+
+## ADR-0006 — M1 local control and packaging (accepted)
+
+Use a permission-protected Unix socket with bounded length-prefixed Protobuf messages for local control. TOML is strict, versioned, and sharing remains disabled. Socket ownership is the service account; operators access system mode through sudo -u dainet. User mode uses XDG paths. M1 does not generate an Ed25519 identity ahead of M2.
+
+Build Linux x86_64 binaries against musl so Ubuntu 22.04 is not bound to the Debian build host's newer glibc. Package upgrades preserve dpkg conffiles and application data. Ordinary removal and even direct dpkg purge preserve state/cache; the explicit uninstall helper confirms exact default data paths before removing them. Custom paths are never automatically purged.
+
+Release signing requires a caller-supplied key and independently trusted verification keyring. Development signatures are labeled as such; they do not establish a public release authority.
+
+Installer acceptance uses disposable full-system QEMU/KVM guests running systemd. Docker may contain the VM tooling, but the package must install in the guest OS, not just a process container. No host service or host package installation is required.
+
+## ADR-0007 — M2 identities and local durable security state (accepted)
+
+Use Ed25519-dalek strict verification and a 32-byte OS-random secret stored atomically as mode 0600. Node IDs are `ed25519:` plus lowercase public-key hex; later transport IDs must map to this same key rather than replace identity. Malformed existing keys fail closed and are never regenerated silently.
+
+Signed envelopes use canonical Protobuf, explicit protocol/version/kind, issuer public key, per-kind positive sequence, 32-byte nonce, issue/expiry timestamps, BLAKE3 payload commitment and Ed25519 signature over a fixed domain prefix plus canonical body. M2 TTL is capped at 24 hours and future issue-time skew at 120 seconds. Decode/re-encode equality rejects unknown, duplicate and alternate encodings. Verification alone does not establish issuer authorization.
+
+SQLite WAL transactions persist replay nonces and sequence high-water marks before action. Strict sequence order is per issuer and message kind in the M2 admission interface; future receipt reconciliation must use its own idempotent receipt store rather than incorrectly applying announcement ordering to historical receipts. The local audit journal has append-only triggers and bounded read APIs. Provisional credit settlement is not implemented by this journal.
+
+Diagnostics are an allowlisted summary archive, not a copy of the data directory. Private keys, raw database files, message payloads and environment variables are never included. M2 does not enable untrusted peer execution.
+
+## ADR-0008 — M3 private transport and discovery (accepted)
+
+Use rust-libp2p 0.55 with Noise/TCP/Yamux and QUIC, Kademlia, identify, ping, AutoNAT and bounded connections. Network participation is opt-in in configuration; sharing stays disabled. A private allowlist binds transport peer IDs to the existing Ed25519 node keys. Normal default startup remains local-only. Records are canonical signed capability envelopes with short TTLs; neither bootstrap nor the DHT owns balances or scheduling.
+
+Preserve the M2 node ID and seed format. Add a transport-key adapter that derives the libp2p keypair from the same seed. Durable outgoing sequence allocation and operator peer bans require a forward-only SQLite schema migration. Discovery tests use separate daemon processes with independent state and stop the introducing bootstrap process after peers have discovered one another.
+
+Cargo's MSRV-aware fallback resolver is enabled locally to keep transitive dependencies compatible with the pinned Rust toolchain; Cargo.lock remains authoritative.
+
+M3 dependency compatibility evidence: multibase 0.9.3 introduced base45 3.2.0, which uses slice::as_chunks unavailable on Rust 1.85 but did not supply usable MSRV metadata to the resolver. Pin multibase 0.9.1, an allowed version of multiaddr's dependency, instead of bypassing checks or patching cryptographic code. The lockfile and explicit constraint preserve this resolution.
+
+## ADR-0009 — M4 immutable manifest and store boundary
+
+The model ID hashes canonical Protobuf manifest bytes (including proposer public key, excluding its detached signature). Unlike expiring announcements, immutable manifest signatures have no wall-clock expiry. BLAKE3 domain tags distinguish chunks, Merkle leaves/nodes and manifests. Ordered file entries retain artifact hashes and ordered chunk references; no peer-supplied path is used as a storage pathname. Initial limits are 128 files, 16,384 chunks, 1 MiB canonical manifest, and configurable 4 KiB–64 MiB chunks. This permits large artifacts without loading them into daemon memory. Admission remains a separate M6 state; importing or fetching does not admit a model.
+
+Store metadata uses a separate bounded SQLite database and private content directories. Verified bytes are atomically published before inventory; partial objects reserve their entire expected size against the quota. Protected manifests (pins and unexpired leases) retain their chunks. Offline objects remain unadmitted and cannot execute. Network transfer and inventory will be integrated after the local integrity primitives pass their required tests.
+
+## ADR-0010 — Isolated reference runtime (M5 in progress)
+
+The node daemon remains unprivileged. A separate local broker accepts bounded authenticated requests from its service UID and starts fixed-code workers as `dainet-worker` via transient systemd services. It does not accept commands, images or arbitrary code. Per-job read-only model materialization keeps node identity and peer state out of the worker mount namespace. systemd enforces CPU, memory, task count and wall-clock deadlines; the broker enforces aggregate reservations and owner policy. The first adapter is a narrowly bounded GPT-2 family backend with generated project-owned tiny weights.
+
+The Python runtime is isolated in a separately installed, pinned virtual environment; system Python is unchanged. Reference APIs: [PyTorch previous versions](https://docs.pytorch.org/get-started/previous-versions/), [Hugging Face model loading](https://huggingface.co/docs/transformers/main_classes/model), and [GPT-2](https://huggingface.co/docs/transformers/main/model_doc/gpt2). Model loading uses local files, safetensors and a fixed adapter, with remote code disabled. This decision does not enable public community execution.
+
+## ADR 0011 — Controlled model admission with durable signed history
+
+M6 uses an explicit local trust policy containing eligible proposer and validator public keys, a network name and quorum of at least two independent validators. Its canonical hash binds every registry object; changing a persisted policy requires an explicit migration. Owner-enabled validation is a separate local execution purpose for the fixed GPT-2 reference adapter. Ordinary model selection under a registry policy requires a locally verified admission certificate. A proposer cannot count as its own validator. The reference suite is deliberately the project-owned tiny GPT-2 fixture with fixed greedy token IDs; this is not arbitrary-model validation. Decisions are immutable signed Protobuf records with bounded append-only history, sequence numbers and nonces. Rejection and vote revocation remain auditable. Transport announcements retain TTLs; durable decisions do not expire merely because a node was offline. Policy and runtime interfaces remain separate from content IDs and future governance.
+
+## ADR 0012 — Direct signed offers and completed-work receipts
+
+M7 uses private peer request/response operations for offer solicitation, reservation, token polling, cancellation and receipt acknowledgment. The requester selects a route; the node daemon supervises only its own resources. The existing signed envelope domain uses kinds 3–8 for typed work objects; live messages enforce expiry, while retained receipts verify the same signature and envelope constraints at their signed issue time. This does not supply a trusted global timestamp. Inbound work nonces and per-kind sequence uniqueness are durable and tolerate out-of-order delivery of distinct valid messages. Completed token units are priced at one provisional unit each; no partial work is billed. Signed receipt agreement precedes balance projection in M9. Provider disappearance may produce explicit bounded failure, as authorized by contract §17. Local generation continues to use the same isolated worker.
+
+## ADR 0013 — M8 fixed two-stage reference pipeline
+
+Use a new immutable `gpt2-pipeline-v1` manifest with stage boundaries [1,2], fixed two-block GPT-2, separate stage safetensors, and shared config/tokenizer. Existing content IDs remain unchanged. Whole execution of this format reconstructs the reference state; stage execution materializes only its selected artifacts. Stage 1 owns embeddings and block 0; stage 2 owns block 1, final normalization and output projection. Only the selected stage's modules and weights are loaded.
+
+For the controlled POC, each stage call recomputes full context without KV cache, runs in the established isolated worker, and completes a signed one-unit stage receipt. The requester routes two distinct providers (or its local first stage plus one remote provider in hybrid mode), carries bounded float32 activations and generated token IDs, and sequences greedy generation. Limit pipeline output to four tokens and context to 64 tokens, with a total owner deadline. Cold worker startup is expensive and measured; this adapter establishes correctness and actual sharding, not interactive performance. A failed stage terminates the parent stream explicitly. Completed acknowledged stages remain useful billable units; failed stages produce none. No arbitrary remote code or public-network exposure is introduced.
+
+## ADR 0014 — M9 controlled provisional accounting and reputation
+
+Use a bounded local append-only evidence store with a deterministic set-union reconciliation interface, not a blockchain or central balance server. Pricing version 2 work receipts transfer non-monetary units between the requester and provider; old pricing-1 M7/M8 receipts remain audit evidence and do not automatically become spendable assets. An admission certificate for actual independent reference validation authorizes eight provisional units per approving validator per immutable model, deduplicated by model and validator. Genesis policy already authorizes this validation work. No online-time reward or arbitrary faucet exists. At most 4096 accounting evidence objects are accepted per local POC store.
+
+Reserve local budgets before work. Pipeline parents reserve their maximum remote stage cost and allocate it to child jobs, so child work cannot spend that budget twice. Reconcile signed evidence directly with peers, including model-bound validation certificates. Missing history is visible; conflicting receipts are retained as disputes. A deficit or conflict freezes spending in the affected local ledger view rather than guessing an ordering or last-write-wins result. These rules do not prevent cloned identities or colluding peers from creating global conflicting history; they detect divergence after exchange. The configured private validator set remains a trust boundary, and validation rewards are not Sybil-resistant global issuance.
+
+Reputation derives separate dimensions from admissible receipts, independent validation certificates and bounded direct observations. Evidence decays toward uncertainty and is deduplicated. Availability loss does not imply incorrect computation. Role thresholds are configurable policy and cannot replace independent model quorum or mint credits. Scheduling can prefer observed completion reliability while retaining local resource and admission checks.
+
+## ADR 0015 — Controlled autonomous custody repair (M10)
+
+Each opted-in node independently tracks configured admitted roots, probes signed short-lived custody leases, and repairs missing complete copies through existing verified chunk transfers. Candidate ordering derives from root/node hashes with jitter and repeated health checks; no elected repair leader exists. All local limits and pause override repair. Whole-copy custodians complement existing stage-only compute peers. Target replicas are capped and grow with distinct recently observed signed requesters; region labels are operator assertions, reported as unverified diversity.
+
+Configured independent validators challenge a random chunk range after a minimum lease age. A signed lease, unpredictable signed challenge, signed byte answer and validator acknowledgment form bounded custody evidence. One base unit plus at most two scarcity units per root/custodian/hour is eligible, deduplicated across validators. This shares the POC's configured-validator trust boundary and is not proof of independent physical copies or globally final issuance. Lease signatures and model IDs remain distinct; manifests and existing identities are unchanged. New protocol kinds and versioned custody messages are additive, with a private-network version bump.
+
+## ADR 0016 — Dependency review and restricted ML config
+
+Upgrade the compatible direct Rust soundness fixes and setuptools. Preserve the pinned narrow ML backend while rejecting executable model configuration before constructing GPT2Config. General Torch/Transformers advisories remain recorded with exact exposed-path analysis, not suppressed. The release remains a private reference POC; enabling new architectures, conversion/training, DNS or date parsing requires reassessment. Use a current separate audit tool without changing the application toolchain solely for auditing.
+
+## ADR 0017 — Avoid compiling unused ML modules during installation
+
+The final four-VM setup twice exceeded its six-minute installer budget; isolated dependency resolution succeeds. Pip eagerly compiles every Python module in the general ML distributions, including the many model families this adapter never imports. Install wheels with `--no-compile`; Python compiles imported modules when needed, and the existing actual-runtime import/inference gates remain mandatory. This preserves hash verification, dependency resolution and worker isolation. Network job deadlines are unchanged. Timeout diagnostics now retain bounded setup output.
+
+## ADR 0018 — Preserve private accounting while specifying public economics
+
+The owner's confirmed useful-service pricing and contribution-first onboarding
+are recorded in public/CREDIT_POLICY.md and public/DECISIONS.md P-007. Add bounded,
+authenticated account inspection to the independent desktop foundation. Reuse
+the existing journal's inclusion/dispute rules and label its grants and balances
+private/provisional. No journal migration, identity change, public faucet or
+settlement engine is introduced. Public supply and validator authority remain
+separate unresolved gates rather than new discretionary operator privileges.
+
+## ADR 0019 — Pinned trained CPU model for local onboarding
+
+Continue the independent desktop/runtime foundation with the previously proposed
+SmolLM2-135M-Instruct candidate at publisher revision
+12fd25f77366fa6b3b4b768ec3050bf629380bac. The new adapter accepts exactly the pinned
+config, tokenizer and safetensors hashes; constructs LlamaConfig from selected
+primitives; forces eager CPU execution; and implements the publisher's one-user
+chat format without executing a downloaded template. Limit context to 512 tokens,
+output to 32 tokens, and require a 2 GiB worker memory allowance. GPU and sharded
+execution for this adapter remain rejected pending separate validation.
+
+Existing model IDs, GPT-2 pipelines, validator policies and journals are unchanged.
+The catalog downloader verifies fixed upstream bytes with bounded resumable HTTPS
+transfers and retained publisher metadata. A local owner-authorized model is not
+network-admitted. The original fixture validation suite remains strict. Enabling
+this trained model through a registry requires a separately specified independent
+validation suite; the local path cannot silently substitute for it.
+
+The larger model exposes separate cache and temporary-job filesystems. Check the
+selected artifact size plus the owner's disk reserve on the actual materialization
+disk-backed scratch filesystem. Keep large copies out of `/run` tmpfs, whose memory is charged to the small broker cgroup. Preserve systemd process/memory/deadline isolation.
+Actual CPU reference comparison and clean installed-system inference are required
+before packaging this adapter as a verified candidate.
+
+
+## ADR 0020 — Retry discovered peers and bound trained-model scratch storage
+
+The first trained-candidate source workflow passed build/unit/lint checks but
+failed its TCP discovery scenario; a direct rerun passed. Inspection found no
+periodic retry for failed application dials: reconnect depended on a fresh
+routing update, and signed capability addresses were not retained for dialing.
+Retain validated capability/configured bootstrap addresses in the existing bounded
+journal and retry disconnected, allowed, unbanned peers every five seconds at
+most. Signature/replay checks precede address persistence. No public ingress,
+allowlist bypass, signing domain or network protocol version changes.
+
+A trained model's 259 MiB materialized weights cannot reside in `/run` tmpfs
+under the 128 MiB broker cgroup. Use root-private `/var/cache/dainet-runtime/jobs`
+for disposable disk-backed copies, checking actual free space plus the owner's
+reserve. The broker's existing memory limit remains unchanged. On restart, stop
+only matching DAInet scratch-job units and remove verified-name scratch directories;
+unexpected entries fail closed for inspection. No identity, model-store or journal
+migration occurs. Normal uninstall preserves this cache; explicit purge displays
+and removes its exact path. Installed broker-crash recovery must verify cleanup.
+
+## ADR 0021 — Read-only catalog handoff to the identity owner
+
+The first real Polkit/GTK activation exposed an intended privilege drop: model
+import/signing runs as the node account, not root. Keep the root helper's verified
+snapshot root-owned, with group `dainet`, files 0440 and directory 0750 only after
+all hashes verify. The node can read/sign/import but cannot change snapshot bytes.
+No private key enters the GUI or the catalog helper. Add the distro SVG loader
+needed to render GTK state indicators on otherwise minimal Linux installations.
+## ADR 0022 — Isolated draft governance application and durable replay
+
+Continue authorized public P02 design through `dainet-governance`, with bounded
+canonical Protobuf commands, real Ed25519 checks, committee/epoch binding,
+candidate consent, explicit quorum/review/activation rules and deterministic
+upgrade handling. Its separate SQLite journal accepts caller-ordered blocks and
+verifies replay, never finality. No consensus engine, production profile or public
+reward is enabled; no released identity, model or accounting format changes.
+Details and remaining authority boundaries are in
+`docs/public/GOVERNANCE_APPLICATION.md` and public decision P-010.
+
+Public increment P-019 adds experimental fresh-hold/one-shot work admission and
+an additive client-trust schema v2 migration. See docs/public/DECISIONS.md and
+docs/public/PAID_WORK_AUTHORIZATION.md. It does not enable installed public work,
+change existing private balances or replace the pending work-verification gate.
+
+The required storage-resume fixture exposed a CLI/daemon race during this increment.
+Stopping the CLI did not cancel an in-flight daemon append, which could atomically
+rename the partial chunk before the test's snapshot. The fixture now freezes the owned daemon,
+records a nonempty incomplete chunk, kills it, and verifies real restart/resume and
+corrupt-provider fallback. No product deadline or test acceptance assertion was
+weakened; the failing source run and focused passing rerun are retained.
+
+A subsequent source run reached resume but failed the fetch after requester restart.
+The fixture's original connection predicate could pass on an empty peer list and
+was never repeated after restart. It now requires both named providers to have
+fresh authenticated connections within the existing 30-second bound before fetch,
+and reports bounded CLI stderr on failures. The second failed source log is also
+retained; corruption, two-provider contribution and byte-exact resume still apply.
+
+## Experimental reference execution and clock floor
+
+See [public P020](public/DECISIONS.md) for the consumed execution context, existing
+daemon/broker handoff, real reference rerun and additive client journal v3 clock
+floor. Public cancellation fairness, governed suites and validator funding remain
+unaccepted. The installed private package and balances are preserved.
+
+See public decisions P021/P022 for package permission normalization and isolated
+standalone settlement v2 start/cancel ordering. Desktop15's installed reference
+execution and all three installer baselines pass locally. New start rules remain
+excluded from combined v1–v3 and installed public authorization.
+
+Public P023 records combined genesis v4 and an explicit ordered-start commitment
+marker. The focused/source/four-engine checks pass; durable local nonce generation
+and v4 consumed runtime grants are still the next boundary. Legacy histories and
+desktop15's immutable private package remain unchanged.

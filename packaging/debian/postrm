@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+if [ -d /run/systemd/system ]; then systemctl daemon-reload; fi
+# Deliberately preserve state, cache and service UID, even with dpkg --purge.
+# The explicit uninstall helper separately confirms application data removal.

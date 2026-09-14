@@ -1,0 +1,476 @@
+time="2026-09-12T14:23:35+04:00" level=info msg="Using docker host 'unix:///var/run/docker.sock', and daemon socket 'unix:///var/run/docker.sock'"
+[Required installer VM gates/installer-1] ⭐ Run Set up job
+[Required installer VM gates/installer-1] 🚀  Start image=dainet-vm-test:bookworm
+[Required installer VM gates/installer-1]   🐳  docker pull image=dainet-vm-test:bookworm platform= username= forcePull=false
+[Required installer VM gates/installer-1]   🐳  docker create image=dainet-vm-test:bookworm platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Required installer VM gates/installer-1]   🐳  docker run image=dainet-vm-test:bookworm platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Required installer VM gates/installer-1]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[Required installer VM gates/installer-1]   ✅  Success - Set up job
+[Required installer VM gates/installer-1] 🧪  Matrix: map[distribution:jammy]
+[Required installer VM gates/installer-1] ⭐ Run Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+[Required installer VM gates/installer-1]   ✅  Success - Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 [2.348364ms]
+[Required installer VM gates/installer-1] ⭐ Run Main Verify prepared signed artifacts and execute clean systemd VM lifecycle tests
+[Required installer VM gates/installer-1]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/1.sh] user= workdir=
+[Required installer VM gates/installer-1]   | Formatting '/home/abn/decentralized-ai-network/.build/dainet-vm-vs5wqv2i/disk.qcow2', fmt=qcow2 cluster_size=65536 extended_l2=off compression_type=zlib size=8589934592 backing_file=/home/abn/decentralized-ai-network/.build/vm-images/jammy.qcow2 backing_fmt=qcow2 lazy_refcounts=off refcount_bits=16
+[Required installer VM gates/installer-1]   | ...............status: done
+[Required installer VM gates/installer-1]   | PRETTY_NAME="Ubuntu 22.04.5 LTS"
+[Required installer VM gates/installer-1]   | NAME="Ubuntu"
+[Required installer VM gates/installer-1]   | VERSION_ID="22.04"
+[Required installer VM gates/installer-1]   | VERSION="22.04.5 LTS (Jammy Jellyfish)"
+[Required installer VM gates/installer-1]   | VERSION_CODENAME=jammy
+[Required installer VM gates/installer-1]   | ID=ubuntu
+[Required installer VM gates/installer-1]   | ID_LIKE=debian
+[Required installer VM gates/installer-1]   | HOME_URL="https://www.ubuntu.com/"
+[Required installer VM gates/installer-1]   | SUPPORT_URL="https://help.ubuntu.com/"
+[Required installer VM gates/installer-1]   | BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+[Required installer VM gates/installer-1]   | PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+[Required installer VM gates/installer-1]   | UBUNTU_CODENAME=jammy
+[Required installer VM gates/installer-1]   | 
+[Required installer VM gates/installer-1]   | PASS: unsupported OS/architecture rejected
+[Required installer VM gates/installer-1]   | gpgv: Signature made Sat Sep 12 10:23:35 2026 UTC
+[Required installer VM gates/installer-1]   | gpgv:                using EDDSA key 5CD5A650831C23B5E30EC4CB7823B0AA01E34902
+[Required installer VM gates/installer-1]   | gpgv: Good signature from "DAInet disposable installer test <test@example.invalid>"
+[Required installer VM gates/installer-1]   | Installation failed: Package checksum mismatch
+[Required installer VM gates/installer-1]   | PASS: corrupt signed package rejected before installation
+[Required installer VM gates/installer-1]   | gpgv: Signature made Sat Sep 12 10:23:35 2026 UTC
+[Required installer VM gates/installer-1]   | gpgv:                using EDDSA key 5CD5A650831C23B5E30EC4CB7823B0AA01E34902
+[Required installer VM gates/installer-1]   | gpgv: Good signature from "DAInet disposable installer test <test@example.invalid>"
+[Required installer VM gates/installer-1]   | Installing verified version 0.1.0~m3
+[Required installer VM gates/installer-1]   | Reading package lists...
+[Required installer VM gates/installer-1]   | Building dependency tree...
+[Required installer VM gates/installer-1]   | Reading state information...
+[Required installer VM gates/installer-1]   | The following NEW packages will be installed:
+[Required installer VM gates/installer-1]   |   dainet
+[Required installer VM gates/installer-1]   | 0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.
+[Required installer VM gates/installer-1]   | Need to get 0 B/5917 kB of archives.
+[Required installer VM gates/installer-1]   | After this operation, 0 B of additional disk space will be used.
+[Required installer VM gates/installer-1]   | Get:1 /tmp/dainet-install-s48j9pc0/dainet_0.1.0~m3_amd64.deb dainet amd64 0.1.0~m3 [5917 kB]
+[Required installer VM gates/installer-1]   | debconf: delaying package configuration, since apt-utils is not installed
+[Required installer VM gates/installer-1]   | Selecting previously unselected package dainet.
+[Required installer VM gates/installer-1]   | (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 42474 files and directories currently installed.)
+[Required installer VM gates/installer-1]   | Preparing to unpack .../dainet_0.1.0~m3_amd64.deb ...
+[Required installer VM gates/installer-1]   | Unpacking dainet (0.1.0~m3) ...
+[Required installer VM gates/installer-1]   | Setting up dainet (0.1.0~m3) ...
+[Required installer VM gates/installer-1]   | Warning: The home dir /var/lib/dainet you specified can't be accessed: No such file or directory
+[Required installer VM gates/installer-1]   | Adding system user `dainet' (UID 108) ...
+[Required installer VM gates/installer-1]   | Adding new group `dainet' (GID 113) ...
+[Required installer VM gates/installer-1]   | Adding new user `dainet' (UID 108) with group `dainet' ...
+[Required installer VM gates/installer-1]   | Not creating home directory `/var/lib/dainet'.
+[Required installer VM gates/installer-1]   | Configuration valid (private, sharing disabled).
+[Required installer VM gates/installer-1]   | Created symlink /etc/systemd/system/multi-user.target.wants/dainet.service → /lib/systemd/system/dainet.service.
+[Required installer VM gates/installer-1]   | 
+[Required installer VM gates/installer-1]   | Running kernel seems to be up-to-date.
+[Required installer VM gates/installer-1]   | 
+[Required installer VM gates/installer-1]   | No services need to be restarted.
+[Required installer VM gates/installer-1]   | 
+[Required installer VM gates/installer-1]   | No containers need to be restarted.
+[Required installer VM gates/installer-1]   | 
+[Required installer VM gates/installer-1]   | No user sessions are running outdated binaries.
+[Required installer VM gates/installer-1]   | 
+[Required installer VM gates/installer-1]   | No VM guests are running outdated hypervisor (qemu) binaries on this host.
+[Required installer VM gates/installer-1]   | {"version":2,"healthy":true,"software_version":"0.1.0-dev","maturity":"experimental M3; no inference","sharing":false,"uptime_seconds":4,"error":"","network":null}
+[Required installer VM gates/installer-1]   | Private mode installed. GPU access is disabled; kernel drivers were not changed.
+[Required installer VM gates/installer-1]   | NVIDIA device observed: False DRM device observed: False
+[Required installer VM gates/installer-1]   | PASS: fresh install; real unprivileged systemd service healthy with correct permissions
+[Required installer VM gates/installer-1]   | PASS: unauthenticated and oversized local control requests rejected
+[Required installer VM gates/installer-1]   | PASS: packaged private TCP/QUIC listeners start under systemd hardening
+[Required installer VM gates/installer-1]   | gpgv: Signature made Sat Sep 12 10:23:35 2026 UTC
+[Required installer VM gates/installer-1]   | gpgv:                using EDDSA key 5CD5A650831C23B5E30EC4CB7823B0AA01E34902
+[Required installer VM gates/installer-1]   | gpgv: Good signature from "DAInet disposable installer test <test@example.invalid>"
+[Required installer VM gates/installer-1]   | Installing verified version 0.1.0~m3+upgrade
+[Required installer VM gates/installer-1]   | Reading package lists...
+[Required installer VM gates/installer-1]   | Building dependency tree...
+[Required installer VM gates/installer-1]   | Reading state information...
+[Required installer VM gates/installer-1]   | The following packages will be upgraded:
+[Required installer VM gates/installer-1]   |   dainet
+[Required installer VM gates/installer-1]   | 1 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+[Required installer VM gates/installer-1]   | Need to get 0 B/5917 kB of archives.
+[Required installer VM gates/installer-1]   | After this operation, 0 B of additional disk space will be used.
+[Required installer VM gates/installer-1]   | Get:1 /tmp/dainet-install-lnog0ajc/dainet_0.1.0~m3+upgrade_amd64.deb dainet amd64 0.1.0~m3+upgrade [5917 kB]
+[Required installer VM gates/installer-1]   | debconf: delaying package configuration, since apt-utils is not installed
+[Required installer VM gates/installer-1]   | (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 42487 files and directories currently installed.)
+[Required installer VM gates/installer-1]   | Preparing to unpack .../dainet_0.1.0~m3+upgrade_amd64.deb ...
+[Required installer VM gates/installer-1]   | Unpacking dainet (0.1.0~m3+upgrade) over (0.1.0~m3) ...
+[Required installer VM gates/installer-1]   | Setting up dainet (0.1.0~m3+upgrade) ...
+[Required installer VM gates/installer-1]   | Configuration valid (private, sharing disabled).
+[Required installer VM gates/installer-1]   | 
+[Required installer VM gates/installer-1]   | Running kernel seems to be up-to-date.
+[Required installer VM gates/installer-1]   | 
+[Required installer VM gates/installer-1]   | No services need to be restarted.
+[Required installer VM gates/installer-1]   | 
+[Required installer VM gates/installer-1]   | No containers need to be restarted.
+[Required installer VM gates/installer-1]   | 
+[Required installer VM gates/installer-1]   | No user sessions are running outdated binaries.
+[Required installer VM gates/installer-1]   | 
+[Required installer VM gates/installer-1]   | No VM guests are running outdated hypervisor (qemu) binaries on this host.
+[Required installer VM gates/installer-1]   | {"version":2,"healthy":true,"software_version":"0.1.0-dev","maturity":"experimental M3; no inference","sharing":false,"uptime_seconds":3,"error":"","network":{"peer_id":"12D3KooWHRJiDQar47kCWbDMsGTxbY2ZSb59pbuCaMvTSiAhBSJh","listeners":["/ip4/127.0.0.1/tcp/37577","/ip4/127.0.0.1/udp/42110/quic-v1"],"peers":[]}}
+[Required installer VM gates/installer-1]   | Private mode installed. GPU access is disabled; kernel drivers were not changed.
+[Required installer VM gates/installer-1]   | NVIDIA device observed: False DRM device observed: False
+[Required installer VM gates/installer-1]   | PASS: upgrade preserves operator configuration, identity when present, and state/cache
+[Required installer VM gates/installer-1]   | PASS: abrupt daemon restart recovers stale socket and preserves state
+[Required installer VM gates/installer-1]   | (Reading database ... 42487 files and directories currently installed.)
+[Required installer VM gates/installer-1]   | Removing dainet (0.1.0~m3+upgrade) ...
+[Required installer VM gates/installer-1]   | Removed /etc/systemd/system/multi-user.target.wants/dainet.service.
+[Required installer VM gates/installer-1]   | Removed software; configuration, state and cache preserved.
+[Required installer VM gates/installer-1]   | PASS: uninstall preserves data and config
+[Required installer VM gates/installer-1]   | gpgv: Signature made Sat Sep 12 10:23:35 2026 UTC
+[Required installer VM gates/installer-1]   | gpgv:                using EDDSA key 5CD5A650831C23B5E30EC4CB7823B0AA01E34902
+[Required installer VM gates/installer-1]   | gpgv: Good signature from "DAInet disposable installer test <test@example.invalid>"
+[Required installer VM gates/installer-1]   | Installing verified version 0.1.0~m3+upgrade
+[Required installer VM gates/installer-1]   | Reading package lists...
+[Required installer VM gates/installer-1]   | Building dependency tree...
+[Required installer VM gates/installer-1]   | Reading state information...
+[Required installer VM gates/installer-1]   | The following NEW packages will be installed:
+[Required installer VM gates/installer-1]   |   dainet
+[Required installer VM gates/installer-1]   | 0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.
+[Required installer VM gates/installer-1]   | Need to get 0 B/5917 kB of archives.
+[Required installer VM gates/installer-1]   | After this operation, 0 B of additional disk space will be used.
+[Required installer VM gates/installer-1]   | Get:1 /tmp/dainet-install-kcphz2qd/dainet_0.1.0~m3+upgrade_amd64.deb dainet amd64 0.1.0~m3+upgrade [5917 kB]
+[Required installer VM gates/installer-1]   | debconf: delaying package configuration, since apt-utils is not installed
+[Required installer VM gates/installer-1]   | Selecting previously unselected package dainet.
+[Required installer VM gates/installer-1]   | (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 42476 files and directories currently installed.)
+[Required installer VM gates/installer-1]   | Preparing to unpack .../dainet_0.1.0~m3+upgrade_amd64.deb ...
+[Required installer VM gates/installer-1]   | Unpacking dainet (0.1.0~m3+upgrade) ...
+[Required installer VM gates/installer-1]   | Setting up dainet (0.1.0~m3+upgrade) ...
+[Required installer VM gates/installer-1]   | Configuration valid (private, sharing disabled).
+[Required installer VM gates/installer-1]   | Created symlink /etc/systemd/system/multi-user.target.wants/dainet.service → /lib/systemd/system/dainet.service.
+[Required installer VM gates/installer-1]   | 
+[Required installer VM gates/installer-1]   | Running kernel seems to be up-to-date.
+[Required installer VM gates/installer-1]   | 
+[Required installer VM gates/installer-1]   | No services need to be restarted.
+[Required installer VM gates/installer-1]   | 
+[Required installer VM gates/installer-1]   | No containers need to be restarted.
+[Required installer VM gates/installer-1]   | 
+[Required installer VM gates/installer-1]   | No user sessions are running outdated binaries.
+[Required installer VM gates/installer-1]   | 
+[Required installer VM gates/installer-1]   | No VM guests are running outdated hypervisor (qemu) binaries on this host.
+[Required installer VM gates/installer-1]   | {"version":2,"healthy":true,"software_version":"0.1.0-dev","maturity":"experimental M3; no inference","sharing":false,"uptime_seconds":4,"error":"","network":{"peer_id":"12D3KooWHRJiDQar47kCWbDMsGTxbY2ZSb59pbuCaMvTSiAhBSJh","listeners":["/ip4/127.0.0.1/tcp/36519","/ip4/127.0.0.1/udp/33639/quic-v1"],"peers":[]}}
+[Required installer VM gates/installer-1]   | Private mode installed. GPU access is disabled; kernel drivers were not changed.
+[Required installer VM gates/installer-1]   | NVIDIA device observed: False DRM device observed: False
+[Required installer VM gates/installer-1]   | Permanently remove ONLY these default paths:
+[Required installer VM gates/installer-1]   | /etc/dainet
+[Required installer VM gates/installer-1]   | /var/lib/dainet
+[Required installer VM gates/installer-1]   | /var/cache/dainet
+[Required installer VM gates/installer-1]   | Custom paths and the service account will be preserved.
+[Required installer VM gates/installer-1]   | Type PURGE DAINET DEFAULT DATA to confirm: Uninstall failed: Purge cancelled; nothing removed
+[Required installer VM gates/installer-1]   | Permanently remove ONLY these default paths:
+[Required installer VM gates/installer-1]   | /etc/dainet
+[Required installer VM gates/installer-1]   | /var/lib/dainet
+[Required installer VM gates/installer-1]   | /var/cache/dainet
+[Required installer VM gates/installer-1]   | Custom paths and the service account will be preserved.
+[Required installer VM gates/installer-1]   | Type PURGE DAINET DEFAULT DATA to confirm: (Reading database ... 42487 files and directories currently installed.)
+[Required installer VM gates/installer-1]   | Removing dainet (0.1.0~m3+upgrade) ...
+[Required installer VM gates/installer-1]   | Removed /etc/systemd/system/multi-user.target.wants/dainet.service.
+[Required installer VM gates/installer-1]   | Purging configuration files for dainet (0.1.0~m3+upgrade) ...
+[Required installer VM gates/installer-1]   | Removed.
+[Required installer VM gates/installer-1]   | PASS: purge requires confirmation and removes only documented defaults
+[Required installer VM gates/installer-1]   | INSTALLER_GATE_PASS
+[Required installer VM gates/installer-1]   ✅  Success - Main Verify prepared signed artifacts and execute clean systemd VM lifecycle tests [1m40.19469192s]
+[Required installer VM gates/installer-1] ⭐ Run Complete job
+[Required installer VM gates/installer-1] Cleaning up container for job installer
+[Required installer VM gates/installer-1]   ✅  Success - Complete job
+[Required installer VM gates/installer-1] 🏁  Job succeeded
+[Required installer VM gates/installer-2] ⭐ Run Set up job
+[Required installer VM gates/installer-2] 🚀  Start image=dainet-vm-test:bookworm
+[Required installer VM gates/installer-2]   🐳  docker pull image=dainet-vm-test:bookworm platform= username= forcePull=false
+[Required installer VM gates/installer-2]   🐳  docker create image=dainet-vm-test:bookworm platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Required installer VM gates/installer-2]   🐳  docker run image=dainet-vm-test:bookworm platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Required installer VM gates/installer-2]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[Required installer VM gates/installer-2]   ✅  Success - Set up job
+[Required installer VM gates/installer-2] 🧪  Matrix: map[distribution:noble]
+[Required installer VM gates/installer-2] ⭐ Run Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+[Required installer VM gates/installer-2]   ✅  Success - Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 [3.402897ms]
+[Required installer VM gates/installer-2] ⭐ Run Main Verify prepared signed artifacts and execute clean systemd VM lifecycle tests
+[Required installer VM gates/installer-2]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/1.sh] user= workdir=
+[Required installer VM gates/installer-2]   | Formatting '/home/abn/decentralized-ai-network/.build/dainet-vm-noph80y0/disk.qcow2', fmt=qcow2 cluster_size=65536 extended_l2=off compression_type=zlib size=8589934592 backing_file=/home/abn/decentralized-ai-network/.build/vm-images/noble.qcow2 backing_fmt=qcow2 lazy_refcounts=off refcount_bits=16
+[Required installer VM gates/installer-2]   | .........status: done
+[Required installer VM gates/installer-2]   | PRETTY_NAME="Ubuntu 24.04.4 LTS"
+[Required installer VM gates/installer-2]   | NAME="Ubuntu"
+[Required installer VM gates/installer-2]   | VERSION_ID="24.04"
+[Required installer VM gates/installer-2]   | VERSION="24.04.4 LTS (Noble Numbat)"
+[Required installer VM gates/installer-2]   | VERSION_CODENAME=noble
+[Required installer VM gates/installer-2]   | ID=ubuntu
+[Required installer VM gates/installer-2]   | ID_LIKE=debian
+[Required installer VM gates/installer-2]   | HOME_URL="https://www.ubuntu.com/"
+[Required installer VM gates/installer-2]   | SUPPORT_URL="https://help.ubuntu.com/"
+[Required installer VM gates/installer-2]   | BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+[Required installer VM gates/installer-2]   | PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+[Required installer VM gates/installer-2]   | UBUNTU_CODENAME=noble
+[Required installer VM gates/installer-2]   | LOGO=ubuntu-logo
+[Required installer VM gates/installer-2]   | 
+[Required installer VM gates/installer-2]   | PASS: unsupported OS/architecture rejected
+[Required installer VM gates/installer-2]   | gpgv: Signature made Sat Sep 12 10:23:35 2026 UTC
+[Required installer VM gates/installer-2]   | gpgv:                using EDDSA key 5CD5A650831C23B5E30EC4CB7823B0AA01E34902
+[Required installer VM gates/installer-2]   | gpgv: Good signature from "DAInet disposable installer test <test@example.invalid>"
+[Required installer VM gates/installer-2]   | Installation failed: Package checksum mismatch
+[Required installer VM gates/installer-2]   | PASS: corrupt signed package rejected before installation
+[Required installer VM gates/installer-2]   | gpgv: Signature made Sat Sep 12 10:23:35 2026 UTC
+[Required installer VM gates/installer-2]   | gpgv:                using EDDSA key 5CD5A650831C23B5E30EC4CB7823B0AA01E34902
+[Required installer VM gates/installer-2]   | gpgv: Good signature from "DAInet disposable installer test <test@example.invalid>"
+[Required installer VM gates/installer-2]   | Installing verified version 0.1.0~m3
+[Required installer VM gates/installer-2]   | Reading package lists...
+[Required installer VM gates/installer-2]   | Building dependency tree...
+[Required installer VM gates/installer-2]   | Reading state information...
+[Required installer VM gates/installer-2]   | The following NEW packages will be installed:
+[Required installer VM gates/installer-2]   |   dainet
+[Required installer VM gates/installer-2]   | 0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.
+[Required installer VM gates/installer-2]   | Need to get 0 B/5917 kB of archives.
+[Required installer VM gates/installer-2]   | After this operation, 0 B of additional disk space will be used.
+[Required installer VM gates/installer-2]   | Get:1 /tmp/dainet-install-qu9vc59e/dainet_0.1.0~m3_amd64.deb dainet amd64 0.1.0~m3 [5917 kB]
+[Required installer VM gates/installer-2]   | debconf: delaying package configuration, since apt-utils is not installed
+[Required installer VM gates/installer-2]   | Selecting previously unselected package dainet.
+[Required installer VM gates/installer-2]   | (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 15099 files and directories currently installed.)
+[Required installer VM gates/installer-2]   | Preparing to unpack .../dainet_0.1.0~m3_amd64.deb ...
+[Required installer VM gates/installer-2]   | Unpacking dainet (0.1.0~m3) ...
+[Required installer VM gates/installer-2]   | Setting up dainet (0.1.0~m3) ...
+[Required installer VM gates/installer-2]   | info: The home dir /var/lib/dainet you specified can't be accessed: No such file or directory
+[Required installer VM gates/installer-2]   | 
+[Required installer VM gates/installer-2]   | info: Selecting UID from range 100 to 999 ...
+[Required installer VM gates/installer-2]   | 
+[Required installer VM gates/installer-2]   | info: Selecting GID from range 100 to 999 ...
+[Required installer VM gates/installer-2]   | info: Adding system user `dainet' (UID 104) ...
+[Required installer VM gates/installer-2]   | info: Adding new group `dainet' (GID 106) ...
+[Required installer VM gates/installer-2]   | info: Adding new user `dainet' (UID 104) with group `dainet' ...
+[Required installer VM gates/installer-2]   | info: Not creating home directory `/var/lib/dainet'.
+[Required installer VM gates/installer-2]   | Configuration valid (private, sharing disabled).
+[Required installer VM gates/installer-2]   | Created symlink /etc/systemd/system/multi-user.target.wants/dainet.service → /usr/lib/systemd/system/dainet.service.
+[Required installer VM gates/installer-2]   | {"version":2,"healthy":true,"software_version":"0.1.0-dev","maturity":"experimental M3; no inference","sharing":false,"uptime_seconds":0,"error":"","network":null}
+[Required installer VM gates/installer-2]   | Private mode installed. GPU access is disabled; kernel drivers were not changed.
+[Required installer VM gates/installer-2]   | NVIDIA device observed: False DRM device observed: False
+[Required installer VM gates/installer-2]   | PASS: fresh install; real unprivileged systemd service healthy with correct permissions
+[Required installer VM gates/installer-2]   | PASS: unauthenticated and oversized local control requests rejected
+[Required installer VM gates/installer-2]   | PASS: packaged private TCP/QUIC listeners start under systemd hardening
+[Required installer VM gates/installer-2]   | gpgv: Signature made Sat Sep 12 10:23:35 2026 UTC
+[Required installer VM gates/installer-2]   | gpgv:                using EDDSA key 5CD5A650831C23B5E30EC4CB7823B0AA01E34902
+[Required installer VM gates/installer-2]   | gpgv: Good signature from "DAInet disposable installer test <test@example.invalid>"
+[Required installer VM gates/installer-2]   | Installing verified version 0.1.0~m3+upgrade
+[Required installer VM gates/installer-2]   | Reading package lists...
+[Required installer VM gates/installer-2]   | Building dependency tree...
+[Required installer VM gates/installer-2]   | Reading state information...
+[Required installer VM gates/installer-2]   | The following packages will be upgraded:
+[Required installer VM gates/installer-2]   |   dainet
+[Required installer VM gates/installer-2]   | 1 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+[Required installer VM gates/installer-2]   | Need to get 0 B/5917 kB of archives.
+[Required installer VM gates/installer-2]   | After this operation, 0 B of additional disk space will be used.
+[Required installer VM gates/installer-2]   | Get:1 /tmp/dainet-install-v0836ed6/dainet_0.1.0~m3+upgrade_amd64.deb dainet amd64 0.1.0~m3+upgrade [5917 kB]
+[Required installer VM gates/installer-2]   | debconf: delaying package configuration, since apt-utils is not installed
+[Required installer VM gates/installer-2]   | (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 15112 files and directories currently installed.)
+[Required installer VM gates/installer-2]   | Preparing to unpack .../dainet_0.1.0~m3+upgrade_amd64.deb ...
+[Required installer VM gates/installer-2]   | Unpacking dainet (0.1.0~m3+upgrade) over (0.1.0~m3) ...
+[Required installer VM gates/installer-2]   | Setting up dainet (0.1.0~m3+upgrade) ...
+[Required installer VM gates/installer-2]   | Configuration valid (private, sharing disabled).
+[Required installer VM gates/installer-2]   | {"version":2,"healthy":true,"software_version":"0.1.0-dev","maturity":"experimental M3; no inference","sharing":false,"uptime_seconds":0,"error":"","network":{"peer_id":"12D3KooWDJbEwUuBubBJ9DMkYknpEYDLva9GaD8dMvLuTqHmKZeE","listeners":["/ip4/127.0.0.1/udp/34371/quic-v1","/ip4/127.0.0.1/tcp/34441"],"peers":[]}}
+[Required installer VM gates/installer-2]   | Private mode installed. GPU access is disabled; kernel drivers were not changed.
+[Required installer VM gates/installer-2]   | NVIDIA device observed: False DRM device observed: False
+[Required installer VM gates/installer-2]   | PASS: upgrade preserves operator configuration, identity when present, and state/cache
+[Required installer VM gates/installer-2]   | PASS: abrupt daemon restart recovers stale socket and preserves state
+[Required installer VM gates/installer-2]   | (Reading database ... 15112 files and directories currently installed.)
+[Required installer VM gates/installer-2]   | Removing dainet (0.1.0~m3+upgrade) ...
+[Required installer VM gates/installer-2]   | Removed "/etc/systemd/system/multi-user.target.wants/dainet.service".
+[Required installer VM gates/installer-2]   | Removed software; configuration, state and cache preserved.
+[Required installer VM gates/installer-2]   | PASS: uninstall preserves data and config
+[Required installer VM gates/installer-2]   | gpgv: Signature made Sat Sep 12 10:23:35 2026 UTC
+[Required installer VM gates/installer-2]   | gpgv:                using EDDSA key 5CD5A650831C23B5E30EC4CB7823B0AA01E34902
+[Required installer VM gates/installer-2]   | gpgv: Good signature from "DAInet disposable installer test <test@example.invalid>"
+[Required installer VM gates/installer-2]   | Installing verified version 0.1.0~m3+upgrade
+[Required installer VM gates/installer-2]   | Reading package lists...
+[Required installer VM gates/installer-2]   | Building dependency tree...
+[Required installer VM gates/installer-2]   | Reading state information...
+[Required installer VM gates/installer-2]   | The following NEW packages will be installed:
+[Required installer VM gates/installer-2]   |   dainet
+[Required installer VM gates/installer-2]   | 0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.
+[Required installer VM gates/installer-2]   | Need to get 0 B/5917 kB of archives.
+[Required installer VM gates/installer-2]   | After this operation, 0 B of additional disk space will be used.
+[Required installer VM gates/installer-2]   | Get:1 /tmp/dainet-install-o56hqedz/dainet_0.1.0~m3+upgrade_amd64.deb dainet amd64 0.1.0~m3+upgrade [5917 kB]
+[Required installer VM gates/installer-2]   | debconf: delaying package configuration, since apt-utils is not installed
+[Required installer VM gates/installer-2]   | Selecting previously unselected package dainet.
+[Required installer VM gates/installer-2]   | (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 15101 files and directories currently installed.)
+[Required installer VM gates/installer-2]   | Preparing to unpack .../dainet_0.1.0~m3+upgrade_amd64.deb ...
+[Required installer VM gates/installer-2]   | Unpacking dainet (0.1.0~m3+upgrade) ...
+[Required installer VM gates/installer-2]   | Setting up dainet (0.1.0~m3+upgrade) ...
+[Required installer VM gates/installer-2]   | Configuration valid (private, sharing disabled).
+[Required installer VM gates/installer-2]   | Created symlink /etc/systemd/system/multi-user.target.wants/dainet.service → /usr/lib/systemd/system/dainet.service.
+[Required installer VM gates/installer-2]   | {"version":2,"healthy":true,"software_version":"0.1.0-dev","maturity":"experimental M3; no inference","sharing":false,"uptime_seconds":0,"error":"","network":{"peer_id":"12D3KooWDJbEwUuBubBJ9DMkYknpEYDLva9GaD8dMvLuTqHmKZeE","listeners":["/ip4/127.0.0.1/tcp/44545","/ip4/127.0.0.1/udp/33152/quic-v1"],"peers":[]}}
+[Required installer VM gates/installer-2]   | Private mode installed. GPU access is disabled; kernel drivers were not changed.
+[Required installer VM gates/installer-2]   | NVIDIA device observed: False DRM device observed: False
+[Required installer VM gates/installer-2]   | Permanently remove ONLY these default paths:
+[Required installer VM gates/installer-2]   | /etc/dainet
+[Required installer VM gates/installer-2]   | /var/lib/dainet
+[Required installer VM gates/installer-2]   | /var/cache/dainet
+[Required installer VM gates/installer-2]   | Custom paths and the service account will be preserved.
+[Required installer VM gates/installer-2]   | Type PURGE DAINET DEFAULT DATA to confirm: Uninstall failed: Purge cancelled; nothing removed
+[Required installer VM gates/installer-2]   | Permanently remove ONLY these default paths:
+[Required installer VM gates/installer-2]   | /etc/dainet
+[Required installer VM gates/installer-2]   | /var/lib/dainet
+[Required installer VM gates/installer-2]   | /var/cache/dainet
+[Required installer VM gates/installer-2]   | Custom paths and the service account will be preserved.
+[Required installer VM gates/installer-2]   | Type PURGE DAINET DEFAULT DATA to confirm: (Reading database ... 15112 files and directories currently installed.)
+[Required installer VM gates/installer-2]   | Removing dainet (0.1.0~m3+upgrade) ...
+[Required installer VM gates/installer-2]   | Removed "/etc/systemd/system/multi-user.target.wants/dainet.service".
+[Required installer VM gates/installer-2]   | Purging configuration files for dainet (0.1.0~m3+upgrade) ...
+[Required installer VM gates/installer-2]   | Removed.
+[Required installer VM gates/installer-2]   | PASS: purge requires confirmation and removes only documented defaults
+[Required installer VM gates/installer-2]   | INSTALLER_GATE_PASS
+[Required installer VM gates/installer-2]   ✅  Success - Main Verify prepared signed artifacts and execute clean systemd VM lifecycle tests [1m48.973983451s]
+[Required installer VM gates/installer-2] ⭐ Run Complete job
+[Required installer VM gates/installer-2] Cleaning up container for job installer
+[Required installer VM gates/installer-2]   ✅  Success - Complete job
+[Required installer VM gates/installer-2] 🏁  Job succeeded
+[Required installer VM gates/installer-3] ⭐ Run Set up job
+[Required installer VM gates/installer-3] 🚀  Start image=dainet-vm-test:bookworm
+[Required installer VM gates/installer-3]   🐳  docker pull image=dainet-vm-test:bookworm platform= username= forcePull=false
+[Required installer VM gates/installer-3]   🐳  docker create image=dainet-vm-test:bookworm platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Required installer VM gates/installer-3]   🐳  docker run image=dainet-vm-test:bookworm platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[Required installer VM gates/installer-3]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[Required installer VM gates/installer-3]   ✅  Success - Set up job
+[Required installer VM gates/installer-3] 🧪  Matrix: map[distribution:bookworm]
+[Required installer VM gates/installer-3] ⭐ Run Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+[Required installer VM gates/installer-3]   ✅  Success - Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 [2.417905ms]
+[Required installer VM gates/installer-3] ⭐ Run Main Verify prepared signed artifacts and execute clean systemd VM lifecycle tests
+[Required installer VM gates/installer-3]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/1.sh] user= workdir=
+[Required installer VM gates/installer-3]   | Formatting '/home/abn/decentralized-ai-network/.build/dainet-vm-e2zve5m1/disk.qcow2', fmt=qcow2 cluster_size=65536 extended_l2=off compression_type=zlib size=8589934592 backing_file=/home/abn/decentralized-ai-network/.build/vm-images/bookworm.qcow2 backing_fmt=qcow2 lazy_refcounts=off refcount_bits=16
+[Required installer VM gates/installer-3]   | 
+[Required installer VM gates/installer-3]   | status: done
+[Required installer VM gates/installer-3]   | PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+[Required installer VM gates/installer-3]   | NAME="Debian GNU/Linux"
+[Required installer VM gates/installer-3]   | VERSION_ID="12"
+[Required installer VM gates/installer-3]   | VERSION="12 (bookworm)"
+[Required installer VM gates/installer-3]   | VERSION_CODENAME=bookworm
+[Required installer VM gates/installer-3]   | ID=debian
+[Required installer VM gates/installer-3]   | HOME_URL="https://www.debian.org/"
+[Required installer VM gates/installer-3]   | SUPPORT_URL="https://www.debian.org/support"
+[Required installer VM gates/installer-3]   | BUG_REPORT_URL="https://bugs.debian.org/"
+[Required installer VM gates/installer-3]   | 
+[Required installer VM gates/installer-3]   | PASS: unsupported OS/architecture rejected
+[Required installer VM gates/installer-3]   | gpgv: Signature made Sat Sep 12 10:23:35 2026 UTC
+[Required installer VM gates/installer-3]   | gpgv:                using EDDSA key 5CD5A650831C23B5E30EC4CB7823B0AA01E34902
+[Required installer VM gates/installer-3]   | gpgv: Good signature from "DAInet disposable installer test <test@example.invalid>"
+[Required installer VM gates/installer-3]   | Installation failed: Package checksum mismatch
+[Required installer VM gates/installer-3]   | PASS: corrupt signed package rejected before installation
+[Required installer VM gates/installer-3]   | gpgv: Signature made Sat Sep 12 10:23:35 2026 UTC
+[Required installer VM gates/installer-3]   | gpgv:                using EDDSA key 5CD5A650831C23B5E30EC4CB7823B0AA01E34902
+[Required installer VM gates/installer-3]   | gpgv: Good signature from "DAInet disposable installer test <test@example.invalid>"
+[Required installer VM gates/installer-3]   | Installing verified version 0.1.0~m3
+[Required installer VM gates/installer-3]   | Reading package lists...
+[Required installer VM gates/installer-3]   | Building dependency tree...
+[Required installer VM gates/installer-3]   | Reading state information...
+[Required installer VM gates/installer-3]   | The following NEW packages will be installed:
+[Required installer VM gates/installer-3]   |   dainet
+[Required installer VM gates/installer-3]   | 0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.
+[Required installer VM gates/installer-3]   | Need to get 0 B/5917 kB of archives.
+[Required installer VM gates/installer-3]   | After this operation, 0 B of additional disk space will be used.
+[Required installer VM gates/installer-3]   | Get:1 /tmp/dainet-install-nptzo3i0/dainet_0.1.0~m3_amd64.deb dainet amd64 0.1.0~m3 [5917 kB]
+[Required installer VM gates/installer-3]   | debconf: unable to initialize frontend: Dialog
+[Required installer VM gates/installer-3]   | debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+[Required installer VM gates/installer-3]   | debconf: falling back to frontend: Readline
+[Required installer VM gates/installer-3]   | debconf: unable to initialize frontend: Readline
+[Required installer VM gates/installer-3]   | debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC contains: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.36.0 /usr/local/share/perl/5.36.0 /usr/lib/x86_64-linux-gnu/perl5/5.36 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.36 /usr/share/perl/5.36 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 7, <> line 1.)
+[Required installer VM gates/installer-3]   | debconf: falling back to frontend: Teletype
+[Required installer VM gates/installer-3]   | dpkg-preconfigure: unable to re-open stdin: 
+[Required installer VM gates/installer-3]   | Selecting previously unselected package dainet.
+[Required installer VM gates/installer-3]   | (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 20806 files and directories currently installed.)
+[Required installer VM gates/installer-3]   | Preparing to unpack .../dainet_0.1.0~m3_amd64.deb ...
+[Required installer VM gates/installer-3]   | Unpacking dainet (0.1.0~m3) ...
+[Required installer VM gates/installer-3]   | Setting up dainet (0.1.0~m3) ...
+[Required installer VM gates/installer-3]   | adduser: Warning: The home dir /var/lib/dainet you specified can't be accessed: No such file or directory
+[Required installer VM gates/installer-3]   | Adding system user `dainet' (UID 104) ...
+[Required installer VM gates/installer-3]   | Adding new group `dainet' (GID 109) ...
+[Required installer VM gates/installer-3]   | Adding new user `dainet' (UID 104) with group `dainet' ...
+[Required installer VM gates/installer-3]   | Not creating home directory `/var/lib/dainet'.
+[Required installer VM gates/installer-3]   | Configuration valid (private, sharing disabled).
+[Required installer VM gates/installer-3]   | Created symlink /etc/systemd/system/multi-user.target.wants/dainet.service → /lib/systemd/system/dainet.service.
+[Required installer VM gates/installer-3]   | {"version":2,"healthy":true,"software_version":"0.1.0-dev","maturity":"experimental M3; no inference","sharing":false,"uptime_seconds":0,"error":"","network":null}
+[Required installer VM gates/installer-3]   | Private mode installed. GPU access is disabled; kernel drivers were not changed.
+[Required installer VM gates/installer-3]   | NVIDIA device observed: False DRM device observed: False
+[Required installer VM gates/installer-3]   | PASS: fresh install; real unprivileged systemd service healthy with correct permissions
+[Required installer VM gates/installer-3]   | PASS: unauthenticated and oversized local control requests rejected
+[Required installer VM gates/installer-3]   | PASS: packaged private TCP/QUIC listeners start under systemd hardening
+[Required installer VM gates/installer-3]   | gpgv: Signature made Sat Sep 12 10:23:35 2026 UTC
+[Required installer VM gates/installer-3]   | gpgv:                using EDDSA key 5CD5A650831C23B5E30EC4CB7823B0AA01E34902
+[Required installer VM gates/installer-3]   | gpgv: Good signature from "DAInet disposable installer test <test@example.invalid>"
+[Required installer VM gates/installer-3]   | Installing verified version 0.1.0~m3+upgrade
+[Required installer VM gates/installer-3]   | Reading package lists...
+[Required installer VM gates/installer-3]   | Building dependency tree...
+[Required installer VM gates/installer-3]   | Reading state information...
+[Required installer VM gates/installer-3]   | The following packages will be upgraded:
+[Required installer VM gates/installer-3]   |   dainet
+[Required installer VM gates/installer-3]   | 1 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+[Required installer VM gates/installer-3]   | Need to get 0 B/5917 kB of archives.
+[Required installer VM gates/installer-3]   | After this operation, 0 B of additional disk space will be used.
+[Required installer VM gates/installer-3]   | Get:1 /tmp/dainet-install-pxwvsech/dainet_0.1.0~m3+upgrade_amd64.deb dainet amd64 0.1.0~m3+upgrade [5917 kB]
+[Required installer VM gates/installer-3]   | apt-listchanges: Reading changelogs...
+[Required installer VM gates/installer-3]   | debconf: unable to initialize frontend: Dialog
+[Required installer VM gates/installer-3]   | debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+[Required installer VM gates/installer-3]   | debconf: falling back to frontend: Readline
+[Required installer VM gates/installer-3]   | debconf: unable to initialize frontend: Readline
+[Required installer VM gates/installer-3]   | debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC contains: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.36.0 /usr/local/share/perl/5.36.0 /usr/lib/x86_64-linux-gnu/perl5/5.36 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.36 /usr/share/perl/5.36 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 7, <> line 1.)
+[Required installer VM gates/installer-3]   | debconf: falling back to frontend: Teletype
+[Required installer VM gates/installer-3]   | dpkg-preconfigure: unable to re-open stdin: 
+[Required installer VM gates/installer-3]   | (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 20819 files and directories currently installed.)
+[Required installer VM gates/installer-3]   | Preparing to unpack .../dainet_0.1.0~m3+upgrade_amd64.deb ...
+[Required installer VM gates/installer-3]   | Unpacking dainet (0.1.0~m3+upgrade) over (0.1.0~m3) ...
+[Required installer VM gates/installer-3]   | Setting up dainet (0.1.0~m3+upgrade) ...
+[Required installer VM gates/installer-3]   | Configuration valid (private, sharing disabled).
+[Required installer VM gates/installer-3]   | {"version":2,"healthy":true,"software_version":"0.1.0-dev","maturity":"experimental M3; no inference","sharing":false,"uptime_seconds":0,"error":"","network":{"peer_id":"12D3KooWAW2Qu1zqgU4bexPrGYYBsRir5aCR7mMBhFcud7qsF5fP","listeners":["/ip4/127.0.0.1/udp/57375/quic-v1","/ip4/127.0.0.1/tcp/33225"],"peers":[]}}
+[Required installer VM gates/installer-3]   | Private mode installed. GPU access is disabled; kernel drivers were not changed.
+[Required installer VM gates/installer-3]   | NVIDIA device observed: False DRM device observed: False
+[Required installer VM gates/installer-3]   | PASS: upgrade preserves operator configuration, identity when present, and state/cache
+[Required installer VM gates/installer-3]   | PASS: abrupt daemon restart recovers stale socket and preserves state
+[Required installer VM gates/installer-3]   | (Reading database ... 20819 files and directories currently installed.)
+[Required installer VM gates/installer-3]   | Removing dainet (0.1.0~m3+upgrade) ...
+[Required installer VM gates/installer-3]   | Removed "/etc/systemd/system/multi-user.target.wants/dainet.service".
+[Required installer VM gates/installer-3]   | Removed software; configuration, state and cache preserved.
+[Required installer VM gates/installer-3]   | PASS: uninstall preserves data and config
+[Required installer VM gates/installer-3]   | gpgv: Signature made Sat Sep 12 10:23:35 2026 UTC
+[Required installer VM gates/installer-3]   | gpgv:                using EDDSA key 5CD5A650831C23B5E30EC4CB7823B0AA01E34902
+[Required installer VM gates/installer-3]   | gpgv: Good signature from "DAInet disposable installer test <test@example.invalid>"
+[Required installer VM gates/installer-3]   | Installing verified version 0.1.0~m3+upgrade
+[Required installer VM gates/installer-3]   | Reading package lists...
+[Required installer VM gates/installer-3]   | Building dependency tree...
+[Required installer VM gates/installer-3]   | Reading state information...
+[Required installer VM gates/installer-3]   | The following NEW packages will be installed:
+[Required installer VM gates/installer-3]   |   dainet
+[Required installer VM gates/installer-3]   | 0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.
+[Required installer VM gates/installer-3]   | Need to get 0 B/5917 kB of archives.
+[Required installer VM gates/installer-3]   | After this operation, 0 B of additional disk space will be used.
+[Required installer VM gates/installer-3]   | Get:1 /tmp/dainet-install-8i9rkf_u/dainet_0.1.0~m3+upgrade_amd64.deb dainet amd64 0.1.0~m3+upgrade [5917 kB]
+[Required installer VM gates/installer-3]   | debconf: unable to initialize frontend: Dialog
+[Required installer VM gates/installer-3]   | debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+[Required installer VM gates/installer-3]   | debconf: falling back to frontend: Readline
+[Required installer VM gates/installer-3]   | debconf: unable to initialize frontend: Readline
+[Required installer VM gates/installer-3]   | debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC contains: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.36.0 /usr/local/share/perl/5.36.0 /usr/lib/x86_64-linux-gnu/perl5/5.36 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.36 /usr/share/perl/5.36 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 7, <> line 1.)
+[Required installer VM gates/installer-3]   | debconf: falling back to frontend: Teletype
+[Required installer VM gates/installer-3]   | dpkg-preconfigure: unable to re-open stdin: 
+[Required installer VM gates/installer-3]   | Selecting previously unselected package dainet.
+[Required installer VM gates/installer-3]   | (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 20808 files and directories currently installed.)
+[Required installer VM gates/installer-3]   | Preparing to unpack .../dainet_0.1.0~m3+upgrade_amd64.deb ...
+[Required installer VM gates/installer-3]   | Unpacking dainet (0.1.0~m3+upgrade) ...
+[Required installer VM gates/installer-3]   | Setting up dainet (0.1.0~m3+upgrade) ...
+[Required installer VM gates/installer-3]   | Configuration valid (private, sharing disabled).
+[Required installer VM gates/installer-3]   | Created symlink /etc/systemd/system/multi-user.target.wants/dainet.service → /lib/systemd/system/dainet.service.
+[Required installer VM gates/installer-3]   | {"version":2,"healthy":true,"software_version":"0.1.0-dev","maturity":"experimental M3; no inference","sharing":false,"uptime_seconds":0,"error":"","network":{"peer_id":"12D3KooWAW2Qu1zqgU4bexPrGYYBsRir5aCR7mMBhFcud7qsF5fP","listeners":["/ip4/127.0.0.1/udp/50516/quic-v1","/ip4/127.0.0.1/tcp/38669"],"peers":[]}}
+[Required installer VM gates/installer-3]   | Private mode installed. GPU access is disabled; kernel drivers were not changed.
+[Required installer VM gates/installer-3]   | NVIDIA device observed: False DRM device observed: False
+[Required installer VM gates/installer-3]   | Permanently remove ONLY these default paths:
+[Required installer VM gates/installer-3]   | /etc/dainet
+[Required installer VM gates/installer-3]   | /var/lib/dainet
+[Required installer VM gates/installer-3]   | /var/cache/dainet
+[Required installer VM gates/installer-3]   | Custom paths and the service account will be preserved.
+[Required installer VM gates/installer-3]   | Type PURGE DAINET DEFAULT DATA to confirm: Uninstall failed: Purge cancelled; nothing removed
+[Required installer VM gates/installer-3]   | Permanently remove ONLY these default paths:
+[Required installer VM gates/installer-3]   | /etc/dainet
+[Required installer VM gates/installer-3]   | /var/lib/dainet
+[Required installer VM gates/installer-3]   | /var/cache/dainet
+[Required installer VM gates/installer-3]   | Custom paths and the service account will be preserved.
+[Required installer VM gates/installer-3]   | Type PURGE DAINET DEFAULT DATA to confirm: (Reading database ... 20819 files and directories currently installed.)
+[Required installer VM gates/installer-3]   | Removing dainet (0.1.0~m3+upgrade) ...
+[Required installer VM gates/installer-3]   | Removed "/etc/systemd/system/multi-user.target.wants/dainet.service".
+[Required installer VM gates/installer-3]   | Purging configuration files for dainet (0.1.0~m3+upgrade) ...
+[Required installer VM gates/installer-3]   | Removed.
+[Required installer VM gates/installer-3]   | PASS: purge requires confirmation and removes only documented defaults
+[Required installer VM gates/installer-3]   | INSTALLER_GATE_PASS
+[Required installer VM gates/installer-3]   ✅  Success - Main Verify prepared signed artifacts and execute clean systemd VM lifecycle tests [1m28.257514607s]
+[Required installer VM gates/installer-3] ⭐ Run Complete job
+[Required installer VM gates/installer-3] Cleaning up container for job installer
+[Required installer VM gates/installer-3]   ✅  Success - Complete job
+[Required installer VM gates/installer-3] 🏁  Job succeeded

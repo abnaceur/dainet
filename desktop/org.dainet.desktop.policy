@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>DAInet contributors</vendor>
+  <action id="org.dainet.desktop.manage">
+    <description>Manage the local DAInet service</description>
+    <message>Administrator authorization is required to manage this system AI node.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/dainet/desktop/privileged-helper.py</annotate>
+  </action>
+  <action id="org.dainet.desktop.runtime-install">
+    <description>Install the pinned DAInet CPU runtime</description>
+    <message>Administrator authorization is required to download and install the pinned CPU runtime and activate its service.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/dainet/desktop/runtime-setup-helper.py</annotate>
+  </action>
+  <action id="org.dainet.desktop.catalog-install">
+    <description>Install and authorize the pinned local AI model</description>
+    <message>Administrator authorization is required to import this verified model, allow local inference and restart active DAInet services.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/dainet/desktop/catalog-install-helper.py</annotate>
+  </action>
+</policyconfig>

@@ -1,0 +1,14 @@
+error: failed to load manifest for workspace member `/home/abn/decentralized-ai-network/crates/consensus-adapter`
+referenced by workspace at `/home/abn/decentralized-ai-network/Cargo.toml`
+
+Caused by:
+  failed to load manifest for dependency `dainet-public-application`
+
+Caused by:
+  failed to parse manifest at `/home/abn/decentralized-ai-network/crates/public-application/Cargo.toml`
+
+Caused by:
+  error inheriting `sha2` from workspace root manifest's `workspace.dependencies.sha2`
+
+Caused by:
+  `dependency.sha2` was not found in `workspace.dependencies`

@@ -1,0 +1,57 @@
+source_commit=840031e967d318742cdb38158c8e59ccffdc3d65
+1b467da2f21f07056332fa3ebfc0803fe158d9849d5c770961ba69fa91531160  tests/reference-gpu-probe.py
+00683732928f86a1550ed90a8f14ceeafd745f839d5bd293b6aea649454edbaa  runtime/python/smollm.py
+95aad5141908cb085b5ac0d8002990aa0d3f790b1fe58312f8b0f3ace2b8887d  runtime/python/requirements-cuda.lock
+a309423213ca6c05ef2161ad932cb82ec8ca1c9a0071b755b901d781cf745cd1  scripts/Dockerfile.gpu-probe
+1cea6a725056d616277e756ec7c91c4a5ea7e5daa7afa2c402883aa9b6099ea8  scripts/test-reference-gpu.sh
+sha256:8c91189730893007cb04b5ccccce82815c421de8ec335b94f009d81e04f49d99
+{
+  "gate": "ACTUAL_REFERENCE_CPU_GPU_COMPARISON_PASS",
+  "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "python": "3.12.3",
+  "torch": "2.8.0+cu128",
+  "cuda_runtime": "12.8",
+  "device": "NVIDIA GeForce GTX 1650 Ti",
+  "compute_capability": [
+    7,
+    5
+  ],
+  "device_total_bytes": 3898540032,
+  "allocator_fraction": 0.5,
+  "peak_allocated_bytes": 596947456,
+  "peak_reserved_bytes": 618659840,
+  "dtype": "float32",
+  "attention": "eager",
+  "kv_cache": false,
+  "tf32": false,
+  "prompt_tokens": 37,
+  "output_tokens": [
+    504,
+    3575,
+    282,
+    4649,
+    314,
+    7042,
+    30,
+    2
+  ],
+  "cpu_seconds": 1.0843850289820693,
+  "gpu_runs": [
+    {
+      "seconds": 0.8026388589642011,
+      "maximum_absolute_logit_difference": 6.103515625e-05
+    },
+    {
+      "seconds": 0.5483818820212036,
+      "maximum_absolute_logit_difference": 6.103515625e-05
+    }
+  ],
+  "artifact_verification_seconds": 0.8289488920127042,
+  "runtime_and_cpu_model_setup_seconds": 6.825701288995333,
+  "gpu_model_transfer_seconds": 0.280703114985954,
+  "total_probe_seconds": 10.502679850964341,
+  "public_network_evidence": false,
+  "installed_runtime_gpu_support": false,
+  "production_resource_isolation": false,
+  "work_rewards_issued": false
+}

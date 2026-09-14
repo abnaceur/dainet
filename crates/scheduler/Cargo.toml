@@ -1,0 +1,21 @@
+[package]
+name = "dainet-scheduler"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+[lints]
+workspace = true
+[dependencies]
+anyhow.workspace = true
+prost.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+blake3.workspace = true
+hex.workspace = true
+rusqlite.workspace = true
+rand.workspace = true
+dainet-identity = { path = "../identity" }
+dainet-protocol = { path = "../protocol" }
+dainet-store = { path = "../store" }

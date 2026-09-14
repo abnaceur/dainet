@@ -1,0 +1,15 @@
+syntax="proto3";
+package dainet.credits.v1;
+import "work-v1.proto";
+message Grant {bytes manifest=1;bytes certificate=2;bytes recipient=3;}
+message Object {dainet.work.v1.Settlement work=1;Grant grant=2;Custody custody=3;}
+message Page {repeated bytes objects=1;uint32 version=2;}
+// Exactly one Object kind, canonical encoding, <=24576 bytes per object.
+// Two objects per page. Every signature and policy binding is verified locally.
+
+message Custody {bytes challenge=1;bytes answer=2;bytes acknowledgment=3;}
+message Lease {string root=1;string policy=2;uint32 state=3;string domain=4;uint32 reward=5;}
+message Challenge {bytes lease=1;string chunk=2;uint64 offset=3;bytes nonce=4;}
+message Answer {bytes challenge=1;bytes sample=2;}
+// Signed envelope kinds 9 lease, 10 challenge, 11 answer, 12 witness Ack.
+// Custody sample <=256 bytes; acknowledgment uses work.v1.Ack commitments.

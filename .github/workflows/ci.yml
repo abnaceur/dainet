@@ -1,0 +1,21 @@
+name: Required milestone checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  required:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4
+    env:
+      RUSTUP_TOOLCHAIN: 1.85.1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install pinned formatting and lint components
+        run: rustup component add --toolchain 1.85.1 rustfmt clippy
+      - name: Required build, formatting, lint and version checks
+        run: ./scripts/check.sh
+      - name: Tracked source credential hygiene
+        run: python3 scripts/release-check.py
+      - name: Repository license gate
+        run: test -s LICENSE

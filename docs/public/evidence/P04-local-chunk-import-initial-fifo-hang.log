@@ -1,0 +1,11 @@
+   Compiling serde v1.0.219
+   Compiling serde_json v1.0.140
+   Compiling dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.36s
+     Running unittests src/lib.rs (target/debug/deps/dainet_store-4bd2fe74ef78b564)
+
+running 4 tests
+test tests::canonical_manifest_identity_signature_and_merkle_integrity ... ok
+test tests::inventory_pages_bound_verification_work ... ok
+test tests::resume_corruption_quota_and_protected_gc ... ok
+test tests::local_chunk_import_is_bounded_private_resumable_and_verified_before_publication has been running for over 60 seconds

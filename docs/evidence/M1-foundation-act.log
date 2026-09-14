@@ -1,0 +1,169 @@
+time="2026-09-12T13:26:19+04:00" level=info msg="Using docker host 'unix:///var/run/docker.sock', and daemon socket 'unix:///var/run/docker.sock'"
+[M0 required checks/m0] ⭐ Run Set up job
+[M0 required checks/m0] 🚀  Start image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4
+[M0 required checks/m0]   🐳  docker pull image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4 platform= username= forcePull=false
+[M0 required checks/m0]   🐳  docker create image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4 platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[M0 required checks/m0]   🐳  docker run image=rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4 platform= entrypoint=["tail" "-f" "/dev/null"] cmd=[] network="host"
+[M0 required checks/m0]   🐳  docker exec cmd=[node --no-warnings -e console.log(process.execPath)] user= workdir=
+[M0 required checks/m0]   ✅  Success - Set up job
+[M0 required checks/m0] ⭐ Run Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+[M0 required checks/m0]   🐳  docker cp src=/home/abn/decentralized-ai-network/. dst=/home/abn/decentralized-ai-network
+[M0 required checks/m0]   ✅  Success - Main actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 [85.117904ms]
+[M0 required checks/m0] ⭐ Run Main Install pinned formatting and lint components
+[M0 required checks/m0]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/1.sh] user= workdir=
+[M0 required checks/m0]   | info: downloading component 'rustfmt'
+[M0 required checks/m0]   | info: installing component 'rustfmt'
+[M0 required checks/m0]   | info: downloading component 'clippy'
+[M0 required checks/m0]   | info: installing component 'clippy'
+[M0 required checks/m0]   ✅  Success - Main Install pinned formatting and lint components [7.590261116s]
+[M0 required checks/m0] ⭐ Run Main Required build, formatting, lint and version checks
+[M0 required checks/m0]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/2.sh] user= workdir=
+[M0 required checks/m0]   |     Updating crates.io index
+[M0 required checks/m0]   |  Downloading crates ...
+[M0 required checks/m0]   |   Downloaded anyhow v1.0.99
+[M0 required checks/m0]   |   Downloaded equivalent v1.0.2
+[M0 required checks/m0]   |   Downloaded errno v0.3.14
+[M0 required checks/m0]   |   Downloaded toml_datetime v0.6.11
+[M0 required checks/m0]   |   Downloaded toml_write v0.1.2
+[M0 required checks/m0]   |   Downloaded serde_spanned v0.6.9
+[M0 required checks/m0]   |   Downloaded bytes v1.12.1
+[M0 required checks/m0]   |   Downloaded itoa v1.0.18
+[M0 required checks/m0]   |   Downloaded tokio-macros v2.5.0
+[M0 required checks/m0]   |   Downloaded pin-project-lite v0.2.17
+[M0 required checks/m0]   |   Downloaded prost-derive v0.13.5
+[M0 required checks/m0]   |   Downloaded signal-hook-registry v1.4.8
+[M0 required checks/m0]   |   Downloaded either v1.18.0
+[M0 required checks/m0]   |   Downloaded quote v1.0.47
+[M0 required checks/m0]   |   Downloaded prost v0.13.5
+[M0 required checks/m0]   |   Downloaded unicode-ident v1.0.24
+[M0 required checks/m0]   |   Downloaded toml v0.8.23
+[M0 required checks/m0]   |   Downloaded serde_derive v1.0.219
+[M0 required checks/m0]   |   Downloaded serde v1.0.219
+[M0 required checks/m0]   |   Downloaded bitflags v2.13.2
+[M0 required checks/m0]   |   Downloaded ryu v1.0.23
+[M0 required checks/m0]   |   Downloaded toml_edit v0.22.27
+[M0 required checks/m0]   |   Downloaded socket2 v0.5.10
+[M0 required checks/m0]   |   Downloaded proc-macro2 v1.0.107
+[M0 required checks/m0]   |   Downloaded indexmap v2.14.2
+[M0 required checks/m0]   |   Downloaded memchr v2.8.3
+[M0 required checks/m0]   |   Downloaded mio v1.2.3
+[M0 required checks/m0]   |   Downloaded itertools v0.14.0
+[M0 required checks/m0]   |   Downloaded serde_json v1.0.140
+[M0 required checks/m0]   |   Downloaded winnow v0.7.15
+[M0 required checks/m0]   |   Downloaded hashbrown v0.17.1
+[M0 required checks/m0]   |   Downloaded syn v2.0.119
+[M0 required checks/m0]   |   Downloaded rustix v0.38.44
+[M0 required checks/m0]   |   Downloaded tokio v1.44.2
+[M0 required checks/m0]   |   Downloaded libc v0.2.189
+[M0 required checks/m0]   |   Downloaded linux-raw-sys v0.4.15
+[M0 required checks/m0]   |    Compiling proc-macro2 v1.0.107
+[M0 required checks/m0]   |    Compiling unicode-ident v1.0.24
+[M0 required checks/m0]   |    Compiling quote v1.0.47
+[M0 required checks/m0]   |    Compiling serde v1.0.219
+[M0 required checks/m0]   |    Compiling libc v0.2.189
+[M0 required checks/m0]   |    Compiling anyhow v1.0.99
+[M0 required checks/m0]   |    Compiling hashbrown v0.17.1
+[M0 required checks/m0]   |    Compiling equivalent v1.0.2
+[M0 required checks/m0]   |    Compiling either v1.18.0
+[M0 required checks/m0]   |    Compiling winnow v0.7.15
+[M0 required checks/m0]   |    Compiling rustix v0.38.44
+[M0 required checks/m0]   |    Compiling bytes v1.12.1
+[M0 required checks/m0]   |    Compiling toml_write v0.1.2
+[M0 required checks/m0]   |    Compiling serde_json v1.0.140
+[M0 required checks/m0]   |    Compiling itoa v1.0.18
+[M0 required checks/m0]   |    Compiling ryu v1.0.23
+[M0 required checks/m0]   |    Compiling linux-raw-sys v0.4.15
+[M0 required checks/m0]   |    Compiling bitflags v2.13.2
+[M0 required checks/m0]   |    Compiling itertools v0.14.0
+[M0 required checks/m0]   |    Compiling memchr v2.8.3
+[M0 required checks/m0]   |    Compiling pin-project-lite v0.2.17
+[M0 required checks/m0]   |    Compiling indexmap v2.14.2
+[M0 required checks/m0]   |    Compiling syn v2.0.119
+[M0 required checks/m0]   |    Compiling errno v0.3.14
+[M0 required checks/m0]   |    Compiling mio v1.2.3
+[M0 required checks/m0]   |    Compiling socket2 v0.5.10
+[M0 required checks/m0]   |    Compiling signal-hook-registry v1.4.8
+[M0 required checks/m0]   |    Compiling serde_derive v1.0.219
+[M0 required checks/m0]   |    Compiling tokio-macros v2.5.0
+[M0 required checks/m0]   |    Compiling prost-derive v0.13.5
+[M0 required checks/m0]   |    Compiling tokio v1.44.2
+[M0 required checks/m0]   |    Compiling prost v0.13.5
+[M0 required checks/m0]   |    Compiling toml_datetime v0.6.11
+[M0 required checks/m0]   |    Compiling serde_spanned v0.6.9
+[M0 required checks/m0]   |    Compiling toml_edit v0.22.27
+[M0 required checks/m0]   |    Compiling toml v0.8.23
+[M0 required checks/m0]   |    Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+[M0 required checks/m0]   |    Compiling dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+[M0 required checks/m0]   |    Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+[M0 required checks/m0]   |     Finished `dev` profile [unoptimized + debuginfo] target(s) in 45.99s
+[M0 required checks/m0]   |    Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+[M0 required checks/m0]   |    Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+[M0 required checks/m0]   |    Compiling dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+[M0 required checks/m0]   |     Finished `test` profile [unoptimized + debuginfo] target(s) in 2.51s
+[M0 required checks/m0]   |      Running unittests src/lib.rs (target/debug/deps/dainet_api-35dbb89eb4370ddb)
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | running 1 test
+[M0 required checks/m0]   | test tests::strict_config_rejects_unsafe_or_unsupported_values ... ok
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   |      Running unittests src/main.rs (target/debug/deps/dainet-c3660a9a5b2e8f01)
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | running 0 tests
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   |      Running unittests src/main.rs (target/debug/deps/dainetd-302baca15cbd4745)
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | running 0 tests
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   |    Doc-tests dainet_api
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | running 0 tests
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[M0 required checks/m0]   | 
+[M0 required checks/m0]   |     Checking equivalent v1.0.2
+[M0 required checks/m0]   |     Checking hashbrown v0.17.1
+[M0 required checks/m0]   |     Checking bytes v1.12.1
+[M0 required checks/m0]   |     Checking toml_write v0.1.2
+[M0 required checks/m0]   |     Checking winnow v0.7.15
+[M0 required checks/m0]   |     Checking pin-project-lite v0.2.17
+[M0 required checks/m0]   |     Checking itoa v1.0.18
+[M0 required checks/m0]   |     Checking bitflags v2.13.2
+[M0 required checks/m0]   |     Checking libc v0.2.189
+[M0 required checks/m0]   |    Compiling anyhow v1.0.99
+[M0 required checks/m0]   |     Checking memchr v2.8.3
+[M0 required checks/m0]   |     Checking linux-raw-sys v0.4.15
+[M0 required checks/m0]   |     Checking ryu v1.0.23
+[M0 required checks/m0]   |     Checking serde v1.0.219
+[M0 required checks/m0]   |    Compiling prost-derive v0.13.5
+[M0 required checks/m0]   |     Checking rustix v0.38.44
+[M0 required checks/m0]   |     Checking indexmap v2.14.2
+[M0 required checks/m0]   |     Checking errno v0.3.14
+[M0 required checks/m0]   |     Checking mio v1.2.3
+[M0 required checks/m0]   |     Checking socket2 v0.5.10
+[M0 required checks/m0]   |     Checking signal-hook-registry v1.4.8
+[M0 required checks/m0]   |     Checking tokio v1.44.2
+[M0 required checks/m0]   |     Checking prost v0.13.5
+[M0 required checks/m0]   |     Checking toml_datetime v0.6.11
+[M0 required checks/m0]   |     Checking serde_spanned v0.6.9
+[M0 required checks/m0]   |     Checking serde_json v1.0.140
+[M0 required checks/m0]   |     Checking toml_edit v0.22.27
+[M0 required checks/m0]   |     Checking toml v0.8.23
+[M0 required checks/m0]   |     Checking dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+[M0 required checks/m0]   |     Checking dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+[M0 required checks/m0]   |     Checking dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+[M0 required checks/m0]   |     Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.81s
+[M0 required checks/m0]   | dainet 0.1.0-dev (experimental M1)
+[M0 required checks/m0]   | dainetd 0.1.0-dev (experimental M1)
+[M0 required checks/m0]   ✅  Success - Main Required build, formatting, lint and version checks [1m3.967814697s]
+[M0 required checks/m0] ⭐ Run Main M0 license gate
+[M0 required checks/m0]   🐳  docker exec cmd=[sh -e /var/run/act/workflow/3.sh] user= workdir=
+[M0 required checks/m0]   ✅  Success - Main M0 license gate [207.261015ms]
+[M0 required checks/m0] ⭐ Run Complete job
+[M0 required checks/m0] Cleaning up container for job m0
+[M0 required checks/m0]   ✅  Success - Complete job
+[M0 required checks/m0] 🏁  Job succeeded

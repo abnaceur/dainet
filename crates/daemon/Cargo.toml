@@ -1,0 +1,39 @@
+[package]
+name = "dainet-daemon"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "dainetd"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+dainet-api = { path = "../api" }
+anyhow.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+dainet-identity = { path = "../identity" }
+dainet-accounting = { path = "../accounting" }
+dainet-p2p = { path = "../p2p" }
+dainet-store = { path = "../store" }
+dainet-protocol = { path = "../protocol" }
+dainet-resource-agent = { path = "../resource-agent" }
+prost.workspace = true
+rustix.workspace = true
+hex.workspace = true
+rand.workspace = true
+axum.workspace = true
+futures.workspace = true
+serde.workspace = true
+
+dainet-registry = { path = "../registry" }
+
+dainet-scheduler = { path = "../scheduler" }
+
+dainet-reputation = { path = "../reputation" }

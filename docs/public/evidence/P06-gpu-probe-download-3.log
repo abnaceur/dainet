@@ -1,0 +1,37 @@
+Collecting certifi==2026.7.22 (from -r /home/abn/decentralized-ai-network/.build/gpu-probe-download-3.lock (line 3))
+  Downloading certifi-2026.7.22-py3-none-any.whl (136 kB)
+Collecting hf-xet==1.6.0 (from -r /home/abn/decentralized-ai-network/.build/gpu-probe-download-3.lock (line 6))
+  Downloading hf_xet-1.6.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.5 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.5/4.5 MB 865.8 kB/s  0:00:05
+Collecting networkx==3.4.2 (from -r /home/abn/decentralized-ai-network/.build/gpu-probe-download-3.lock (line 10))
+  Downloading networkx-3.4.2-py3-none-any.whl (1.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 868.5 kB/s  0:00:01
+Collecting nvidia-cuda-nvrtc-cu12==12.8.93 (from -r /home/abn/decentralized-ai-network/.build/gpu-probe-download-3.lock (line 13))
+  Downloading nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (88.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 88.0/88.0 MB 1.5 MB/s  0:01:23
+Collecting nvidia-cufile-cu12==1.13.1.3 (from -r /home/abn/decentralized-ai-network/.build/gpu-probe-download-3.lock (line 16))
+  Downloading nvidia_cufile_cu12-1.13.1.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 1.8 MB/s  0:00:00
+Collecting nvidia-cusparselt-cu12==0.7.1 (from -r /home/abn/decentralized-ai-network/.build/gpu-probe-download-3.lock (line 19))
+  Downloading nvidia_cusparselt_cu12-0.7.1-py3-none-manylinux2014_x86_64.whl (287.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 287.2/287.2 MB 959.0 kB/s  0:03:17
+Collecting packaging==26.3 (from -r /home/abn/decentralized-ai-network/.build/gpu-probe-download-3.lock (line 22))
+  Downloading packaging-26.3-py3-none-any.whl (129 kB)
+Collecting setuptools==83.0.0 (from -r /home/abn/decentralized-ai-network/.build/gpu-probe-download-3.lock (line 25))
+  Downloading setuptools-83.0.0-py3-none-any.whl (1.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.0/1.0 MB 1.4 MB/s  0:00:00
+Collecting tqdm==4.70.1 (from -r /home/abn/decentralized-ai-network/.build/gpu-probe-download-3.lock (line 28))
+  Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+Collecting urllib3==2.7.0 (from -r /home/abn/decentralized-ai-network/.build/gpu-probe-download-3.lock (line 31))
+  Downloading urllib3-2.7.0-py3-none-any.whl (131 kB)
+Saved ./.build/gpu-probe-wheels/certifi-2026.7.22-py3-none-any.whl
+Saved ./.build/gpu-probe-wheels/hf_xet-1.6.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+Saved ./.build/gpu-probe-wheels/networkx-3.4.2-py3-none-any.whl
+Saved ./.build/gpu-probe-wheels/nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl
+Saved ./.build/gpu-probe-wheels/nvidia_cufile_cu12-1.13.1.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+Saved ./.build/gpu-probe-wheels/nvidia_cusparselt_cu12-0.7.1-py3-none-manylinux2014_x86_64.whl
+Saved ./.build/gpu-probe-wheels/packaging-26.3-py3-none-any.whl
+Saved ./.build/gpu-probe-wheels/setuptools-83.0.0-py3-none-any.whl
+Saved ./.build/gpu-probe-wheels/tqdm-4.70.1-py3-none-any.whl
+Saved ./.build/gpu-probe-wheels/urllib3-2.7.0-py3-none-any.whl
+Successfully downloaded certifi hf-xet networkx nvidia-cuda-nvrtc-cu12 nvidia-cufile-cu12 nvidia-cusparselt-cu12 packaging setuptools tqdm urllib3

@@ -1,0 +1,227 @@
+use crate::models::{call, manifest_bytes, register};
+use anyhow::{bail, Context, Result};
+use dainet_api::Config;
+use dainet_registry::{Body, Bundle};
+use dainet_store::manifest::Manifest;
+use prost::Message;
+fn now() -> Result<u64> {
+    Ok(std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)?
+        .as_secs())
+}
+async fn records(config: &Config, root: &str, peer: &str) -> Result<Vec<Vec<u8>>> {
+    let mut result = vec![];
+    let mut offset = 0;
+    for _ in 0..8 {
+        let reply = call(config, 4, root, offset, vec![], peer).await?;
+        let bundle = Bundle::decode(reply.data.as_slice())?;
+        if reply.total > 64
+            || reply.next_offset != offset + bundle.records.len() as u64
+            || reply.next_offset > reply.total
+            || bundle.records.len() > 8
+            || bundle.encode_to_vec() != reply.data
+        {
+            bail!("registry pagination invalid");
+        }
+        result.extend(bundle.records);
+        if reply.next_offset == reply.total {
+            return Ok(result);
+        }
+        if reply.next_offset == offset {
+            bail!("registry pagination stalled");
+        }
+        offset = reply.next_offset;
+    }
+    bail!("registry page limit")
+}
+pub async fn run(config: &Config, action: &str, root: &str, peers: &str) -> Result<()> {
+    let policy = config
+        .registry
+        .as_ref()
+        .context("registry policy disabled")?;
+    policy.validate()?;
+    if action == "sync" {
+        let peers: Vec<_> = peers.split(',').collect();
+        if peers.is_empty() || peers.len() > 8 || peers.iter().any(|p| p.is_empty()) {
+            bail!("one to eight registry peers required");
+        }
+        let bytes = manifest_bytes(config, root, &peers).await?;
+        register(config, &bytes).await?;
+        for peer in peers {
+            for bytes in records(config, root, peer).await? {
+                call(config, 21, root, 0, bytes, "").await?;
+            }
+        }
+    } else if action != "admission" {
+        let model = dainet_store::manifest::verify(&manifest_bytes(config, root, &[""]).await?)?;
+        let key = dainet_identity::Identity::load(&config.data_dir.join("identity.key"))?;
+        let existing = records(config, root, "").await?;
+        let mut maximum = 0;
+        for bytes in &existing {
+            let body: Body = dainet_registry::verify(bytes, policy, now()?)?;
+            if body.issuer == key.public_key() {
+                maximum = maximum.max(body.sequence);
+            }
+        }
+        let (kind, evidence) = match action {
+            "propose" => {
+                if key.public_key().as_slice() != model.proposer
+                    || !policy.proposers.contains(&key.node_id())
+                {
+                    bail!("proposer not eligible or not manifest author");
+                }
+                if maximum > 0 {
+                    bail!("proposal already published");
+                }
+                (1, "proposal-v1")
+            }
+            "validate" => {
+                if !policy.allow_validation
+                    || !policy.validators.contains(&key.node_id())
+                    || key.public_key().as_slice() == model.proposer
+                {
+                    bail!("independent validator role required");
+                }
+                if !existing.iter().any(|b| {
+                    dainet_registry::verify(b, policy, now().unwrap_or(0))
+                        .is_ok_and(|b| b.kind == 1)
+                }) {
+                    bail!("sync the signed proposal before validation");
+                }
+                if smoke(config, &model).await.is_ok() {
+                    (2, "tiny-gpt2-greedy-v1:3,3,3,3")
+                } else {
+                    (3, "validation-failed-v1")
+                }
+            }
+            "revoke" => {
+                if maximum == 0 {
+                    bail!("no previous validator decision");
+                }
+                (4, "owner-revoked-v1")
+            }
+            _ => bail!("unsupported registry command"),
+        };
+        let bytes = dainet_registry::sign(
+            &key,
+            policy,
+            &model,
+            kind,
+            maximum.checked_add(1).context("sequence overflow")?,
+            now()?,
+            evidence,
+        )?;
+        call(config, 21, root, 0, bytes, "").await?;
+    }
+    let reply = call(config, 22, root, 0, vec![], "").await?;
+    println!("{}", String::from_utf8(reply.data)?);
+    Ok(())
+}
+async fn smoke(config: &Config, model: &Manifest) -> Result<()> {
+    if model.architecture != "gpt2"
+        || !matches!(
+            model.runtime.as_str(),
+            "gpt2-reference-v1" | "gpt2-pipeline-v1"
+        )
+        || model.runtime_version != "1"
+        || model.validation_suite != "gpt2-reference-v1"
+        || model.quantization != "float32"
+        || model.minimum_ram < 536870912
+        || model.minimum_ram > config.resources.ram_bytes
+    {
+        bail!("unsupported validation suite or memory claim");
+    }
+    dainet_store::verify_artifacts(&config.cache_dir, model)?;
+    let mut stream = tokio::net::UnixStream::connect(&config.socket_path).await?;
+    dainet_api::write_message(
+        &mut stream,
+        &dainet_api::ControlRequest {
+            version: dainet_api::CONTROL_VERSION,
+            command: "infer".into(),
+            store: None,
+            runtime: Some(dainet_protocol::runtime::Request {
+                version: 1,
+                model_root: model.id()?,
+                prompt: "hello world".into(),
+                max_tokens: 4,
+                memory_bytes: model.minimum_ram,
+                device: "cpu".into(),
+                purpose: 1,
+                ..Default::default()
+            }),
+        },
+    )
+    .await?;
+    let mut tokens = vec![];
+    for _ in 0..5 {
+        let event: dainet_protocol::runtime::Event = dainet_api::read_message_timeout(
+            &mut stream,
+            std::time::Duration::from_secs(config.resources.max_seconds as u64 + 5),
+        )
+        .await?;
+        match event.kind {
+            1 => tokens.push(event.token_id),
+            2 => {
+                if tokens != [3, 3, 3, 3] {
+                    bail!("reference token mismatch");
+                }
+                if model.runtime == "gpt2-pipeline-v1" {
+                    stage_smoke(config, model).await?;
+                }
+                return Ok(());
+            }
+            _ => bail!("reference runtime rejected"),
+        }
+    }
+    bail!("missing validation completion")
+}
+
+async fn stage_smoke(config: &Config, model: &Manifest) -> Result<()> {
+    use dainet_protocol::runtime::{Event, Request, StageInput};
+    let mut input = StageInput {
+        stage: 1,
+        ..Default::default()
+    };
+    for stage in 1..=2 {
+        input.stage = stage;
+        let mut stream = tokio::net::UnixStream::connect(&config.socket_path).await?;
+        dainet_api::write_message(
+            &mut stream,
+            &dainet_api::ControlRequest {
+                version: dainet_api::CONTROL_VERSION,
+                command: "infer".into(),
+                store: None,
+                runtime: Some(Request {
+                    version: 1,
+                    model_root: model.id()?,
+                    prompt: "hello world".into(),
+                    max_tokens: 1,
+                    device: "cpu".into(),
+                    purpose: 1,
+                    stage_input: input.encode_to_vec(),
+                    ..Default::default()
+                }),
+            },
+        )
+        .await?;
+        let event: Event = dainet_api::read_message_timeout(
+            &mut stream,
+            std::time::Duration::from_secs(config.resources.max_seconds as u64 + 5),
+        )
+        .await?;
+        let done: Event =
+            dainet_api::read_message_timeout(&mut stream, std::time::Duration::from_secs(5))
+                .await?;
+        if event.kind != 1
+            || done.kind != 2
+            || event.input_tokens != 2
+            || (stage == 1 && event.activation.len() != 256)
+            || (stage == 2 && event.token_id != 3)
+        {
+            bail!("stage reference mismatch");
+        }
+        input.activation = event.activation;
+        input.prompt_tokens = event.input_tokens;
+    }
+    Ok(())
+}

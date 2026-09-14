@@ -1,0 +1,901 @@
+# Public production implementation status
+
+Updated: 2026-09-14. Objective: public production network plus Linux desktop app. **Not production-ready.** The accepted private M0–M10 POC is preserved.
+
+- [x] P01 — Contract and repository/environment inspection.
+- [ ] P02 — Owner selected open contribution with community-approved validators on 2026-09-13; this membership choice is resolved. [Trust/settlement interfaces and assumptions](public/TRUST_AND_SETTLEMENT_DESIGN.md), [draft executable governance rules](public/GOVERNANCE_APPLICATION.md) and [useful-service credit policy](public/CREDIT_POLICY.md) are documented. Governance application rules now have local implementation and tests; authoritative lifecycle/finality integration, verification/disputes and launch/sponsor parameters remain incomplete.
+- [ ] P03 — Stable local management API.
+- [ ] P04 — Native Linux desktop application.
+- [ ] P05 — Unified tested Linux installer.
+- [ ] P06 — Useful trained-model catalog and hardware verification.
+- [ ] P07 — Public Internet/NAT/relay networking.
+- [ ] P08 — Public ingress and execution hardening.
+- [ ] P09 — Permissionless participation and Sybil resistance.
+- [ ] P10 — Public model admission/catalog/revocation.
+- [ ] P11 — Public persistence and churn repair.
+- [ ] P12 — Verified rewards, final settlement and disputes.
+- [ ] P13 — Reputation and governance.
+- [ ] P14 — Independently operated invited Internet testnet.
+- [ ] P15 — Permissionless testnet and sustained observation.
+- [ ] P16 — Independent security review and production release controls.
+- [ ] P17 — Actual public deployment.
+- [ ] P18 — End-user public-network acceptance.
+
+Next work: integrate a reviewed GPU resource/runtime profile and continue funded verification/public integration; then continue governed funded verification and public integration. Provider signing from witnessed account state and durable sequence reservations is implemented experimentally. Governed funded verification, newcomer services and public profile/claim/dispute integration remain unfinished. Controlled tests do not accept public gates. The persistent-goal service reports usageLimited; root continues available interactive work and preserves this queue.
+
+External dependencies: real public infrastructure and verified profile, at least three independently administered bootstrap operators and two relay operators, independent validators/contributors across residential networks, independent reviewers, and the P15 30-day/20-host/three-region observation. Actual local NVIDIA GTX 1650 Ti hardware (4 GiB, driver 595.84) is now detected, so isolated GPU validation is locally actionable; the broader supported hardware matrix remains external. No deployed public endpoints or operator-independence evidence exists in this checkout. Parallel agents hit a service usage limit after leaving their source changes; root integration continues.
+
+Desktop15 is bundled with its development signature, notices and evidence at
+`dist/dainet-linux-amd64-0.2.0-desktop15-candidate.tar.gz`, SHA-256
+`6909bb3deac73f00d65ea9faa5cb4826e753617ddd9726511b7344b7bd27479d`.
+Package source is e3c2f9eea2d9d99abf7cabe110273d08e80fc83a; bundled documentation
+is from abd9dff. Desktop14 was rehashed unchanged. This checkpoint remains a
+private candidate and does not enable public credit settlement or joining.
+
+## Focused production work: offline installation and atomic funding
+
+The authorized host install upgraded the private node to Desktop19 and opened the
+GUI. Configuration/data were preserved and the service runs as `dainet`. This
+operator-requested installation is distinct from development experiments.
+
+The newly corrected installer passes fresh install, **offline upgrade**, GTK,
+state preservation and uninstall/purge in all three baseline Linux VMs using the
+unchanged Desktop19 packages. Evidence: [P05 offline upgrade regression](public/evidence/P05-offline-upgrade-regression.log).
+Old bundles remain unchanged; the fix is in installer source for the next release.
+
+[Atomic reference funding](public/REFERENCE_FUNDING_IMPLEMENTATION.md) now has a
+canonical signed authorization and an isolated finite reservation implementation.
+Eight focused tests plus eighteen existing settlement tests and Clippy pass.
+This is not integrated public finality, paid verification or a production balance;
+P02/P12 remain open. Next dependencies are governed assignment authentication,
+durable application integration, role lifecycle and adjudicated earned payments.
+
+
+## Ordered reference role controls integrated
+
+Reservation rules v2 and governed reference application v3 now order signed provider
+starts, result commitments, reviewer starts and payer cancellation. Result publication
+requires the matching provider start nonce; reviewers wait for a committed result.
+A conflicting provider result is retained separately and blocks new reviewer starts.
+Cancellation stops new starts, preserving a started provider's original result deadline.
+No control mints credits or pays a claim; unsettled funds still refund at final expiry.
+
+Ordinary policy retirement blocks new funding, while existing funded controls drain
+under their original deadlines. A mixed retirement-block test checks routing/results,
+replay, cancellation and restart persistence. Old application versions retain their
+rules, and old proof clients reject v3's explicit rules-2 commitment.
+
+Affected settlement, application, finality and adapter tests pass. Initial Clippy
+reported a range-pattern style issue; the correction passes affected Clippy.
+[Evidence](public/evidence/P02-reference-controls-check.log). These are controlled tests;
+new-rules live-header client support, runtime grants, paid verified decisions and
+disputes remain next. No installed application state or public gate changed.
+
+## Live-header durable reference verification passed
+
+The reference-v2 four-engine scenario now verifies same-height account/reservation/
+policy/assignment proofs through the durable client using actual signed headers
+from two local node sources. State 34 is authenticated by header 35; stale-time use
+rejects and restart reproduces the snapshot. Quorum recovery, replay/overspend
+rejection and full deadline refund also pass. [Evidence](public/evidence/P02-reference-live-client.log).
+
+This closes the controlled live-header integration check. It does not establish
+independent witnesses, runtime execution authorization, earned payments/disputes
+or public readiness. Next: explicit ordered role starts and actual runtime grants,
+then funded verified decisions/payment/dispute transitions. External gates remain
+unchanged; installed node state was not modified.
+
+## Durable reference client integration verified with synthetic headers
+
+The client now authenticates payer/reservation/assignment/policy proofs against
+its verified header, checks freshness and exact object relationships, and preserves
+a transactional clock floor. Stale readers, old proofs, foreign context and clock
+rollback reject. Seventeen finality tests and Clippy pass.
+[Evidence](public/evidence/P02-reference-durable-client-check.log).
+
+This is a read-only observation, not an execution/spending grant. The new test uses
+signed synthetic headers plus actual application/SQLite state. Live reference-v2
+client verification, ordered role starts, verified earned payments/disputes and
+public integration remain incomplete; no acceptance gate is marked complete.
+
+## Reference inclusion-proof boundary implemented
+
+Reference application v2 now commits a bounded account/reservation/policy/assignment
+proof index; v1 retains its prior roots. The adapter exposes current committed
+proofs through separate reference query paths. Typed verifiers reject wrong scope,
+legacy formats, corrupted paths and oversized objects. Existing application,
+settlement and adapter checks pass with the added proof scenarios, as does Clippy.
+
+[Proof implementation and evidence](public/GOVERNED_REFERENCE_APPLICATION.md).
+Expected roots in these checks are controlled application roots. Durable light-client
+integration and actual reference-v2 header verification remain next; no work grant,
+earned payment or public acceptance is claimed. Installed operation is unchanged.
+
+## Live governed-reference consensus scenario verified
+
+Four actual pinned CometBFT validators and their separate application processes
+pass policy approval, two-validator quorum loss/recovery, finite reservation
+replication, replay/overspend rejection, application/validator restart and ordered
+refund. Recorded payer balance is 20 → 2 available with 18 reserved → 20 refunded.
+[Result and source hashes](public/evidence/P02-reference-live-engine-result.json).
+
+This is a direct controlled developer-container run, added to the workflow for
+future runs. No independent operators, Internet partition, model execution, earned
+payments or reference client-finality proofs are demonstrated. Disposable keys and
+journals were removed. Next: authenticated reference commitments/proofs and durable
+client admission, then role execution and verified claim/dispute settlement.
+
+## Reference consensus adapter boundary implemented
+
+The explicit `--reference` ABCI backend now checks its own genesis mode, evaluates
+governed reservations and persists only committed state. A new integration check
+verifies policy activation, restart replay and rejection of legacy proof queries.
+All five adapter tests and Clippy pass. Evidence: [reference ABCI checks](public/evidence/P02-reference-abci-check.log).
+
+This is direct adapter/SQLite evidence, not a live-engine or public-network run.
+Reference-specific client proofs, live consensus validation, runtime starts and
+verified earned payments remain unfinished. Installed host operation is unchanged.
+
+## Governed policy admission integrated experimentally
+
+Governance v2 now approves/retires exact work-policy commitments through quorum
+and delayed activation. A separate reference application admits reservations only
+under the active approved assignment, rejects retirement-block funding and preserves
+prior refund terms. Its combined state survives journal replay. Legacy combined
+versions explicitly reject governance v2; installed private operation is unchanged.
+
+[Implementation and remaining boundaries](public/GOVERNED_REFERENCE_APPLICATION.md).
+Fourteen governance tests, eight legacy application tests and four reservation/
+journal tests pass, together with lint and affected builds. These are local
+application checks, not public consensus or earned-payment evidence. No P02–P18
+acceptance checkbox changes.
+
+## Durable reference reservations verified
+
+The separate reservation journal now reuses bounded transactional replay with its
+own database identity. Three actual SQLite tests cover restart and single refund,
+stale writers, foreign/corrupt state, failed writes and symlinks. Eight existing
+application tests and affected consensus/finality/reference builds pass, as does
+Clippy. Evidence: [reservation journal checks](public/evidence/P02-reference-reservation-journal.log).
+
+This completes a persistence dependency only. Governed assignments, authenticated
+finality proofs, role starts, earned payment/dispute integration and bounded
+long-running snapshot/recovery remain open. Installed Desktop19 and private
+balances are unchanged. No new public acceptance gate is marked complete.
+
+## Maximum-context GPU resource checks verified
+
+The [480-input/32-step envelope](public/evidence/P06-actual-gpu-max-context-envelope.log)
+and [actual 2 GiB host-memory cap](public/evidence/P06-actual-gpu-max-context-2g.log)
+both pass. The latter records zero swap, four CPUs and 128 processes; generation
+was 3.859 seconds, peak Torch allocated/reserved memory 782,732,800/1,308,622,848
+bytes and process RSS 1,779,707,904 bytes. The resource experiment deliberately
+continues through EOS and is not a normal API-output or second correctness claim.
+Probe containers exit and are removed. No installed node state was changed.
+
+[GPU runtime integration](public/GPU_RUNTIME_INTEGRATION.md) is the next boundary.
+Existing broker full-device VRAM rules must remain: allocator fractions alone are
+not hard native GPU quotas. Actual installed systemd/device/pause/cleanup evidence
+requires a disposable supported GPU host; the current container tests do not replace
+it. Source implementation and test preparation remain actionable. P06 stays open.
+
+## Actual isolated GPU comparison verified
+
+[The actual GTX 1650 Ti probe](public/evidence/P06-actual-reference-gpu-probe.log)
+passes with hash-verified pinned artifacts and the unchanged CUDA dependency lock.
+Both GPU runs match the CPU's eight reference tokens. Maximum absolute logit
+difference is `6.103515625e-05`, below the predeclared `0.001` tolerance. Generation
+was 1.084 seconds on CPU and 0.803/0.548 seconds on GPU; setup, artifact verification
+and transfer are reported separately. Peak PyTorch allocation was 596,947,456 bytes
+and reservation 618,659,840 bytes. These omit native/driver allocations and are not
+production VRAM isolation evidence or a general speed guarantee.
+
+[Cached preparation and offline installation](public/evidence/P06-gpu-probe-prepare.log)
+pass after the preserved initial network timeout. Source at execution: 840031e;
+individual source/lock hashes and image ID are in the result. The [image build](public/evidence/P06-gpu-probe-image.log)
+and four download logs are retained. The probe ran unprivileged with no network,
+read-only mounts, four CPUs, 4 GiB RAM and a 180-second deadline; it mounted no node
+identity/configuration/credits. No public work rewards or installed GPU runtime
+support were enabled. P06 remains open pending supported runtime/resource integration,
+worst-case bounds, supported hardware coverage and public catalog/admission evidence.
+
+## Next funded-verification policy proposal
+
+[The proposed next experimental policy](public/REFERENCE_VERIFICATION_POLICY_VNEXT.md)
+defines finite parent budgets, independently assigned review/adjudication roles,
+accept/reject fee boundaries, deadlines, cancellation and committee snapshots.
+It distinguishes a verified useful decision from proof of fresh physical cycles.
+Emergency epoch compromise still needs a concrete transition and independent
+review. This is a design proposal, not a new genesis, implemented payment path or
+accepted public economics gate.
+
+## Latest verified private bundle
+
+`dist/dainet-linux-amd64-0.2.0-desktop19-candidate.tar.gz` is bundled with the
+verified development signature, package metadata, notices and evidence. SHA-256:
+`824f82570f9077563ed0666e695fed60ff881cd9588729616dffbb3580b38f5f`.
+Package source: `086e721c609dc937d6657547c19332b4177f7dd1` (clean); documentation
+snapshot: `cf51b3c`. Desktop15 and Desktop14 archives rehash unchanged. This package
+remains a private candidate, with no enabled public profile, GPU adapter or final
+public credit service. P02–P18 remain open.
+
+## Desktop19 installed runtime verified; GPU probe preparation
+
+Desktop19's [complete installed reference workflow](public/evidence/P02-desktop19-signed-installed-act.log)
+passes with the new inference UI. It records actual model activation at 9.178
+seconds in this VM, signed provider start, CPU execution/rerun, bounded refund and
+restart. [Guest evidence](public/evidence/P02-desktop19-signed-installed/guest-result.json)
+confirms private state preservation and no work rewards. The [three baseline installer/GTK suites](public/evidence/P05-desktop19-installer-vms-act.log)
+also pass, including installed inference accessible naming and focus traversal.
+
+An [isolated actual GPU comparison probe](public/GPU_REFERENCE_PROBE.md) is prepared.
+Its source compiles and credential scanning passes. The initial pip 24 attempt failed during the PyTorch download; the
+[failure log](public/evidence/P06-gpu-probe-initial-download-timeout.log) is retained.
+`scripts/prepare-gpu-probe.py` now prepares four independent hash-preserving wheel
+groups with pinned pip 25.2, bounded resume attempts and persistent cache, then
+installs the original complete CUDA lock offline. Preparation and actual comparison now pass; logs
+`.build/gpu-probe-prepare.log` and `.build/gpu-probe-download-{0,1,2,3}.log`. Image build log: `.build/gpu-probe-image.log`.
+The subsequent actual GPU comparison passes, as recorded above. The installed adapter
+remains CPU-only; no installed GPU compatibility or production isolation gate is accepted.
+
+## Desktop18 actual installed provider signing verified
+
+The [complete installed workflow](public/evidence/P02-desktop18-signed-installed-act.log)
+passes in a disposable Ubuntu 24.04 VM: PrivateTmp import, actual trained-model
+activation (5.824 seconds), GUI inference/cancellation, provider signing from
+witnessed account state, one-use nonce grant, actual CPU execution plus separate
+rerun, ordered refunds and restart verification. [Exported evidence](public/evidence/P02-signed-start-installed/guest-result.json)
+confirms installed identity/config/private-credit preservation. No earned work
+rewards were issued; validators and rerun share a controlled VM, so operator
+independence and public verification are not established. Package source: 1ec440f. The [three baseline installer/GTK suites](public/evidence/P05-desktop18-installer-vms-act.log) also pass.
+Desktop19, source 086e721, adds inference accessibility and must pass its own
+installed gates. Older packages and failed Desktop17 evidence remain unchanged.
+
+## Inference accessibility source check
+
+The inference page now gives model/mode/budget/token/prompt/response controls
+accessible names, associates input labels with widgets and supplies distinct
+keyboard mnemonics. Tab leaves the multiline prompt instead of inserting a tab.
+The [actual GTK/daemon source check](public/evidence/P04-inference-accessibility-source.log)
+passes field naming, focus traversal without job submission, and existing resource
+review/restart checks. This is a source change after Desktop18's package build;
+Desktop18 does not contain it. Installed verification and human screen-reader
+assessment remain pending. Resource test flag: `--inference-accessibility`.
+
+The [GPU container preflight](public/evidence/P06-gpu-container-preflight.log)
+observed the GTX 1650 Ti with networking disabled, read-only root filesystem,
+capabilities dropped and no-new-privileges. This demonstrates device visibility,
+not actual GPU inference, resource isolation or a supported hardware profile.
+
+## Desktop17 installed import regression and correction
+
+Desktop17 passes the [three installer/GTK suites](public/evidence/P05-desktop17-installer-vms-act.log),
+but [installed runtime execution fails](public/evidence/P04-desktop17-private-tmp-import-failure.log)
+before model inference: passing a CLI `/tmp` source path cannot cross the daemon's
+systemd PrivateTmp namespace. It is not a verified runtime candidate.
+The CLI now stages one chunk (at most 64 MiB) in private shared node state, removes
+it on success/error and leaves daemon isolation intact. Abrupt process termination
+can leave a bounded staging file; it is never inventory or a credit receipt.
+The [full source/transfer checks](public/evidence/P04-namespace-import-source-act.log) pass.
+The corrected candidate must pass the actual installed test, now explicitly checking
+PrivateTmp and staging cleanup, plus source/transfer and baseline installer gates.
+
+## Bounded local model import implemented
+
+Owner-only store operation 18 now imports one declared chunk per local request,
+streams within existing memory/quota limits and synchronizes/verifies before
+publication. Network range limits and per-range durability remain unchanged.
+The CLI uses this path; model activation errors identify the failed phase.
+[Focused security/storage tests](public/evidence/P04-local-chunk-import-focused.log)
+and [full source/transfer checks](public/evidence/P04-local-chunk-import-source-act.log)
+pass. The [initial FIFO test hang](public/evidence/P04-local-chunk-import-initial-fifo-hang.log)
+was stopped and corrected before the passing run. Existing content IDs and private
+credits are preserved. Desktop17 must still pass clean installation and actual
+trained-model/client-signing execution; no timeout was increased.
+
+## Desktop16 accessibility dependency verified
+
+Desktop16 built from clean source da08b4b and passes the
+[three baseline installer/GTK lifecycle suites](public/evidence/P05-desktop16-installer-vms-act.log),
+including an actual unprivileged accessibility-bus address check. The package now
+requires at-spi2-core, which minimal installations previously omitted. This is
+infrastructure evidence; human accessibility and public onboarding remain open.
+Earlier archives remain unchanged. A later candidate will incorporate the local
+model-import fix and must pass installed trained-model/signing checks.
+
+## Actual partition after provider signing
+
+The [new controlled start-partition scenario](public/evidence/P02-start-partition-engine.log)
+passes with all engines alive. After locally signing, two voting minorities cannot
+commit the start or refund its hold; the [cached pre-start proof rejects](public/evidence/P02-start-partition-engine/uncommitted-start-rejection.log)
+for the absent committed nonce. Connectivity restoration commits the same signed
+request, followed by one-use authorization, bounded refund and restart. The
+workflow now includes this seventh scenario. This is controlled loopback evidence,
+not residential NAT, independent witnesses or public operation.
+
+## Prepared start signing and durable sequence reservation
+
+The local signer now verifies the pinned combined genesis, provider identity and
+current account/hold proofs before signing only its exact prepared start. A funded
+offer already creates the zero-balance provider account. Schema v5 preserves the
+previous trust and work records and adds immutable signed transaction reservations;
+retransmission returns identical bytes and competing local jobs cannot sign the
+same provider sequence. No public key-path or signing endpoint is exposed.
+
+[Focused security/migration tests](public/evidence/P02-start-signing-focused.log),
+[build/lint](public/evidence/P02-start-signing-build.log) and the
+[actual-engine signing scenario](public/evidence/P02-start-signing-engine.log)
+pass. [Captured public fixtures](public/evidence/P02-start-signing-engine/result.json)
+record client-side signing, exact committed nonce, one-use grant, bounded refund
+and restart. [Full source checks](public/evidence/P02-start-signing-source-act.log) pass; [all six actual-engine scenarios](public/evidence/P02-start-signing-finality-act.log)
+pass. The installed signing workflow failed before reaching signing: its
+[model activation timed out](public/evidence/P02-signed-installed-initial-activation-timeout.log).
+Do not count that run as installed signing evidence. A bounded local chunk import
+and phase-specific activation errors are being implemented before rerunning. Funded verification, public transport and recovery remain
+required; reservations are not indefinitely scalable and keys/journals must not
+be cloned. This does not complete P02/P12.
+
+## Durable local nonce and ordered execution grant
+
+The provider now durably prepares an OS-random nonce against an authenticated
+unused v4 hold. Confirmation requires the exact committed start, a witnessed
+successor and the same journal, then records the execution tombstone before
+consuming its in-memory ticket. Failed proof checks remain retryable; successful
+execution authorization cannot be replayed or automatically recovered after a
+crash. Additive client schema v4 retains existing history and introduces bounded,
+immutable preparation records without prompts or keys.
+
+[Focused security/migration tests](public/evidence/P02-local-start-focused.log),
+[full source checks](public/evidence/P02-local-start-source-act.log) and the
+[retained v3 execution fixture](public/evidence/P02-local-start-legacy-fixture.log)
+pass locally. The first test's outdated schema-version expectation is retained
+[in the failure log](public/evidence/P02-local-start-initial-version-fixture-failure.log).
+The [expanded five-scenario actual-engine workflow](public/evidence/P02-local-start-finality-act.log)
+and [two-phase client evidence](public/evidence/P02-local-start-engine/result.json)
+pass. The [installed Ubuntu 24.04 ordered execution workflow](public/evidence/P02-ordered-execution-installed-act.log)
+also passes: the actual pinned model executes after exact nonce confirmation and
+is rerun separately, then cancellation/refund and consensus restart converge.
+[Guest evidence](public/evidence/P02-ordered-execution-installed/guest-result.json)
+records preservation of identity/configuration/private credits. This used the
+unchanged desktop15 package with source/test authorization tools from 1314127.
+The existing accessibility-bus warning is retained; full accessibility acceptance
+remains open.
+These do not accept P02/P12 or prove independent operators, honest verification,
+public signing/transport or earned credit. No installed host state is changed.
+
+## Versioned ordered-start proofs verified locally
+
+Experimental combined genesis v4 now commits an explicit ordered-start rules
+marker and settlement v2 state. V1–v3 retain their previous encoding and reject
+settlement v2. A proof verifies the exact provider nonce, line and deadline and
+rejects tampering, used/expired work and rule confusion. Legacy runtime admission
+rejects the v4 marker. This is proof inspection, not a v4 runtime grant.
+
+[Twenty-two focused tests, lint and tool builds](public/evidence/P02-start-proof-integration-build.log),
+the [full source workflow](public/evidence/P02-start-proof-source-act.log) and
+[all four real-engine scenarios](public/evidence/P02-start-proof-finality-act.log)
+pass locally. The added engine run commits a provider start, commits cancellation,
+verifies the retained nonce against actual witnessed headers, preserves the claim
+window, refunds after the bounded deadline and checks recovery. Its
+[recorded funded proof](public/evidence/P02-start-proof-engine/funded-work.json)
+is controlled test evidence. An [older captured v3 fixture](public/evidence/P02-start-proof-prior-fixture-compatibility.log)
+still verifies. No model was executed or rewarded by this v4 engine test; the
+separate desktop15 installed execution evidence above/below remains v3.
+
+Next: generate and durably record the provider's nonce before transaction submission,
+then consume a verified matching start into the existing isolated runtime. Governed
+suite/assignment/funding and public profile/claim/dispute services remain unfinished.
+
+## Installed reference execution and standalone ordered starts verified locally
+
+The [reference bridge](public/REFERENCE_EXECUTION.md) now passes a
+[clean Ubuntu 24.04 installed run](public/evidence/P02-reference-execution-desktop15-vm-act.log).
+An actual consensus-funded hold bound to the installed provider and model authorizes
+one isolated CPU job; a second actual model run matches its exact tokens and text.
+Ordered cancellation/refund and engine restart then pass. The
+[exported guest result](public/evidence/P02-reference-execution-installed/guest-result.json)
+confirms identity/configuration/private-credit preservation. No work reward or
+independent operator evidence is claimed. The experiment remains outside installed
+public ingress. Client journal v3 retains policy, start tombstones and a durable
+clock floor; the consumed grant retains execution context and bounded expiry.
+
+The first installed run correctly rejected desktop14's group-writable packaged
+code directories. Desktop15 normalizes staged directories to 0755 and passes
+[all three installer baselines](public/evidence/P05-desktop15-installer-vms-act.log),
+including new code-permission assertions, lifecycle/GTK and preservation checks.
+The [archive checks](public/evidence/P05-desktop15-archive-check.log) pass for base
+and upgrade packages. Package source is e3c2f9eea2d9d99abf7cabe110273d08e80fc83a.
+Existing archives and the installed host remain unchanged. A second desktop14 run
+was explicitly interrupted after identifying the common permission defect; its
+log is retained. The container Git ownership build failure is also retained and
+was resolved using an invocation-scoped safe-directory setting.
+
+The next [ordered-start boundary](public/ORDERED_WORK_START.md) is implemented only
+in standalone settlement genesis v2. It requires the payee's exact signed line,
+nonce and deadline, preserves a bounded claim window when start precedes cancel,
+and rejects start when cancel wins. Existing combined versions 1–3 explicitly
+reject these new rules. No old history is migrated. The
+[39 focused tests and lint](public/evidence/P02-ordered-start-focused.log),
+[full source workflow](public/evidence/P02-ordered-start-source-act.log),
+[three legacy real-engine scenarios](public/evidence/P02-ordered-start-finality-act.log)
+and [previously recorded funded fixture](public/evidence/P02-ordered-start-prior-fixture-compatibility.log)
+pass. An initial unit fixture incorrectly expected a refund in the cancellation
+block; it now checks the existing pre-transaction advancement on the next block.
+The initial failed log is retained. These are local workflows, not hosted CI or
+public-network acceptance.
+
+Next: a separately versioned combined application with authenticated start-nonce
+proofs and durable client/runtime binding; governed suite/validator assignment,
+funded verification, claim/dispute services and production observation remain open.
+Only P01 is accepted. No installed public service or final earnings are enabled.
+
+## Fresh paid-work admission verified locally
+
+The [experimental admission boundary](public/PAID_WORK_AUTHORIZATION.md) now combines
+fresh witnessed consensus history, authenticated hold inclusion, exact job/quote
+checks and a durable business-work start tombstone. It rejects cancelled, expired,
+settled, pending, previously rejected, wrongly scoped or unfunded jobs. A fresh
+successor timestamped after the local check is required (bounded recency, not
+causal ordering across skewed clocks); a cached root alone cannot
+authorize a start. Prompt/model/runtime/suite commitments and rational maximum
+prices are checked. Starts cannot replay across concurrent clients or restart.
+Client trust schema v2 adds tables transactionally and preserves v1 trust history;
+no installed node, private balance, model identity or existing package is migrated.
+
+Thirteen [focused verifier tests](public/evidence/P02-work-authorization-units.log)
+pass, including authenticated application transitions, altered prompts/proofs,
+foreign-network/stale inputs, deadline/used-budget checks and additive migration.
+The [expanded engine workflow](public/evidence/P02-work-authorization-finality-act.log)
+passes all three scenarios. Both combined-credit runs now capture a live funded
+hold, verify actual primary/witness engine headers, admit the exact job and reject
+restart replay. Recorded [funded-hold evidence](public/evidence/P02-work-authorization-funded-hold.json)
+and [partition-scenario evidence](public/evidence/P02-work-authorization-partition-funded-hold.json)
+contain explicit test policies and captured times. They execute no inference or
+payment: the subsequent ordered cancellation refunds the hold.
+
+The [full source workflow](public/evidence/P02-work-authorization-source-act.log)
+passes build, required tests, lint, private TCP/QUIC discovery, store recovery,
+management, credential-pattern and license checks. These workflow definitions ran
+locally with act; no independent hosted CI or public-network evidence is claimed.
+Two initial source failures are preserved: [partial-file snapshot race](public/evidence/P02-work-authorization-initial-source-act.log)
+and [fetch before verified reconnection](public/evidence/P02-work-authorization-reconnect-source-act.log).
+The storage fixture now freezes the actual daemon before recording an incomplete
+chunk, and requires both named authenticated providers before initial/resumed
+fetch. The [focused corrected store run](public/evidence/P02-work-authorization-store-final.log)
+and complete source rerun retain byte-exact resume, two-provider contribution and
+corrupt-provider rejection. No product deadline or required assertion was weakened.
+
+Remaining: public profile/suite trust, resource/broker handoff, independently
+executed reference verification, claim/dispute transport and cancellation fairness.
+A local start does not guarantee payment if cancellation commits before its claim.
+One-line reference jobs only; capacity, policy rotation, retry and trust-retention
+limitations are explicit. P02/P12 and all public release gates remain incomplete.
+
+## Desktop14 installed candidate verification complete
+
+Package `0.2.0~desktop14`, clean package source **5d1ea66**, now passes the complete
+required installed verification: Debian 12 in the initial matrix, corrected
+Ubuntu 22.04/24.04 lifecycle reruns, and the
+[Ubuntu 24.04 trained-runtime rerun](public/evidence/P05-resources-runtime-rerun-act.log).
+Checks cover unprivileged service/identity/config preservation, installed resource
+controls, authorization, upgrades, uninstall/purge, runtime setup, actual streamed
+trained-model inference, cancellation with zero charge and failure/restart recovery.
+The initial matrix failures are retained; no product timeout or assertion was
+weakened. The guest's missing AT-SPI accessibility bus remains a limitation of
+this automated fixture; human assistive-technology/panel/password-dialog acceptance
+is still required. P04/P05 public-production gates remain open.
+
+Candidate archive: `dist/dainet-linux-amd64-0.2.0-desktop14-candidate.tar.gz`.
+Archive SHA-256: `46859e7e630567f286e525aaa61f7b92ce3547e608a9b0bd8fc7d4d2b68db2d8`.
+The previous desktop12 archive was rechecked unchanged.
+The installed package provides the private-node desktop/resource increment.
+Experimental public consensus, verification and proof code is available in the
+repository and is not enabled or shipped as public service authority by this
+package. The original host installation, keys, data and prior release bundles
+remain unchanged. The package uses a disposable development signature, not a
+production release key. Bundled third-party notices match the signed package's
+notice bytes (SHA-256 `a168eb9fcfef83dc3493d34fd8210c42aff98cc6acb222f970b91bd92f2cf880`).
+
+## Account and hold proof integration verified locally
+
+Combined genesis version 3 adds a committed typed Merkle index while retaining
+version 1/2 roots. Focused inclusion tests pass for account/hold separation,
+tampering and scope. Committed-only ABCI queries and real engine proof consumption
+passed the [source workflow](public/evidence/P02-inclusion-source-act.log) and
+[expanded real-engine workflow](public/evidence/P02-inclusion-finality-act.log).
+Both combined-credit scenarios retrieved real account/hold proofs through ABCI,
+checked them against signed H+1 roots and retained durable client trust across
+restart. [Focused test/lint evidence](public/evidence/P02-inclusion-units.log),
+[initial manifest wiring error](public/evidence/P02-inclusion-initial-manifest-error.log)
+and [signed headers with queried proofs](public/evidence/P02-inclusion-signed-headers.json)
+are retained. See [proof format and limits](public/APPLICATION_PROOFS.md).
+No RPC response supplies its own trusted root, and proof presence alone does not
+authorize a paid worker. The increment is verified locally; public paid-work integration remains incomplete.
+
+## Actual controlled communication partition verified
+
+The [expanded consensus workflow](public/evidence/P02-partition-finality-act.log)
+passed its retained governance-only and combined-credit scenarios plus actual
+2/2 P2P communication isolation. All five engines remained running; two validators
+on each side could not authorize opposite-side competing holds. After healing,
+exactly one hold committed, replay remained rejected, ordered refund converged,
+and governed rotation, signed roots and durable two-source client restart passed.
+[Local scenario](public/evidence/P02-partition-local.log) and
+[signed headers](public/evidence/P02-partition-signed-headers.json) are retained.
+These are controlled loopback processes, not independently operated Internet
+peers. P07, P14, P15 and P17 require real external-network evidence.
+
+## Durable client verification checkpoint verified locally
+
+A separate owner-only journal now persists the externally pinned checkpoint and
+verified adjacent headers, checks freshness across restart, rejects stale writers,
+and durably halts on two valid conflicting histories. Ten focused verifier tests
+pass, including real-signature conflict and restart cases. The real-engine harness
+now fetches witness headers from a second controlled process. The [real-engine workflow](public/evidence/P02-durable-finality-act.log) and
+[full source workflow](public/evidence/P02-durable-source-act.log) passed. Both
+retained governance-only and combined-credit runs verified headers from two
+controlled processes and reopened the durable verifier from the original pin.
+[Focused evidence](public/evidence/P02-durable-units.log) and
+[signed primary/witness headers](public/evidence/P02-durable-signed-headers.json)
+are retained. [Boundary and remaining work](public/DURABLE_CLIENT_TRUST.md):
+network witness independence, scalable retention/recovery, account/hold inclusion
+proofs and paid-worker binding remain incomplete. No public gate is accepted.
+
+## Verifier rotation checkpoint verified locally
+
+Combined genesis version 2 follows committed governance membership/epoch for
+work claims and disputes, retains version 1 static behavior, rejects conflicted
+payer/payee signatures and preserves rejected-work tombstones across rotation.
+Fourteen settlement, five combined-application and three ABCI focused tests pass.
+The first replacement test incorrectly included the removed member's vote; the
+existing governance rule rejected it. The corrected test requires the remaining
+three members' quorum; no governance exclusion was weakened. The [full source workflow](public/evidence/P02-authority-source-act.log) and
+[real engine workflow](public/evidence/P02-authority-finality-act.log) passed via
+local execution of their exact definitions. Actual five-process version 2
+committee activation changed work authority, verified combined roots and recovered
+after engine/application restart. [Focused units](public/evidence/P02-authority-units.log)
+and the [initial test-fixture error](public/evidence/P02-authority-test-initial-failure.log)
+are retained, alongside [real signed headers](public/evidence/P02-authority-signed-headers.json).
+No actual verifier service or public paid-worker authorization is enabled.
+
+Desktop14 initial installer evidence is retained in
+[the complete initial matrix log](public/evidence/P05-resources-initial-installer-act.log).
+Debian 12 passed its installed GUI, resource, authorization, lifecycle and purge
+checks. Ubuntu 22.04 passed [its full rerun](public/evidence/P05-resources-jammy-rerun-act.log); Ubuntu 24.04 also passed [its full rerun](public/evidence/P05-resources-noble-rerun-act.log). The trained-runtime job also passed [its rerun](public/evidence/P05-resources-runtime-rerun-act.log)
+with the documented provisioning bounds. A Debian pass is not a full matrix pass.
+
+## Atomic application integration in progress
+
+`crates/public-application` adds one durable combined root and a separate journal
+for governance and finite credit state. Four focused tests passed for competing
+spends, genesis-wide signature scope, whole-state halt on unsupported upgrade and
+replay/stale writers. The combined ABCI adapter and actual local five-engine test
+also passed unavailable-quorum spending denial, one surviving competing hold,
+replay rejection, ordered refund, governed admission and signed combined-root
+verification. The initial replay harness failure (HTTP duplicate-cache rejection)
+is retained; accepting that exact error corrected the harness without weakening
+balance assertions. The [required source workflow](public/evidence/P02-combined-source-act.log) and
+[real-engine workflow](public/evidence/P02-combined-finality-act.log) passed via
+local execution of their exact definitions, including retained governance-only
+compatibility and the combined-credit scenario. [Unit evidence](public/evidence/P02-combined-units.log),
+[initial harness failure](public/evidence/P02-combined-engine-initial-failure.log)
+and [real combined signed headers](public/evidence/P02-combined-signed-headers.json)
+are retained. See [atomic application semantics](public/ATOMIC_APPLICATION.md).
+Work certificates still authenticate committee statements; actual verifier service,
+governed suite admission and paid-worker/state-proof integration remain incomplete. Version 2 verifier rotation is implemented with focused tests; source and real-engine workflow evidence now pass.
+
+## Persistent goal integration — prior verified checkpoint
+
+The active goal covers P01–P18, with milestone reports and candidate packages as
+checkpoints. Current source adds separate draft settlement, ABCI governance and
+adjacent-header verification crates. Twelve deterministic settlement tests, eight
+signed-fixture verifier tests, three adapter tests and resource policy/inventory
+tests passed locally. The actual five-process CometBFT 0.38.25 run passed minority
+halt/recovery, governed admission, H+2 validator activation, H+1 application roots,
+app/engine restart and real signed-header verification with tamper rejection.
+See [the adapter boundary](public/CONSENSUS_ADAPTER.md),
+[backend review](public/FINALITY_BACKEND_REVIEW.md), and
+[settlement application](public/SETTLEMENT_APPLICATION.md).
+
+The desktop adds UTC schedules, minimum free disk and output limits, preserves
+untouched exact byte values, and inspects real bounded NVIDIA device inventory.
+Per-device allocation remains unavailable until enforceable runtime limits and
+model support are integrated. Source **b66f104** passed the
+[required source workflow](public/evidence/P02-public-foundations-source-act.log)
+and [real-engine workflow](public/evidence/P02-finality-act.log) via local execution
+of the exact workflow files. [Focused units](public/evidence/P02-public-foundations-units.log)
+and [live resource GTK](public/evidence/P04-resources-local.log) also passed.
+The [engine build metadata](public/evidence/P02-engine-build.json) and
+[actual signed header fixture](public/evidence/P02-real-engine-signed-headers.json)
+are retained. A subsequent filename-only fix preserves the full engine version in
+build metadata/license sidecar filenames. Installed package verification remains
+next; no public milestone or production package is accepted from these checks.
+
+
+## Tray desktop increment — installed verification passed
+
+Source **0802d1c** provides indicator Open, Pause/Resume and Quit, reviewed close
+behavior, stale-state disabling and foreground authorization through the existing
+helper. The [local GTK/live-node check](public/evidence/P04-tray-local.log) passed
+actual tray menu pause/resume, stale rejection, current-session watcher hide/reopen
+and existing model/resource/credit/peer/close regressions. The
+[source workflow](public/evidence/P04-tray-source-act.log) passed the complete
+required build/test/lint and private integration checks, including the new
+governance tests. Package **0.2.0~desktop12**, clean source **0802d1c**, passed the
+[actual installer/runtime workflow](public/evidence/P05-tray-installer-act.log).
+Ubuntu 22.04/24.04 and Debian 12 verify installed indicator loading, authenticated
+tray pause/resume/stale handling, private peer/job operations, fresh install,
+permissions, upgrade/crash preservation, uninstall and explicit purge. Ubuntu
+24.04 additionally passed isolated runtime setup/recovery, real trained-model GUI
+activation/streaming, Activity cancellation with zero charge and subsequent
+inference, and runtime limits/failure/restart checks. Authorization uses the
+documented scoped VM policy, not a human password-dialog review.
+
+The new bundle is `dist/dainet-linux-amd64-0.2.0-desktop12-candidate.tar.gz`, signed
+at the package level with the disposable development key. Older archives are
+preserved; desktop11 and desktop6 checksums were rechecked unchanged. Human panel,
+watcher-loss and authorization/accessibility coverage remain distinct desktop
+requirements. No public gate is accepted and the installed host remains unchanged.
+
+## Draft governance application — source verification passed
+
+Source **f24fac8**, `crates/governance`, implements canonical signed membership/upgrade proposals,
+candidate consent, committee-bound sequences, distinct immutable voting,
+strict greater-than-two-thirds quorum, review and delayed activation, outgoing
+member vote exclusion, epoch invalidation and unsupported-upgrade halt. A
+separate bounded SQLite journal replays ordered inputs, rejects stale writers and
+checks deterministic roots without migrating the private journal. Eleven focused
+security/recovery tests and strict lint passed locally. The
+[actual required source workflow](public/evidence/P02-governance-source-act.log)
+also passed workspace build/tests/format/lint, identity/diagnostics, TCP and QUIC
+bootstrap-loss discovery/reconciliation, storage, resource/config/management,
+tracked-source credential hygiene and license checks. No installer/runtime
+rerun was needed because this crate is not linked into the daemon or desktop.
+
+This is an executable P02 design, not deployed governance or consensus. The
+caller supplies order; the library does not establish finality, independently
+review operators, authorize a spend or grant a public role. No new package or
+public milestone is accepted. The installed daemon, existing user data and
+desktop11/older bundles remain unchanged. The full boundary and command are in
+[GOVERNANCE_APPLICATION.md](public/GOVERNANCE_APPLICATION.md).
+
+## Activity and peer controls — installed verification
+
+Source aa32e02 adds reviewed job cancellation, authenticated job-status lookup,
+selectable peer ban/unban, persistent-ban display, stale-state rejection and
+disabled mutation controls after refresh failure. The
+[real two-daemon GTK check](public/evidence/P04-operations-local.log) passed ban
+cancellation, disconnect, restart persistence, stale review, unban/reconnection
+and terminal failed-job inspection. The first harness attempt collided with its
+parent's application ID; the child now uses GApplication NON_UNIQUE without
+changing the shipped app's single-instance behavior.
+
+The first installed trained-model test found an actual recovery race: cancellation
+completed before broker cleanup released capacity, so an immediate next inference
+returned `runtime_busy`. The [failed attempt](public/evidence/P04-operations-initial-runtime-act.log)
+is retained. Source dc76105 adds a three-second, single-waiter admission handoff,
+retaining the exclusive worker permit throughout cleanup. No resource limit or
+credit rule is relaxed.
+
+Package **0.2.0~desktop11**, clean source **dc76105**, passed the
+[actual installer/runtime workflow](public/evidence/P05-operations-installer-act.log)
+with package lifecycle and installed GUI operations against real private peers
+on Ubuntu 22.04/24.04 and Debian 12. The Ubuntu 24.04 runtime guest verifies real
+Polkit helper authorization under the scoped VM policy, trained-model
+activation/streaming, Activity cancellation with zero charge, immediate subsequent
+inference, and broker-crash recovery. Human password-dialog usability and GPU
+validation remain separate open gates.
+
+The [source workflow](public/evidence/P04-operations-source-act.log) passed build,
+required units, formatting/lint, identity, TCP/QUIC discovery, storage and management
+checks. An earlier run passed those functional checks but its source scan rejected
+the bind-mounted checkout's ownership; the corrected invocation scopes Git trust
+to this checkout only. [That runner failure](public/evidence/P04-operations-source-runner-failure-act.log)
+is retained. The first desktop10 VM invocation started before the upgrade fixture
+signature existed; its [pre-install failures and Debian pass](public/evidence/P05-operations-initial-installer-act.log)
+and [Ubuntu rerun](public/evidence/P05-operations-desktop10-installer-retry-act.log)
+are retained. Desktop11 artifacts were fully built and signature-verified before
+launching its passing workflow.
+
+The [four-host desktop11 regression](public/evidence/P07-operations-private-network-act.log)
+passed actual remote and split-model inference (reference pipeline: 65.11 seconds),
+hybrid execution, bounded provider/stage failure without double charging, admission
+and revocation, funded private contributions, receipt projection/reconciliation,
+reputation, autonomous replica repair/custody and deliberate conflicting receipts
+retained as disputes. These four controlled VMs are not independent Internet
+operators and do not satisfy P14/P15.
+
+The installable bundle is
+`dist/dainet-linux-amd64-0.2.0-desktop11-candidate.tar.gz`, using the existing
+disposable development key. Previous bundles are preserved. No additional public
+milestone is accepted. The selected community-governed trust model is recorded,
+but no public settlement, rewards or network exposure are enabled by this increment.
+
+Earlier progress entries below are historical; the verification above supersedes
+their pending desktop/runtime subchecks without accepting the remaining public gates.
+
+## Trained local-model onboarding in progress
+
+The independent desktop foundation now includes a fixed SmolLM2-135M-Instruct CPU
+adapter at publisher revision 12fd25f77366fa6b3b4b768ec3050bf629380bac, a bounded
+resumable verified downloader, separate catalog installation authorization and
+local-only model activation through atomic configuration updates. The app exposes
+download/retry and activation controls. It does not admit this model to a network,
+enable GPU/sharded execution, assign credits or alter the existing GPT-2 suite.
+
+The local upstream comparison produced exactly the same eight generated tokens,
+including EOS, and the text “The capital of France is Paris.” Security/config
+rejection tests and workspace Rust tests passed locally. Installed package,
+GUI/onboarding and isolated trained-runtime gates are pending. No new public
+milestone or production release is accepted from this implementation alone.
+
+## Confirmed economics and verified credit inspection
+
+The owner confirmed resource-based useful service payments, capped funded first
+contributions and separate sponsored introductions. The specification explicitly
+rejects watts/uptime/capacity minting and per-new-key faucets. No public issuance,
+validator mechanism, migration or public exposure is enabled by that confirmation.
+
+Implemented a bounded authenticated account report and structured desktop credit
+inspection. Available/reserved/service receipts/private grants/spending are
+separate, full-journal totals exclude conflicting evidence, recent metadata is
+account-scoped, and missing public balances/allowances remain null. Community and
+automatic requests require a concrete budget/privacy review; cancellation occurs
+before submission. Targeted signed-accounting tests pass locally. The [actual source workflow](public/evidence/P03-credit-source-act.log)
+passed build, unit/security tests, formatting, lint and real daemon integration.
+The [actual GTK test](public/evidence/P04-credit-desktop-local.log) passed missing
+account display, stale refresh and cancellation before community/auto submission.
+Package source is **025a3f9**, candidate **0.2.0~desktop5**. The [installer matrix](public/evidence/P05-credit-installer-act.log)
+passed all three distributions and the actual runtime job. No additional public
+production milestone is accepted yet.
+
+The [first four-host attempt](public/evidence/P12-credit-initial-network-act.log)
+failed during clean GTK dependency installation: two guests exceeded the original
+180-second daemon-only provisioning budget while the installer matrix ran in
+parallel. It did not reach protocol execution. Test harness **3a225cc** gives
+desktop dependency installation a bounded 300 seconds and documents running this
+setup after the installer matrix. No inference, reservation or failover deadline
+changed. The [fresh four-host rerun](public/evidence/P12-credit-network-act.log)
+passed: actual useful work earned 16 provisional units, the requester spent 10,
+and the new account report showed the correct remaining 6 with no private grant.
+Two-peer inference, hybrid execution, bounded provider/stage loss, independent
+private-profile admission, reconciliation, replica repair and custody evidence
+passed. Deliberately conflicting signed receipts remained auditable and the
+management report showed DISPUTED with zero available spending on every node.
+These are controlled private Linux guests, not independent Internet operators.
+
+A visual check found that first-connection rendering left Pause and resource
+preview insensitive until a second refresh. Programmatic click signals in the
+older GUI test did not expose that interaction failure. The desktop now refreshes
+button sensitivity after rendering, while preserving locks for chained tasks.
+Source GTK regression passes with explicit sensitivity assertions. The
+[desktop6 installed GUI/lifecycle matrix](public/evidence/P05-credit-desktop6-installer-act.log)
+also passed Ubuntu 22.04, Ubuntu 24.04 and Debian 12, including the first-connection
+sensitivity assertion. Runtime, daemon and private accounting code are unchanged
+by this desktop-only fix.
+
+Candidate **0.2.0~desktop6**, package source **73d6e9e**, contains that interaction
+fix. A [per-file payload comparison](public/evidence/P05-credit-desktop6-payload-comparison.json)
+confirms that only `desktop/app.py` differs from desktop5: all 29 other regular
+payload files, including daemon, CLI, runtime, installer and helpers, are
+byte-identical. Desktop5's actual runtime and four-host evidence therefore covers
+those unchanged components; the changed GUI passed its own installed matrix.
+No new inference or installer implementation is substituted by this comparison.
+
+Reviewable bundle: `dist/dainet-linux-amd64-0.2.0-desktop6-candidate.tar.gz`.
+It contains the package, development signature/key/checksums, notices, build
+metadata and complete contracts/status/evidence. It does not supply a verified
+public network profile or implement public kickoff issuance or final credits.
+No host service, user identity, private balance or model cache was changed.
+P02 and P03–P18 remain incomplete for the reasons in this ledger.
+
+## P03/P04 foundation evidence (local, not full acceptance)
+
+Implemented a versioned authenticated management snapshot, live pause/resume, validated resource preview, digest-checked atomic application and explicit restart-pending semantics. The GTK candidate uses real node state and an allowlisted Polkit helper; GUI code never reads keys or journals. A separate `--desktop` package option adds the launcher and authorization policy without changing the accepted POC bundle.
+
+Local checks passed: workspace build and Clippy, API resource-edit validation, MANAGEMENT_AUTHENTICATED_REVISION_PREVIEW_RESTART_GATE_PASS and DESKTOP_REAL_DAEMON_PREVIEW_PAUSE_APPLY_GATE_PASS. The GTK test runs an actual Xvfb window against an actual separate unprivileged daemon. It verifies pause/resume, cancellation without writes and confirmed edits, not mock balances or widget-only tests. The X server was extracted to .build; no host package/service was installed.
+
+P03/P04 remain incomplete: complete model/network onboarding, tray controls and hardware allocation are still required. Public trust design and independent deployment/review dependencies remain unresolved.
+
+The initial 0.2.0~desktop1 installer matrix failed before application startup: clean images lacked indexes for GTK/Polkit dependencies. The verified online installer now refreshes APT metadata; explicit --offline uses installed/cached dependencies without downloads. The rerun passed the package lifecycle on all three baseline distributions ([log](public/evidence/P05-desktop1-installer-act.log)); installed authorization rejection, real streamed CPU inference, worker cancellation on disconnect and preservation of a deliberately stopped service also passed. This is candidate package evidence, not full P05 acceptance: runtime/model onboarding and installed graphical authorization flows remain incomplete. Source CI at 20d73f8 passed (public/evidence/P03-foundation-act.log); local management and GTK evidence is retained in public/evidence.
+
+Concurrent management writers were tested against an actual daemon: exactly one same-revision edit succeeds; unsafe lock permissions reject without changing configuration ([log](public/evidence/P03-concurrent-edits-local.log)). Package source 729faf0 identifies the tested desktop1 candidate. The original POC bundle remains unchanged.
+
+Desktop2 work: model inspection/health/pin/unpin controls and per-node close preferences passed real GTK/daemon checks ([log](public/evidence/P04-models-close-local.log)). Tests use generated storage-only artifacts for pin/GC checks; they do not claim trained-model inference. The helper now enforces subprocess memory/deadline bounds. The next installer matrix adds actual installed, unprivileged GTK launch/pause/close checks on each baseline using Xvfb in disposable VMs. Full graphical system authorization, onboarding, tray/GPU controls and public deployment remain unaccepted.
+
+## Desktop2 verified increment — 2026-09-13
+
+Package source **0d87e02**, version **0.2.0~desktop2**. The [actual installer workflow](public/evidence/P05-desktop2-installer-act.log) passed all four jobs: Ubuntu 22.04, Ubuntu 24.04, Debian 12 lifecycle tests and the Ubuntu 24.04 runtime gate. Each baseline launched the installed GTK app as an ordinary user against a separate actual daemon, then verified pause/resume and pause-on-close. Fresh install, upgrade/state preservation, crash recovery, uninstall and explicit purge passed. The runtime job retained actual streamed CPU inference, installed helper authorization rejection, cancellation of the real worker on disconnect and preservation of a stopped service.
+
+The candidate bundle is `dist/dainet-linux-amd64-0.2.0-desktop2-candidate.tar.gz`, assembled using `scripts/bundle-desktop-candidate.py`. It includes the package, development verification key/signature, checksums, build metadata, SBOM and complete operator/contract/evidence documentation. It does not include a public network profile or a production release trust root. The installed host service and original POC bundle were not changed.
+
+These are accepted **candidate subchecks**, not acceptance of P03–P18. Missing GUI work includes full runtime/model onboarding, positive graphical system authorization, network joining, tray controls and GPU allocation. Useful trained models, public trust/verification/settlement, independent Internet operators, security assessment and the sustained public testnet remain incomplete. The trust interface document is a draft, not an implemented public ledger.
+
+## Desktop3 runtime onboarding in progress
+
+Implemented CPU setup planning, separate installation authorization, background systemd execution, real phase/failure/retry inspection, concurrent-install exclusion, immutable lock snapshots and atomic completion recovery. The Setup page exposes the pinned dependencies and upstream notices. Source GTK regression checks pass; installed setup/retry/activation and package gates are pending. Exact download sizes/byte progress, useful-model onboarding and positive graphical system authorization are still incomplete. No public protocol gate is marked accepted.
+
+The first desktop3 runtime VM passed setup rejection/retry, duplicate-start exclusion, disconnect continuity and incomplete-marker repair, but subsequent real inference failed with an unexpected EOF. The systemd setup mask could create runtime directories unreadable by workers; root-only import verification was insufficient. The candidate now explicitly creates readable runtime files and verifies imports as `dainet-worker` before completion. A new package and full rerun are required; no runtime setup acceptance is claimed from the failed run.
+
+Failed candidate source 0746953 is retained in [the initial installer workflow log](public/evidence/P05-desktop3-initial-installer-act.log). All three installer/GTK lifecycle jobs passed; the runtime job failed after its setup-specific subchecks. Fix source 3389157 is packaged as 0.2.0~desktop4, with its full workflow in progress. [Local GTK regression evidence](public/evidence/P04-desktop3-local.log) is also retained.
+
+## Desktop4 verified runtime-setup increment — 2026-09-13
+
+Package source **3389157**, version **0.2.0~desktop4**. The [final installer/runtime workflow](public/evidence/P05-desktop4-installer-act.log) passed all four jobs. Ubuntu 22.04/24.04 and Debian 12 passed installed unprivileged GTK and package lifecycle checks. The Ubuntu 24.04 runtime job passed separate authorization rejection, stale/unconfirmed/extra-field and GPU-profile rejection, actual competing-install failure/retry, duplicate exclusion, disconnect continuity, incomplete-marker repair, actual worker inference/streaming/isolation, active-broker upgrade and cancellation. Runtime imports now execute as `dainet-worker` before completion. The first failed candidate remains recorded above.
+
+The Setup page and separate installation helper are implemented. Service integration uses actual pinned wheel bytes from an administrator-owned offline fixture index in the VM, with pip hash checking retained. This is not proof of Internet package-index availability, a positive graphical authorization-dialog test, or full P05 completion. Exact download-size/byte progress, useful-model catalog/admission, public joining and GPU/tray flows remain incomplete. P02 and P07–P18 remain unaccepted.
+
+Reviewable artifact: `dist/dainet-linux-amd64-0.2.0-desktop4-candidate.tar.gz`, with its package, development verification files, notices, installation instructions and complete status/evidence documentation. No host service or public network was deployed during this work.
+
+
+The first trained-candidate source workflow failed TCP discovery after its build,
+unit and lint phases; a direct discovery rerun passed. No workflow acceptance is
+claimed. ADR 0020 records the missing reconnect retry/address retention fix and
+the pre-release correction from tmpfs to bounded disk-backed runtime scratch.
+Candidate desktop7 is superseded before installation testing. A fresh source
+workflow and desktop8 package gates are required.
+
+The corrected source workflow passed all checks. Desktop8's trained installed
+GUI test rejected model import because the CLI switches to the node account and
+could not read root-private staging. Earlier installed runtime/setup/upgrade and
+GUI checks passed, but trained activation is not accepted. The fix keeps staging
+root-owned and grants the node group read/traverse only after every copied hash
+verifies. The desktop package also requires the distribution's SVG loader for
+GTK checkbox assets, which were missing in the minimal guest. Desktop9 will
+rerun the required installed gates. No security boundary is bypassed to make the
+test pass.
+
+
+## Desktop9 installed trained-model verification — 2026-09-13
+
+Core source **28d6537** passed the [corrected source workflow](public/evidence/P06-trained-source-final-act.log), including build, unit/security tests, lint,
+TCP/QUIC discovery and bootstrap shutdown, and management integration. The first
+source failure is retained in [the initial log](public/evidence/P06-trained-initial-source-act.log).
+
+Package **0.2.0~desktop9**, source **61435df**, passed the [full installer workflow](public/evidence/P05-trained-final-installer-act.log): Ubuntu 22.04/24.04 and
+Debian 12 lifecycle/installed GTK, and actual Ubuntu 24.04 runtime setup, upgrade,
+worker isolation, cancellation, trained-model activation and inference. The GUI
+used real pkexec/Polkit under a scoped disposable-VM policy rule; this is not a
+human password-dialog usability assessment. The test rejected unconfirmed/stale
+plans, extra caller fields, insufficient owner RAM and corrupt downloaded files.
+It then verified local activation, the trained answer, streamed early stopping,
+no network admission or credit issuance, and broker-crash scratch cleanup/restart.
+The [failed desktop8 import](public/evidence/P05-trained-initial-installer-act.log)
+is retained rather than presented as a passing activation.
+
+The [local upstream comparison](public/evidence/P06-trained-reference-local.log)
+matched exact token IDs and the publisher's chat formatting. An additional [real
+HTTPS test](public/evidence/P06-catalog-https-resume-local.log) interrupted the
+weights after 5 MiB, verified that no complete artifact/import was published,
+resumed the download, checked all pinned bytes and passed offline re-verification.
+The [four-host regression](public/evidence/P07-trained-private-network-act.log)
+also passed: useful contribution/earn/spend, streamed community inference, the
+existing two-stage pipeline and hybrid mode, bounded provider/stage loss with no
+double charge, independent private-profile admission/rejection/revocation, receipt
+reconciliation/reputation, replica repair and signed custody evidence, and
+fail-closed handling of deliberately conflicting receipts. These are controlled
+Linux guests, not independently operated Internet peers. No public-production
+milestone is accepted by these candidate checks.
+
+The earlier one-day disposable signing key expired during this work. The new
+candidate uses development test key **EDDC51A72A065CB31DA09E4F9CE92CB5F46DFA3B**,
+valid for seven days from creation. The previous public test key and original POC
+and desktop6 bundles were retained. Neither key is a production release authority.
+
+
+Reviewable trained-model bundle:
+`dist/dainet-linux-amd64-0.2.0-desktop9-candidate.tar.gz`.
+It carries the development-signed package, checksums, notices, SBOM/build metadata
+and full current contracts/status/evidence. Core binaries remain source 28d6537;
+package source 61435df adds the verified read-only handoff and SVG dependency.
+Original POC and desktop6 archive checksums remain unchanged; the installed host
+service, identity, existing model cache and private balances were not modified.
+
+**Public production is not complete.** The pending question is whether validator
+entry is community-approved or must also be automatic/permissionless. Final public
+settlement, Sybil resistance, Internet/NAT/relay operation, public admission and
+governance still require implementation after the trust design. Independent
+operators, public infrastructure, supported GPU evidence, independent security
+assessment, and the required 30-day/20-host/3-region testnet are not supplied by
+these local/private tests. No public profile, final credit balance or fabricated
+public peer deployment is included in the candidate.

@@ -1,0 +1,10 @@
+error: this file contains an unclosed delimiter
+   --> /home/abn/decentralized-ai-network/crates/finality-verifier/src/journal.rs:312:12
+    |
+307 | pub(crate) fn check_work_time(db: &Connection, now: Time) -> Result<()> {
+    |                                                                         - unclosed delimiter
+...
+312 |     Ok(())
+    |           ^
+
+Error writing files: failed to resolve mod `journal`: cannot parse /home/abn/decentralized-ai-network/crates/finality-verifier/src/journal.rs
