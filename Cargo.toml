@@ -31,7 +31,7 @@ hex = "=0.4.3"
 rusqlite = { version = "=0.32.1", features = ["bundled"] }
 zeroize = "=1.9.0"
 
-libp2p = { version = "=0.55.0", features = ["tokio", "tcp", "noise", "yamux", "quic", "kad", "identify", "ping", "macros", "autonat", "request-response"] }
+libp2p = { version = "=0.55.0", features = ["tokio", "tcp", "noise", "yamux", "quic", "dns", "kad", "identify", "ping", "macros", "autonat", "request-response"] }
 libp2p-identity = { version = "=0.2.12", features = ["ed25519", "peerid"] }
 futures = "=0.3.31"
 # 0.9.3 pulls base45 code requiring Rust >1.85 without correct MSRV metadata.
