@@ -192,13 +192,31 @@ impl Config {
         if self.schema_version != 1 {
             bail!("unsupported configuration schema");
         }
-        if self.mode != "private" {
-            bail!("POC supports private mode only");
+        match self.mode.as_str() {
+            "private" => {
+                if self
+                    .network
+                    .as_ref()
+                    .is_some_and(|n| n.mode != dainet_p2p::NetworkMode::Private)
+                {
+                    bail!("private configuration cannot enable public-testnet networking");
+                }
+            }
+            "public-testnet" => {
+                let network = self
+                    .network
+                    .as_ref()
+                    .context("public-testnet mode requires explicit network settings")?;
+                if network.mode != dainet_p2p::NetworkMode::PublicTestnet {
+                    bail!("public-testnet configuration requires network.mode=public-testnet");
+                }
+            }
+            _ => bail!("supported modes are private and public-testnet"),
         }
         if self.sharing != self.network.as_ref().is_some_and(|n| n.serve_compute)
             || self.sharing && (!self.resources.enabled || self.registry.is_none())
         {
-            bail!("compute sharing requires explicit private serve_compute, resources and registry policy");
+            bail!("compute sharing requires explicit serve_compute, resources and registry policy");
         }
         for p in [&self.data_dir, &self.cache_dir, &self.socket_path] {
             if !p.is_absolute()
@@ -528,5 +546,12 @@ mod tests {
             }
             assert!(bad.validate().is_err());
         }
+    }
+
+    #[test]
+    fn public_testnet_requires_matching_network_mode() {
+        let mut c = Config::system();
+        c.mode = "public-testnet".into();
+        assert!(c.validate().is_err());
     }
 }
