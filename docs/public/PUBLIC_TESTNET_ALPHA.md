@@ -10,9 +10,13 @@ It exists to gather P07/P14 evidence on real independent networks before contrib
 
 ## Configuration boundary
 
-The top-level application configuration remains `mode = "private"` for compatibility with the accepted M0-M10 configuration schema. Internet exposure is additionally gated inside `[network]`:
+Public Internet testing now requires an explicit top-level mode and a matching P2P mode. A private configuration cannot silently enable Internet networking, and a public-testnet configuration cannot fall back to private P2P semantics.
 
 ```toml
+mode = "public-testnet"
+sharing = false
+
+[network]
 mode = "public-testnet"
 serve_storage = false
 serve_compute = false
@@ -23,7 +27,7 @@ allowlist = ["ed25519:..."]
 
 `public-testnet` deliberately keeps the contributor allowlist. This is an invited testnet safety boundary, not the permissionless contributor design.
 
-Private mode behavior is unchanged: public addresses remain rejected.
+Private mode behavior is unchanged: public addresses remain rejected. Existing private configurations remain `mode = "private"` and either omit `[network]` or use `network.mode = "private"`.
 
 ## Address policy
 
@@ -41,6 +45,7 @@ DNS multiaddresses are intentionally not enabled in this increment. DNS bootstra
 - Local bans remain persistent operator policy.
 - Public-testnet transport does not grant validator, model-admission, settlement or governance authority.
 - Public-testnet transport does not convert private provisional credits into public balances.
+- The top-level configuration and P2P mode must agree before the daemon can start.
 
 ## Required deployment evidence before P14 can pass
 
