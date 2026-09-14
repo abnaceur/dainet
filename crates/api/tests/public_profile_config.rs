@@ -71,3 +71,16 @@ fn private_mode_rejects_public_profile_fields() {
     private.trusted_profile_fingerprint = public.trusted_profile_fingerprint;
     assert!(private.validate().is_err());
 }
+
+#[test]
+fn permissionless_profile_requires_empty_contributor_allowlist() {
+    let mut config = public_config();
+    config.mode = "permissionless-testnet".into();
+    let profile = config.network_profile.as_mut().expect("profile");
+    profile.kind = "permissionless-testnet".into();
+    config.trusted_profile_fingerprint = Some(profile.fingerprint().expect("fingerprint"));
+    let network = config.network.as_mut().expect("network");
+    network.mode = NetworkMode::PermissionlessTestnet;
+    network.allowlist.clear();
+    config.validate().expect("permissionless profile");
+}
