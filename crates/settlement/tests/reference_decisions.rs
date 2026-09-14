@@ -232,8 +232,10 @@ fn decision(
 }
 
 fn prepare_review(book: &mut ReservationBook, assignment: &Assignment, funding: &Funding) {
-    assert!(block(book, vec![control(book, funding, 2, 1, vec![])])[0].is_ok());
-    assert!(block(book, vec![control(book, funding, 2, 3, vec![41; 32])])[0].is_ok());
+    let provider_start = control(book, funding, 2, 1, vec![]);
+    assert!(block(book, vec![provider_start])[0].is_ok());
+    let provider_result = control(book, funding, 2, 3, vec![41; 32]);
+    assert!(block(book, vec![provider_result])[0].is_ok());
     let starts: Vec<_> = [3_u8, 4, 5]
         .into_iter()
         .map(|who| control(book, funding, who, 1, vec![]))
@@ -275,11 +277,8 @@ fn challenged_acceptance_waits_for_independent_adjudication_and_can_be_rejected(
     let (mut book, assignment, funding) = book();
     prepare_review(&mut book, &assignment, &funding);
     let challenge = vec![77; 32];
-    assert!(block(
-        &mut book,
-        vec![control(&book, &funding, 1, 4, challenge.clone())]
-    )[0]
-        .is_ok());
+    let challenge_control = control(&book, &funding, 1, 4, challenge.clone());
+    assert!(block(&mut book, vec![challenge_control])[0].is_ok());
     let starts: Vec<_> = [7_u8, 8, 9]
         .into_iter()
         .map(|who| control(&book, &funding, who, 1, vec![]))
