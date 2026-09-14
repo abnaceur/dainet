@@ -1,4 +1,5 @@
 pub mod management;
+pub mod public_profile;
 use anyhow::{bail, Context, Result};
 use prost::Message;
 use serde::{Deserialize, Serialize};
@@ -122,6 +123,10 @@ pub struct Config {
     pub storage_quota: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub network: Option<dainet_p2p::Settings>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub network_profile: Option<public_profile::NetworkProfile>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trusted_profile_fingerprint: Option<String>,
     pub mode: String,
     pub sharing: bool,
     pub data_dir: PathBuf,
@@ -139,6 +144,8 @@ impl Config {
             resources: Default::default(),
             storage_quota: default_quota(),
             network: None,
+            network_profile: None,
+            trusted_profile_fingerprint: None,
             mode: "private".into(),
             sharing: false,
             data_dir: "/var/lib/dainet".into(),
@@ -186,19 +193,58 @@ impl Config {
         if let Some(network) = &self.network {
             network.validate()?;
         }
+        if let Some(profile) = &self.network_profile {
+            profile.validate()?;
+        }
         if self.storage_quota == 0 || self.storage_quota > i64::MAX as u64 {
             bail!("invalid storage quota");
         }
         if self.schema_version != 1 {
             bail!("unsupported configuration schema");
         }
-        if self.mode != "private" {
-            bail!("POC supports private mode only");
+        match self.mode.as_str() {
+            "private" => {
+                if self
+                    .network
+                    .as_ref()
+                    .is_some_and(|n| n.mode != dainet_p2p::NetworkMode::Private)
+                {
+                    bail!("private configuration cannot enable public-testnet networking");
+                }
+                if self.network_profile.is_some() || self.trusted_profile_fingerprint.is_some() {
+                    bail!("private configuration cannot install a public network trust profile");
+                }
+            }
+            "public-testnet" => {
+                let network = self
+                    .network
+                    .as_ref()
+                    .context("public-testnet mode requires explicit network settings")?;
+                if network.mode != dainet_p2p::NetworkMode::PublicTestnet {
+                    bail!("public-testnet configuration requires network.mode=public-testnet");
+                }
+                let profile = self
+                    .network_profile
+                    .as_ref()
+                    .context("public-testnet mode requires a network profile")?;
+                let fingerprint = self
+                    .trusted_profile_fingerprint
+                    .as_deref()
+                    .context("public-testnet mode requires a pinned profile fingerprint")?;
+                profile.verify_pin(fingerprint)?;
+                if network.bootstrap != profile.bootstrap {
+                    bail!("configured bootstrap addresses do not match the trusted network profile");
+                }
+                if !profile.relays.is_empty() {
+                    bail!("profile declares relays but relay transport is not integrated yet");
+                }
+            }
+            _ => bail!("supported modes are private and public-testnet"),
         }
         if self.sharing != self.network.as_ref().is_some_and(|n| n.serve_compute)
             || self.sharing && (!self.resources.enabled || self.registry.is_none())
         {
-            bail!("compute sharing requires explicit private serve_compute, resources and registry policy");
+            bail!("compute sharing requires explicit serve_compute, resources and registry policy");
         }
         for p in [&self.data_dir, &self.cache_dir, &self.socket_path] {
             if !p.is_absolute()
@@ -528,5 +574,12 @@ mod tests {
             }
             assert!(bad.validate().is_err());
         }
+    }
+
+    #[test]
+    fn public_testnet_requires_matching_network_mode() {
+        let mut c = Config::system();
+        c.mode = "public-testnet".into();
+        assert!(c.validate().is_err());
     }
 }
