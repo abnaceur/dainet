@@ -25,9 +25,19 @@ use std::{
 };
 use tokio::sync::{mpsc, oneshot, watch};
 
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum NetworkMode {
+    #[default]
+    Private,
+    PublicTestnet,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Settings {
+    #[serde(default)]
+    pub mode: NetworkMode,
     #[serde(default)]
     pub serve_storage: bool,
     #[serde(default)]
@@ -44,7 +54,7 @@ impl Settings {
             || self.allowlist.is_empty()
             || self.allowlist.len() > 64
         {
-            bail!("private network requires 1–4 listeners, 0–8 bootstrap addresses and 1–64 allowed nodes");
+            bail!("network requires 1–4 listeners, 0–8 bootstrap addresses and 1–64 invited nodes");
         }
         let allowed = self
             .allowlist
@@ -52,11 +62,11 @@ impl Settings {
             .map(|s| node_peer(s))
             .collect::<Result<HashSet<_>>>()?;
         for address in &self.listen {
-            private_address(&address.parse()?)?;
+            network_address(self.mode, &address.parse()?, true)?;
         }
         for address in &self.bootstrap {
             let address: Multiaddr = address.parse()?;
-            private_address(&address)?;
+            network_address(self.mode, &address, false)?;
             let Some(Protocol::P2p(peer)) = address.iter().last() else {
                 bail!("bootstrap address must end in /p2p/PEER_ID");
             };
@@ -67,7 +77,7 @@ impl Settings {
         Ok(())
     }
 }
-fn private_address(address: &Multiaddr) -> Result<()> {
+fn network_address(mode: NetworkMode, address: &Multiaddr, listener: bool) -> Result<()> {
     let mut parts: Vec<_> = address.iter().collect();
     if matches!(parts.last(), Some(Protocol::P2p(_))) {
         parts.pop();
@@ -79,13 +89,32 @@ fn private_address(address: &Multiaddr) -> Result<()> {
             | [Protocol::Ip4(_), Protocol::Udp(_), Protocol::QuicV1]
             | [Protocol::Ip6(_), Protocol::Udp(_), Protocol::QuicV1]
     ) {
-        bail!("address must specify TCP or UDP/QUIC");
+        bail!("address must specify explicit IP TCP or UDP/QUIC");
     }
 
     match address.iter().next() {
-        Some(Protocol::Ip4(ip)) if ip.is_loopback() || ip.is_private() => {}
-        Some(Protocol::Ip6(ip)) if ip.is_loopback() || (ip.segments()[0] & 0xfe00) == 0xfc00 => {}
-        _ => bail!("M3 private mode only accepts explicit loopback or private IP addresses"),
+        Some(Protocol::Ip4(ip)) => match mode {
+            NetworkMode::Private if ip.is_loopback() || ip.is_private() => {}
+            NetworkMode::Private => {
+                bail!("private mode only accepts explicit loopback or private IP addresses")
+            }
+            NetworkMode::PublicTestnet
+                if !ip.is_multicast()
+                    && !ip.is_broadcast()
+                    && (listener || !ip.is_unspecified()) => {}
+            NetworkMode::PublicTestnet => bail!("invalid public-testnet IPv4 address"),
+        },
+        Some(Protocol::Ip6(ip)) => match mode {
+            NetworkMode::Private
+                if ip.is_loopback() || (ip.segments()[0] & 0xfe00) == 0xfc00 => {}
+            NetworkMode::Private => {
+                bail!("private mode only accepts explicit loopback or private IP addresses")
+            }
+            NetworkMode::PublicTestnet
+                if !ip.is_multicast() && (listener || !ip.is_unspecified()) => {}
+            NetworkMode::PublicTestnet => bail!("invalid public-testnet IPv6 address"),
+        },
+        _ => bail!("network address must start with an explicit IP"),
     }
     if address.iter().any(|p| {
         !matches!(
@@ -98,7 +127,7 @@ fn private_address(address: &Multiaddr) -> Result<()> {
                 | Protocol::P2p(_)
         )
     }) {
-        bail!("unsupported private transport address");
+        bail!("unsupported transport address");
     }
     Ok(())
 }
@@ -359,7 +388,9 @@ async fn run(
     for (peer, address) in journal.known_addresses()? {
         let peer: PeerId = peer.parse()?;
         let address: Multiaddr = address.parse()?;
-        if allowed.contains_key(&peer) && !bans.contains(&peer) && private_address(&address).is_ok()
+        if allowed.contains_key(&peer)
+            && !bans.contains(&peer)
+            && network_address(settings.mode, &address, false).is_ok()
         {
             swarm
                 .behaviour_mut()
@@ -419,11 +450,11 @@ async fn run(
                 Some(Command::Ban(text,banned,reply))=>{
                     let result=(|| -> Result<()> {
                         let peer:PeerId=text.parse()?;
-                        if !allowed.contains_key(&peer) { bail!("peer is not in this private network"); }
+                        if !allowed.contains_key(&peer) { bail!("peer is not in this invited network"); }
                         journal.set_ban(&text,banned)?;
                         if banned { bans.insert(peer); fresh.remove(&peer); swarm.behaviour_mut().allowed.disallow_peer(peer); swarm.behaviour_mut().kad.remove_peer(&peer); swarm.behaviour_mut().kad.store_mut().remove(&record_key(&peer)); let _=swarm.disconnect_peer_id(peer); }
                         else { bans.remove(&peer); swarm.behaviour_mut().allowed.allow_peer(peer);
-                            for (known,address) in journal.known_addresses()? { if known==text { let address:Multiaddr=address.parse()?; private_address(&address)?; swarm.behaviour_mut().kad.add_address(&peer,address.clone()); let _=swarm.dial(DialOpts::peer_id(peer).addresses(vec![address]).build()); } }
+                            for (known,address) in journal.known_addresses()? { if known==text { let address:Multiaddr=address.parse()?; network_address(settings.mode,&address,false)?; swarm.behaviour_mut().kad.add_address(&peer,address.clone()); let _=swarm.dial(DialOpts::peer_id(peer).addresses(vec![address]).build()); } }
                         }
                         Ok(())
                     })();
@@ -449,7 +480,7 @@ async fn run(
                     let peer:PeerId=peer.parse()?;
                     if peer==local || !allowed.contains_key(&peer) || bans.contains(&peer) || swarm.is_connected(&peer) || dialed.get(&peer).is_some_and(|last|last.elapsed()<Duration::from_secs(5)) {continue;}
                     let address:Multiaddr=address.parse()?;
-                    if private_address(&address).is_ok() {let list=retries.entry(peer).or_default();if list.len()<4 {list.push(address);}}
+                    if network_address(settings.mode,&address,false).is_ok() {let list=retries.entry(peer).or_default();if list.len()<4 {list.push(address);}}
                 }
                 for (peer,addresses) in retries {
                     dialed.insert(peer,Instant::now());
@@ -510,23 +541,23 @@ async fn run(
                 SwarmEvent::Behaviour(BehaviourEvent::Transfer(request_response::Event::OutboundFailure {request_id,..}))=>{ if let Some((_,_,reply))=transfers.remove(&request_id) { let _=reply.send(Err("peer_transfer_failed".into())); } },
                 SwarmEvent::Behaviour(BehaviourEvent::Identify(identify::Event::Received {peer_id,info,..}))=>{
                     if allowed.contains_key(&peer_id) && !bans.contains(&peer_id) {
-                        for address in info.listen_addrs.into_iter().take(4).filter(|a|private_address(a).is_ok()) { let _=journal.remember_address(&peer_id.to_string(),&address.to_string(),now()?); swarm.behaviour_mut().kad.add_address(&peer_id,address); }
+                        for address in info.listen_addrs.into_iter().take(4).filter(|a|network_address(settings.mode,a,false).is_ok()) { let _=journal.remember_address(&peer_id.to_string(),&address.to_string(),now()?); swarm.behaviour_mut().kad.add_address(&peer_id,address); }
                     }
                 }
                 SwarmEvent::Behaviour(BehaviourEvent::Ping(ping::Event {peer,result:Ok(rtt),..}))=>{ if allowed.contains_key(&peer) { latency.insert(peer,rtt.as_millis() as u64); } }
                 SwarmEvent::Behaviour(BehaviourEvent::Kad(kad::Event::RoutingUpdated {peer,addresses,..}))=>{
                     if peer!=local && allowed.contains_key(&peer) && !bans.contains(&peer) && !swarm.is_connected(&peer) && dialed.get(&peer).is_none_or(|t|t.elapsed()>Duration::from_secs(5)) {
-                        let addresses:Vec<_>=addresses.iter().filter(|a|private_address(a).is_ok()).take(4).cloned().collect();
+                        let addresses:Vec<_>=addresses.iter().filter(|a|network_address(settings.mode,a,false).is_ok()).take(4).cloned().collect();
                         dialed.insert(peer,Instant::now());
                         if !addresses.is_empty() { let _=swarm.dial(DialOpts::peer_id(peer).addresses(addresses).build()); }
                     }
                 }
                 SwarmEvent::Behaviour(BehaviourEvent::Kad(kad::Event::InboundRequest {request:kad::InboundRequest::PutRecord {record:Some(record),..}}))=>{
-                    if ingest(&record,&allowed,&bans,&mut fresh,&mut journal).is_ok() { let _=swarm.behaviour_mut().kad.store_mut().put(record); }
+                    if ingest(&record,settings.mode,&allowed,&bans,&mut fresh,&mut journal).is_ok() { let _=swarm.behaviour_mut().kad.store_mut().put(record); }
                 }
                 SwarmEvent::Behaviour(BehaviourEvent::Kad(kad::Event::OutboundQueryProgressed {id,result,step,..}))=>{
                     if step.last { queries.remove(&id); }
-                    if let kad::QueryResult::GetRecord(Ok(kad::GetRecordOk::FoundRecord(found)))=result { let _=ingest(&found.record,&allowed,&bans,&mut fresh,&mut journal); }
+                    if let kad::QueryResult::GetRecord(Ok(kad::GetRecordOk::FoundRecord(found)))=result { let _=ingest(&found.record,settings.mode,&allowed,&bans,&mut fresh,&mut journal); }
                 }
                 _=>{}
             }
@@ -571,6 +602,7 @@ struct Fresh {
 }
 fn ingest(
     record: &kad::Record,
+    mode: NetworkMode,
     allowed: &HashMap<PeerId, String>,
     bans: &HashSet<PeerId>,
     fresh: &mut HashMap<PeerId, Fresh>,
@@ -602,7 +634,7 @@ fn ingest(
         bail!("invalid capability body");
     }
     for address in &capability.addresses {
-        private_address(&address.parse()?)?;
+        network_address(mode, &address.parse()?, false)?;
     }
     if fresh
         .get(&peer)
@@ -633,6 +665,7 @@ mod tests {
     fn private_configuration_rejects_public_or_unbounded_networks() {
         let identity = Identity::generate();
         let mut settings = Settings {
+            mode: NetworkMode::Private,
             serve_storage: false,
             serve_compute: false,
             listen: vec!["/ip4/127.0.0.1/tcp/0".into()],
@@ -651,6 +684,29 @@ mod tests {
         settings.listen = vec!["/ip4/127.0.0.1/udp/0/quic-v1".into()];
         settings.validate().unwrap();
         settings.allowlist.clear();
+        assert!(settings.validate().is_err());
+    }
+
+    #[test]
+    fn public_testnet_accepts_explicit_public_ip_but_remains_invited() {
+        let identity = Identity::generate();
+        let peer = node_peer(&identity.node_id()).unwrap();
+        let mut settings = Settings {
+            mode: NetworkMode::PublicTestnet,
+            serve_storage: false,
+            serve_compute: false,
+            listen: vec!["/ip4/0.0.0.0/tcp/30333".into()],
+            bootstrap: vec![format!("/ip4/8.8.8.8/tcp/30333/p2p/{peer}")],
+            allowlist: vec![identity.node_id()],
+        };
+        settings.validate().unwrap();
+        settings.allowlist.clear();
+        assert!(settings.validate().is_err());
+        settings.allowlist = vec![identity.node_id()];
+        settings.bootstrap = vec![format!("/ip4/0.0.0.0/tcp/30333/p2p/{peer}")];
+        assert!(settings.validate().is_err());
+        settings.bootstrap.clear();
+        settings.listen = vec!["/dns4/example.com/tcp/30333".into()];
         assert!(settings.validate().is_err());
     }
 }
