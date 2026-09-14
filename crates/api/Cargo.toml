@@ -24,3 +24,6 @@ dainet-protocol = { path = "../protocol" }
 dainet-registry = { path = "../registry" }
 
 dainet-reputation = { path = "../reputation" }
+
+[dev-dependencies]
+dainet-identity = { path = "../identity" }
