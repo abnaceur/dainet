@@ -13,7 +13,7 @@ p2p = "crates/p2p/src/lib.rs"
 replace_once(
     p2p,
     '''pub fn node_peer(node: &str) -> Result<PeerId> {''',
-    '''fn relay_config() -> relay::Config {\n    let mut config = relay::Config::default();\n    config.max_reservations = 32;\n    config.max_reservations_per_peer = 1;\n    config.reservation_duration = Duration::from_secs(30 * 60);\n    config.max_circuits = 8;\n    config.max_circuits_per_peer = 2;\n    config.max_circuit_duration = Duration::from_secs(60);\n    config.max_circuit_bytes = 64 * 1024;\n    config\n}\n\npub fn node_peer(node: &str) -> Result<PeerId> {''',
+    '''fn relay_config() -> relay::Config {\n    relay::Config {\n        max_reservations: 32,\n        max_reservations_per_peer: 1,\n        reservation_duration: Duration::from_secs(30 * 60),\n        max_circuits: 8,\n        max_circuits_per_peer: 2,\n        max_circuit_duration: Duration::from_secs(60),\n        max_circuit_bytes: 64 * 1024,\n        ..relay::Config::default()\n    }\n}\n\npub fn node_peer(node: &str) -> Result<PeerId> {''',
 )
 replace_once(
     p2p,
