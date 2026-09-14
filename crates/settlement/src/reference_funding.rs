@@ -163,13 +163,35 @@ pub struct ValidatedFunding {
     line_caps: Vec<u64>,
 }
 impl ValidatedFunding {
-    /// Height and assignment must come from the same authenticated application
-    /// state. The caller must subsequently check sequence, replay and balance in
-    /// one ordered durable transaction; this parser cannot do those checks.
+    /// Compatibility verifier for the original funding-v1 envelope. New rules
+    /// must opt in through the reservation rule version instead of silently
+    /// widening what legacy callers accept.
     pub fn verify(bytes: &[u8], assignment: &Assignment, height: u64) -> Result<Self> {
+        Self::verify_version(bytes, assignment, height, 1)
+    }
+
+    pub(super) fn verify_for_rules(
+        bytes: &[u8],
+        assignment: &Assignment,
+        height: u64,
+        funding_version: u32,
+    ) -> Result<Self> {
+        ensure!(matches!(funding_version, 1 | 2), "unsupported funding version");
+        Self::verify_version(bytes, assignment, height, funding_version)
+    }
+
+    fn verify_version(
+        bytes: &[u8],
+        assignment: &Assignment,
+        height: u64,
+        funding_version: u32,
+    ) -> Result<Self> {
         let envelope: SignedFunding = canonical(bytes, MAX_FUNDING_BYTES)?;
         let terms = envelope.funding.context("missing funding")?;
-        ensure!((1..=2).contains(&terms.version), "unsupported funding version");
+        ensure!(
+            terms.version == funding_version,
+            "unsupported funding version"
+        );
         ensure!(
             terms.genesis == assignment.genesis && terms.assignment == assignment.id()?,
             "assignment mismatch"
