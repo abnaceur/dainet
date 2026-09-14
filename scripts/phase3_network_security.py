@@ -39,3 +39,29 @@ test = r'''    #[test]
 
 '''
 Path(p2p).write_text(text.replace(marker, test + marker, 1))
+
+# Permissionless peers are transport-authenticated immediately, but persistent
+# address state is admitted only after their signed short-lived capability record.
+replace_once(
+    p2p,
+    '''if peer_authorized(settings.mode,&allowed,&bans,&peer_id) {''',
+    '''if peer_authorized(settings.mode,&allowed,&bans,&peer_id) && (settings.mode!=NetworkMode::PermissionlessTestnet || fresh.contains_key(&peer_id)) {''',
+)
+replace_once(
+    p2p,
+    '''if peer_authorized(settings.mode,&allowed,&bans,&peer) { latency.insert(peer,rtt.as_millis() as u64); }''',
+    '''if peer_authorized(settings.mode,&allowed,&bans,&peer) && (settings.mode!=NetworkMode::PermissionlessTestnet || fresh.contains_key(&peer)) { latency.insert(peer,rtt.as_millis() as u64); }''',
+)
+
+# The private allowlist used to make these maps implicitly finite. In open mode,
+# expire transient observations and cap simultaneous dial-backoff identities.
+replace_once(
+    p2p,
+    '''                let time=now()?;\n                rates.retain(|_,(started,_)| started.elapsed()<Duration::from_secs(60));\n                // A failed dial''',
+    '''                let time=now()?;\n                fresh.retain(|_,record|record.expiry>time);\n                dialed.retain(|_,last|last.elapsed()<Duration::from_secs(60));\n                latency.retain(|peer,_| (invited(settings.mode) && allowed.contains_key(peer)) || fresh.contains_key(peer));\n                rates.retain(|_,(started,_)| started.elapsed()<Duration::from_secs(60));\n                // A failed dial''',
+)
+replace_once(
+    p2p,
+    '''if peer!=local && peer_authorized(settings.mode,&allowed,&bans,&peer) && !swarm.is_connected(&peer) && dialed.get(&peer).is_none_or(|t|t.elapsed()>Duration::from_secs(5)) {''',
+    '''if peer!=local && peer_authorized(settings.mode,&allowed,&bans,&peer) && !swarm.is_connected(&peer) && dialed.len()<256 && dialed.get(&peer).is_none_or(|t|t.elapsed()>Duration::from_secs(5)) {''',
+)
