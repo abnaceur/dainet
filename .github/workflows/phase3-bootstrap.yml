@@ -24,7 +24,9 @@ jobs:
       - name: Install pinned formatting and lint components
         run: rustup component add --toolchain 1.85.1 rustfmt clippy
       - name: Apply exact phase 3 source transformations
-        run: python3 scripts/phase3_network_patch.py
+        run: |
+          python3 scripts/phase3_network_patch.py
+          python3 scripts/phase3_network_fixup.py
       - name: Refresh dependency lock and format
         run: |
           cargo check --workspace
@@ -37,7 +39,7 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm scripts/phase3_network_patch.py .github/workflows/phase3-bootstrap.yml
+          git rm scripts/phase3_network_patch.py scripts/phase3_network_fixup.py .github/workflows/phase3-bootstrap.yml
           git add -A
           git diff --cached --check
           git commit -m "p2p: add relay NAT and permissionless testnet path"
