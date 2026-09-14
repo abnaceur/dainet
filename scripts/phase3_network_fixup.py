@@ -50,6 +50,15 @@ replace_once(
     '''if bans.contains(&peer) || (settings.mode==NetworkMode::PermissionlessTestnet && !fresh.contains_key(&peer)) || workers.len()>=4 || rate_exceeded ||''',
 )
 
+# Every relay in the pinned profile is validated by start(). A relay operator
+# skips only the client reservation to itself after validation, while still
+# serving inbound relay reservations under the bounded relay behaviour.
+replace_once(
+    p2p,
+    '''    for configured in &relays {\n        let address: Multiaddr = configured.parse()?;\n        let circuit = address.clone().with(Protocol::P2pCircuit);\n        let _ = swarm.dial(address);\n        swarm.listen_on(circuit)?;\n    }''',
+    '''    for configured in &relays {\n        let address: Multiaddr = configured.parse()?;\n        if address.iter().last().is_some_and(|p| matches!(p,Protocol::P2p(peer) if peer==local)) { continue; }\n        let circuit = address.clone().with(Protocol::P2pCircuit);\n        let _ = swarm.dial(address);\n        swarm.listen_on(circuit)?;\n    }''',
+)
+
 # Keep the production relay set intentionally small and bounded independently
 # from the bootstrap endpoint bound.
 profile = "crates/api/src/public_profile.rs"
@@ -60,13 +69,13 @@ replace_once(
 )
 replace_once(profile, '|| self.relays.len() > MAX_ENDPOINTS', '|| self.relays.len() > MAX_RELAYS')
 
-# A relay operator must not reserve a relay circuit through itself. The profile
-# still pins its endpoint; only the local client relay list excludes that entry.
+# Relay authority comes only from the pinned profile; all profile relay endpoints
+# are passed into p2p validation, including the local relay endpoint.
 daemon = "crates/daemon/src/main.rs"
 replace_once(
     daemon,
     '''        let relays=config.network_profile.as_ref().map(|p|p.relays.clone()).unwrap_or_default();\n        let serve_relay=relays.iter().any(|value| value.ends_with(&format!("/p2p/{local_peer}")));\n        let (handle, task) = dainet_p2p::start(\n            settings,\n            relays,''',
-    '''        let profile_relays=config.network_profile.as_ref().map(|p|p.relays.clone()).unwrap_or_default();\n        let suffix=format!("/p2p/{local_peer}");\n        let serve_relay=profile_relays.iter().any(|value| value.ends_with(&suffix));\n        let relays=profile_relays.into_iter().filter(|value|!value.ends_with(&suffix)).collect();\n        let (handle, task) = dainet_p2p::start(\n            settings,\n            relays,''',
+    '''        let relays=config.network_profile.as_ref().map(|p|p.relays.clone()).unwrap_or_default();\n        let serve_relay=relays.iter().any(|value| value.ends_with(&format!("/p2p/{local_peer}")));\n        let (handle, task) = dainet_p2p::start(\n            settings,\n            relays,''',
 )
 
 # Keep the public entry point and internal task below the workspace's strict
