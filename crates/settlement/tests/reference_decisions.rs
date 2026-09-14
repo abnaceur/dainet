@@ -249,7 +249,7 @@ fn prepare_review(book: &mut ReservationBook, assignment: &Assignment, funding: 
         }
         .encode_to_vec()]
     )[0]
-        .is_ok());
+    .is_ok());
 }
 
 #[test]
@@ -300,7 +300,7 @@ fn challenged_acceptance_waits_for_independent_adjudication_and_can_be_rejected(
         }
         .encode_to_vec()]
     )[0]
-        .is_ok());
+    .is_ok());
     block(&mut book, vec![]);
     assert_eq!(book.reserved(&funding.intent), Some(0));
     assert_eq!(book.account(&key(1)).unwrap().available, 114);
@@ -341,5 +341,5 @@ fn legacy_rules_reject_funded_decision_semantics() {
         }
         .encode_to_vec()]
     )[0]
-        .is_err());
+    .is_err());
 }
