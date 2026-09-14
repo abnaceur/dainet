@@ -63,8 +63,9 @@ impl DurableVerifier {
     ) -> Result<ReferenceSnapshot> {
         self.reference_snapshot_for_rules(1, query, proofs, now)
     }
-    /// Rules are locally selected: 1 reserves only, 2 adds ordered role controls.
-    /// Neither observation is a runtime permission or an earned payment.
+    /// Rules are locally selected: 1 reserves only, 2 adds ordered role controls,
+    /// 3 adds funded review/challenge/adjudication settlement. Observation is
+    /// never a runtime permission or an earned payment by itself.
     pub fn reference_snapshot_for_rules(
         &mut self,
         rules: u32,
@@ -72,7 +73,7 @@ impl DurableVerifier {
         proofs: ReferenceProofs<'_>,
         now: Time,
     ) -> Result<ReferenceSnapshot> {
-        ensure!(matches!(rules, 1 | 2), "unsupported reference rules");
+        ensure!(matches!(rules, 1 | 2 | 3), "unsupported reference rules");
         ensure!(
             (1..=30).contains(&query.maximum_header_age_seconds),
             "reference freshness bound"
@@ -123,8 +124,10 @@ impl DurableVerifier {
             .funding
             .as_ref()
             .ok_or_else(|| anyhow::anyhow!("missing funded terms"))?;
+        let expected_funding_version = if rules == 3 { 2 } else { 1 };
         ensure!(
             assignment.genesis == g
+                && funding.version == expected_funding_version
                 && funding.genesis == g
                 && funding.payer == query.payer
                 && funding.assignment == assignment.id()?
