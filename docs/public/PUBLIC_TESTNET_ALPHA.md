@@ -10,11 +10,12 @@ It exists to gather P07/P14 evidence on real independent networks before contrib
 
 ## Configuration boundary
 
-Public Internet testing now requires an explicit top-level mode and a matching P2P mode. A private configuration cannot silently enable Internet networking, and a public-testnet configuration cannot fall back to private P2P semantics.
+Public Internet testing requires an explicit top-level mode, matching P2P mode and a fingerprint-pinned network profile. A private configuration cannot silently enable Internet networking, and a public-testnet configuration cannot fall back to private P2P semantics.
 
 ```toml
 mode = "public-testnet"
 sharing = false
+trusted_profile_fingerprint = "<64-lowercase-hex-blake3>"
 
 [network]
 mode = "public-testnet"
@@ -23,17 +24,31 @@ serve_compute = false
 listen = ["/ip4/0.0.0.0/tcp/30333", "/ip4/0.0.0.0/udp/30334/quic-v1"]
 bootstrap = ["/ip4/203.0.113.10/tcp/30333/p2p/BOOTSTRAP_PEER_ID"]
 allowlist = ["ed25519:..."]
+
+[network_profile]
+schema_version = 1
+kind = "invited-testnet"
+network_id = "dainet-alpha"
+genesis_hash = "<64-lowercase-hex>"
+trusted_checkpoint = "<64-lowercase-hex>"
+protocol = "/dainet/identify/6"
+bootstrap = ["/ip4/203.0.113.10/tcp/30333/p2p/BOOTSTRAP_PEER_ID"]
+relays = []
 ```
+
+The profile fingerprint is BLAKE3 over the canonical JSON serialization of the validated profile. Changing the network ID, genesis, checkpoint, bootstrap set, relay set or protocol therefore changes the fingerprint and prevents startup until the operator explicitly trusts the new fingerprint.
+
+The configured bootstrap list must exactly match the trusted profile. Relay entries are represented in the profile schema but are currently rejected at startup until relay transport support is integrated; this prevents configuration from claiming a relay path that the node cannot actually use.
 
 `public-testnet` deliberately keeps the contributor allowlist. This is an invited testnet safety boundary, not the permissionless contributor design.
 
-Private mode behavior is unchanged: public addresses remain rejected. Existing private configurations remain `mode = "private"` and either omit `[network]` or use `network.mode = "private"`.
+Private mode behavior is unchanged: public addresses remain rejected and public trust-profile fields are forbidden. Existing private configurations remain `mode = "private"` and either omit `[network]` or use `network.mode = "private"`.
 
 ## Address policy
 
 Public-testnet listeners may use explicit IPv4 or IPv6 TCP and QUIC multiaddresses. Wildcard listener addresses are accepted. Dial/bootstrap addresses must be concrete and cannot be unspecified, multicast or IPv4 broadcast addresses.
 
-DNS multiaddresses are intentionally not enabled in this increment. DNS bootstrap requires a reviewed resolver and bootstrap-authentication boundary so that routing convenience cannot be confused with network trust. Public profiles and trusted checkpoints remain the authority boundary described in `TRUST_AND_SETTLEMENT_DESIGN.md`.
+DNS multiaddresses are intentionally not enabled in this increment. DNS bootstrap requires a reviewed resolver and bootstrap-authentication boundary so that routing convenience cannot be confused with network trust. The pinned network profile is the authority boundary; bootstrap endpoints remain routing hints.
 
 ## Security properties retained
 
@@ -46,6 +61,7 @@ DNS multiaddresses are intentionally not enabled in this increment. DNS bootstra
 - Public-testnet transport does not grant validator, model-admission, settlement or governance authority.
 - Public-testnet transport does not convert private provisional credits into public balances.
 - The top-level configuration and P2P mode must agree before the daemon can start.
+- The network profile must validate and match its locally trusted fingerprint before startup.
 
 ## Required deployment evidence before P14 can pass
 
@@ -66,7 +82,7 @@ This increment does **not** complete P07-P18. The following remain blockers:
 
 - circuit relay deployment and client relay reservations;
 - hole punching / DCUtR and demonstrated NAT traversal;
-- DNS bootstrap with authenticated network-profile handling;
+- DNS bootstrap under the authenticated profile boundary;
 - permissionless contributor admission and Sybil/abuse controls;
 - public model catalog/admission/revocation propagation;
 - public persistence/churn evidence;
