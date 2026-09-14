@@ -9,6 +9,7 @@
 
 pub mod journal;
 pub mod reference;
+pub mod reference_start;
 
 use anyhow::{bail, ensure, Context, Result};
 use std::{collections::BTreeSet, time::Duration};
