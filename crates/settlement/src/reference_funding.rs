@@ -7,8 +7,10 @@ use ed25519_dalek::Signature;
 use prost::Message;
 use std::collections::BTreeSet;
 mod control;
+mod decision;
 mod reservations;
 pub use control::{control_signing_bytes, operation, Control, Operation, RoleStart, SignedControl};
+pub use decision::{decision_vote_signing_bytes, Decision, DecisionCertificate, DecisionVote};
 pub use reservations::{Reservation, ReservationBook, ReservationGenesis};
 
 const DOMAIN: &[u8] = b"dainet/experimental-reference-funding/v1\0";
@@ -51,6 +53,7 @@ pub struct RoleLine {
 
 #[derive(Clone, PartialEq, Message)]
 pub struct Funding {
+    /// 1 reservation/ordered-control semantics; 2 funded decision/payment semantics.
     #[prost(uint32, tag = "1")]
     pub version: u32,
     #[prost(bytes = "vec", tag = "2")]
@@ -166,7 +169,7 @@ impl ValidatedFunding {
     pub fn verify(bytes: &[u8], assignment: &Assignment, height: u64) -> Result<Self> {
         let envelope: SignedFunding = canonical(bytes, MAX_FUNDING_BYTES)?;
         let terms = envelope.funding.context("missing funding")?;
-        ensure!(terms.version == 1, "unsupported funding version");
+        ensure!((1..=2).contains(&terms.version), "unsupported funding version");
         ensure!(
             terms.genesis == assignment.genesis && terms.assignment == assignment.id()?,
             "assignment mismatch"
