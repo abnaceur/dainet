@@ -68,3 +68,32 @@ replace_once(
     '''        let relays=config.network_profile.as_ref().map(|p|p.relays.clone()).unwrap_or_default();\n        let serve_relay=relays.iter().any(|value| value.ends_with(&format!("/p2p/{local_peer}")));\n        let (handle, task) = dainet_p2p::start(\n            settings,\n            relays,''',
     '''        let profile_relays=config.network_profile.as_ref().map(|p|p.relays.clone()).unwrap_or_default();\n        let suffix=format!("/p2p/{local_peer}");\n        let serve_relay=profile_relays.iter().any(|value| value.ends_with(&suffix));\n        let relays=profile_relays.into_iter().filter(|value|!value.ends_with(&suffix)).collect();\n        let (handle, task) = dainet_p2p::start(\n            settings,\n            relays,''',
 )
+
+# Keep the public entry point and internal task below the workspace's strict
+# Clippy argument-count ceiling. Transport deployment knobs travel as one typed
+# object; the internal run loop receives one already-validated runtime bundle.
+replace_once(
+    p2p,
+    '''pub fn start(\n    settings: Settings,\n    relays: Vec<String>,\n    serve_relay: bool,\n    identity: Identity,\n    database: &Path,\n    services: LocalServices,\n    ingress: u64,\n    egress: u64,\n) -> Result<(Handle, tokio::task::JoinHandle<Result<()>>)> {\n    settings.validate()?;''',
+    '''#[derive(Clone, Debug)]\npub struct StartOptions {\n    pub relays: Vec<String>,\n    pub serve_relay: bool,\n    pub ingress: u64,\n    pub egress: u64,\n}\nstruct RuntimeConfig {\n    settings: Settings,\n    relays: Vec<String>,\n    serve_relay: bool,\n    limits: bandwidth::Limits,\n}\npub fn start(\n    settings: Settings,\n    options: StartOptions,\n    identity: Identity,\n    database: &Path,\n    services: LocalServices,\n) -> Result<(Handle, tokio::task::JoinHandle<Result<()>>)> {\n    let StartOptions { relays, serve_relay, ingress, egress } = options;\n    settings.validate()?;''',
+)
+replace_once(
+    p2p,
+    '''    let task = tokio::spawn(run(\n        settings, relays, serve_relay, identity, journal, receiver, state, services, limits,\n    ));''',
+    '''    let runtime = RuntimeConfig { settings, relays, serve_relay, limits };\n    let task = tokio::spawn(run(runtime, identity, journal, receiver, state, services));''',
+)
+replace_once(
+    p2p,
+    '''async fn run(\n    settings: Settings,\n    relays: Vec<String>,\n    serve_relay: bool,\n    identity: Identity,\n    mut journal: Journal,\n    mut commands: mpsc::Receiver<Command>,\n    state: watch::Sender<Snapshot>,\n    services: LocalServices,\n    limits: bandwidth::Limits,\n) -> Result<()> {\n    let LocalServices {''',
+    '''async fn run(\n    runtime: RuntimeConfig,\n    identity: Identity,\n    mut journal: Journal,\n    mut commands: mpsc::Receiver<Command>,\n    state: watch::Sender<Snapshot>,\n    services: LocalServices,\n) -> Result<()> {\n    let RuntimeConfig { settings, relays, serve_relay, limits } = runtime;\n    let LocalServices {''',
+)
+replace_once(
+    daemon,
+    '''            settings,\n            relays,\n            serve_relay,\n            network_identity,''',
+    '''            settings,\n            dainet_p2p::StartOptions {\n                relays,\n                serve_relay,\n                ingress: config.resources.ingress_bytes_per_second,\n                egress: config.resources.egress_bytes_per_second,\n            },\n            network_identity,''',
+)
+replace_once(
+    daemon,
+    '''            },\n            config.resources.ingress_bytes_per_second,\n            config.resources.egress_bytes_per_second,\n        )?;''',
+    '''            },\n        )?;''',
+)
