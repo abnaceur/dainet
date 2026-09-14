@@ -228,7 +228,13 @@ impl ReservationBook {
         Ok(results)
     }
     pub(super) fn reserve(&mut self, bytes: &[u8]) -> Result<()> {
-        let valid = ValidatedFunding::verify(bytes, &self.assignment, self.height)?;
+        let funding_version = if self.version == 3 { 2 } else { 1 };
+        let valid = ValidatedFunding::verify_for_rules(
+            bytes,
+            &self.assignment,
+            self.height,
+            funding_version,
+        )?;
         let funding = valid.terms();
         ensure!(
             (self.version <= 2 && funding.version == 1)
