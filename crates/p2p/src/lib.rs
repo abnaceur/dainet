@@ -88,8 +88,12 @@ fn network_address(mode: NetworkMode, address: &Multiaddr, listener: bool) -> Re
             | [Protocol::Ip6(_), Protocol::Tcp(_)]
             | [Protocol::Ip4(_), Protocol::Udp(_), Protocol::QuicV1]
             | [Protocol::Ip6(_), Protocol::Udp(_), Protocol::QuicV1]
+            | [Protocol::Dns4(_), Protocol::Tcp(_)]
+            | [Protocol::Dns6(_), Protocol::Tcp(_)]
+            | [Protocol::Dns4(_), Protocol::Udp(_), Protocol::QuicV1]
+            | [Protocol::Dns6(_), Protocol::Udp(_), Protocol::QuicV1]
     ) {
-        bail!("address must specify explicit IP TCP or UDP/QUIC");
+        bail!("address must specify supported TCP or UDP/QUIC transport");
     }
 
     match address.iter().next() {
@@ -114,13 +118,20 @@ fn network_address(mode: NetworkMode, address: &Multiaddr, listener: bool) -> Re
                 if !ip.is_multicast() && (listener || !ip.is_unspecified()) => {}
             NetworkMode::PublicTestnet => bail!("invalid public-testnet IPv6 address"),
         },
-        _ => bail!("network address must start with an explicit IP"),
+        Some(Protocol::Dns4(name)) | Some(Protocol::Dns6(name)) => {
+            if mode != NetworkMode::PublicTestnet || listener || name.is_empty() || name.len() > 253 {
+                bail!("DNS addresses are dial-only and public-testnet-only");
+            }
+        }
+        _ => bail!("network address must start with IP or DNS4/DNS6"),
     }
     if address.iter().any(|p| {
         !matches!(
             p,
             Protocol::Ip4(_)
                 | Protocol::Ip6(_)
+                | Protocol::Dns4(_)
+                | Protocol::Dns6(_)
                 | Protocol::Tcp(_)
                 | Protocol::Udp(_)
                 | Protocol::QuicV1
@@ -358,8 +369,7 @@ async fn run(
         .authenticate(noise::Config::new(&key)?)
         .multiplex(yamux::Config::default());
     let quic = libp2p::quic::tokio::Transport::new(libp2p::quic::Config::new(&key));
-    let transport = tcp
-        .or_transport(quic)
+    let transport = libp2p::dns::tokio::Transport::system(tcp.or_transport(quic))?
         .map(move |connection, _| {
             let (peer, mux) = match connection {
                 futures::future::Either::Left((peer, mux)) => {
@@ -688,7 +698,7 @@ mod tests {
     }
 
     #[test]
-    fn public_testnet_accepts_explicit_public_ip_but_remains_invited() {
+    fn public_testnet_accepts_public_and_dns_bootstrap_but_remains_invited() {
         let identity = Identity::generate();
         let peer = node_peer(&identity.node_id()).unwrap();
         let mut settings = Settings {
@@ -696,7 +706,7 @@ mod tests {
             serve_storage: false,
             serve_compute: false,
             listen: vec!["/ip4/0.0.0.0/tcp/30333".into()],
-            bootstrap: vec![format!("/ip4/8.8.8.8/tcp/30333/p2p/{peer}")],
+            bootstrap: vec![format!("/dns4/bootstrap.example.com/tcp/30333/p2p/{peer}")],
             allowlist: vec![identity.node_id()],
         };
         settings.validate().unwrap();
