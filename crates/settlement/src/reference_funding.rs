@@ -176,7 +176,10 @@ impl ValidatedFunding {
         height: u64,
         funding_version: u32,
     ) -> Result<Self> {
-        ensure!(matches!(funding_version, 1 | 2), "unsupported funding version");
+        ensure!(
+            matches!(funding_version, 1 | 2),
+            "unsupported funding version"
+        );
         Self::verify_version(bytes, assignment, height, funding_version)
     }
 
