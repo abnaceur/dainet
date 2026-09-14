@@ -74,9 +74,7 @@ impl ReservationBook {
             operation::Action::Fund(bytes) => self.reserve(&bytes),
             operation::Action::Control(signed) => self.control(signed),
             operation::Action::Review(certificate) => self.decision_certificate(certificate, 1),
-            operation::Action::Adjudicate(certificate) => {
-                self.decision_certificate(certificate, 2)
-            }
+            operation::Action::Adjudicate(certificate) => self.decision_certificate(certificate, 2),
         }
     }
     fn control(&mut self, signed: SignedControl) -> Result<()> {
