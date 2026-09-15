@@ -22,6 +22,7 @@ dainet-identity = { path = "../identity" }
 dainet-protocol = { path = "../protocol" }
 dainet-store = { path = "../store" }
 dainet-finality-verifier = { path = "../finality-verifier" }
+dainet-settlement = { path = "../settlement" }
 tendermint = "=0.40.4"
 
 [dev-dependencies]
@@ -29,6 +30,5 @@ serde.workspace = true
 serde_json.workspace = true
 dainet-public-application = { path = "../public-application" }
 dainet-governance = { path = "../governance" }
-dainet-settlement = { path = "../settlement" }
 tendermint-testgen = "=0.40.4"
 base64 = "=0.22.1"
