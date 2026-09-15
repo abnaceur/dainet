@@ -1,12 +1,12 @@
 //! Aggregate independently produced reference-review certificate fragments.
 //!
-//! This verifies reviewer eligibility, funded starts, signatures and quorum. It
-//! still does not submit the certificate or claim public finality.
+//! This verifies reviewer eligibility, funded starts, decision agreement and quorum.
+//! The authoritative settlement transition re-verifies every vote signature before
+//! accepting the certificate. This tool does not submit or claim public finality.
 use anyhow::{ensure, Context, Result};
 use dainet_settlement::reference_funding::{
-    decision_vote_signing_bytes, Assignment, DecisionCertificate, DecisionVote, Reservation,
+    Assignment, DecisionCertificate, DecisionVote, Reservation,
 };
-use ed25519_dalek::{Signature, VerifyingKey};
 use prost::Message;
 use std::{collections::BTreeSet, env, fs, io::Write, os::unix::fs::OpenOptionsExt};
 
@@ -108,15 +108,7 @@ fn main() -> Result<()> {
                 }),
             "review vote lacks exact funded finalized start"
         );
-        let key: [u8; 32] = vote
-            .key
-            .as_slice()
-            .try_into()
-            .context("reviewer key length")?;
-        VerifyingKey::from_bytes(&key)?.verify_strict(
-            &decision_vote_signing_bytes(&candidate, &vote.work_id, &vote.start_nonce),
-            &Signature::from_slice(&vote.signature)?,
-        )?;
+        ensure!(vote.signature.len() == 64, "review vote signature length");
         votes.push(vote);
     }
 
