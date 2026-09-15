@@ -8,12 +8,7 @@ use dainet_settlement::reference_funding::{
 };
 use ed25519_dalek::{Signature, VerifyingKey};
 use prost::Message;
-use std::{
-    collections::BTreeSet,
-    env, fs,
-    io::Write,
-    os::unix::fs::OpenOptionsExt,
-};
+use std::{collections::BTreeSet, env, fs, io::Write, os::unix::fs::OpenOptionsExt};
 
 fn canonical<M: Message + Default>(path: &str, label: &str) -> Result<M> {
     let bytes = fs::read(path)?;
@@ -33,7 +28,10 @@ fn main() -> Result<()> {
     let assignment: Assignment = canonical(&args[1], "assignment")?;
     assignment.validate()?;
     let reservation: Reservation = canonical(&args[2], "reservation")?;
-    let funding = reservation.funding.as_ref().context("missing funded reservation")?;
+    let funding = reservation
+        .funding
+        .as_ref()
+        .context("missing funded reservation")?;
     ensure!(
         funding.version == 2
             && funding.assignment == assignment.id()?
@@ -49,8 +47,13 @@ fn main() -> Result<()> {
     let mut seen = BTreeSet::<Vec<u8>>::new();
     for path in &args[4..] {
         let fragment: DecisionCertificate = canonical(path, "review fragment")?;
-        ensure!(fragment.votes.len() == 1, "review fragment must contain one vote");
-        let candidate = fragment.decision.context("review fragment missing decision")?;
+        ensure!(
+            fragment.votes.len() == 1,
+            "review fragment must contain one vote"
+        );
+        let candidate = fragment
+            .decision
+            .context("review fragment missing decision")?;
         ensure!(
             candidate.version == 1
                 && candidate.phase == 1
@@ -68,7 +71,10 @@ fn main() -> Result<()> {
             "review fragment decision scope mismatch"
         );
         if let Some(existing) = &decision {
-            ensure!(existing == &candidate, "review fragments disagree on decision");
+            ensure!(
+                existing == &candidate,
+                "review fragments disagree on decision"
+            );
         } else {
             decision = Some(candidate.clone());
         }
@@ -86,9 +92,10 @@ fn main() -> Result<()> {
             .iter()
             .find(|entry| {
                 entry.role == 2
-                    && entry.terms.as_ref().is_some_and(|line| {
-                        line.payee == vote.key && line.work_id == vote.work_id
-                    })
+                    && entry
+                        .terms
+                        .as_ref()
+                        .is_some_and(|line| line.payee == vote.key && line.work_id == vote.work_id)
             })
             .and_then(|entry| entry.terms.as_ref())
             .context("review vote is not funded")?;
@@ -101,7 +108,11 @@ fn main() -> Result<()> {
                 }),
             "review vote lacks exact funded finalized start"
         );
-        let key: [u8; 32] = vote.key.as_slice().try_into().context("reviewer key length")?;
+        let key: [u8; 32] = vote
+            .key
+            .as_slice()
+            .try_into()
+            .context("reviewer key length")?;
         VerifyingKey::from_bytes(&key)?.verify_strict(
             &decision_vote_signing_bytes(&candidate, &vote.work_id, &vote.start_nonce),
             &Signature::from_slice(&vote.signature)?,
