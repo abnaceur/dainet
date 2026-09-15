@@ -15,6 +15,7 @@ fn public_config() -> Config {
         protocol: "/dainet/identify/6".into(),
         bootstrap: vec![bootstrap.clone()],
         relays: vec![],
+        registry_policy: None,
     };
     let fingerprint = profile.fingerprint().expect("fingerprint");
 
