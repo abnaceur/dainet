@@ -13,9 +13,7 @@ use dainet_settlement::reference_funding::{
     control_signing_bytes, operation, Control, Operation, SignedControl,
 };
 use prost::Message;
-use rusqlite::{
-    params, Connection, OpenFlags, OptionalExtension, TransactionBehavior,
-};
+use rusqlite::{params, Connection, OpenFlags, OptionalExtension, TransactionBehavior};
 use std::{
     fs,
     os::unix::fs::{MetadataExt, OpenOptionsExt},
@@ -479,7 +477,10 @@ impl DurableVerifier {
                 [&offer.work_id],
                 |row| row.get(0),
             )?;
-            ensure!(!other_work, "provider work already signed with another result");
+            ensure!(
+                !other_work,
+                "provider work already signed with another result"
+            );
             let count: u64 =
                 tx.query_row("SELECT COUNT(*) FROM signed_results", [], |row| row.get(0))?;
             ensure!(count < 4096, "signed result history full; preserve records");
