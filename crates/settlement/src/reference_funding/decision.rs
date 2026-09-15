@@ -1,7 +1,7 @@
 //! Rules-v3 funded reference decisions and finalization. This remains an
 //! experimental ordered-state transition: callers must supply authenticated
 //! finality separately and public daemon activation remains disabled.
-use super::{Assignment, Reservation, ReservationBook};
+use super::{Reservation, ReservationBook};
 use crate::{charge, commitment, public};
 use anyhow::{ensure, Context, Result};
 use ed25519_dalek::Signature;
