@@ -1,4 +1,4 @@
-//! Inclusion under reference application v2/v3 with explicit reservation rules. The expected root/height/genesis
+//! Inclusion under reference application v2/v3/v4 with explicit reservation rules. The expected root/height/genesis
 //! MUST come from separately verified fresh consensus headers, never this proof.
 use super::{Application, Commitment};
 use crate::proof::{path, rebuild, Leaf};
@@ -60,7 +60,7 @@ impl Application {
     pub fn inclusion_proof(&self, kind: u32, key: &[u8]) -> Result<Vec<u8>> {
         ensure!(
             self.version >= 2,
-            "reference proofs require application v2 or v3"
+            "reference proofs require application v2 or newer"
         );
         ensure!((1..=4).contains(&kind) && key.len() == 32, "proof selector");
         let items = leaves(self);
@@ -92,7 +92,7 @@ fn verified(
     key: &[u8],
     rules: u32,
 ) -> Result<Leaf> {
-    ensure!(matches!(rules, 1 | 2), "unsupported reference rules");
+    ensure!(matches!(rules, 1 | 2 | 3), "unsupported reference rules");
     let p: Inclusion = crate::decode(bytes, MAX_PROOF)?;
     ensure!(
         p.total > 0 && p.total <= MAX_LEAVES && p.index < p.total && p.siblings.len() <= 13,

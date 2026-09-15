@@ -7,8 +7,10 @@ use ed25519_dalek::Signature;
 use prost::Message;
 use std::collections::BTreeSet;
 mod control;
+mod decision;
 mod reservations;
 pub use control::{control_signing_bytes, operation, Control, Operation, RoleStart, SignedControl};
+pub use decision::{decision_vote_signing_bytes, Decision, DecisionCertificate, DecisionVote};
 pub use reservations::{Reservation, ReservationBook, ReservationGenesis};
 
 const DOMAIN: &[u8] = b"dainet/experimental-reference-funding/v1\0";
@@ -51,6 +53,7 @@ pub struct RoleLine {
 
 #[derive(Clone, PartialEq, Message)]
 pub struct Funding {
+    /// 1 reservation/ordered-control semantics; 2 funded decision/payment semantics.
     #[prost(uint32, tag = "1")]
     pub version: u32,
     #[prost(bytes = "vec", tag = "2")]
@@ -160,13 +163,38 @@ pub struct ValidatedFunding {
     line_caps: Vec<u64>,
 }
 impl ValidatedFunding {
-    /// Height and assignment must come from the same authenticated application
-    /// state. The caller must subsequently check sequence, replay and balance in
-    /// one ordered durable transaction; this parser cannot do those checks.
+    /// Compatibility verifier for the original funding-v1 envelope. New rules
+    /// must opt in through the reservation rule version instead of silently
+    /// widening what legacy callers accept.
     pub fn verify(bytes: &[u8], assignment: &Assignment, height: u64) -> Result<Self> {
+        Self::verify_version(bytes, assignment, height, 1)
+    }
+
+    pub(super) fn verify_for_rules(
+        bytes: &[u8],
+        assignment: &Assignment,
+        height: u64,
+        funding_version: u32,
+    ) -> Result<Self> {
+        ensure!(
+            matches!(funding_version, 1 | 2),
+            "unsupported funding version"
+        );
+        Self::verify_version(bytes, assignment, height, funding_version)
+    }
+
+    fn verify_version(
+        bytes: &[u8],
+        assignment: &Assignment,
+        height: u64,
+        funding_version: u32,
+    ) -> Result<Self> {
         let envelope: SignedFunding = canonical(bytes, MAX_FUNDING_BYTES)?;
         let terms = envelope.funding.context("missing funding")?;
-        ensure!(terms.version == 1, "unsupported funding version");
+        ensure!(
+            terms.version == funding_version,
+            "unsupported funding version"
+        );
         ensure!(
             terms.genesis == assignment.genesis && terms.assignment == assignment.id()?,
             "assignment mismatch"

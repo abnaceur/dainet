@@ -1,5 +1,6 @@
 //! Experimental governance and reservations. V3 adds ordered role controls;
-//! runtime grants and earned payments remain disabled.
+//! V4 adds funded review/challenge/adjudication settlement semantics. Runtime
+//! grants and public daemon payment activation remain disabled.
 pub mod proof;
 use crate::{
     decode, OrderedBlock, Outcome, Transaction, MAX_BLOCK_BYTES, MAX_GENESIS_BYTES,
@@ -34,7 +35,8 @@ struct Commitment {
     governance: Vec<u8>,
     #[prost(bytes = "vec", tag = "4")]
     reservations: Vec<u8>,
-    /// Explicit reservation-only rules; not a payment or runtime authorization.
+    /// Explicit versioned reservation/settlement rules. This is not itself a
+    /// runtime authorization or finality proof.
     #[prost(uint32, tag = "5")]
     rules: u32,
     #[prost(bytes = "vec", tag = "6")]
@@ -56,7 +58,7 @@ impl Application {
     pub fn from_genesis(bytes: &[u8]) -> Result<Self> {
         let genesis: Genesis = decode(bytes, MAX_GENESIS_BYTES)?;
         ensure!(
-            matches!(genesis.version, 1..=3)
+            matches!(genesis.version, 1..=4)
                 && genesis.network.len() == 32
                 && genesis.network.iter().any(|b| *b != 0),
             "invalid reference application genesis"
@@ -64,9 +66,14 @@ impl Application {
         let mut g = genesis.governance.context("missing governance")?;
         let mut r = genesis.reservations.context("missing reservations")?;
         let assignment = r.assignment.as_mut().context("missing assignment")?;
+        let reservation_rules = match genesis.version {
+            4 => 3,
+            3 => 2,
+            _ => 1,
+        };
         ensure!(
             g.version == 2
-                && r.version == if genesis.version == 3 { 2 } else { 1 }
+                && r.version == reservation_rules
                 && g.network == genesis.network
                 && assignment.genesis == genesis.network,
             "component rules/network mismatch"
@@ -110,6 +117,13 @@ impl Application {
                         .is_ok_and(|id| p.specification_root == id)
             })
     }
+    fn rules(&self) -> u32 {
+        match self.version {
+            4 => 3,
+            3 => 2,
+            _ => 1,
+        }
+    }
     fn commitment(&self) -> Commitment {
         let items = if self.version >= 2 {
             proof::leaves(self)
@@ -121,7 +135,7 @@ impl Application {
             height: self.height(),
             governance: self.governance.state_root(),
             reservations: self.reservations.state_root(),
-            rules: if self.version == 3 { 2 } else { 1 },
+            rules: self.rules(),
             proof_index: if self.version >= 2 {
                 crate::proof::tree(&items).to_vec()
             } else {
@@ -185,19 +199,34 @@ impl Application {
         )?;
         let active = next.policy_admits_new_work();
         // Retirement rejects new funding, but must not strand already funded
-        // roles or payer cancellation. Decode canonically before classifying.
+        // execution, review, challenge, adjudication or payer cancellation.
+        // Decode canonically before classifying the operation as a drain.
         let mut admitted = Vec::new();
         let mut funding = funding.into_iter();
         for route in &mut routes {
             if *route == 2 {
                 let bytes = funding.next().context("missing routed operation")?;
-                let control = next.version == 3
-                    && decode::<Operation>(
+                let drain = if next.version >= 3 {
+                    decode::<Operation>(
                         &bytes,
                         dainet_settlement::reference_funding::MAX_FUNDING_BYTES,
                     )
-                    .is_ok_and(|op| matches!(op.action, Some(operation::Action::Control(_))));
-                if active || control {
+                    .is_ok_and(|op| match (next.version, op.action) {
+                        (3, Some(operation::Action::Control(_))) => true,
+                        (
+                            4,
+                            Some(
+                                operation::Action::Control(_)
+                                | operation::Action::Review(_)
+                                | operation::Action::Adjudicate(_),
+                            ),
+                        ) => true,
+                        _ => false,
+                    })
+                } else {
+                    false
+                };
+                if active || drain {
                     admitted.push(bytes);
                 } else {
                     *route = 0;

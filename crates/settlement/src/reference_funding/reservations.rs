@@ -1,6 +1,7 @@
-//! Ordered funding and role-control prototype, with no runtime grant or payout.
-//! Rules v1 preserve reservation-only history; v2 adds signed role controls.
-use super::{Assignment, Funding, ValidatedFunding, MAX_FUNDING_BYTES};
+//! Ordered funding and role-control prototype.
+//! Rules v1 preserve reservation-only history; v2 adds signed role controls;
+//! v3 adds quorum-backed funded decisions, challenges and conservative payout.
+use super::{Assignment, DecisionCertificate, Funding, ValidatedFunding, MAX_FUNDING_BYTES};
 use crate::{
     canonical, public,
     wire::{AccountState, Allocation, OrderedBlock},
@@ -12,7 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, PartialEq, Message)]
 pub struct ReservationGenesis {
-    /// 1 reserves only; 2 adds ordered role controls. Neither pays claims.
+    /// 1 reserves only; 2 adds ordered role controls; 3 adds funded decisions.
     #[prost(uint32, tag = "1")]
     pub version: u32,
     #[prost(message, optional, tag = "2")]
@@ -34,6 +35,18 @@ pub struct Reservation {
     pub result: Vec<u8>,
     #[prost(bytes = "vec", tag = "6")]
     pub result_conflict: Vec<u8>,
+    #[prost(message, optional, tag = "7")]
+    pub review: Option<DecisionCertificate>,
+    #[prost(message, optional, tag = "8")]
+    pub conflicting_review: Option<DecisionCertificate>,
+    #[prost(bytes = "vec", tag = "9")]
+    pub challenge: Vec<u8>,
+    #[prost(message, optional, tag = "10")]
+    pub adjudication: Option<DecisionCertificate>,
+    #[prost(bytes = "vec", tag = "11")]
+    pub adjudication_conflict: Vec<u8>,
+    #[prost(uint64, tag = "12")]
+    pub settle_at: u64,
 }
 #[derive(Clone, PartialEq, Message)]
 struct Snapshot {
@@ -51,7 +64,7 @@ struct Snapshot {
 pub struct ReservationBook {
     pub(super) id: Vec<u8>,
     pub(super) version: u32,
-    assignment: Assignment,
+    pub(super) assignment: Assignment,
     pub(super) height: u64,
     supply: u64,
     pub(super) accounts: BTreeMap<Vec<u8>, AccountState>,
@@ -61,7 +74,10 @@ pub struct ReservationBook {
 impl ReservationBook {
     pub fn from_genesis(bytes: &[u8]) -> Result<Self> {
         let g: ReservationGenesis = canonical(bytes, 262_144)?;
-        ensure!(matches!(g.version, 1 | 2), "unsupported reservation rules");
+        ensure!(
+            matches!(g.version, 1 | 2 | 3),
+            "unsupported reservation rules"
+        );
         let assignment = g.assignment.context("missing assignment")?;
         assignment.validate()?;
         ensure!(
@@ -172,24 +188,29 @@ impl ReservationBook {
         );
         let mut next = self.clone();
         next.height = block.height;
-        // No earned-claim transition exists in either version. Started participants
-        // retain only their preapproved bounded opportunity; unverified funds
-        // refund at the final deadline. Runtime grants/payments remain disabled.
-        for reservation in next.reservations.values_mut() {
-            let funding = reservation
-                .funding
-                .as_ref()
-                .context("missing stored terms")?;
-            if reservation.remaining > 0 && funding.final_deadline <= next.height {
-                let payer = next
-                    .accounts
-                    .get_mut(&funding.payer)
-                    .context("missing payer")?;
-                payer.available = payer
-                    .available
-                    .checked_add(reservation.remaining)
-                    .context("refund overflow")?;
-                reservation.remaining = 0;
+        if next.version == 3 {
+            // Settlement happens only from an already committed, quorum-backed
+            // certificate. Challenges suppress initial settlement; unresolved or
+            // conflicting histories refund at the ordered final deadline.
+            next.advance_v3()?;
+        } else {
+            // Legacy rules never pay earned claims; they only refund at expiry.
+            for reservation in next.reservations.values_mut() {
+                let funding = reservation
+                    .funding
+                    .as_ref()
+                    .context("missing stored terms")?;
+                if reservation.remaining > 0 && funding.final_deadline <= next.height {
+                    let payer = next
+                        .accounts
+                        .get_mut(&funding.payer)
+                        .context("missing payer")?;
+                    payer.available = payer
+                        .available
+                        .checked_add(reservation.remaining)
+                        .context("refund overflow")?;
+                    reservation.remaining = 0;
+                }
             }
         }
         let mut results = Vec::with_capacity(block.transactions.len());
@@ -210,8 +231,19 @@ impl ReservationBook {
         Ok(results)
     }
     pub(super) fn reserve(&mut self, bytes: &[u8]) -> Result<()> {
-        let valid = ValidatedFunding::verify(bytes, &self.assignment, self.height)?;
+        let funding_version = if self.version == 3 { 2 } else { 1 };
+        let valid = ValidatedFunding::verify_for_rules(
+            bytes,
+            &self.assignment,
+            self.height,
+            funding_version,
+        )?;
         let funding = valid.terms();
+        ensure!(
+            (self.version <= 2 && funding.version == 1)
+                || (self.version == 3 && funding.version == 2),
+            "funding/rules version mismatch"
+        );
         ensure!(
             funding.reservation_genesis == self.id,
             "foreign reservation genesis"
@@ -269,6 +301,12 @@ impl ReservationBook {
                 starts: vec![],
                 result: vec![],
                 result_conflict: vec![],
+                review: None,
+                conflicting_review: None,
+                challenge: vec![],
+                adjudication: None,
+                adjudication_conflict: vec![],
+                settle_at: 0,
             },
         );
         Ok(())

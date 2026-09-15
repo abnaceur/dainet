@@ -105,8 +105,7 @@ fn network_address(mode: NetworkMode, address: &Multiaddr, listener: bool) -> Re
             NetworkMode::PublicTestnet => bail!("invalid public-testnet IPv4 address"),
         },
         Some(Protocol::Ip6(ip)) => match mode {
-            NetworkMode::Private
-                if ip.is_loopback() || (ip.segments()[0] & 0xfe00) == 0xfc00 => {}
+            NetworkMode::Private if ip.is_loopback() || (ip.segments()[0] & 0xfe00) == 0xfc00 => {}
             NetworkMode::Private => {
                 bail!("private mode only accepts explicit loopback or private IP addresses")
             }
