@@ -2,7 +2,10 @@
 //! Every execution uses existing daemon capacity, pause, leases and systemd broker.
 use anyhow::{ensure, Context, Result};
 use dainet_api::{Config, ControlRequest};
-use dainet_finality_verifier::work::{AdmittedWork, ReferenceJob, WorkPolicy};
+use dainet_finality_verifier::{
+    reference_start::GovernedAdmittedWork,
+    work::{AdmittedWork, ReferenceJob, WorkPolicy},
+};
 use dainet_protocol::{
     reference_result::{Collector, ReferenceResult},
     runtime::{Event, Request},
@@ -213,6 +216,37 @@ impl ExecutedWork {
         &self.result
     }
 }
+
+/// Actual completed local run under the governed rules-v3 admission path. The
+/// result is still only runtime evidence: payment requires independent review,
+/// finalized decision certificates and the reservation state machine.
+pub struct ExecutedGovernedWork {
+    admission: GovernedAdmittedWork,
+    result: ReferenceResult,
+}
+impl ExecutedGovernedWork {
+    pub fn admission(&self) -> &GovernedAdmittedWork {
+        &self.admission
+    }
+    pub fn result(&self) -> &ReferenceResult {
+        &self.result
+    }
+}
+
+#[derive(Clone, Copy)]
+enum RuntimeAdmission<'a> {
+    Legacy(&'a AdmittedWork),
+    Governed(&'a GovernedAdmittedWork),
+}
+impl RuntimeAdmission<'_> {
+    fn ensure_fresh(self, now: Time) -> Result<()> {
+        match self {
+            Self::Legacy(admission) => admission.ensure_fresh(now),
+            Self::Governed(admission) => admission.ensure_fresh(now),
+        }
+    }
+}
+
 /// Consumes the only admitted-work value. Capacity/permission failures retain
 /// its durable tombstone; they do not authorize automatic retries or a refund.
 pub async fn execute(admission: AdmittedWork) -> Result<ExecutedWork> {
@@ -226,7 +260,7 @@ pub async fn execute(admission: AdmittedWork) -> Result<ExecutedWork> {
         admission.policy(),
         admission.job(),
         &job_id,
-        Some(&admission),
+        Some(RuntimeAdmission::Legacy(&admission)),
     )
     .await?;
     ensure!(
@@ -235,6 +269,33 @@ pub async fn execute(admission: AdmittedWork) -> Result<ExecutedWork> {
     );
     Ok(ExecutedWork { admission, result })
 }
+
+/// Execute one finalized governed provider start. The start nonce is included in
+/// the local runtime job identity so a different funded start cannot alias an old
+/// runtime stream even when the business work ID is reused by invalid input.
+pub async fn execute_governed(admission: GovernedAdmittedWork) -> Result<ExecutedGovernedWork> {
+    admission.ensure_fresh(now()?)?;
+    let (config, generation) = configuration(admission.policy(), admission.job(), true)?;
+    let mut scope = admission.policy().application_genesis.to_vec();
+    scope.extend_from_slice(&admission.offer().work_id);
+    scope.extend_from_slice(admission.start_nonce());
+    let job_id =
+        hex::encode(&blake3::derive_key("dainet/governed-admitted-runtime-job/v1", &scope)[..16]);
+    let result = run(
+        &config,
+        admission.policy(),
+        admission.job(),
+        &job_id,
+        Some(RuntimeAdmission::Governed(&admission)),
+    )
+    .await?;
+    ensure!(
+        installed_runtime()? == generation,
+        "runtime generation changed during governed execution"
+    );
+    Ok(ExecutedGovernedWork { admission, result })
+}
+
 /// Independent local recomputation. Callers must gate validator membership,
 /// assignment, funding and anti-abuse before calling. This does not sign a vote.
 /// It cannot accept a supplied "local result" instead of executing the daemon.
@@ -261,7 +322,7 @@ async fn run(
     policy: &WorkPolicy,
     job: &ReferenceJob,
     job_id: &str,
-    admission: Option<&AdmittedWork>,
+    admission: Option<RuntimeAdmission<'_>>,
 ) -> Result<ReferenceResult> {
     let duration = Duration::from_secs(u64::from(config.resources.max_seconds) + 8);
     tokio::time::timeout(duration, async {

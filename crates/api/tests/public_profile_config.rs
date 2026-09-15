@@ -1,6 +1,7 @@
 use dainet_api::{public_profile::NetworkProfile, Config};
 use dainet_identity::Identity;
 use dainet_p2p::{node_peer, NetworkMode, Settings};
+use dainet_registry::Policy as RegistryPolicy;
 
 fn public_config() -> Config {
     let identity = Identity::generate();
@@ -15,6 +16,7 @@ fn public_config() -> Config {
         protocol: "/dainet/identify/6".into(),
         bootstrap: vec![bootstrap.clone()],
         relays: vec![],
+        registry_policy: None,
     };
     let fingerprint = profile.fingerprint().expect("fingerprint");
 
@@ -31,6 +33,19 @@ fn public_config() -> Config {
     config.network_profile = Some(profile);
     config.trusted_profile_fingerprint = Some(fingerprint);
     config
+}
+
+fn registry_policy(network: &str) -> RegistryPolicy {
+    let proposer = Identity::generate();
+    let validator_a = Identity::generate();
+    let validator_b = Identity::generate();
+    RegistryPolicy {
+        network: network.into(),
+        proposers: vec![proposer.node_id()],
+        validators: vec![validator_a.node_id(), validator_b.node_id()],
+        quorum: 2,
+        allow_validation: false,
+    }
 }
 
 #[test]
@@ -61,6 +76,38 @@ fn public_testnet_rejects_bootstrap_or_profile_tampering() {
         .expect("profile")
         .network_id = "dainet-other".into();
     assert!(changed_profile.validate().is_err());
+}
+
+#[test]
+fn public_registry_is_bound_to_the_pinned_profile() {
+    let mut config = public_config();
+    let policy = registry_policy("dainet-alpha");
+    let policy_id = policy.id().expect("registry policy id");
+    config.registry = Some(policy.clone());
+    let profile = config.network_profile.as_mut().expect("profile");
+    profile.registry_policy = Some(policy_id);
+    config.trusted_profile_fingerprint = Some(profile.fingerprint().expect("fingerprint"));
+    config.validate().expect("exact pinned registry policy");
+
+    let mut substituted = config.clone();
+    substituted.registry = Some(registry_policy("dainet-alpha"));
+    assert!(substituted.validate().is_err());
+
+    let mut wrong_network = config.clone();
+    let mut policy = policy;
+    policy.network = "dainet-other".into();
+    wrong_network.registry = Some(policy);
+    assert!(wrong_network.validate().is_err());
+
+    let mut missing_pin = config.clone();
+    missing_pin
+        .network_profile
+        .as_mut()
+        .expect("profile")
+        .registry_policy = None;
+    let profile = missing_pin.network_profile.as_ref().expect("profile");
+    missing_pin.trusted_profile_fingerprint = Some(profile.fingerprint().expect("fingerprint"));
+    assert!(missing_pin.validate().is_err());
 }
 
 #[test]

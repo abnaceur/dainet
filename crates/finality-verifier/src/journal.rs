@@ -1,11 +1,19 @@
 //! Local durable client trust. The caller supplies an independently authenticated
 //! initial checkpoint and witness inputs; endpoint independence is not inferred.
 use crate::{
-    decode_light_block_json, Checkpoint, FinalityVerifier, TrustPolicy, VerifiedStateRoot,
-    MAX_LIGHT_BLOCK_BYTES,
+    decode_light_block_json,
+    reference::{ReferenceProofs, ReferenceQuery},
+    reference_start::GovernedAdmittedWork,
+    Checkpoint, FinalityVerifier, TrustPolicy, VerifiedStateRoot, MAX_LIGHT_BLOCK_BYTES,
 };
 use anyhow::{bail, ensure, Context, Result};
-use rusqlite::{params, Connection, OpenFlags, TransactionBehavior};
+use dainet_identity::Identity;
+use dainet_public_application::{reference::proof, Transaction as ApplicationTransaction};
+use dainet_settlement::reference_funding::{
+    control_signing_bytes, operation, Control, Operation, SignedControl,
+};
+use prost::Message;
+use rusqlite::{params, Connection, OpenFlags, OptionalExtension, TransactionBehavior};
 use std::{
     fs,
     os::unix::fs::{MetadataExt, OpenOptionsExt},
@@ -24,6 +32,34 @@ pub struct DurableVerifier {
     count: u64,
     pub(crate) bytes: u64,
 }
+
+/// Fresh finalized evidence required before publishing a provider result. The
+/// payer proof is carried by `reference`; the provider account is proved
+/// separately because it owns the result-control sequence.
+pub struct GovernedResultProofs<'a> {
+    pub reference: ReferenceProofs<'a>,
+    pub provider_account: &'a [u8],
+}
+
+/// Exact signed combined transaction, persisted before exposure. Re-emitting the
+/// same bytes is idempotent; another payload at the same provider sequence fails.
+pub struct SignedGovernedResult {
+    bytes: Vec<u8>,
+    sequence: u64,
+    result: [u8; 32],
+}
+impl SignedGovernedResult {
+    pub fn bytes(&self) -> &[u8] {
+        &self.bytes
+    }
+    pub fn sequence(&self) -> u64 {
+        self.sequence
+    }
+    pub fn result(&self) -> &[u8; 32] {
+        &self.result
+    }
+}
+
 impl DurableVerifier {
     /// Existing history is reverified from the original pin at its recorded local
     /// verification times, then current freshness is required. No implicit reset.
@@ -110,7 +146,7 @@ impl DurableVerifier {
             tx.pragma_update(None, "user_version", 1)?;
         } else {
             ensure!(
-                app == APP_ID && (1..=5).contains(&version),
+                app == APP_ID && (1..=6).contains(&version),
                 "foreign or unsupported trust database"
             );
         }
@@ -154,6 +190,12 @@ impl DurableVerifier {
                 CREATE TRIGGER signed_starts_no_update BEFORE UPDATE ON signed_starts BEGIN SELECT RAISE(ABORT,'signed start'); END;
                 CREATE TRIGGER signed_starts_no_delete BEFORE DELETE ON signed_starts BEGIN SELECT RAISE(ABORT,'signed start'); END;")?;
             tx.pragma_update(None, "user_version", 5)?;
+        }
+        if version < 6 {
+            tx.execute_batch("CREATE TABLE signed_results(provider BLOB NOT NULL CHECK(length(provider)=32), sequence INTEGER NOT NULL CHECK(sequence>0), work_id BLOB NOT NULL UNIQUE CHECK(length(work_id)=32), start_nonce BLOB NOT NULL CHECK(length(start_nonce)=32), result BLOB NOT NULL CHECK(length(result)=32), payload BLOB NOT NULL CHECK(length(payload)<=4096), PRIMARY KEY(provider,sequence));
+                CREATE TRIGGER signed_results_no_update BEFORE UPDATE ON signed_results BEGIN SELECT RAISE(ABORT,'signed result'); END;
+                CREATE TRIGGER signed_results_no_delete BEFORE DELETE ON signed_results BEGIN SELECT RAISE(ABORT,'signed result'); END;")?;
+            tx.pragma_update(None, "user_version", 6)?;
         }
         let stored: Vec<u8> = tx.query_row(
             "SELECT payload FROM pin WHERE id=1 AND length(payload)<=2048",
@@ -281,6 +323,185 @@ impl DurableVerifier {
         self.bytes = bytes;
         self.count += 1;
         Ok(verified)
+    }
+
+    /// Sign a provider result only after the caller presents fresh finalized
+    /// rules-v3 state containing the exact governed start used by the local
+    /// one-use admission. This signs a result commitment, not proof of honest
+    /// computation; independent funded reviewers still decide payment.
+    pub fn sign_governed_reference_result(
+        &mut self,
+        admission: &GovernedAdmittedWork,
+        signer: &Identity,
+        result: [u8; 32],
+        query: &ReferenceQuery,
+        proofs: GovernedResultProofs<'_>,
+        now: Time,
+    ) -> Result<SignedGovernedResult> {
+        ensure!(
+            result.iter().any(|value| *value != 0)
+                && signer.public_key().as_slice() == admission.policy().provider,
+            "invalid governed result or provider identity"
+        );
+        fresh(&self.verifier, now)?;
+        let snapshot = self.reference_snapshot_for_rules(3, query, proofs.reference, now)?;
+        let root = snapshot.finalized();
+        let policy = admission.policy();
+        let offer = admission.offer();
+        let reservation = snapshot.reservation();
+        let funding = reservation
+            .funding
+            .as_ref()
+            .context("missing governed result funding")?;
+        let assignment = snapshot.assignment();
+        ensure!(
+            query.application_genesis.as_slice() == policy.application_genesis
+                && query.intent == offer.intent
+                && query.payer == offer.payer
+                && query.policy.as_slice() == policy.policy
+                && funding.version == 2
+                && funding.provider == policy.provider
+                && funding.intent == offer.intent
+                && funding.job == admission.job().commitment()
+                && funding.assignment == assignment.id()?
+                && assignment.policy == policy.policy
+                && assignment.model == policy.model
+                && assignment.runtime == policy.runtime
+                && assignment.suite == policy.suite,
+            "governed result scope mismatch"
+        );
+        ensure!(
+            reservation.remaining > 0
+                && reservation.result.is_empty()
+                && reservation.result_conflict.is_empty()
+                && reservation.starts.iter().any(|start| {
+                    start.work_id == offer.work_id
+                        && start.nonce.as_slice() == admission.start_nonce()
+                })
+                && root.state_height >= admission.state_height(),
+            "governed result start/state mismatch"
+        );
+        let submission_height = root
+            .state_height
+            .checked_add(1)
+            .context("result submission height overflow")?;
+        ensure!(
+            submission_height < funding.provider_deadline,
+            "provider result cannot commit before deadline"
+        );
+        let provider: [u8; 32] = policy.provider.as_slice().try_into()?;
+        let account = proof::verify_account_for_rules(
+            proofs.provider_account,
+            &query.application_genesis,
+            root.state_height,
+            &root.root,
+            &provider,
+            3,
+        )?;
+        let sequence = account
+            .sequence
+            .checked_add(1)
+            .context("provider result sequence exhausted")?;
+        let command = Control {
+            genesis: funding.reservation_genesis.clone(),
+            issuer: policy.provider.clone(),
+            sequence,
+            intent: offer.intent.to_vec(),
+            action: 3,
+            work_id: offer.work_id.to_vec(),
+            nonce: admission.start_nonce().to_vec(),
+            result: result.to_vec(),
+        };
+        let signed = SignedControl {
+            signature: signer.sign(&control_signing_bytes(&command)).to_vec(),
+            command: Some(command),
+        };
+        let bytes = ApplicationTransaction {
+            kind: 2,
+            payload: Operation {
+                action: Some(operation::Action::Control(signed)),
+            }
+            .encode_to_vec(),
+        }
+        .encode_to_vec();
+        ensure!(bytes.len() <= 4096, "signed governed result exceeds bound");
+
+        let tx = self
+            .db
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        guard(&tx, &self.verifier, self.bytes)?;
+        observe_work_time(&tx, now)?;
+        let local_start: Option<(Vec<u8>, Vec<u8>, u64, Vec<u8>)> = tx
+            .query_row(
+                "SELECT intent,job,height,header_hash FROM work_starts WHERE work_id=?1",
+                [&offer.work_id],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+            )
+            .optional()?;
+        ensure!(
+            local_start.is_some_and(|(intent, job, height, header_hash)| {
+                intent == offer.intent
+                    && job == admission.job().commitment()
+                    && height == admission.state_height()
+                    && header_hash == admission.proof_header_hash().as_bytes()
+            }),
+            "governed result lacks matching local execution admission"
+        );
+        let start_sequence_reserved: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM signed_starts WHERE provider=?1 AND sequence=?2)",
+            params![&policy.provider, sequence],
+            |row| row.get(0),
+        )?;
+        ensure!(
+            !start_sequence_reserved,
+            "provider sequence already reserved for another start"
+        );
+        let old: Option<(Vec<u8>, Vec<u8>, Vec<u8>, Vec<u8>)> = tx
+            .query_row(
+                "SELECT work_id,start_nonce,result,payload FROM signed_results WHERE provider=?1 AND sequence=?2",
+                params![&policy.provider, sequence],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+            )
+            .optional()?;
+        if let Some((work_id, start_nonce, old_result, payload)) = old {
+            ensure!(
+                work_id == offer.work_id
+                    && start_nonce.as_slice() == admission.start_nonce()
+                    && old_result == result
+                    && payload == bytes,
+                "provider sequence already reserved for another result"
+            );
+        } else {
+            let other_work: bool = tx.query_row(
+                "SELECT EXISTS(SELECT 1 FROM signed_results WHERE work_id=?1)",
+                [&offer.work_id],
+                |row| row.get(0),
+            )?;
+            ensure!(
+                !other_work,
+                "provider work already signed with another result"
+            );
+            let count: u64 =
+                tx.query_row("SELECT COUNT(*) FROM signed_results", [], |row| row.get(0))?;
+            ensure!(count < 4096, "signed result history full; preserve records");
+            tx.execute(
+                "INSERT INTO signed_results VALUES(?1,?2,?3,?4,?5,?6)",
+                params![
+                    &policy.provider,
+                    sequence,
+                    &offer.work_id,
+                    admission.start_nonce().as_slice(),
+                    result.as_slice(),
+                    &bytes
+                ],
+            )?;
+        }
+        tx.commit()?;
+        Ok(SignedGovernedResult {
+            bytes,
+            sequence,
+            result,
+        })
     }
 }
 pub(crate) fn fresh(v: &FinalityVerifier, now: Time) -> Result<()> {
