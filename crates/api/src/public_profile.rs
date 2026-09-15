@@ -17,6 +17,10 @@ pub struct NetworkProfile {
     pub bootstrap: Vec<String>,
     #[serde(default)]
     pub relays: Vec<String>,
+    /// Exact model-registry policy ID expected by this signed/pinned profile.
+    /// None is valid only for a public network that does not configure a registry.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub registry_policy: Option<String>,
 }
 
 impl NetworkProfile {
@@ -41,6 +45,12 @@ impl NetworkProfile {
         }
         validate_hex32(&self.genesis_hash, "genesis hash")?;
         validate_hex32(&self.trusted_checkpoint, "trusted checkpoint")?;
+        if let Some(policy) = &self.registry_policy {
+            let digest = policy
+                .strip_prefix("blake3:")
+                .ok_or_else(|| anyhow::anyhow!("invalid registry policy id"))?;
+            validate_hex32(digest, "registry policy id")?;
+        }
         if self.protocol != "/dainet/identify/6" {
             bail!("unsupported public network protocol");
         }
@@ -99,6 +109,7 @@ mod tests {
             protocol: "/dainet/identify/6".into(),
             bootstrap: vec!["/ip4/203.0.113.10/tcp/30333/p2p/example".into()],
             relays: vec![],
+            registry_policy: None,
         }
     }
 
@@ -114,6 +125,11 @@ mod tests {
         changed.network_id = "dainet-beta".into();
         assert_ne!(changed.fingerprint().unwrap(), a);
         assert!(changed.verify_pin(&a).is_err());
+
+        let mut registry = p.clone();
+        registry.registry_policy = Some(format!("blake3:{}", "33".repeat(32)));
+        assert_ne!(registry.fingerprint().unwrap(), a);
+        assert!(registry.verify_pin(&a).is_err());
     }
 
     #[test]
@@ -126,6 +142,9 @@ mod tests {
         assert!(p.validate().is_err());
         p = profile();
         p.bootstrap.clear();
+        assert!(p.validate().is_err());
+        p = profile();
+        p.registry_policy = Some("blake3:not-a-digest".into());
         assert!(p.validate().is_err());
     }
 }
