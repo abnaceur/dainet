@@ -215,31 +215,44 @@ impl Config {
                     bail!("private configuration cannot install a public network trust profile");
                 }
             }
-            "public-testnet" => {
+            "public-testnet" | "permissionless-testnet" => {
+                let permissionless = self.mode == "permissionless-testnet";
                 let network = self
                     .network
                     .as_ref()
-                    .context("public-testnet mode requires explicit network settings")?;
-                if network.mode != dainet_p2p::NetworkMode::PublicTestnet {
-                    bail!("public-testnet configuration requires network.mode=public-testnet");
+                    .context("public network mode requires explicit network settings")?;
+                let expected_mode = if permissionless {
+                    dainet_p2p::NetworkMode::PermissionlessTestnet
+                } else {
+                    dainet_p2p::NetworkMode::PublicTestnet
+                };
+                if network.mode != expected_mode {
+                    bail!("top-level public mode and network.mode must match");
                 }
                 let profile = self
                     .network_profile
                     .as_ref()
-                    .context("public-testnet mode requires a network profile")?;
+                    .context("public network mode requires a network profile")?;
+                let expected_kind = if permissionless {
+                    "permissionless-testnet"
+                } else {
+                    "invited-testnet"
+                };
+                if profile.kind != expected_kind {
+                    bail!("public network profile kind does not match configured mode");
+                }
                 let fingerprint = self
                     .trusted_profile_fingerprint
                     .as_deref()
-                    .context("public-testnet mode requires a pinned profile fingerprint")?;
+                    .context("public network mode requires a pinned profile fingerprint")?;
                 profile.verify_pin(fingerprint)?;
                 if network.bootstrap != profile.bootstrap {
-                    bail!("configured bootstrap addresses do not match the trusted network profile");
-                }
-                if !profile.relays.is_empty() {
-                    bail!("profile declares relays but relay transport is not integrated yet");
+                    bail!(
+                        "configured bootstrap addresses do not match the trusted network profile"
+                    );
                 }
             }
-            _ => bail!("supported modes are private and public-testnet"),
+            _ => bail!("supported modes are private, public-testnet and permissionless-testnet"),
         }
         if self.sharing != self.network.as_ref().is_some_and(|n| n.serve_compute)
             || self.sharing && (!self.resources.enabled || self.registry.is_none())

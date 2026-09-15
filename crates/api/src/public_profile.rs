@@ -2,6 +2,7 @@ use anyhow::{bail, Result};
 use serde::{Deserialize, Serialize};
 
 const MAX_ENDPOINTS: usize = 8;
+const MAX_RELAYS: usize = 4;
 const MAX_NETWORK_ID: usize = 64;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -23,8 +24,11 @@ impl NetworkProfile {
         if self.schema_version != 1 {
             bail!("unsupported public network profile schema");
         }
-        if self.kind != "invited-testnet" {
-            bail!("only invited-testnet profiles are currently enabled");
+        if !matches!(
+            self.kind.as_str(),
+            "invited-testnet" | "permissionless-testnet"
+        ) {
+            bail!("unsupported public network profile kind");
         }
         if self.network_id.is_empty()
             || self.network_id.len() > MAX_NETWORK_ID
@@ -42,7 +46,7 @@ impl NetworkProfile {
         }
         if self.bootstrap.is_empty()
             || self.bootstrap.len() > MAX_ENDPOINTS
-            || self.relays.len() > MAX_ENDPOINTS
+            || self.relays.len() > MAX_RELAYS
         {
             bail!("public profile endpoint bounds");
         }
