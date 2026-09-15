@@ -13,12 +13,7 @@ use dainet_settlement::reference_funding::{
     Reservation,
 };
 use prost::Message;
-use std::{
-    env, fs,
-    io::Write,
-    os::unix::fs::OpenOptionsExt,
-    path::Path,
-};
+use std::{env, fs, io::Write, os::unix::fs::OpenOptionsExt, path::Path};
 
 fn hex_array<const N: usize>(value: &str, label: &str) -> Result<[u8; N]> {
     let bytes = hex::decode(value).with_context(|| format!("invalid {label} hex"))?;
@@ -49,17 +44,15 @@ async fn main() -> Result<()> {
     let job = ReferenceJob::new(&policy, prompt, max_tokens)?;
 
     let event_bytes = fs::read(&args[7])?;
-    ensure!(!event_bytes.is_empty(), "provider event transcript is empty");
+    ensure!(
+        !event_bytes.is_empty(),
+        "provider event transcript is empty"
+    );
     let mut remaining = event_bytes.as_slice();
     let first = Event::decode_length_delimited(&mut remaining)
         .context("invalid provider event transcript")?;
     ensure!(!first.job_id.is_empty(), "provider event job id missing");
-    let mut collector = Collector::new(
-        &first.job_id,
-        job.commitment(),
-        max_tokens,
-        65_536,
-    )?;
+    let mut collector = Collector::new(&first.job_id, job.commitment(), max_tokens, 65_536)?;
     collector.push(&first)?;
     while !remaining.is_empty() {
         let event = Event::decode_length_delimited(&mut remaining)
@@ -73,7 +66,10 @@ async fn main() -> Result<()> {
     let attempt = hex_array::<16>(&args[10], "recompute attempt")?;
 
     assignment.validate()?;
-    let funding = reservation.funding.as_ref().context("missing funded reservation")?;
+    let funding = reservation
+        .funding
+        .as_ref()
+        .context("missing funded reservation")?;
     let assignment_id = assignment.id()?;
     ensure!(
         funding.version == 2
@@ -187,7 +183,10 @@ async fn main() -> Result<()> {
         votes: vec![vote],
     };
     let bytes = certificate.encode_to_vec();
-    ensure!(bytes.len() <= 16_384, "review certificate fragment exceeds bound");
+    ensure!(
+        bytes.len() <= 16_384,
+        "review certificate fragment exceeds bound"
+    );
     let mut output = fs::OpenOptions::new()
         .write(true)
         .create_new(true)
