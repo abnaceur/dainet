@@ -91,17 +91,32 @@ async fn run() -> Result<()> {
         .transpose()?;
     let (execution_tx, execution_rx) = tokio::sync::mpsc::channel(16);
     let (network, mut network_task) = if let Some(settings) = config.network.clone() {
+        let network_identity =
+            dainet_identity::Identity::load(&config.data_dir.join("identity.key"))?;
+        let local_peer = dainet_p2p::node_peer(&network_identity.node_id())?.to_string();
+        let relays = config
+            .network_profile
+            .as_ref()
+            .map(|p| p.relays.clone())
+            .unwrap_or_default();
+        let serve_relay = relays
+            .iter()
+            .any(|value| value.ends_with(&format!("/p2p/{local_peer}")));
         let (handle, task) = dainet_p2p::start(
             settings,
-            dainet_identity::Identity::load(&config.data_dir.join("identity.key"))?,
+            dainet_p2p::StartOptions {
+                relays,
+                serve_relay,
+                ingress: config.resources.ingress_bytes_per_second,
+                egress: config.resources.egress_bytes_per_second,
+            },
+            network_identity,
             &config.data_dir.join("node.sqlite3"),
             dainet_p2p::LocalServices {
                 store: store.clone(),
                 registry: registry.clone(),
                 execution: execution_tx,
             },
-            config.resources.ingress_bytes_per_second,
-            config.resources.egress_bytes_per_second,
         )?;
         (Some(handle), Some(task))
     } else {

@@ -5,14 +5,14 @@ use dainet_accounting::Journal;
 use dainet_identity::Identity;
 use futures::StreamExt;
 use libp2p::{
-    allow_block_list, autonat, connection_limits, identify,
+    allow_block_list, autonat, connection_limits, dcutr, identify,
     kad::{
         self,
         store::{MemoryStore, MemoryStoreConfig, RecordStore},
     },
     multiaddr::Protocol,
-    noise, ping, request_response,
-    swarm::{dial_opts::DialOpts, NetworkBehaviour, SwarmEvent},
+    noise, ping, relay, request_response,
+    swarm::{behaviour::toggle::Toggle, dial_opts::DialOpts, NetworkBehaviour, SwarmEvent},
     tcp, yamux, Multiaddr, PeerId, StreamProtocol, Transport,
 };
 use prost::Message;
@@ -31,6 +31,7 @@ pub enum NetworkMode {
     #[default]
     Private,
     PublicTestnet,
+    PermissionlessTestnet,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -48,13 +49,20 @@ pub struct Settings {
 }
 impl Settings {
     pub fn validate(&self) -> Result<()> {
-        if self.listen.is_empty()
-            || self.listen.len() > 4
-            || self.bootstrap.len() > 8
-            || self.allowlist.is_empty()
-            || self.allowlist.len() > 64
-        {
-            bail!("network requires 1–4 listeners, 0–8 bootstrap addresses and 1–64 invited nodes");
+        if self.listen.is_empty() || self.listen.len() > 4 || self.bootstrap.len() > 8 {
+            bail!("network requires 1–4 listeners and at most 8 bootstrap addresses");
+        }
+        match self.mode {
+            NetworkMode::Private | NetworkMode::PublicTestnet => {
+                if self.allowlist.is_empty() || self.allowlist.len() > 64 {
+                    bail!("private and invited public-testnet modes require 1–64 allowed nodes");
+                }
+            }
+            NetworkMode::PermissionlessTestnet => {
+                if !self.allowlist.is_empty() {
+                    bail!("permissionless-testnet must not use a contributor allowlist");
+                }
+            }
         }
         let allowed = self
             .allowlist
@@ -70,7 +78,7 @@ impl Settings {
             let Some(Protocol::P2p(peer)) = address.iter().last() else {
                 bail!("bootstrap address must end in /p2p/PEER_ID");
             };
-            if !allowed.contains(&peer) {
+            if self.mode != NetworkMode::PermissionlessTestnet && !allowed.contains(&peer) {
                 bail!("bootstrap peer is not allowlisted");
             }
         }
@@ -82,14 +90,27 @@ fn network_address(mode: NetworkMode, address: &Multiaddr, listener: bool) -> Re
     if matches!(parts.last(), Some(Protocol::P2p(_))) {
         parts.pop();
     }
+    if matches!(parts.last(), Some(Protocol::P2pCircuit)) {
+        if mode == NetworkMode::Private {
+            bail!("private mode cannot use relay circuit addresses");
+        }
+        parts.pop();
+        if !matches!(parts.pop(), Some(Protocol::P2p(_))) {
+            bail!("relay circuit address must name its relay peer");
+        }
+    }
     if !matches!(
         parts.as_slice(),
         [Protocol::Ip4(_), Protocol::Tcp(_)]
             | [Protocol::Ip6(_), Protocol::Tcp(_)]
             | [Protocol::Ip4(_), Protocol::Udp(_), Protocol::QuicV1]
             | [Protocol::Ip6(_), Protocol::Udp(_), Protocol::QuicV1]
+            | [Protocol::Dns4(_), Protocol::Tcp(_)]
+            | [Protocol::Dns6(_), Protocol::Tcp(_)]
+            | [Protocol::Dns4(_), Protocol::Udp(_), Protocol::QuicV1]
+            | [Protocol::Dns6(_), Protocol::Udp(_), Protocol::QuicV1]
     ) {
-        bail!("address must specify explicit IP TCP or UDP/QUIC");
+        bail!("address must specify supported TCP or UDP/QUIC transport");
     }
 
     match address.iter().next() {
@@ -98,38 +119,100 @@ fn network_address(mode: NetworkMode, address: &Multiaddr, listener: bool) -> Re
             NetworkMode::Private => {
                 bail!("private mode only accepts explicit loopback or private IP addresses")
             }
-            NetworkMode::PublicTestnet
+            NetworkMode::PublicTestnet | NetworkMode::PermissionlessTestnet
                 if !ip.is_multicast()
                     && !ip.is_broadcast()
                     && (listener || !ip.is_unspecified()) => {}
-            NetworkMode::PublicTestnet => bail!("invalid public-testnet IPv4 address"),
+            NetworkMode::PublicTestnet | NetworkMode::PermissionlessTestnet => {
+                bail!("invalid public network IPv4 address")
+            }
         },
         Some(Protocol::Ip6(ip)) => match mode {
             NetworkMode::Private if ip.is_loopback() || (ip.segments()[0] & 0xfe00) == 0xfc00 => {}
             NetworkMode::Private => {
                 bail!("private mode only accepts explicit loopback or private IP addresses")
             }
-            NetworkMode::PublicTestnet
+            NetworkMode::PublicTestnet | NetworkMode::PermissionlessTestnet
                 if !ip.is_multicast() && (listener || !ip.is_unspecified()) => {}
-            NetworkMode::PublicTestnet => bail!("invalid public-testnet IPv6 address"),
+            NetworkMode::PublicTestnet | NetworkMode::PermissionlessTestnet => {
+                bail!("invalid public network IPv6 address")
+            }
         },
-        _ => bail!("network address must start with an explicit IP"),
+        Some(Protocol::Dns4(name)) | Some(Protocol::Dns6(name)) => {
+            if mode == NetworkMode::Private || listener || name.is_empty() || name.len() > 253 {
+                bail!("DNS addresses are dial-only and public-network-only");
+            }
+        }
+        _ => bail!("network address must start with IP or DNS4/DNS6"),
     }
     if address.iter().any(|p| {
         !matches!(
             p,
             Protocol::Ip4(_)
                 | Protocol::Ip6(_)
+                | Protocol::Dns4(_)
+                | Protocol::Dns6(_)
                 | Protocol::Tcp(_)
                 | Protocol::Udp(_)
                 | Protocol::QuicV1
                 | Protocol::P2p(_)
+                | Protocol::P2pCircuit
         )
     }) {
         bail!("unsupported transport address");
     }
     Ok(())
 }
+
+fn invited(mode: NetworkMode) -> bool {
+    mode != NetworkMode::PermissionlessTestnet
+}
+
+fn peer_authorized(
+    mode: NetworkMode,
+    allowed: &HashMap<PeerId, String>,
+    bans: &HashSet<PeerId>,
+    peer: &PeerId,
+) -> bool {
+    !bans.contains(peer) && (!invited(mode) || allowed.contains_key(peer))
+}
+
+fn validate_relays(
+    mode: NetworkMode,
+    relays: &[String],
+    allowed: &HashMap<PeerId, String>,
+) -> Result<()> {
+    if mode == NetworkMode::Private && !relays.is_empty() {
+        bail!("private mode cannot configure public relays");
+    }
+    if relays.len() > 4 {
+        bail!("at most four relays may be configured");
+    }
+    for value in relays {
+        let address: Multiaddr = value.parse()?;
+        network_address(mode, &address, false)?;
+        let Some(Protocol::P2p(peer)) = address.iter().last() else {
+            bail!("relay address must end in /p2p/PEER_ID");
+        };
+        if invited(mode) && !allowed.contains_key(&peer) {
+            bail!("relay peer is not allowlisted");
+        }
+    }
+    Ok(())
+}
+fn relay_config() -> relay::Config {
+    relay::Config {
+        max_reservations: 32,
+        max_reservations_per_peer: 1,
+        reservation_duration: Duration::from_secs(30 * 60),
+        max_circuits: 8,
+        max_circuits_per_peer: 2,
+        max_circuit_duration: Duration::from_secs(60),
+        max_circuit_bytes: 64 * 1024,
+        ..relay::Config::default()
+    }
+}
+
 pub fn node_peer(node: &str) -> Result<PeerId> {
     let raw = hex::decode(
         node.strip_prefix("ed25519:")
@@ -192,7 +275,11 @@ struct Behaviour {
     ping: ping::Behaviour,
     autonat: autonat::Behaviour,
     limits: connection_limits::Behaviour,
-    allowed: allow_block_list::Behaviour<allow_block_list::AllowedPeers>,
+    allowed: Toggle<allow_block_list::Behaviour<allow_block_list::AllowedPeers>>,
+    blocked: allow_block_list::Behaviour<allow_block_list::BlockedPeers>,
+    relay_client: Toggle<relay::client::Behaviour>,
+    relay_server: Toggle<relay::Behaviour>,
+    dcutr: Toggle<dcutr::Behaviour>,
 }
 enum Command {
     Transfer(
@@ -242,14 +329,32 @@ fn record_key(peer: &PeerId) -> kad::RecordKey {
     kad::RecordKey::new(&format!("/dainet/cap/v6/{peer}"))
 }
 
+#[derive(Clone, Debug)]
+pub struct StartOptions {
+    pub relays: Vec<String>,
+    pub serve_relay: bool,
+    pub ingress: u64,
+    pub egress: u64,
+}
+struct RuntimeConfig {
+    settings: Settings,
+    relays: Vec<String>,
+    serve_relay: bool,
+    limits: bandwidth::Limits,
+}
 pub fn start(
     settings: Settings,
+    options: StartOptions,
     identity: Identity,
     database: &Path,
     services: LocalServices,
-    ingress: u64,
-    egress: u64,
 ) -> Result<(Handle, tokio::task::JoinHandle<Result<()>>)> {
+    let StartOptions {
+        relays,
+        serve_relay,
+        ingress,
+        egress,
+    } = options;
     settings.validate()?;
     if ingress == 0 || egress == 0 || ingress > 1073741824 || egress > 1073741824 {
         bail!("invalid bandwidth limits");
@@ -258,9 +363,22 @@ pub fn start(
     let journal = Journal::open(database)?;
     let (commands, receiver) = mpsc::channel(16);
     let (state, snapshot) = watch::channel(Snapshot::default());
-    let task = tokio::spawn(run(
-        settings, identity, journal, receiver, state, services, limits,
-    ));
+    let allowed = settings
+        .allowlist
+        .iter()
+        .map(|s| Ok((node_peer(s)?, s.clone())))
+        .collect::<Result<HashMap<_, _>>>()?;
+    validate_relays(settings.mode, &relays, &allowed)?;
+    if settings.mode == NetworkMode::Private && serve_relay {
+        bail!("private mode cannot serve as a public relay");
+    }
+    let runtime = RuntimeConfig {
+        settings,
+        relays,
+        serve_relay,
+        limits,
+    };
+    let task = tokio::spawn(run(runtime, identity, journal, receiver, state, services));
     Ok((
         Handle {
             commands,
@@ -280,14 +398,19 @@ pub struct ExecutionRequest {
     pub reply: oneshot::Sender<transfer::Response>,
 }
 async fn run(
-    settings: Settings,
+    runtime: RuntimeConfig,
     identity: Identity,
     mut journal: Journal,
     mut commands: mpsc::Receiver<Command>,
     state: watch::Sender<Snapshot>,
     services: LocalServices,
-    limits: bandwidth::Limits,
 ) -> Result<()> {
+    let RuntimeConfig {
+        settings,
+        relays,
+        serve_relay,
+        limits,
+    } = runtime;
     let LocalServices {
         store,
         registry,
@@ -325,6 +448,12 @@ async fn run(
     for peer in allowed.keys().filter(|p| !bans.contains(p)) {
         allow.allow_peer(*peer);
     }
+    let mut blocked = allow_block_list::Behaviour::<allow_block_list::BlockedPeers>::default();
+    for peer in &bans {
+        blocked.block_peer(*peer);
+    }
+    let public = settings.mode != NetworkMode::Private;
+    let (relay_transport, relay_client) = relay::client::new(local);
     let behaviour = Behaviour {
         transfer: request_response::Behaviour::with_codec(
             transfer::Codec,
@@ -350,15 +479,22 @@ async fn run(
                 .with_max_established(Some(64))
                 .with_max_established_per_peer(Some(2)),
         ),
-        allowed: allow,
+        allowed: Toggle::from(invited(settings.mode).then_some(allow)),
+        blocked,
+        relay_client: Toggle::from(public.then_some(relay_client)),
+        relay_server: Toggle::from(
+            serve_relay.then(|| relay::Behaviour::new(local, relay_config())),
+        ),
+        dcutr: Toggle::from(public.then(|| dcutr::Behaviour::new(local))),
     };
-    let tcp = tcp::tokio::Transport::new(tcp::Config::default().nodelay(true))
+    let tcp = tcp::tokio::Transport::new(tcp::Config::default().nodelay(true));
+    let tcp = relay_transport
+        .or_transport(tcp)
         .upgrade(libp2p::core::upgrade::Version::V1Lazy)
         .authenticate(noise::Config::new(&key)?)
         .multiplex(yamux::Config::default());
     let quic = libp2p::quic::tokio::Transport::new(libp2p::quic::Config::new(&key));
-    let transport = tcp
-        .or_transport(quic)
+    let transport = libp2p::dns::tokio::Transport::system(tcp.or_transport(quic))?
         .map(move |connection, _| {
             let (peer, mux) = match connection {
                 futures::future::Either::Left((peer, mux)) => {
@@ -398,8 +534,8 @@ async fn run(
             let _ = swarm.dial(DialOpts::peer_id(peer).addresses(vec![address]).build());
         }
     }
-    for address in &settings.bootstrap {
-        let mut address: Multiaddr = address.parse()?;
+    for configured in &settings.bootstrap {
+        let mut address: Multiaddr = configured.parse()?;
         let Some(Protocol::P2p(peer)) = address.pop() else {
             unreachable!()
         };
@@ -411,6 +547,19 @@ async fn run(
                 .add_address(&peer, address.clone());
             let _ = swarm.dial(DialOpts::peer_id(peer).addresses(vec![address]).build());
         }
+    }
+    for configured in &relays {
+        let address: Multiaddr = configured.parse()?;
+        if address
+            .iter()
+            .last()
+            .is_some_and(|p| matches!(p,Protocol::P2p(peer) if peer==local))
+        {
+            continue;
+        }
+        let circuit = address.clone().with(Protocol::P2pCircuit);
+        let _ = swarm.dial(address);
+        swarm.listen_on(circuit)?;
     }
     let mut fresh: HashMap<PeerId, Fresh> = HashMap::new();
     let mut latency: HashMap<PeerId, u64> = HashMap::new();
@@ -438,7 +587,7 @@ async fn run(
                 Some(Command::Transfer(mut request,reply))=>{
                     let parsed=request.peer.parse::<PeerId>();
                     if let Ok(peer)=parsed {
-                        if allowed.contains_key(&peer) && !bans.contains(&peer) && transfers.len()<8 && (request.operation<=4 || (30..=34).contains(&request.operation) || ((40..=42).contains(&request.operation) || (50..=52).contains(&request.operation))) {
+                        if peer_authorized(settings.mode,&allowed,&bans,&peer) && transfers.len()<8 && (request.operation<=4 || (30..=34).contains(&request.operation) || ((40..=42).contains(&request.operation) || (50..=52).contains(&request.operation))) {
                             request.peer.clear();
                             let request_copy=request.clone();
                             let id=swarm.behaviour_mut().transfer.send_request(&peer,request);
@@ -449,10 +598,10 @@ async fn run(
                 Some(Command::Ban(text,banned,reply))=>{
                     let result=(|| -> Result<()> {
                         let peer:PeerId=text.parse()?;
-                        if !allowed.contains_key(&peer) { bail!("peer is not in this invited network"); }
+                        if invited(settings.mode) && !allowed.contains_key(&peer) { bail!("peer is not in this invited network"); }
                         journal.set_ban(&text,banned)?;
-                        if banned { bans.insert(peer); fresh.remove(&peer); swarm.behaviour_mut().allowed.disallow_peer(peer); swarm.behaviour_mut().kad.remove_peer(&peer); swarm.behaviour_mut().kad.store_mut().remove(&record_key(&peer)); let _=swarm.disconnect_peer_id(peer); }
-                        else { bans.remove(&peer); swarm.behaviour_mut().allowed.allow_peer(peer);
+                        if banned { bans.insert(peer); fresh.remove(&peer); swarm.behaviour_mut().blocked.block_peer(peer); if let Some(allow)=swarm.behaviour_mut().allowed.as_mut(){allow.disallow_peer(peer);} swarm.behaviour_mut().kad.remove_peer(&peer); swarm.behaviour_mut().kad.store_mut().remove(&record_key(&peer)); let _=swarm.disconnect_peer_id(peer); }
+                        else { bans.remove(&peer); swarm.behaviour_mut().blocked.unblock_peer(peer); if let Some(allow)=swarm.behaviour_mut().allowed.as_mut(){if allowed.contains_key(&peer){allow.allow_peer(peer);}}
                             for (known,address) in journal.known_addresses()? { if known==text { let address:Multiaddr=address.parse()?; network_address(settings.mode,&address,false)?; swarm.behaviour_mut().kad.add_address(&peer,address.clone()); let _=swarm.dial(DialOpts::peer_id(peer).addresses(vec![address]).build()); } }
                         }
                         Ok(())
@@ -472,12 +621,16 @@ async fn run(
             },
             _=tick.tick()=>{
                 let time=now()?;
+                fresh.retain(|_,record|record.expiry>time);
+                dialed.retain(|_,last|last.elapsed()<Duration::from_secs(60));
+                latency.retain(|peer,_| (invited(settings.mode) && allowed.contains_key(peer)) || fresh.contains_key(peer));
+                rates.retain(|_,(started,_)| started.elapsed()<Duration::from_secs(60));
                 // A failed dial need not generate a new RoutingUpdated event.
                 // Retry bounded, authenticated/configured addresses explicitly.
                 let mut retries: HashMap<PeerId, Vec<Multiaddr>> = HashMap::new();
                 for (peer,address) in journal.known_addresses()? {
                     let peer:PeerId=peer.parse()?;
-                    if peer==local || !allowed.contains_key(&peer) || bans.contains(&peer) || swarm.is_connected(&peer) || dialed.get(&peer).is_some_and(|last|last.elapsed()<Duration::from_secs(5)) {continue;}
+                    if peer==local || !peer_authorized(settings.mode,&allowed,&bans,&peer) || swarm.is_connected(&peer) || dialed.get(&peer).is_some_and(|last|last.elapsed()<Duration::from_secs(5)) {continue;}
                     let address:Multiaddr=address.parse()?;
                     if network_address(settings.mode,&address,false).is_ok() {let list=retries.entry(peer).or_default();if list.len()<4 {list.push(address);}}
                 }
@@ -487,7 +640,7 @@ async fn run(
                     let _=swarm.dial(DialOpts::peer_id(peer).addresses(addresses).build());
                 }
                 if swarm.listeners().next().is_some() {
-                    let payload=Capability {node_id:identity.node_id(),peer_id:local.to_string(),addresses:swarm.listeners().take(4).map(ToString::to_string).collect(),sharing:settings.serve_compute,model_roots:if settings.serve_storage { store.lock().map_err(|_|anyhow::anyhow!("store lock"))?.list()? } else {vec![]}}.encode_to_vec();
+                    let payload=Capability {node_id:identity.node_id(),peer_id:local.to_string(),addresses:swarm.listeners().filter(|a|network_address(settings.mode,a,false).is_ok()).take(4).map(ToString::to_string).collect(),sharing:settings.serve_compute,model_roots:if settings.serve_storage { store.lock().map_err(|_|anyhow::anyhow!("store lock"))?.list()? } else {vec![]}}.encode_to_vec();
                     let sequence=journal.next_sequence(1)?;
                     let value=dainet_protocol::sign(&identity,1,sequence,time,time+60,payload)?;
                     let record=kad::Record {key:record_key(&local),value,publisher:Some(local),expires:Some(Instant::now()+Duration::from_secs(60))};
@@ -501,10 +654,9 @@ async fn run(
             event=swarm.select_next_some()=>match event {
                 SwarmEvent::Behaviour(BehaviourEvent::Transfer(request_response::Event::Message {peer,message,..}))=>match message {
                     request_response::Message::Request {request,channel,..}=>{
-                        let rate=rates.entry(peer).or_insert((Instant::now(),0));
-                        if rate.0.elapsed()>=Duration::from_secs(1) { *rate=(Instant::now(),0); }
-                        rate.1=rate.1.saturating_add(1);
-                        if bans.contains(&peer) || workers.len()>=4 || rate.1>32 || (request.operation<=4 && !settings.serve_storage) || ((30..=34).contains(&request.operation) && !settings.serve_compute) {
+                        let rate_table_full=!rates.contains_key(&peer) && rates.len()>=256;
+                        let rate_exceeded=if rate_table_full {true}else{let rate=rates.entry(peer).or_insert((Instant::now(),0));if rate.0.elapsed()>=Duration::from_secs(1){*rate=(Instant::now(),0);}rate.1=rate.1.saturating_add(1);rate.1>if settings.mode==NetworkMode::PermissionlessTestnet{16}else{32}};
+                        if bans.contains(&peer) || (settings.mode==NetworkMode::PermissionlessTestnet && !fresh.contains_key(&peer)) || workers.len()>=4 || rate_exceeded || (request.operation<=4 && !settings.serve_storage) || ((30..=34).contains(&request.operation) && !settings.serve_compute) {
                             let _=swarm.behaviour_mut().transfer.send_response(channel,transfer::Response {error:"storage_disabled_or_rate_limited".into(),..Default::default()});
                         } else if (30..=34).contains(&request.operation) || ((40..=42).contains(&request.operation) || (50..=52).contains(&request.operation)) {
                             let execution=execution.clone();
@@ -539,16 +691,17 @@ async fn run(
                 },
                 SwarmEvent::Behaviour(BehaviourEvent::Transfer(request_response::Event::OutboundFailure {request_id,..}))=>{ if let Some((_,_,reply))=transfers.remove(&request_id) { let _=reply.send(Err("peer_transfer_failed".into())); } },
                 SwarmEvent::Behaviour(BehaviourEvent::Identify(identify::Event::Received {peer_id,info,..}))=>{
-                    if allowed.contains_key(&peer_id) && !bans.contains(&peer_id) {
+                    if peer_authorized(settings.mode,&allowed,&bans,&peer_id) && (settings.mode!=NetworkMode::PermissionlessTestnet || fresh.contains_key(&peer_id)) {
                         for address in info.listen_addrs.into_iter().take(4).filter(|a|network_address(settings.mode,a,false).is_ok()) { let _=journal.remember_address(&peer_id.to_string(),&address.to_string(),now()?); swarm.behaviour_mut().kad.add_address(&peer_id,address); }
                     }
                 }
-                SwarmEvent::Behaviour(BehaviourEvent::Ping(ping::Event {peer,result:Ok(rtt),..}))=>{ if allowed.contains_key(&peer) { latency.insert(peer,rtt.as_millis() as u64); } }
+                SwarmEvent::Behaviour(BehaviourEvent::Ping(ping::Event {peer,result:Ok(rtt),..}))=>{ if peer_authorized(settings.mode,&allowed,&bans,&peer) && (settings.mode!=NetworkMode::PermissionlessTestnet || fresh.contains_key(&peer)) { latency.insert(peer,rtt.as_millis() as u64); } }
                 SwarmEvent::Behaviour(BehaviourEvent::Kad(kad::Event::RoutingUpdated {peer,addresses,..}))=>{
-                    if peer!=local && allowed.contains_key(&peer) && !bans.contains(&peer) && !swarm.is_connected(&peer) && dialed.get(&peer).is_none_or(|t|t.elapsed()>Duration::from_secs(5)) {
+                    if peer!=local && peer_authorized(settings.mode,&allowed,&bans,&peer) && !swarm.is_connected(&peer) && dialed.len()<256 && dialed.get(&peer).is_none_or(|t|t.elapsed()>Duration::from_secs(5)) {
                         let addresses:Vec<_>=addresses.iter().filter(|a|network_address(settings.mode,a,false).is_ok()).take(4).cloned().collect();
                         dialed.insert(peer,Instant::now());
                         if !addresses.is_empty() { let _=swarm.dial(DialOpts::peer_id(peer).addresses(addresses).build()); }
+                        if settings.mode==NetworkMode::PermissionlessTestnet && queries.len()<64 { queries.insert(swarm.behaviour_mut().kad.get_record(record_key(&peer))); }
                     }
                 }
                 SwarmEvent::Behaviour(BehaviourEvent::Kad(kad::Event::InboundRequest {request:kad::InboundRequest::PutRecord {record:Some(record),..}}))=>{
@@ -562,7 +715,15 @@ async fn run(
             }
         }
         let time = now()?;
-        let mut peers: Vec<_> = allowed
+        let mut peer_nodes = allowed.clone();
+        if settings.mode == NetworkMode::PermissionlessTestnet {
+            for (peer, record) in &fresh {
+                if record.expiry > time {
+                    peer_nodes.insert(*peer, record.node.clone());
+                }
+            }
+        }
+        let mut peers: Vec<_> = peer_nodes
             .iter()
             .filter(|(peer, _)| **peer != local)
             .map(|(peer, node)| PeerStatus {
@@ -596,6 +757,7 @@ struct Fresh {
     expiry: u64,
     id: [u8; 32],
     sequence: u64,
+    node: String,
     roots: Vec<String>,
     compute: bool,
 }
@@ -612,12 +774,18 @@ fn ingest(
     let body = verified.body();
     let node = format!("ed25519:{}", hex::encode(&body.issuer));
     let peer = node_peer(&node)?;
-    if !allowed.contains_key(&peer)
+    if (invited(mode) && !allowed.contains_key(&peer))
         || bans.contains(&peer)
         || record.key != record_key(&peer)
         || body.expires_at - body.issued_at > 60
     {
         bail!("unauthorized capability record");
+    }
+    if mode == NetworkMode::PermissionlessTestnet
+        && !fresh.contains_key(&peer)
+        && fresh.len() >= 256
+    {
+        bail!("permissionless capability cache full");
     }
     let capability = Capability::decode(body.payload.as_slice())?;
     if capability.encode_to_vec() != body.payload
@@ -650,6 +818,7 @@ fn ingest(
             expiry: body.expires_at,
             id: verified.id(),
             sequence: body.sequence,
+            node,
             roots: capability.model_roots,
             compute: capability.sharing,
         },
@@ -684,6 +853,35 @@ mod tests {
         settings.validate().unwrap();
         settings.allowlist.clear();
         assert!(settings.validate().is_err());
+    }
+
+    #[test]
+    fn public_relay_quotas_are_bounded() {
+        let config = relay_config();
+        assert_eq!(config.max_reservations, 32);
+        assert_eq!(config.max_reservations_per_peer, 1);
+        assert_eq!(config.max_circuits, 8);
+        assert_eq!(config.max_circuits_per_peer, 2);
+        assert_eq!(config.max_circuit_duration, Duration::from_secs(60));
+        assert_eq!(config.max_circuit_bytes, 64 * 1024);
+    }
+
+    #[test]
+    fn permissionless_testnet_has_no_contributor_allowlist_and_accepts_dns_bootstrap() {
+        let identity = Identity::generate();
+        let peer = node_peer(&identity.node_id()).unwrap();
+        let settings = Settings {
+            mode: NetworkMode::PermissionlessTestnet,
+            serve_storage: false,
+            serve_compute: false,
+            listen: vec!["/ip4/0.0.0.0/tcp/30333".into()],
+            bootstrap: vec![format!("/dns4/bootstrap.example.org/tcp/30333/p2p/{peer}")],
+            allowlist: vec![],
+        };
+        settings.validate().unwrap();
+        let mut invalid = settings.clone();
+        invalid.allowlist.push(identity.node_id());
+        assert!(invalid.validate().is_err());
     }
 
     #[test]
