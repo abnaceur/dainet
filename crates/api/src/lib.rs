@@ -251,20 +251,6 @@ impl Config {
                         "configured bootstrap addresses do not match the trusted network profile"
                     );
                 }
-                match (&self.registry, profile.registry_policy.as_deref()) {
-                    (Some(policy), Some(expected))
-                        if policy.network == profile.network_id && policy.id()? == expected => {}
-                    (None, None) => {}
-                    (Some(_), Some(_)) => {
-                        bail!("configured registry policy does not match the pinned public profile")
-                    }
-                    (Some(_), None) => {
-                        bail!("public registry requires an exact policy pin in the network profile")
-                    }
-                    (None, Some(_)) => {
-                        bail!("public network profile requires the pinned registry policy")
-                    }
-                }
             }
             _ => bail!("supported modes are private, public-testnet and permissionless-testnet"),
         }
