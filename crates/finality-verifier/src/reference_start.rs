@@ -196,7 +196,11 @@ fn validate_context(
             "finalized state lacks exact prepared provider start"
         ),
     }
-    let charge = maximum_charge(line.maximum_units, line.price_numerator, line.price_denominator)?;
+    let charge = maximum_charge(
+        line.maximum_units,
+        line.price_numerator,
+        line.price_denominator,
+    )?;
     ensure!(
         charge <= reservation.remaining,
         "provider cap exceeds reservation"
@@ -331,10 +335,7 @@ impl DurableVerifier {
             .encode_to_vec(),
         }
         .encode_to_vec();
-        ensure!(
-            bytes.len() <= 4096,
-            "signed governed start exceeds bound"
-        );
+        ensure!(bytes.len() <= 4096, "signed governed start exceeds bound");
         let tx = self
             .db
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -485,8 +486,7 @@ impl DurableVerifier {
             }),
             "governed start was not durably signed"
         );
-        let count: u64 =
-            tx.query_row("SELECT COUNT(*) FROM work_starts", [], |row| row.get(0))?;
+        let count: u64 = tx.query_row("SELECT COUNT(*) FROM work_starts", [], |row| row.get(0))?;
         ensure!(count < 4096, "work history capacity; preserve tombstones");
         tx.execute(
             "INSERT INTO work_starts VALUES(?1,?2,?3,?4,?5,?6)",
