@@ -16,7 +16,10 @@ fn main() -> Result<()> {
         "usage: dainet-reference-review-transaction <certificate.pb> <output.pb>"
     );
     let bytes = fs::read(&args[1])?;
-    ensure!(!bytes.is_empty() && bytes.len() <= 16_384, "certificate size");
+    ensure!(
+        !bytes.is_empty() && bytes.len() <= 16_384,
+        "certificate size"
+    );
     let certificate = DecisionCertificate::decode(bytes.as_slice())
         .context("invalid review certificate encoding")?;
     ensure!(
