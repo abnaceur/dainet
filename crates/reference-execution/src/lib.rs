@@ -279,9 +279,8 @@ pub async fn execute_governed(admission: GovernedAdmittedWork) -> Result<Execute
     let mut scope = admission.policy().application_genesis.to_vec();
     scope.extend_from_slice(&admission.offer().work_id);
     scope.extend_from_slice(admission.start_nonce());
-    let job_id = hex::encode(
-        &blake3::derive_key("dainet/governed-admitted-runtime-job/v1", &scope)[..16],
-    );
+    let job_id =
+        hex::encode(&blake3::derive_key("dainet/governed-admitted-runtime-job/v1", &scope)[..16]);
     let result = run(
         &config,
         admission.policy(),
