@@ -41,6 +41,17 @@ fn main() -> Result<()> {
             && !reservation.result.is_empty(),
         "reservation is not reviewable"
     );
+    let provider = funding
+        .lines
+        .iter()
+        .find(|entry| entry.role == 1)
+        .and_then(|entry| entry.terms.as_ref())
+        .context("missing funded provider line")?;
+    let provider_start = reservation
+        .starts
+        .iter()
+        .find(|start| start.work_id == provider.work_id)
+        .context("provider result lacks finalized provider start")?;
 
     let mut decision = None;
     let mut votes = Vec::<DecisionVote>::new();
@@ -54,6 +65,13 @@ fn main() -> Result<()> {
         let candidate = fragment
             .decision
             .context("review fragment missing decision")?;
+        let verdict_valid = if candidate.accepted {
+            candidate.expected_result == reservation.result
+                && candidate.provider_units > 0
+                && candidate.provider_units <= provider.maximum_units
+        } else {
+            candidate.expected_result != reservation.result && candidate.provider_units == 0
+        };
         ensure!(
             candidate.version == 1
                 && candidate.phase == 1
@@ -63,11 +81,12 @@ fn main() -> Result<()> {
                 && candidate.assignment_epoch == assignment.epoch
                 && candidate.job == funding.job
                 && candidate.suite == assignment.suite
+                && candidate.provider_work_id == provider.work_id
+                && candidate.provider_start_nonce == provider_start.nonce
                 && candidate.provider_result == reservation.result
-                && candidate.expected_result == reservation.result
-                && candidate.accepted
-                && candidate.provider_units > 0
-                && candidate.challenge.is_empty(),
+                && candidate.expected_result.len() == 32
+                && candidate.challenge.is_empty()
+                && verdict_valid,
             "review fragment decision scope mismatch"
         );
         if let Some(existing) = &decision {
