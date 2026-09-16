@@ -36,7 +36,10 @@ async fn main() -> Result<()> {
     let job = ReferenceJob::new(&policy, prompt, max_tokens)?;
 
     let event_bytes = fs::read(&args[7])?;
-    ensure!(!event_bytes.is_empty(), "provider event transcript is empty");
+    ensure!(
+        !event_bytes.is_empty(),
+        "provider event transcript is empty"
+    );
     let mut remaining = event_bytes.as_slice();
     let first = Event::decode_length_delimited(&mut remaining)
         .context("invalid provider event transcript")?;
@@ -158,7 +161,11 @@ async fn main() -> Result<()> {
         work_id: work_id.to_vec(),
         start_nonce: start_nonce.to_vec(),
         signature: signer
-            .sign(&decision_vote_signing_bytes(&decision, &work_id, &start_nonce))
+            .sign(&decision_vote_signing_bytes(
+                &decision,
+                &work_id,
+                &start_nonce,
+            ))
             .to_vec(),
     };
     let certificate = DecisionCertificate {
