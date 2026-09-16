@@ -1,4 +1,4 @@
-//! Convert a quorum-backed review certificate into the exact governed
+//! Convert a quorum-backed initial review certificate into the exact governed
 //! application transaction consumed by rules-v3 settlement.
 //!
 //! This is a transaction builder only. It does not submit to consensus, prove
@@ -33,10 +33,9 @@ fn main() -> Result<()> {
     ensure!(
         decision.version == 1
             && decision.phase == 1
-            && decision.accepted
             && decision.challenge.is_empty()
             && !certificate.votes.is_empty(),
-        "certificate is not an acceptance review"
+        "certificate is not an initial review"
     );
     let transaction = ApplicationTransaction {
         kind: 2,
