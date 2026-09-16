@@ -4,12 +4,15 @@ This file maps the production contract's remaining public-network gates to imple
 
 ## Active work
 
-- PR #13 — final public settlement/dispute integration, consensus submission, authenticated finalized status and operator tooling.
+- Main source repair and dormant production-profile boundary are implemented
+  locally on 2026-09-16; daemon finality orchestration remains active work.
 - Issue #4 — P07/P08 real Internet NAT/relay/DCUtR and hostile-ingress evidence.
 - Issue #5 — P09-P13 adversarial permissionless, public catalog/persistence, settlement and governance acceptance.
 - Issue #6 — P14/P15 independently operated invited and permissionless Internet testnets, including the 30-day observation requirement.
 - Issue #7 — P16-P18 independent security assessment, production release controls, deployment and end-user acceptance.
 - Issue #8 — umbrella production-readiness tracker.
+
+Old PR #13/#14 references are historical merged work, not active branches.
 
 ## Current source boundary
 

@@ -32,6 +32,7 @@ pub enum NetworkMode {
     Private,
     PublicTestnet,
     PermissionlessTestnet,
+    Production,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -58,9 +59,11 @@ impl Settings {
                     bail!("private and invited public-testnet modes require 1–64 allowed nodes");
                 }
             }
-            NetworkMode::PermissionlessTestnet => {
+            NetworkMode::PermissionlessTestnet | NetworkMode::Production => {
                 if !self.allowlist.is_empty() {
-                    bail!("permissionless-testnet must not use a contributor allowlist");
+                    bail!(
+                        "permissionless and production modes must not use a contributor allowlist"
+                    );
                 }
             }
         }
@@ -78,7 +81,9 @@ impl Settings {
             let Some(Protocol::P2p(peer)) = address.iter().last() else {
                 bail!("bootstrap address must end in /p2p/PEER_ID");
             };
-            if self.mode != NetworkMode::PermissionlessTestnet && !allowed.contains(&peer) {
+            if matches!(self.mode, NetworkMode::Private | NetworkMode::PublicTestnet)
+                && !allowed.contains(&peer)
+            {
                 bail!("bootstrap peer is not allowlisted");
             }
         }
@@ -119,11 +124,15 @@ fn network_address(mode: NetworkMode, address: &Multiaddr, listener: bool) -> Re
             NetworkMode::Private => {
                 bail!("private mode only accepts explicit loopback or private IP addresses")
             }
-            NetworkMode::PublicTestnet | NetworkMode::PermissionlessTestnet
+            NetworkMode::PublicTestnet
+            | NetworkMode::PermissionlessTestnet
+            | NetworkMode::Production
                 if !ip.is_multicast()
                     && !ip.is_broadcast()
                     && (listener || !ip.is_unspecified()) => {}
-            NetworkMode::PublicTestnet | NetworkMode::PermissionlessTestnet => {
+            NetworkMode::PublicTestnet
+            | NetworkMode::PermissionlessTestnet
+            | NetworkMode::Production => {
                 bail!("invalid public network IPv4 address")
             }
         },
@@ -132,9 +141,13 @@ fn network_address(mode: NetworkMode, address: &Multiaddr, listener: bool) -> Re
             NetworkMode::Private => {
                 bail!("private mode only accepts explicit loopback or private IP addresses")
             }
-            NetworkMode::PublicTestnet | NetworkMode::PermissionlessTestnet
+            NetworkMode::PublicTestnet
+            | NetworkMode::PermissionlessTestnet
+            | NetworkMode::Production
                 if !ip.is_multicast() && (listener || !ip.is_unspecified()) => {}
-            NetworkMode::PublicTestnet | NetworkMode::PermissionlessTestnet => {
+            NetworkMode::PublicTestnet
+            | NetworkMode::PermissionlessTestnet
+            | NetworkMode::Production => {
                 bail!("invalid public network IPv6 address")
             }
         },
@@ -165,7 +178,14 @@ fn network_address(mode: NetworkMode, address: &Multiaddr, listener: bool) -> Re
 }
 
 fn invited(mode: NetworkMode) -> bool {
-    mode != NetworkMode::PermissionlessTestnet
+    matches!(mode, NetworkMode::Private | NetworkMode::PublicTestnet)
+}
+
+fn permissionless(mode: NetworkMode) -> bool {
+    matches!(
+        mode,
+        NetworkMode::PermissionlessTestnet | NetworkMode::Production
+    )
 }
 
 fn peer_authorized(
@@ -655,8 +675,8 @@ async fn run(
                 SwarmEvent::Behaviour(BehaviourEvent::Transfer(request_response::Event::Message {peer,message,..}))=>match message {
                     request_response::Message::Request {request,channel,..}=>{
                         let rate_table_full=!rates.contains_key(&peer) && rates.len()>=256;
-                        let rate_exceeded=if rate_table_full {true}else{let rate=rates.entry(peer).or_insert((Instant::now(),0));if rate.0.elapsed()>=Duration::from_secs(1){*rate=(Instant::now(),0);}rate.1=rate.1.saturating_add(1);rate.1>if settings.mode==NetworkMode::PermissionlessTestnet{16}else{32}};
-                        if bans.contains(&peer) || (settings.mode==NetworkMode::PermissionlessTestnet && !fresh.contains_key(&peer)) || workers.len()>=4 || rate_exceeded || (request.operation<=4 && !settings.serve_storage) || ((30..=34).contains(&request.operation) && !settings.serve_compute) {
+                        let rate_exceeded=if rate_table_full {true}else{let rate=rates.entry(peer).or_insert((Instant::now(),0));if rate.0.elapsed()>=Duration::from_secs(1){*rate=(Instant::now(),0);}rate.1=rate.1.saturating_add(1);rate.1>if permissionless(settings.mode){16}else{32}};
+                        if bans.contains(&peer) || (permissionless(settings.mode) && !fresh.contains_key(&peer)) || workers.len()>=4 || rate_exceeded || (request.operation<=4 && !settings.serve_storage) || ((30..=34).contains(&request.operation) && !settings.serve_compute) {
                             let _=swarm.behaviour_mut().transfer.send_response(channel,transfer::Response {error:"storage_disabled_or_rate_limited".into(),..Default::default()});
                         } else if (30..=34).contains(&request.operation) || ((40..=42).contains(&request.operation) || (50..=52).contains(&request.operation)) {
                             let execution=execution.clone();
@@ -691,17 +711,17 @@ async fn run(
                 },
                 SwarmEvent::Behaviour(BehaviourEvent::Transfer(request_response::Event::OutboundFailure {request_id,..}))=>{ if let Some((_,_,reply))=transfers.remove(&request_id) { let _=reply.send(Err("peer_transfer_failed".into())); } },
                 SwarmEvent::Behaviour(BehaviourEvent::Identify(identify::Event::Received {peer_id,info,..}))=>{
-                    if peer_authorized(settings.mode,&allowed,&bans,&peer_id) && (settings.mode!=NetworkMode::PermissionlessTestnet || fresh.contains_key(&peer_id)) {
+                    if peer_authorized(settings.mode,&allowed,&bans,&peer_id) && (!permissionless(settings.mode) || fresh.contains_key(&peer_id)) {
                         for address in info.listen_addrs.into_iter().take(4).filter(|a|network_address(settings.mode,a,false).is_ok()) { let _=journal.remember_address(&peer_id.to_string(),&address.to_string(),now()?); swarm.behaviour_mut().kad.add_address(&peer_id,address); }
                     }
                 }
-                SwarmEvent::Behaviour(BehaviourEvent::Ping(ping::Event {peer,result:Ok(rtt),..}))=>{ if peer_authorized(settings.mode,&allowed,&bans,&peer) && (settings.mode!=NetworkMode::PermissionlessTestnet || fresh.contains_key(&peer)) { latency.insert(peer,rtt.as_millis() as u64); } }
+                SwarmEvent::Behaviour(BehaviourEvent::Ping(ping::Event {peer,result:Ok(rtt),..}))=>{ if peer_authorized(settings.mode,&allowed,&bans,&peer) && (!permissionless(settings.mode) || fresh.contains_key(&peer)) { latency.insert(peer,rtt.as_millis() as u64); } }
                 SwarmEvent::Behaviour(BehaviourEvent::Kad(kad::Event::RoutingUpdated {peer,addresses,..}))=>{
                     if peer!=local && peer_authorized(settings.mode,&allowed,&bans,&peer) && !swarm.is_connected(&peer) && dialed.len()<256 && dialed.get(&peer).is_none_or(|t|t.elapsed()>Duration::from_secs(5)) {
                         let addresses:Vec<_>=addresses.iter().filter(|a|network_address(settings.mode,a,false).is_ok()).take(4).cloned().collect();
                         dialed.insert(peer,Instant::now());
                         if !addresses.is_empty() { let _=swarm.dial(DialOpts::peer_id(peer).addresses(addresses).build()); }
-                        if settings.mode==NetworkMode::PermissionlessTestnet && queries.len()<64 { queries.insert(swarm.behaviour_mut().kad.get_record(record_key(&peer))); }
+                        if permissionless(settings.mode) && queries.len()<64 { queries.insert(swarm.behaviour_mut().kad.get_record(record_key(&peer))); }
                     }
                 }
                 SwarmEvent::Behaviour(BehaviourEvent::Kad(kad::Event::InboundRequest {request:kad::InboundRequest::PutRecord {record:Some(record),..}}))=>{
@@ -716,7 +736,7 @@ async fn run(
         }
         let time = now()?;
         let mut peer_nodes = allowed.clone();
-        if settings.mode == NetworkMode::PermissionlessTestnet {
+        if permissionless(settings.mode) {
             for (peer, record) in &fresh {
                 if record.expiry > time {
                     peer_nodes.insert(*peer, record.node.clone());
@@ -781,10 +801,7 @@ fn ingest(
     {
         bail!("unauthorized capability record");
     }
-    if mode == NetworkMode::PermissionlessTestnet
-        && !fresh.contains_key(&peer)
-        && fresh.len() >= 256
-    {
+    if permissionless(mode) && !fresh.contains_key(&peer) && fresh.len() >= 256 {
         bail!("permissionless capability cache full");
     }
     let capability = Capability::decode(body.payload.as_slice())?;

@@ -3,6 +3,8 @@ use serde::{Deserialize, Serialize};
 
 const MAX_ENDPOINTS: usize = 8;
 const MAX_RELAYS: usize = 4;
+const MIN_FINALITY_SOURCES: usize = 2;
+const MAX_FINALITY_SOURCES: usize = 8;
 const MAX_NETWORK_ID: usize = 64;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -17,6 +19,10 @@ pub struct NetworkProfile {
     pub bootstrap: Vec<String>,
     #[serde(default)]
     pub relays: Vec<String>,
+    /// Authenticated consensus/header and application-proof query endpoints.
+    /// These are never bootstrap peers and never supply a trust root.
+    #[serde(default)]
+    pub finality_sources: Vec<String>,
     /// Exact model-registry policy ID expected by this signed/pinned profile.
     /// None is valid only for a public network that does not configure a registry.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -30,7 +36,7 @@ impl NetworkProfile {
         }
         if !matches!(
             self.kind.as_str(),
-            "invited-testnet" | "permissionless-testnet"
+            "invited-testnet" | "permissionless-testnet" | "production"
         ) {
             bail!("unsupported public network profile kind");
         }
@@ -57,12 +63,20 @@ impl NetworkProfile {
         if self.bootstrap.is_empty()
             || self.bootstrap.len() > MAX_ENDPOINTS
             || self.relays.len() > MAX_RELAYS
+            || !(MIN_FINALITY_SOURCES..=MAX_FINALITY_SOURCES).contains(&self.finality_sources.len())
         {
             bail!("public profile endpoint bounds");
         }
         for endpoint in self.bootstrap.iter().chain(self.relays.iter()) {
             if endpoint.is_empty() || endpoint.len() > 512 || !endpoint.starts_with('/') {
                 bail!("invalid public profile endpoint");
+            }
+        }
+        let mut unique_sources = std::collections::BTreeSet::new();
+        for endpoint in &self.finality_sources {
+            validate_finality_source(endpoint, self.kind == "production")?;
+            if !unique_sources.insert(endpoint) {
+                bail!("duplicate finality source");
             }
         }
         Ok(())
@@ -82,6 +96,28 @@ impl NetworkProfile {
         }
         Ok(())
     }
+}
+
+fn validate_finality_source(value: &str, production: bool) -> Result<()> {
+    if value.is_empty()
+        || value.len() > 512
+        || !value.is_ascii()
+        || value.contains(['@', '#', '?'])
+        || value.ends_with('/')
+    {
+        bail!("invalid finality source");
+    }
+    let authenticated = value
+        .strip_prefix("https://")
+        .is_some_and(|authority| !authority.is_empty() && !authority.starts_with('/'));
+    let loopback_test = !production
+        && value.strip_prefix("http://").is_some_and(|authority| {
+            authority.starts_with("127.0.0.1:") || authority.starts_with("[::1]:")
+        });
+    if !authenticated && !loopback_test {
+        bail!("finality source requires HTTPS (loopback HTTP is test-only)");
+    }
+    Ok(())
 }
 
 fn validate_hex32(value: &str, label: &str) -> Result<()> {
@@ -109,6 +145,10 @@ mod tests {
             protocol: "/dainet/identify/6".into(),
             bootstrap: vec!["/ip4/203.0.113.10/tcp/30333/p2p/example".into()],
             relays: vec![],
+            finality_sources: vec![
+                "https://finality-a.example/v1".into(),
+                "https://finality-b.example/v1".into(),
+            ],
             registry_policy: None,
         }
     }
@@ -135,7 +175,7 @@ mod tests {
     #[test]
     fn profile_rejects_unreviewed_shapes() {
         let mut p = profile();
-        p.kind = "production".into();
+        p.kind = "unsupported".into();
         assert!(p.validate().is_err());
         p = profile();
         p.genesis_hash = "AA".repeat(32);
@@ -145,6 +185,9 @@ mod tests {
         assert!(p.validate().is_err());
         p = profile();
         p.registry_policy = Some("blake3:not-a-digest".into());
+        assert!(p.validate().is_err());
+        p = profile();
+        p.finality_sources = vec!["http://203.0.113.1:26657".into(); 2];
         assert!(p.validate().is_err());
     }
 }

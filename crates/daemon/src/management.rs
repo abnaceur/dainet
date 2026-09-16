@@ -50,6 +50,7 @@ fn release_stage(engine: &Engine) -> &'static str {
     match engine.config.mode.as_str() {
         "public-testnet" => "invited-public-testnet-candidate",
         "permissionless-testnet" => "permissionless-public-testnet-candidate",
+        "production" => "production-capability-disabled-by-release-gates",
         _ => "private-poc",
     }
 }

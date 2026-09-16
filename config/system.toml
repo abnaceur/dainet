@@ -1,5 +1,6 @@
 schema_version = 1
 mode = "private"
+production_enabled = false
 sharing = false
 data_dir = "/var/lib/dainet"
 cache_dir = "/var/cache/dainet/models"

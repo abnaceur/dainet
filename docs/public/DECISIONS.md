@@ -575,3 +575,12 @@ prior work and block cancellation. Canonically classify operations and preserve
 per-transaction outcome mapping when funding and controls interleave. Original
 expiry/refund terms remain. This is ordinary retirement, not an emergency compromise
 freeze. Rules-1 proof verifiers reject rules-2 commitments until explicit support.
+
+## P040 — Dormant production profile and pinned finality sources
+
+Production is a distinct, explicitly enabled configuration/profile/P2P mode, not
+an alias for permissionless testnet. Its canonical profile binds two to eight
+distinct HTTPS finality/query sources in addition to the existing network ID,
+application genesis, checkpoint, protocol, bootstrap/relay set and registry policy.
+Endpoints never discover trust roots. This source capability cannot mark the
+network ready, import testnet balances or bypass P14–P18 evidence and release gates.

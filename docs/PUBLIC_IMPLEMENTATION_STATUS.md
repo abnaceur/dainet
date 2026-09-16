@@ -1,6 +1,24 @@
 # Public production implementation status
 
-Updated: 2026-09-14. Objective: public production network plus Linux desktop app. **Not production-ready.** The accepted private M0–M10 POC is preserved.
+Updated: 2026-09-16. Objective: public production network plus Linux desktop app. **Not production-ready.** The accepted private M0–M10 POC is preserved.
+
+## Current public-V1 candidate work
+
+Main was repaired at source commit `4a9442f`: the duplicate
+`dainet-public-application` dependency was removed, the existing bounded
+loopback consensus client was exported, and strict lint-only findings were fixed
+without suppressions. In the pinned Rust 1.85.1 container,
+`cargo fmt --all -- --check`, workspace build/test, strict all-target Clippy and
+`scripts/check.sh` pass. This is local source evidence, not hosted CI evidence.
+
+The next increment adds a dormant `production` profile/configuration/P2P mode.
+It requires an explicit `production_enabled` switch, cannot masquerade as either
+testnet mode, and binds two to eight distinct HTTPS finality/query sources into
+the pinned profile fingerprint. Private behavior is unchanged and no balance is
+migrated. Focused API/P2P tests, workspace tests and strict Clippy pass locally.
+Daemon-operated finality retrieval/snapshot persistence and fresh-finality spend
+authorization remain the active source gate; production activation and P07–P18
+external acceptance remain incomplete.
 
 - [x] P01 — Contract and repository/environment inspection.
 - [ ] P02 — Owner selected open contribution with community-approved validators on 2026-09-13; this membership choice is resolved. [Trust/settlement interfaces and assumptions](public/TRUST_AND_SETTLEMENT_DESIGN.md), [draft executable governance rules](public/GOVERNANCE_APPLICATION.md) and [useful-service credit policy](public/CREDIT_POLICY.md) are documented. Governance application rules now have local implementation and tests; authoritative lifecycle/finality integration, verification/disputes and launch/sponsor parameters remain incomplete.

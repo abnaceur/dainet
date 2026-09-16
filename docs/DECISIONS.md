@@ -211,3 +211,14 @@ Public P023 records combined genesis v4 and an explicit ordered-start commitment
 marker. The focused/source/four-engine checks pass; durable local nonce generation
 and v4 consumed runtime grants are still the next boundary. Legacy histories and
 desktop15's immutable private package remain unchanged.
+
+## ADR 0023 — Production profiles are a separate, explicitly enabled trust domain
+
+Add `production` as a distinct profile, top-level configuration and P2P mode; do
+not reinterpret `permissionless-testnet` as production. A production configuration
+must set `production_enabled = true`, use the production P2P enum, pin the exact
+profile fingerprint, and supply at least two distinct HTTPS finality/query sources.
+Private and testnet modes reject the production switch. Finality sources are part
+of the canonical profile fingerprint but never supply the checkpoint or genesis.
+This is dormant code capability only: it does not set a readiness flag, migrate
+testnet/private balances, or satisfy P16–P18 release and deployment gates.

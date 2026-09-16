@@ -16,6 +16,10 @@ fn public_config() -> Config {
         protocol: "/dainet/identify/6".into(),
         bootstrap: vec![bootstrap.clone()],
         relays: vec![],
+        finality_sources: vec![
+            "https://finality-a.example/v1".into(),
+            "https://finality-b.example/v1".into(),
+        ],
         registry_policy: None,
     };
     let fingerprint = profile.fingerprint().expect("fingerprint");
@@ -130,4 +134,30 @@ fn permissionless_profile_requires_empty_contributor_allowlist() {
     network.mode = NetworkMode::PermissionlessTestnet;
     network.allowlist.clear();
     config.validate().expect("permissionless profile");
+}
+
+#[test]
+fn production_requires_distinct_mode_explicit_enable_and_authenticated_sources() {
+    let mut config = public_config();
+    config.mode = "production".into();
+    let profile = config.network_profile.as_mut().expect("profile");
+    profile.kind = "production".into();
+    config.trusted_profile_fingerprint = Some(profile.fingerprint().expect("fingerprint"));
+    let network = config.network.as_mut().expect("network");
+    network.mode = NetworkMode::Production;
+    network.allowlist.clear();
+
+    assert!(config.validate().is_err());
+    config.production_enabled = true;
+    config.validate().expect("explicit production profile");
+
+    let mut masquerading = config.clone();
+    masquerading.network.as_mut().expect("network").mode = NetworkMode::PermissionlessTestnet;
+    assert!(masquerading.validate().is_err());
+
+    let mut insecure = config;
+    let profile = insecure.network_profile.as_mut().expect("profile");
+    profile.finality_sources[0] = "http://127.0.0.1:26657".into();
+    insecure.trusted_profile_fingerprint = Some(profile.fingerprint().unwrap_err().to_string());
+    assert!(insecure.validate().is_err());
 }

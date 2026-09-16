@@ -128,6 +128,8 @@ pub struct Config {
     pub network_profile: Option<public_profile::NetworkProfile>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trusted_profile_fingerprint: Option<String>,
+    #[serde(default)]
+    pub production_enabled: bool,
     pub mode: String,
     pub sharing: bool,
     pub data_dir: PathBuf,
@@ -147,6 +149,7 @@ impl Config {
             network: None,
             network_profile: None,
             trusted_profile_fingerprint: None,
+            production_enabled: false,
             mode: "private".into(),
             sharing: false,
             data_dir: "/var/lib/dainet".into(),
@@ -215,14 +218,23 @@ impl Config {
                 if self.network_profile.is_some() || self.trusted_profile_fingerprint.is_some() {
                     bail!("private configuration cannot install a public network trust profile");
                 }
+                if self.production_enabled {
+                    bail!("private configuration cannot enable production mode");
+                }
             }
-            "public-testnet" | "permissionless-testnet" => {
+            "public-testnet" | "permissionless-testnet" | "production" => {
                 let permissionless = self.mode == "permissionless-testnet";
+                let production = self.mode == "production";
+                if self.production_enabled != production {
+                    bail!("production mode requires an explicit production_enabled boundary");
+                }
                 let network = self
                     .network
                     .as_ref()
                     .context("public network mode requires explicit network settings")?;
-                let expected_mode = if permissionless {
+                let expected_mode = if production {
+                    dainet_p2p::NetworkMode::Production
+                } else if permissionless {
                     dainet_p2p::NetworkMode::PermissionlessTestnet
                 } else {
                     dainet_p2p::NetworkMode::PublicTestnet
@@ -234,7 +246,9 @@ impl Config {
                     .network_profile
                     .as_ref()
                     .context("public network mode requires a network profile")?;
-                let expected_kind = if permissionless {
+                let expected_kind = if production {
+                    "production"
+                } else if permissionless {
                     "permissionless-testnet"
                 } else {
                     "invited-testnet"
@@ -266,7 +280,7 @@ impl Config {
                     }
                 }
             }
-            _ => bail!("supported modes are private, public-testnet and permissionless-testnet"),
+            _ => bail!("supported modes are private, public-testnet, permissionless-testnet and production"),
         }
         if self.sharing != self.network.as_ref().is_some_and(|n| n.serve_compute)
             || self.sharing && (!self.resources.enabled || self.registry.is_none())

@@ -28,16 +28,24 @@ This is a public-testnet candidate source boundary. It does not by itself accept
 
 ## Immediate queue
 
-1. Keep PR #14 green under the required workspace build/test/clippy, source-credential, license and campaign-validator syntax gates. Any migration fixture that reconstructs a historical finality schema must remove tables introduced by later versions before lowering `PRAGMA user_version`; migration safety must not be weakened to accommodate an inconsistent fixture.
-2. Freeze one candidate package and public network profile for P14. Record exact source commit, package SHA-256, profile fingerprint, application genesis, registry policy, bootstrap/relay set and runtime/model IDs.
-3. Use `P14_P15_TESTNET_RUNBOOK.md` to recruit and enroll genuinely independent operators. Do not infer independence from IP addresses, host count, node IDs or key count. Operator enrollment and every daily record must remain bound to the frozen release/profile/genesis values.
-4. Execute the P07/P08/P14 Internet scenarios on residential NAT and public/VPS hosts: direct TCP/QUIC, relay, DCUtR, DNS bootstrap, bootstrap/relay loss, restart/recovery, GUI onboarding, resource controls and hostile ingress.
-5. Run governed provider -> review -> optional challenge -> adjudication -> finalized settlement using independent operators for the relevant roles. Preserve failed scenarios and rerun fixes; no copied local outputs count as independent work.
-6. Start P15 only after the permissionless candidate/profile is frozen and P14 defects are dispositioned. Maintain >=20 independently operated hosts across >=3 regions for >=30 consecutive days. Any material safety failure or safety-boundary candidate change restarts the observation window.
-7. Validate campaign-file completeness with `scripts/validate-public-testnet-evidence.py`; treat `p15_numeric_minimums_present` only as a numeric/file-continuity result requiring external independence/security review, never as acceptance.
-8. Commission P16 independent security/release assessment, production signing-key custody/rotation/revocation, SBOM/dependency review, recovery/migration and incident exercises.
-9. Prepare P17 production topology only after the preceding gates: >=3 independently administered bootstraps, >=2 independently administered relays, independent validators, signed packages/profile, monitoring, recovery and operator/user documentation.
-10. Perform P18 fresh-user production acceptance through the GUI on the actual deployed network.
+1. Complete daemon-owned continuous finality retrieval, witness agreement,
+   authenticated proof fetching, atomic snapshot persistence and stale/conflict
+   reporting using the existing durable verifier. Cached display snapshots remain
+   non-spendable.
+2. Integrate fresh-finality reservation/spend authorization and daemon settlement
+   orchestration, then run the required controlled multi-process accept/reject
+   scenarios. Inclusion must remain distinct from finality.
+3. Keep main green under workspace build/test/clippy, source-credential, license
+   and campaign-validator syntax gates. Migration safety must not be weakened.
+4. Freeze one candidate package and public network profile for P14. Record exact source commit, package SHA-256, profile fingerprint, application genesis, registry policy, bootstrap/relay/finality-source set and runtime/model IDs.
+5. Use `P14_P15_TESTNET_RUNBOOK.md` to recruit and enroll genuinely independent operators. Do not infer independence from IP addresses, host count, node IDs or key count. Operator enrollment and every daily record must remain bound to the frozen release/profile/genesis values.
+6. Execute the P07/P08/P14 Internet scenarios on residential NAT and public/VPS hosts: direct TCP/QUIC, relay, DCUtR, DNS bootstrap, bootstrap/relay loss, restart/recovery, GUI onboarding, resource controls and hostile ingress.
+7. Run governed provider -> review -> optional challenge -> adjudication -> finalized settlement using independent operators for the relevant roles. Preserve failed scenarios and rerun fixes; no copied local outputs count as independent work.
+8. Start P15 only after the permissionless candidate/profile is frozen and P14 defects are dispositioned. Maintain >=20 independently operated hosts across >=3 regions for >=30 consecutive days. Any material safety failure or safety-boundary candidate change restarts the observation window.
+9. Validate campaign-file completeness with `scripts/validate-public-testnet-evidence.py`; treat `p15_numeric_minimums_present` only as a numeric/file-continuity result requiring external independence/security review, never as acceptance.
+10. Commission P16 independent security/release assessment, production signing-key custody/rotation/revocation, SBOM/dependency review, recovery/migration and incident exercises.
+11. Prepare P17 production topology only after the preceding gates: >=3 independently administered bootstraps, >=2 independently administered relays, independent validators, signed packages/profile, monitoring, recovery and operator/user documentation.
+12. Perform P18 fresh-user production acceptance through the GUI on the actual deployed network.
 
 ## P06 and desktop boundaries
 
