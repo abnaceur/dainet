@@ -14,6 +14,7 @@ use tokio::{
     time::{timeout, Duration},
 };
 
+pub const PUBLIC_SUBMIT_OPERATION: u32 = 50;
 const MAX_HTTP_RESPONSE: usize = 1_048_576;
 const MAX_RPC_REQUEST: usize = 131_072;
 const RPC_DEADLINE: Duration = Duration::from_secs(30);
