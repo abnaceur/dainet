@@ -25,6 +25,8 @@ jobs:
         run: python3 scripts/phase6_finalize_patch.py
       - name: Format source
         run: cargo fmt --all
+      - name: Refresh workspace lock metadata
+        run: cargo check --workspace
       - name: Required workspace gate
         run: ./scripts/check.sh
       - name: Remove temporary integration machinery
