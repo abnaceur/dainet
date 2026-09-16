@@ -8,19 +8,26 @@ For P14, recruit independent operators who control their own machines and networ
 
 For P15, maintain at least 20 independently operated hosts across at least three network regions for 30 consecutive days. A material safety failure restarts the observation window. Each operator must retain ownership of their node identity and must not share private signing material.
 
-## 2. Release candidate inputs
+Independence is established by external evidence and review, not inferred from IP address, ASN, geography, node ID, peer ID, key count or hostname.
 
-Every operator receives the same candidate release bundle and the exact reviewed public network profile. Record:
+## 2. Candidate freeze
+
+Before P14 evidence is accepted, freeze one candidate release and public network profile. Before the P15 30-day clock starts, freeze the exact permissionless candidate and profile used for the observation window.
+
+Record:
 
 - release version and package SHA-256;
-- source commit;
+- full source commit;
 - network-profile fingerprint;
 - application genesis hash;
 - registry-policy ID;
 - bootstrap and relay endpoint set;
 - supported operating system and architecture;
 - runtime/model manifest IDs;
-- observation-window start time.
+- observation-window start time;
+- evidence campaign identifier.
+
+A code, package, profile, genesis, registry-policy, settlement-rule or security change that affects the observed safety boundary creates a new candidate. For P15 this restarts the 30-day window unless an independent reviewer documents why the change cannot affect the measured safety properties and the production contract explicitly permits preserving the window.
 
 Never distribute private node, validator, reviewer or release-signing keys in the repository or evidence bundle.
 
@@ -32,8 +39,10 @@ Each operator performs a fresh installation and records only public metadata:
 - country/region at coarse granularity only;
 - access class: residential NAT, CGNAT where known, or public/VPS;
 - DAINet node ID and libp2p peer ID;
-- software version and profile fingerprint;
-- whether bootstrap, relay, validator, reviewer/adjudicator or ordinary contributor roles are enabled.
+- software version and package hash;
+- profile fingerprint and application genesis;
+- whether bootstrap, relay, validator, reviewer/adjudicator or ordinary contributor roles are enabled;
+- an external independence-attestation reference.
 
 Do not infer operator independence from IP addresses, node IDs or key count. Independence is an externally reviewed property.
 
@@ -55,6 +64,10 @@ Run each scenario against independently operated hosts and preserve timestamps, 
 12. Model discovery/retrieval only from records accepted by the configured registry policy.
 13. Governed provider execution, independent review and finalized settlement observation using independent hosts for the relevant roles.
 14. Review rejection and challenge/adjudication path using independently operated reviewers/adjudicators.
+15. Partition a client from fresh finality while leaving cached display state available; spending must remain unavailable and the UI/API must report stale/unavailable state explicitly.
+16. Registry rejection/revocation during a partition and after healing; nodes must converge without accepting stale revoked state as current admission.
+17. Replica-holder loss followed by bounded repair without exceeding configured storage/resource limits.
+18. Validator loss/rotation under the governed consensus path, including finality verification after the committee transition.
 
 P14 is not accepted until failures found during these runs are dispositioned and the fixes are rerun on independent hosts.
 
@@ -76,6 +89,8 @@ Exercise bounded abuse without disabling existing transport/resource limits:
 
 Record CPU, RAM, open connection count, request rejection reason and recovery. Do not publish sensitive infrastructure details that increase attackability.
 
+A resource-exhaustion or authorization failure that can cross configured bounds is a material safety failure until dispositioned.
+
 ## 6. P15 sustained permissionless observation
 
 The P15 window starts only after the permissionless profile is frozen for the candidate and all participating operators are on a release accepted for observation.
@@ -94,6 +109,8 @@ Required minimums for every day of the window:
 - package/profile hashes unchanged unless the observation window is intentionally restarted.
 
 A material safety failure, consensus/finality safety failure, unauthorized spend, double settlement, unbounded resource failure, or security fix that changes the candidate restarts the 30-day observation window.
+
+The campaign validator checks numeric/date completeness only. It does not prove operator independence, geography, security or acceptance.
 
 ## 7. Evidence layout
 
@@ -119,6 +136,27 @@ campaign/
 
 No private keys, raw home directories, validator private state, authentication tokens, exact residential addresses or credentials may enter the evidence tree.
 
-## 8. Acceptance boundary
+## 8. Daily record minimum fields
+
+Each operator daily record should include:
+
+- `schema_version`;
+- `date`;
+- software version/package hash;
+- profile fingerprint;
+- node/peer IDs;
+- observed connected peer count;
+- bootstrap and relay reachability summary;
+- current transport paths where safely reportable;
+- replication-health summary;
+- catalog state summary;
+- finalized-settlement state (`finalized`, `stale` or `unavailable`);
+- resource-limit breaches, if any;
+- `material_safety_failure` boolean;
+- incident references.
+
+Metrics are evidence, not a reason to exclude failed nodes from denominators.
+
+## 9. Acceptance boundary
 
 Passing this runbook does not by itself authorize a production launch. P16 independent security/release review, P17 production topology/signing/profile deployment and P18 fresh-user production acceptance remain mandatory after P14/P15.
