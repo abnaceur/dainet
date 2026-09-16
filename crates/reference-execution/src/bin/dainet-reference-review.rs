@@ -1,13 +1,14 @@
-//! Operator-side acceptance vote builder for the governed reference path.
+//! Operator-side review vote builder for the governed reference path.
 //!
-//! This tool signs only an acceptance vote and only after independently running
-//! the pinned reference runtime and obtaining an exact transcript match. It does
-//! not aggregate quorum, establish finality, or submit anything to the network.
+//! This tool signs a review vote only after independently running the pinned
+//! reference runtime. Exact agreement produces an acceptance; disagreement binds
+//! the independently recomputed result and produces a rejection. It does not
+//! aggregate quorum, establish finality, or submit anything to the network.
 use anyhow::{ensure, Context, Result};
 use dainet_finality_verifier::work::{ReferenceJob, WorkPolicy};
 use dainet_identity::Identity;
 use dainet_protocol::{reference_result::Collector, runtime::Event};
-use dainet_reference_execution::recompute;
+use dainet_reference_execution::recompute_result;
 use dainet_settlement::reference_funding::{
     decision_vote_signing_bytes, Assignment, Decision, DecisionCertificate, DecisionVote,
     Reservation,
@@ -136,18 +137,22 @@ async fn main() -> Result<()> {
         "reviewer vote lacks exact finalized funded start"
     );
 
-    // The only path to a signed acceptance is an independent execution that
-    // exactly reproduces the provider transcript under the pinned runtime.
-    let actual = recompute(&policy, &job, attempt, &provider_result).await?;
-    ensure!(
-        actual.commitment() == provider_result.commitment(),
-        "independent recomputation commitment mismatch"
-    );
-    let provider_units = u64::from(provider_result.generated_tokens());
-    ensure!(
-        provider_units > 0 && provider_units <= provider_line.maximum_units,
-        "provider units exceed funded line"
-    );
+    let actual = recompute_result(&policy, &job, attempt).await?;
+    let accepted = actual.matches(&provider_result);
+    let provider_units = if accepted {
+        let units = u64::from(provider_result.generated_tokens());
+        ensure!(
+            units > 0 && units <= provider_line.maximum_units,
+            "provider units exceed funded line"
+        );
+        units
+    } else {
+        ensure!(
+            actual.commitment() != provider_result.commitment(),
+            "rejection must bind a distinct independently recomputed result"
+        );
+        0
+    };
 
     let decision = Decision {
         version: 1,
@@ -162,7 +167,7 @@ async fn main() -> Result<()> {
         provider_start_nonce: provider_start.nonce.clone(),
         provider_result: provider_result.commitment().to_vec(),
         expected_result: actual.commitment().to_vec(),
-        accepted: true,
+        accepted,
         provider_units,
         challenge: Vec::new(),
     };

@@ -14,6 +14,7 @@ anyhow.workspace = true
 blake3.workspace = true
 hex.workspace = true
 prost.workspace = true
+serde_json.workspace = true
 sha2 = "=0.10.9"
 rustix.workspace = true
 tokio.workspace = true
@@ -22,13 +23,12 @@ dainet-identity = { path = "../identity" }
 dainet-protocol = { path = "../protocol" }
 dainet-store = { path = "../store" }
 dainet-finality-verifier = { path = "../finality-verifier" }
+dainet-public-application = { path = "../public-application" }
 dainet-settlement = { path = "../settlement" }
 tendermint = "=0.40.4"
 
 [dev-dependencies]
 serde.workspace = true
-serde_json.workspace = true
-dainet-public-application = { path = "../public-application" }
 dainet-governance = { path = "../governance" }
 tendermint-testgen = "=0.40.4"
 base64 = "=0.22.1"
