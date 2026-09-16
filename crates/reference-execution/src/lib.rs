@@ -296,14 +296,13 @@ pub async fn execute_governed(admission: GovernedAdmittedWork) -> Result<Execute
     Ok(ExecutedGovernedWork { admission, result })
 }
 
-/// Independent local recomputation. Callers must gate validator membership,
-/// assignment, funding and anti-abuse before calling. This does not sign a vote.
-/// It cannot accept a supplied "local result" instead of executing the daemon.
-pub async fn recompute(
+/// Independent local recomputation that preserves the actual completed result,
+/// including a valid mismatch. Runtime/configuration failures still return an
+/// error and therefore cannot be turned into a rejection vote.
+pub async fn recompute_observed(
     policy: &WorkPolicy,
     job: &ReferenceJob,
     attempt: [u8; 16],
-    expected: &ReferenceResult,
 ) -> Result<ReferenceResult> {
     let (config, generation) = configuration(policy, job, false)?;
     let actual = run(&config, policy, job, &hex::encode(attempt), None).await?;
@@ -311,6 +310,19 @@ pub async fn recompute(
         installed_runtime()? == generation,
         "runtime generation changed during recomputation"
     );
+    Ok(actual)
+}
+
+/// Independent local recomputation requiring an exact provider-result match.
+/// Callers that must distinguish a valid mismatch from execution failure should
+/// use `recompute_observed` and compare the returned canonical result themselves.
+pub async fn recompute(
+    policy: &WorkPolicy,
+    job: &ReferenceJob,
+    attempt: [u8; 16],
+    expected: &ReferenceResult,
+) -> Result<ReferenceResult> {
+    let actual = recompute_observed(policy, job, attempt).await?;
     ensure!(
         actual.matches(expected),
         "independent reference result mismatch"
