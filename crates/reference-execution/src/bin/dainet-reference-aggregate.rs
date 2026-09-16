@@ -54,6 +54,13 @@ fn main() -> Result<()> {
         let candidate = fragment
             .decision
             .context("review fragment missing decision")?;
+        let verdict_shape = if candidate.accepted {
+            candidate.expected_result == reservation.result && candidate.provider_units > 0
+        } else {
+            candidate.expected_result.len() == 32
+                && candidate.expected_result != reservation.result
+                && candidate.provider_units == 0
+        };
         ensure!(
             candidate.version == 1
                 && candidate.phase == 1
@@ -64,9 +71,7 @@ fn main() -> Result<()> {
                 && candidate.job == funding.job
                 && candidate.suite == assignment.suite
                 && candidate.provider_result == reservation.result
-                && candidate.expected_result == reservation.result
-                && candidate.accepted
-                && candidate.provider_units > 0
+                && verdict_shape
                 && candidate.challenge.is_empty(),
             "review fragment decision scope mismatch"
         );
