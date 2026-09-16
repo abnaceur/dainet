@@ -1,74 +1,82 @@
-//! Build a signed rules-v3 review challenge control transaction.
+//! Build a signed governed review-challenge transaction from a finalized snapshot.
 //!
-//! This is a transaction builder. The ordered state machine remains authoritative
-//! for signer authorization, sequence, challenge window and reservation state.
+//! The caller must source the account, assignment and reservation objects from the
+//! same authenticated finalized reference state. This builder never establishes
+//! finality on its own.
 use anyhow::{ensure, Context, Result};
 use dainet_identity::Identity;
 use dainet_public_application::Transaction as ApplicationTransaction;
 use dainet_settlement::{
     reference_funding::{
-        control_signing_bytes, operation, Control, Operation, Reservation, SignedControl,
+        control_signing_bytes, operation, Assignment, Control, Operation, Reservation,
+        SignedControl,
     },
     wire::AccountState,
 };
 use prost::Message;
 use std::{env, fs, io::Write, os::unix::fs::OpenOptionsExt, path::Path};
 
-fn hex32(value: &str, label: &str) -> Result<[u8; 32]> {
-    let bytes = hex::decode(value).with_context(|| format!("invalid {label} hex"))?;
-    bytes
+fn canonical<M: Message + Default>(path: &str, label: &str) -> Result<M> {
+    let bytes = fs::read(path)?;
+    ensure!(!bytes.is_empty() && bytes.len() <= 262_144, "{label} size");
+    let value = M::decode(bytes.as_slice()).with_context(|| format!("invalid {label}"))?;
+    ensure!(value.encode_to_vec() == bytes, "noncanonical {label}");
+    Ok(value)
+}
+
+fn commitment(value: &str) -> Result<[u8; 32]> {
+    let bytes = hex::decode(value).context("invalid challenge hex")?;
+    let value: [u8; 32] = bytes
         .try_into()
-        .map_err(|_| anyhow::anyhow!("invalid {label} length"))
+        .map_err(|_| anyhow::anyhow!("challenge must be 32 bytes"))?;
+    ensure!(
+        value.iter().any(|byte| *byte != 0),
+        "zero challenge commitment"
+    );
+    Ok(value)
 }
 
 fn main() -> Result<()> {
     let args: Vec<String> = env::args().collect();
     ensure!(
-        args.len() == 6,
-        "usage: dainet-reference-challenge <identity.key> <account.pb> <reservation.pb> <challenge-hex32> <output.pb>"
+        args.len() == 8,
+        "usage: dainet-reference-challenge <identity.key> <assignment.pb> <reservation.pb> <account.pb> <state-height> <challenge-hex32> <output.tx>"
     );
     let signer = Identity::load(Path::new(&args[1]))?;
-    let account_bytes = fs::read(&args[2])?;
-    let account = AccountState::decode(account_bytes.as_slice())?;
-    ensure!(
-        account.encode_to_vec() == account_bytes,
-        "noncanonical account state"
-    );
-    let reservation_bytes = fs::read(&args[3])?;
-    let reservation = Reservation::decode(reservation_bytes.as_slice())?;
-    ensure!(
-        reservation.encode_to_vec() == reservation_bytes,
-        "noncanonical reservation"
-    );
-    let challenge = hex32(&args[4], "challenge")?;
+    let assignment: Assignment = canonical(&args[2], "assignment")?;
+    let reservation: Reservation = canonical(&args[3], "reservation")?;
+    let account: AccountState = canonical(&args[4], "account")?;
+    let height: u64 = args[5].parse().context("invalid state height")?;
+    let challenge = commitment(&args[6])?;
+
+    assignment.validate()?;
     let funding = reservation
         .funding
         .as_ref()
         .context("missing funded reservation")?;
-    let issuer = signer.public_key();
+    let key = signer.public_key();
     ensure!(
-        account.key == issuer
+        funding.version == 2
+            && funding.assignment == assignment.id()?
+            && account.key == key
             && reservation.remaining > 0
             && reservation.review.is_some()
             && reservation.challenge.is_empty()
-            && (issuer.as_slice() == funding.payer
-                || issuer.as_slice() == funding.provider
-                || reservation
-                    .review
-                    .as_ref()
-                    .is_some_and(|certificate| certificate
-                        .votes
-                        .iter()
-                        .any(|vote| vote.key == issuer))),
-        "signer/account/reservation cannot challenge this review"
+            && reservation.settle_at > height
+            && reservation.result_conflict.is_empty()
+            && (key.as_slice() == funding.payer
+                || key.as_slice() == funding.provider
+                || assignment.reviewers.contains(&key.to_vec())),
+        "snapshot does not authorize review challenge"
     );
+    let sequence = account
+        .sequence
+        .checked_add(1)
+        .context("challenge sequence exhausted")?;
     let command = Control {
         genesis: funding.reservation_genesis.clone(),
-        issuer: issuer.to_vec(),
-        sequence: account
-            .sequence
-            .checked_add(1)
-            .context("challenge sequence exhausted")?,
+        issuer: key.to_vec(),
+        sequence,
         intent: funding.intent.clone(),
         action: 4,
         work_id: Vec::new(),
@@ -76,10 +84,10 @@ fn main() -> Result<()> {
         result: challenge.to_vec(),
     };
     let signed = SignedControl {
+        command: Some(command.clone()),
         signature: signer.sign(&control_signing_bytes(&command)).to_vec(),
-        command: Some(command),
     };
-    let transaction = ApplicationTransaction {
+    let tx = ApplicationTransaction {
         kind: 2,
         payload: Operation {
             action: Some(operation::Action::Control(signed)),
@@ -88,15 +96,15 @@ fn main() -> Result<()> {
     }
     .encode_to_vec();
     ensure!(
-        transaction.len() <= dainet_public_application::MAX_TRANSACTION_BYTES,
+        tx.len() <= dainet_public_application::MAX_TRANSACTION_BYTES,
         "challenge transaction exceeds application bound"
     );
     let mut output = fs::OpenOptions::new()
         .write(true)
         .create_new(true)
         .mode(0o600)
-        .open(&args[5])?;
-    output.write_all(&transaction)?;
+        .open(&args[7])?;
+    output.write_all(&tx)?;
     output.sync_all()?;
     Ok(())
 }

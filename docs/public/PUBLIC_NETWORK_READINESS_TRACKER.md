@@ -1,58 +1,50 @@
 # Public network readiness tracker
 
-This file maps the production contract's remaining public-network gates to implementation and real evidence. A source change cannot close an external gate.
+This file maps the production contract's remaining public-network gates to implementation and real evidence. It is intentionally stricter than a feature checklist: source completion does not close an external acceptance gate.
 
 ## Active work
 
-- PR #14 — Phase 6 governed transaction submission, finalized settlement observation and P14/P15 campaign preparation.
-- Issue #4 — P07/P08 real Internet NAT, Circuit Relay v2, DCUtR, DNS bootstrap and hostile-ingress evidence.
-- Issue #5 — P09-P13 permissionless participation, public catalog/persistence, settlement, reputation and governance acceptance.
+- PR #13 — final public settlement/dispute integration, consensus submission, authenticated finalized status and operator tooling.
+- Issue #4 — P07/P08 real Internet NAT/relay/DCUtR and hostile-ingress evidence.
+- Issue #5 — P09-P13 adversarial permissionless, public catalog/persistence, settlement and governance acceptance.
 - Issue #6 — P14/P15 independently operated invited and permissionless Internet testnets, including the 30-day observation requirement.
 - Issue #7 — P16-P18 independent security assessment, production release controls, deployment and end-user acceptance.
 - Issue #8 — umbrella production-readiness tracker.
 
 ## Current source boundary
 
-The source now contains both invited and permissionless public-testnet transport modes. Public startup requires an operator-pinned network profile and exact application/network-mode agreement. The profile binds bootstrap/relay endpoints and the exact model-registry policy. Public transport includes DNS bootstrap, authenticated TCP/QUIC, Circuit Relay v2, DCUtR direct upgrades with relay fallback, hard block-list enforcement, bounded connection/capability/rate state, and permissionless contributor discovery without a contributor allowlist.
+The source now contains both invited and permissionless public transport paths. Public modes use the pinned network profile, authenticated Noise/QUIC identities, bounded TCP/QUIC connections, DNS bootstrap, Circuit Relay v2 and DCUtR. Permissionless contributors do not use an operator-maintained contributor allowlist; storage/compute requests remain gated by fresh signed capability records and bounded queues/rate tables.
 
-Governed reference settlement source includes finite funded reservations, ordered provider/reviewer/adjudicator starts, provider result commitments, independently recomputed reviewer votes, quorum review certificates, challenges/adjudication state and conservative payout/refund rules. Reviewers and adjudicators can produce acceptance or rejection decisions only from completed independent recomputation; runtime/configuration failures produce no negative vote. Quorum-backed review and adjudication certificates are converted into exact governed application transactions.
+The governed rules-v3 reference settlement path includes finite funding, finalized provider starts, provider result publication, funded reviewer starts, independent recomputation, accept/reject reviewer votes, quorum review certificates, bounded signed challenges, funded adjudicator starts, independent phase-2 recomputation, quorum adjudication certificates, delayed payout/refund, conflicts, replay protection and conservation. Public operator tooling builds canonical review/challenge/adjudication transactions, submits transactions only to a loopback CometBFT RPC endpoint, distinguishes untrusted inclusion from finality, and reads spendable/final settlement status only through the durable light-client and authenticated application proofs.
 
-Phase 6 adds a bounded loopback-only CometBFT submission client and a separate durable-finality observer. The observer advances only from an externally authenticated checkpoint and matching primary/independent-witness signed headers, verifies rules-v3 account/reservation/assignment/policy proofs against the finalized application root, and can atomically persist an owner-only profile-bound settlement snapshot. The daemon management API exposes that snapshot only when its network profile fingerprint, application genesis and local account identity match; stale snapshots are reported stale and cached display state is never marked spendable.
+The model registry policy is pinned by the public network profile. Registry, contributor, validator, reviewer/adjudicator and settlement roles remain separate.
 
-P14/P15 preparation now includes `P14_P15_TESTNET_RUNBOOK.md` and `scripts/validate-public-testnet-evidence.py`. The validator checks sanitized campaign structure, release/profile/genesis hashes, explicit external-independence attestations, daily records, safety-failure resets and the P15 20-host/3-region/30-day numeric minimums. It explicitly reports that external independence/security review is still required and never marks production acceptance true.
-
-This source boundary is a **public-testnet candidate**, not evidence of a safe public production network. Transaction inclusion is deliberately distinct from finality. Private/provisional balances are not production balances, and stale or conflicting finality must not authorize public spending.
+These capabilities are candidates for the required public testnets. They are not evidence that the production contract has been satisfied.
 
 ## Gate-closing rules
 
-P07/P08 require real-Internet direct, NAT, relay, bootstrap/relay-loss and hostile-ingress evidence. Source support alone does not satisfy these gates.
+P07/P08 require working real-Internet direct, NAT, relay and hostile-ingress evidence. Source support for Relay/DCUtR/DNS does not substitute for residential NAT tests, bootstrap/relay loss and recovery, malformed/slow/flood traffic, DHT spam and execution-abuse evidence.
 
-P09-P13 require adversarial permissionless/Sybil/collusion evidence, public catalog propagation/revocation, multi-operator persistence/churn, end-to-end finalized settlement/dispute operation, and governed validator/reputation behavior. Controlled local identities do not establish independence.
+P09-P13 require adversarial public evidence in addition to source behavior: Sybil/identity-farming and collusion exercises, model proposal/revocation propagation, multi-operator churn/custody, partition-safe settlement, reviewer/adjudicator independence, validator rotation/removal and governed upgrades.
 
-P14 requires an independently operated invited Internet testnet across residential NAT and public/VPS hosts. P15 requires open joining, at least 20 independently operated hosts, at least three regions, and at least 30 consecutive days of preserved evidence; a material safety failure restarts the observation window.
+P14 requires an independently operated invited Internet testnet with real residential and public/VPS networks and fresh operators. P15 then requires open permissionless joining with at least 20 independently operated hosts, at least three regions and at least 30 consecutive safe days. A material safety failure restarts that observation window. `scripts/validate-public-network-evidence.py` validates the manifest shape and numeric minimums; it intentionally cannot certify human/operator independence.
 
-P16 requires independent security/release review, production signing-key custody/rotation/revocation, SBOM/dependency review, recovery/incident exercises and a disclosure process. P17 requires the actual signed production profile/packages plus at least three independently administered bootstrap operators, two independently administered relay operators, independent validators, monitoring and recovery documentation. P18 requires fresh-user GUI installation, joining, resource allocation, model discovery/inference, finalized earning/spending, restart/partition recovery, upgrade and uninstall on the actual public network.
+P16 requires independent security/release review, findings disposition, production signing-key custody/rotation/revocation, dependency/SBOM review, recovery and incident exercises and a disclosure process.
+
+P17 requires the actual signed production release/profile, at least three independently administered bootstrap operators, at least two independently administered relay operators, independently administered validators, monitoring and recovery documentation.
+
+P18 requires fresh-user GUI acceptance on the deployed network: install, join, allocate resources, discover peers/models, execute work, earn/spend only finalized public balances, restart/partition recovery, upgrade and uninstall.
 
 Local containers, local VMs, self-controlled identities, generated operators, copied outputs, documentation or checkbox edits do not substitute for those requirements.
 
-## Implementation phases
+## Release sequence
 
-### Phase 3 transport
-
-DNS bootstrap resolution under the pinned profile, Circuit Relay v2 client/server plumbing, DCUtR direct-upgrade behaviour, hard block-list enforcement, and permissionless contributor transport with bounded capability/rate tables.
-
-### Phase 4 integration
-
-Relay/NAT transport replayed onto the funded-verification mainline, permissionless mode integrated without discarding settlement/finality work, and public registry policy pinned to the trusted network profile.
-
-### Phase 5 independent review
-
-Finalized governed provider work crosses into the pinned runtime, provider results are durably signed, independently funded reviewers rerun the pinned workload, quorum certificate fragments are aggregated canonically, and review certificates are converted into rules-v3 application transactions.
-
-### Phase 6 submission and finality observation
-
-Review, challenge and adjudication transactions have a bounded local consensus-submission path. Inclusion remains explicitly unverified until the durable finality verifier advances from its externally authenticated checkpoint using matching primary and independent-witness signed headers. Finalized account/reservation/assignment/policy proofs are then verified before balance and settlement state are exposed or persisted for the daemon.
-
-### Phase 7 external testnet preparation
-
-The operator runbook and evidence validator define the evidence campaign without inventing operators. They prepare P14/P15 execution, hostile-ingress scenarios, privacy constraints, candidate freeze/restart rules, incident handling and observation-window validation. P14/P15 remain open until the required independent operators actually run the campaign and preserved evidence is reviewed.
+1. Merge PR #13 only after the required repository checks pass.
+2. Produce one signed candidate release and one pinned invited-testnet profile; freeze both hashes for P14.
+3. Run P14 with independent operators and retain raw host/network/recovery evidence.
+4. Fix any material finding and issue a new frozen candidate/profile if required.
+5. Open permissionless joining and begin P15 only after P14 acceptance.
+6. Keep one continuous P15 evidence window for at least 30 days, 20 independent hosts and three regions; restart it after any material safety failure.
+7. Complete P16 independent review/release controls on the exact production candidate.
+8. Deploy the P17 production topology and profile.
+9. Complete P18 fresh-user acceptance on that actual deployment.

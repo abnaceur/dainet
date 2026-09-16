@@ -1,4 +1,4 @@
-//! Convert a quorum-backed initial review certificate into the exact governed
+//! Convert a quorum-backed decision certificate into the exact governed
 //! application transaction consumed by rules-v3 settlement.
 //!
 //! This is a transaction builder only. It does not submit to consensus, prove
@@ -21,33 +21,57 @@ fn main() -> Result<()> {
         "certificate size"
     );
     let certificate = DecisionCertificate::decode(bytes.as_slice())
-        .context("invalid review certificate encoding")?;
+        .context("invalid decision certificate encoding")?;
     ensure!(
         certificate.encode_to_vec() == bytes,
-        "noncanonical review certificate"
+        "noncanonical decision certificate"
     );
     let decision = certificate
         .decision
         .as_ref()
-        .context("missing review decision")?;
+        .context("missing decision")?;
     ensure!(
-        decision.version == 1
-            && decision.phase == 1
-            && decision.challenge.is_empty()
-            && !certificate.votes.is_empty(),
-        "certificate is not an initial review"
+        decision.version == 1 && !certificate.votes.is_empty(),
+        "invalid decision certificate"
     );
+    if decision.accepted {
+        ensure!(
+            decision.expected_result == decision.provider_result && decision.provider_units > 0,
+            "invalid accepted decision"
+        );
+    } else {
+        ensure!(
+            decision.expected_result.len() == 32
+                && decision.expected_result != decision.provider_result
+                && decision.provider_units == 0,
+            "invalid rejected decision"
+        );
+    }
+    let action = match decision.phase {
+        1 => {
+            ensure!(decision.challenge.is_empty(), "review cannot bind challenge");
+            operation::Action::Review(certificate)
+        }
+        2 => {
+            ensure!(
+                decision.challenge.len() == 32,
+                "adjudication requires challenge commitment"
+            );
+            operation::Action::Adjudicate(certificate)
+        }
+        _ => anyhow::bail!("unsupported decision phase"),
+    };
     let transaction = ApplicationTransaction {
         kind: 2,
         payload: Operation {
-            action: Some(operation::Action::Review(certificate)),
+            action: Some(action),
         }
         .encode_to_vec(),
     };
     let output = transaction.encode_to_vec();
     ensure!(
         output.len() <= dainet_public_application::MAX_TRANSACTION_BYTES,
-        "review transaction exceeds application bound"
+        "decision transaction exceeds application bound"
     );
     let mut file = fs::OpenOptions::new()
         .write(true)
