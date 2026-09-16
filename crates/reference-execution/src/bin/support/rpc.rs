@@ -9,8 +9,14 @@ use std::{
 const MAX_RESPONSE: usize = 256 * 1024;
 
 pub fn call(addr: SocketAddr, path: &str) -> Result<Value> {
-    ensure!(addr.ip().is_loopback(), "CometBFT RPC must be loopback-only");
-    ensure!(path.starts_with('/') && path.len() <= 140_000, "invalid RPC path");
+    ensure!(
+        addr.ip().is_loopback(),
+        "CometBFT RPC must be loopback-only"
+    );
+    ensure!(
+        path.starts_with('/') && path.len() <= 140_000,
+        "invalid RPC path"
+    );
     let mut stream = TcpStream::connect_timeout(&addr, Duration::from_secs(3))?;
     stream.set_read_timeout(Some(Duration::from_secs(5)))?;
     stream.set_write_timeout(Some(Duration::from_secs(5)))?;
@@ -23,7 +29,10 @@ pub fn call(addr: SocketAddr, path: &str) -> Result<Value> {
     stream
         .take(MAX_RESPONSE as u64 + 1)
         .read_to_end(&mut bytes)?;
-    ensure!(bytes.len() <= MAX_RESPONSE, "CometBFT response exceeds bound");
+    ensure!(
+        bytes.len() <= MAX_RESPONSE,
+        "CometBFT response exceeds bound"
+    );
     let marker = b"\r\n\r\n";
     let split = bytes
         .windows(marker.len())
