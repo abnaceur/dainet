@@ -174,4 +174,6 @@ Metrics are evidence, not a reason to exclude failed nodes from denominators.
 
 ## 10. Acceptance boundary
 
-Passing this runbook or validator does not by itself authorize a production launch. P16 independent security/release review, P17 production topology/signing/profile deployment and P18 fresh-user production acceptance remain mandatory after P14/P15.
+A validator result of `valid: true` means only that the supplied campaign files are internally complete enough for external review. A `p15_numeric_minimums_present: true` result means only that the host/region/day counts and daily-file continuity meet the numeric minimums in the supplied evidence. Neither result proves independence, safe operation, security review or production acceptance.
+
+P16 independent security/release review, P17 production topology/signing/profile deployment and P18 fresh-user production acceptance remain mandatory after P14/P15.
