@@ -1,14 +1,14 @@
-//! Operator-side reviewer vote builder for the governed reference path.
+//! Operator-side review vote builder for the governed reference path.
 //!
-//! A vote is signed only after independently running the pinned reference runtime.
-//! Exact agreement produces acceptance; a different canonical result produces a
-//! rejection bound to that observed result. This tool does not aggregate quorum,
-//! establish finality, or submit anything to the network.
+//! This tool signs a review vote only after independently running the pinned
+//! reference runtime. Exact agreement produces an acceptance; disagreement binds
+//! the independently recomputed result and produces a rejection. It does not
+//! aggregate quorum, establish finality, or submit anything to the network.
 use anyhow::{ensure, Context, Result};
 use dainet_finality_verifier::work::{ReferenceJob, WorkPolicy};
 use dainet_identity::Identity;
 use dainet_protocol::{reference_result::Collector, runtime::Event};
-use dainet_reference_execution::recompute_observed;
+use dainet_reference_execution::recompute_result;
 use dainet_settlement::reference_funding::{
     decision_vote_signing_bytes, Assignment, Decision, DecisionCertificate, DecisionVote,
     Reservation,
@@ -137,7 +137,7 @@ async fn main() -> Result<()> {
         "reviewer vote lacks exact finalized funded start"
     );
 
-    let actual = recompute_observed(&policy, &job, attempt).await?;
+    let actual = recompute_result(&policy, &job, attempt).await?;
     let accepted = actual.matches(&provider_result);
     let provider_units = if accepted {
         let units = u64::from(provider_result.generated_tokens());
@@ -147,6 +147,10 @@ async fn main() -> Result<()> {
         );
         units
     } else {
+        ensure!(
+            actual.commitment() != provider_result.commitment(),
+            "rejection must bind a distinct independently recomputed result"
+        );
         0
     };
 

@@ -296,11 +296,10 @@ pub async fn execute_governed(admission: GovernedAdmittedWork) -> Result<Execute
     Ok(ExecutedGovernedWork { admission, result })
 }
 
-/// Run one independent reference recomputation and return the observed canonical
-/// result without interpreting whether it agrees with another participant. This
-/// is evidence only; callers must bind it to a funded reviewer/adjudicator role
-/// and a finalized start before signing any decision.
-pub async fn recompute_observed(
+/// Independently execute the pinned reference runtime and return the canonical
+/// result. Callers still must authenticate assignment, funding and finalized role
+/// starts before using this output in a vote.
+pub async fn recompute_result(
     policy: &WorkPolicy,
     job: &ReferenceJob,
     attempt: [u8; 16],
@@ -314,16 +313,15 @@ pub async fn recompute_observed(
     Ok(actual)
 }
 
-/// Independent local recomputation. Callers must gate validator membership,
-/// assignment, funding and anti-abuse before calling. This does not sign a vote.
-/// It cannot accept a supplied "local result" instead of executing the daemon.
+/// Independent local recomputation requiring an exact transcript match. This is
+/// retained for callers that must fail closed rather than produce a rejection.
 pub async fn recompute(
     policy: &WorkPolicy,
     job: &ReferenceJob,
     attempt: [u8; 16],
     expected: &ReferenceResult,
 ) -> Result<ReferenceResult> {
-    let actual = recompute_observed(policy, job, attempt).await?;
+    let actual = recompute_result(policy, job, attempt).await?;
     ensure!(
         actual.matches(expected),
         "independent reference result mismatch"

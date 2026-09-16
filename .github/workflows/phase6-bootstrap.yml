@@ -1,0 +1,41 @@
+name: Phase 6 source integration
+
+on:
+  push:
+    branches:
+      - feat/public-network-phase6-finalize-source
+
+permissions:
+  contents: write
+
+jobs:
+  integrate:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-24.04
+    container:
+      image: rust:1.85.1-bookworm@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install pinned formatting and lint components
+        run: rustup component add --toolchain 1.85.1 rustfmt clippy
+      - name: Apply narrow integration patch
+        run: python3 scripts/phase6_finalize_patch.py
+      - name: Format source
+        run: cargo fmt --all
+      - name: Refresh workspace lock metadata
+        run: cargo check --workspace
+      - name: Required workspace gate
+        run: ./scripts/check.sh
+      - name: Remove temporary integration machinery
+        run: git rm scripts/phase6_finalize_patch.py .github/workflows/phase6-bootstrap.yml
+      - name: Commit validated source
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m 'public: integrate final verification and consensus source path'
+          git push origin HEAD:feat/public-network-phase6-finalize-source

@@ -1,10 +1,12 @@
-//! Operator-side adjudicator vote builder for an active rules-v3 challenge.
-//! A phase-2 vote is signed only after an independent pinned-runtime recomputation.
+//! Operator-side adjudication vote builder for an active governed dispute.
+//!
+//! The signer must be an independently funded adjudicator with an exact finalized
+//! role start. The verdict is derived only from an independent pinned-runtime run.
 use anyhow::{ensure, Context, Result};
 use dainet_finality_verifier::work::{ReferenceJob, WorkPolicy};
 use dainet_identity::Identity;
 use dainet_protocol::{reference_result::Collector, runtime::Event};
-use dainet_reference_execution::recompute_observed;
+use dainet_reference_execution::recompute_result;
 use dainet_settlement::reference_funding::{
     decision_vote_signing_bytes, Assignment, Decision, DecisionCertificate, DecisionVote,
     Reservation,
@@ -19,13 +21,18 @@ fn hex_array<const N: usize>(value: &str, label: &str) -> Result<[u8; N]> {
         .map_err(|_| anyhow::anyhow!("invalid {label} length"))
 }
 
+fn usage() -> anyhow::Error {
+    anyhow::anyhow!(
+        "usage: dainet-reference-adjudicate <identity.key> <policy.pb> <assignment.pb> \
+<reservation.pb> <prompt.txt> <max_tokens> <provider-events.pbld> \
+<adjudicator-work-id-hex32> <adjudicator-start-nonce-hex32> <attempt-hex16> <output.pb>"
+    )
+}
+
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<()> {
     let args: Vec<String> = env::args().collect();
-    ensure!(
-        args.len() == 12,
-        "usage: dainet-reference-adjudicate <identity.key> <policy.pb> <assignment.pb> <reservation.pb> <prompt.txt> <max_tokens> <provider-events.pbld> <adjudicator-work-id-hex32> <adjudicator-start-nonce-hex32> <attempt-hex16> <output.pb>"
-    );
+    ensure!(args.len() == 12, usage());
 
     let signer = Identity::load(Path::new(&args[1]))?;
     let policy = WorkPolicy::decode(fs::read(&args[2])?.as_slice())?;
@@ -82,7 +89,7 @@ async fn main() -> Result<()> {
             && !reservation.challenge.is_empty()
             && reservation.adjudication.is_none()
             && reservation.adjudication_conflict.is_empty(),
-        "reservation is not in a unique active adjudication state"
+        "reservation is not in an adjudicable dispute state"
     );
 
     let provider_line = funding
@@ -91,6 +98,12 @@ async fn main() -> Result<()> {
         .find(|entry| entry.role == 1)
         .and_then(|entry| entry.terms.as_ref())
         .context("missing funded provider line")?;
+    ensure!(
+        provider_line.payee == funding.provider
+            && provider_line.job_commitment == funding.job
+            && provider_line.policy == assignment.policy,
+        "provider line scope mismatch"
+    );
     let provider_start = reservation
         .starts
         .iter()
@@ -104,7 +117,7 @@ async fn main() -> Result<()> {
             && key.as_slice() != funding.provider,
         "signer is not an independent assigned adjudicator"
     );
-    let adjudicator_line = funding
+    let line = funding
         .lines
         .iter()
         .find(|entry| {
@@ -117,9 +130,9 @@ async fn main() -> Result<()> {
         .and_then(|entry| entry.terms.as_ref())
         .context("adjudicator work is not funded by this reservation")?;
     ensure!(
-        adjudicator_line.maximum_units == 1
-            && adjudicator_line.job_commitment == funding.job
-            && adjudicator_line.policy == assignment.policy
+        line.maximum_units == 1
+            && line.job_commitment == funding.job
+            && line.policy == assignment.policy
             && reservation
                 .starts
                 .iter()
@@ -127,7 +140,7 @@ async fn main() -> Result<()> {
         "adjudicator vote lacks exact finalized funded start"
     );
 
-    let actual = recompute_observed(&policy, &job, attempt).await?;
+    let actual = recompute_result(&policy, &job, attempt).await?;
     let accepted = actual.matches(&provider_result);
     let provider_units = if accepted {
         let units = u64::from(provider_result.generated_tokens());
@@ -137,8 +150,13 @@ async fn main() -> Result<()> {
         );
         units
     } else {
+        ensure!(
+            actual.commitment() != provider_result.commitment(),
+            "rejection must bind a distinct independently recomputed result"
+        );
         0
     };
+
     let decision = Decision {
         version: 1,
         phase: 2,
