@@ -14,12 +14,7 @@ use dainet_settlement::reference_funding::{
 };
 use prost::Message;
 use std::{
-    env, fs,
-    io::Write,
-    os::unix::fs::OpenOptionsExt,
-    path::Path,
-    str::FromStr,
-    time::Duration,
+    env, fs, io::Write, os::unix::fs::OpenOptionsExt, path::Path, str::FromStr, time::Duration,
 };
 use tendermint::{Hash, Time};
 
@@ -72,13 +67,8 @@ fn main() -> Result<()> {
     let work_policy = fs::read(&args[17])?;
     let issuer_account = fs::read(&args[18])?;
     let work_id = hex32(&args[19], "work id")?;
-    let mut verifier = DurableVerifier::open(
-        Path::new(&args[3]),
-        &checkpoint,
-        &initial,
-        trust,
-        now()?,
-    )?;
+    let mut verifier =
+        DurableVerifier::open(Path::new(&args[3]), &checkpoint, &initial, trust, now()?)?;
     let snapshot = verifier.reference_snapshot_for_rules(
         3,
         &query,
@@ -109,9 +99,10 @@ fn main() -> Result<()> {
         .iter()
         .find(|entry| {
             entry.role == role
-                && entry.terms.as_ref().is_some_and(|terms| {
-                    terms.payee == issuer && terms.work_id == work_id
-                })
+                && entry
+                    .terms
+                    .as_ref()
+                    .is_some_and(|terms| terms.payee == issuer && terms.work_id == work_id)
         })
         .and_then(|entry| entry.terms.as_ref())
         .context("work is not funded for signer/role")?;
@@ -147,7 +138,10 @@ fn main() -> Result<()> {
         &issuer,
         3,
     )?;
-    let sequence = account.sequence.checked_add(1).context("issuer sequence exhausted")?;
+    let sequence = account
+        .sequence
+        .checked_add(1)
+        .context("issuer sequence exhausted")?;
     let mut scope = Vec::with_capacity(32 * 5 + 8);
     scope.extend_from_slice(&query.application_genesis);
     scope.extend_from_slice(&issuer);
