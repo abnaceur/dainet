@@ -31,3 +31,4 @@ tendermint = "=0.40.4"
 serde.workspace = true
 dainet-governance = { path = "../governance" }
 tendermint-testgen = "=0.40.4"
+base64 = "=0.22.1"
