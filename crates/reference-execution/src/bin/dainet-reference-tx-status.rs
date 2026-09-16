@@ -38,8 +38,6 @@ fn main() -> Result<()> {
     } else {
         "rejected_in_block_untrusted"
     };
-    println!(
-        "{{\"state\":\"{state}\",\"hash\":\"{hash}\",\"height\":{height},\"code\":{code}}}"
-    );
+    println!("{{\"state\":\"{state}\",\"hash\":\"{hash}\",\"height\":{height},\"code\":{code}}}");
     Ok(())
 }
