@@ -90,8 +90,8 @@ fn persist(path: &Path, bytes: &[u8]) -> Result<()> {
 fn main() -> Result<()> {
     let args: Vec<String> = env::args().collect();
     ensure!(
-        matches!(args.len(), 18 | 20),
-        "usage: dainet-reference-finalized-state <trust.sqlite> <chain-id> <pin-height> <pin-hash-hex32> <initial-light-block.json> <primary-next-light-block.json> <witness-next-light-block.json> <trust-seconds> <application-genesis-hex32> <payer-hex32> <intent-hex32> <policy-hex32> <account.proof> <reservation.proof> <assignment.proof> <policy.proof> <max-header-age-seconds> [<profile-fingerprint-hex32> <output.json>]"
+        matches!(args.len(), 18 | 20 | 21),
+        "usage: dainet-reference-finalized-state <trust.sqlite> <chain-id> <pin-height> <pin-hash-hex32> <initial-light-block.json> <primary-next-light-block.json> <witness-next-light-block.json> <trust-seconds> <application-genesis-hex32> <payer-hex32> <intent-hex32> <policy-hex32> <account.proof> <reservation.proof> <assignment.proof> <policy.proof> <max-header-age-seconds> [<profile-fingerprint-hex32> <output.json> | <account-hex32> <profile-fingerprint-hex32> <output.json>]"
     );
     let pin_height: u64 = args[3].parse().context("invalid checkpoint height")?;
     ensure!(pin_height > 0, "checkpoint height must be positive");
@@ -150,6 +150,11 @@ fn main() -> Result<()> {
     let payer = hex32(&args[10], "payer")?;
     let intent = hex32(&args[11], "intent")?;
     let policy_id = hex32(&args[12], "policy")?;
+    let account_key = if args.len() == 21 {
+        hex32(&args[18], "account")?
+    } else {
+        payer
+    };
     let account = read_bound(&args[13], MAX_PROOF, "account proof")?;
     let reservation = read_bound(&args[14], MAX_PROOF, "reservation proof")?;
     let assignment = read_bound(&args[15], MAX_PROOF, "assignment proof")?;
@@ -162,9 +167,10 @@ fn main() -> Result<()> {
         policy: policy_id,
         maximum_header_age_seconds,
     };
-    let snapshot = verifier.reference_snapshot_for_rules(
+    let snapshot = verifier.reference_account_snapshot_for_rules(
         3,
         &query,
+        account_key,
         ReferenceProofs {
             account: &account,
             reservation: &reservation,
@@ -176,17 +182,23 @@ fn main() -> Result<()> {
     let finalized = snapshot.finalized();
     let account = snapshot.account();
     let reservation = snapshot.reservation();
-    let profile_fingerprint = if args.len() == 20 {
-        hex32(&args[18], "profile fingerprint")?;
-        Some(args[18].clone())
-    } else {
-        None
+    let (profile_fingerprint, output) = match args.len() {
+        20 => {
+            hex32(&args[18], "profile fingerprint")?;
+            (Some(args[18].clone()), Some(args[19].as_str()))
+        }
+        21 => {
+            hex32(&args[19], "profile fingerprint")?;
+            (Some(args[19].clone()), Some(args[20].as_str()))
+        }
+        _ => (None, None),
     };
     let value = serde_json::json!({
         "schema_version": 1,
         "profile_fingerprint": profile_fingerprint,
         "application_genesis": hex::encode(application_genesis),
         "payer": hex::encode(payer),
+        "account": hex::encode(account_key),
         "intent": hex::encode(intent),
         "policy": hex::encode(policy_id),
         "observed_at_unix": observed_at_unix,
@@ -210,8 +222,8 @@ fn main() -> Result<()> {
     });
     let bytes = serde_json::to_vec(&value)?;
     ensure!(bytes.len() <= MAX_SNAPSHOT, "finalized snapshot exceeds bound");
-    if args.len() == 20 {
-        persist(Path::new(&args[19]), &bytes)?;
+    if let Some(path) = output {
+        persist(Path::new(path), &bytes)?;
     }
     println!("{}", String::from_utf8(bytes)?);
     Ok(())
