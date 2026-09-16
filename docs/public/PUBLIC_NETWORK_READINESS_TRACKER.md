@@ -1,28 +1,50 @@
 # Public network readiness tracker
 
-This file maps the production contract's remaining public-network gates to the GitHub work that must supply implementation and real evidence. It is intentionally stricter than a feature checklist: a source change cannot close an external gate.
+This file maps the production contract's remaining public-network gates to implementation and real evidence. It is intentionally stricter than a feature checklist: source completion does not close an external acceptance gate.
 
 ## Active work
 
-- PR #3 — explicit application public-testnet mode and pinned network-profile trust boundary.
-- Issue #4 — P07/P08 Internet NAT, Circuit Relay v2, DCUtR, DNS bootstrap and hostile-ingress evidence.
-- Issue #5 — P09-P13 permissionless contributor admission, public catalog/persistence, settlement, reputation and governance.
+- PR #13 — final public settlement/dispute integration, consensus submission, authenticated finalized status and operator tooling.
+- Issue #4 — P07/P08 real Internet NAT/relay/DCUtR and hostile-ingress evidence.
+- Issue #5 — P09-P13 adversarial permissionless, public catalog/persistence, settlement and governance acceptance.
 - Issue #6 — P14/P15 independently operated invited and permissionless Internet testnets, including the 30-day observation requirement.
 - Issue #7 — P16-P18 independent security assessment, production release controls, deployment and end-user acceptance.
 - Issue #8 — umbrella production-readiness tracker.
 
-## Current claim boundary
+## Current source boundary
 
-The source supports a candidate **invited public Internet testnet** using explicit public IPv4/IPv6 TCP or QUIC endpoints, authenticated peer identities and an invited allowlist. PR #3 additionally requires the application mode to match the network mode and requires an operator-pinned network profile before Internet startup.
+The source now contains both invited and permissionless public transport paths. Public modes use the pinned network profile, authenticated Noise/QUIC identities, bounded TCP/QUIC connections, DNS bootstrap, Circuit Relay v2 and DCUtR. Permissionless contributors do not use an operator-maintained contributor allowlist; storage/compute requests remain gated by fresh signed capability records and bounded queues/rate tables.
 
-This is not yet a permissionless public network. It is not a production settlement network. It must not be marketed as production-ready until the contract's P07-P18 gates are accepted with actual evidence.
+The governed rules-v3 reference settlement path includes finite funding, finalized provider starts, provider result publication, funded reviewer starts, independent recomputation, accept/reject reviewer votes, quorum review certificates, bounded signed challenges, funded adjudicator starts, independent phase-2 recomputation, quorum adjudication certificates, delayed payout/refund, conflicts, replay protection and conservation. Public operator tooling builds canonical review/challenge/adjudication transactions, submits transactions only to a loopback CometBFT RPC endpoint, distinguishes untrusted inclusion from finality, and reads spendable/final settlement status only through the durable light-client and authenticated application proofs.
+
+The model registry policy is pinned by the public network profile. Registry, contributor, validator, reviewer/adjudicator and settlement roles remain separate.
+
+These capabilities are candidates for the required public testnets. They are not evidence that the production contract has been satisfied.
 
 ## Gate-closing rules
 
-P07/P08 require working real-Internet direct, NAT, relay and hostile-ingress evidence. P09-P13 require permissionless participation plus reviewed final public authorization, verification, settlement, dispute and governance behavior. P14/P15 require independent operators and sustained real-network observation. P16 requires independent review and production key/incident controls. P17/P18 require an actual deployed network and fresh-user end-to-end acceptance.
+P07/P08 require working real-Internet direct, NAT, relay and hostile-ingress evidence. Source support for Relay/DCUtR/DNS does not substitute for residential NAT tests, bootstrap/relay loss and recovery, malformed/slow/flood traffic, DHT spam and execution-abuse evidence.
+
+P09-P13 require adversarial public evidence in addition to source behavior: Sybil/identity-farming and collusion exercises, model proposal/revocation propagation, multi-operator churn/custody, partition-safe settlement, reviewer/adjudicator independence, validator rotation/removal and governed upgrades.
+
+P14 requires an independently operated invited Internet testnet with real residential and public/VPS networks and fresh operators. P15 then requires open permissionless joining with at least 20 independently operated hosts, at least three regions and at least 30 consecutive safe days. A material safety failure restarts that observation window. `scripts/validate-public-network-evidence.py` validates the manifest shape and numeric minimums; it intentionally cannot certify human/operator independence.
+
+P16 requires independent security/release review, findings disposition, production signing-key custody/rotation/revocation, dependency/SBOM review, recovery and incident exercises and a disclosure process.
+
+P17 requires the actual signed production release/profile, at least three independently administered bootstrap operators, at least two independently administered relay operators, independently administered validators, monitoring and recovery documentation.
+
+P18 requires fresh-user GUI acceptance on the deployed network: install, join, allocate resources, discover peers/models, execute work, earn/spend only finalized public balances, restart/partition recovery, upgrade and uninstall.
 
 Local containers, local VMs, self-controlled identities, generated operators, copied outputs, documentation or checkbox edits do not substitute for those requirements.
 
-## Phase 3 source boundary
+## Release sequence
 
-Phase 3 adds DNS bootstrap resolution under the pinned profile, Circuit Relay v2 client/server plumbing, DCUtR direct-upgrade behaviour, hard block-list enforcement, and a permissionless contributor transport mode with bounded capability/rate tables. These are source capabilities only. P07/P08 still require real NAT/relay/hostile-traffic evidence; P09 still requires adversarial identity-farming/collusion evidence before acceptance.
+1. Merge PR #13 only after the required repository checks pass.
+2. Produce one signed candidate release and one pinned invited-testnet profile; freeze both hashes for P14.
+3. Run P14 with independent operators and retain raw host/network/recovery evidence.
+4. Fix any material finding and issue a new frozen candidate/profile if required.
+5. Open permissionless joining and begin P15 only after P14 acceptance.
+6. Keep one continuous P15 evidence window for at least 30 days, 20 independent hosts and three regions; restart it after any material safety failure.
+7. Complete P16 independent review/release controls on the exact production candidate.
+8. Deploy the P17 production topology and profile.
+9. Complete P18 fresh-user acceptance on that actual deployment.
