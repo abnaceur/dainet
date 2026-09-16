@@ -53,10 +53,13 @@ fn main() -> Result<()> {
             && reservation.challenge.is_empty()
             && (issuer.as_slice() == funding.payer
                 || issuer.as_slice() == funding.provider
-                || reservation.review.as_ref().is_some_and(|certificate| certificate
-                    .votes
-                    .iter()
-                    .any(|vote| vote.key == issuer))),
+                || reservation
+                    .review
+                    .as_ref()
+                    .is_some_and(|certificate| certificate
+                        .votes
+                        .iter()
+                        .any(|vote| vote.key == issuer))),
         "signer/account/reservation cannot challenge this review"
     );
     let command = Control {
