@@ -20,6 +20,12 @@ Daemon-operated finality retrieval/snapshot persistence and fresh-finality spend
 authorization remain the active source gate; production activation and P07–P18
 external acceptance remain incomplete.
 
+`dainet-profile-generate` now validates through the same `NetworkProfile` code as
+daemon startup and atomically emits deterministic `network-profile.json` plus its
+BLAKE3 fingerprint file. The packaged operator-tools option includes it. The
+checked-in example intentionally uses `.invalid` endpoints and placeholder peer
+IDs; it is not a deployable or trusted profile.
+
 - [x] P01 — Contract and repository/environment inspection.
 - [ ] P02 — Owner selected open contribution with community-approved validators on 2026-09-13; this membership choice is resolved. [Trust/settlement interfaces and assumptions](public/TRUST_AND_SETTLEMENT_DESIGN.md), [draft executable governance rules](public/GOVERNANCE_APPLICATION.md) and [useful-service credit policy](public/CREDIT_POLICY.md) are documented. Governance application rules now have local implementation and tests; authoritative lifecycle/finality integration, verification/disputes and launch/sponsor parameters remain incomplete.
 - [ ] P03 — Stable local management API.

@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "permissionless-testnet",
+  "network_id": "dainet-public-testnet1",
+  "genesis_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+  "trusted_checkpoint": "2222222222222222222222222222222222222222222222222222222222222222",
+  "protocol": "/dainet/identify/6",
+  "bootstrap": [
+    "/dns4/bootstrap-a.example.invalid/tcp/30333/p2p/REPLACE_WITH_PEER_ID",
+    "/dns4/bootstrap-b.example.invalid/udp/30333/quic-v1/p2p/REPLACE_WITH_PEER_ID"
+  ],
+  "relays": [
+    "/dns4/relay-a.example.invalid/tcp/30334/p2p/REPLACE_WITH_PEER_ID"
+  ],
+  "finality_sources": [
+    "https://finality-a.example.invalid/v1",
+    "https://finality-b.example.invalid/v1"
+  ],
+  "registry_policy": "blake3:3333333333333333333333333333333333333333333333333333333333333333"
+}
