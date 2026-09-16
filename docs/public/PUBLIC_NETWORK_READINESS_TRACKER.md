@@ -17,7 +17,7 @@ The source now contains both invited and permissionless public-testnet transport
 
 Governed reference settlement source includes finite funded reservations, ordered provider/reviewer/adjudicator starts, provider result commitments, independently recomputed reviewer votes, quorum review certificates, challenges/adjudication state and conservative payout/refund rules. Reviewers and adjudicators can produce acceptance or rejection decisions only from completed independent recomputation; runtime/configuration failures produce no negative vote. Quorum-backed review and adjudication certificates are converted into exact governed application transactions.
 
-Phase 6 adds a bounded loopback-only CometBFT submission client and a separate durable-finality observer. The observer advances only from an externally authenticated checkpoint and matching primary/independent-witness signed headers, verifies rules-v3 account/reservation/assignment/policy proofs against the finalized application root, and can atomically persist an owner-only profile-bound settlement snapshot. The daemon management API exposes that snapshot only when its network profile fingerprint, application genesis and local account identity match; stale snapshots are reported stale and are never marked spendable.
+Phase 6 adds a bounded loopback-only CometBFT submission client and a separate durable-finality observer. The observer advances only from an externally authenticated checkpoint and matching primary/independent-witness signed headers, verifies rules-v3 account/reservation/assignment/policy proofs against the finalized application root, and can atomically persist an owner-only profile-bound settlement snapshot. The daemon management API exposes that snapshot only when its network profile fingerprint, application genesis and local account identity match; stale snapshots are reported stale and cached display state is never marked spendable.
 
 P14/P15 preparation now includes `P14_P15_TESTNET_RUNBOOK.md` and `scripts/validate-public-testnet-evidence.py`. The validator checks sanitized campaign structure, release/profile/genesis hashes, explicit external-independence attestations, daily records, safety-failure resets and the P15 20-host/3-region/30-day numeric minimums. It explicitly reports that external independence/security review is still required and never marks production acceptance true.
 
@@ -47,7 +47,7 @@ Relay/NAT transport replayed onto the funded-verification mainline, permissionle
 
 ### Phase 5 independent review
 
-Finalized governed provider work crosses into the pinned runtime, provider results are durably signed, independently funded reviewers rerun the pinned workload, quorum certificate fragments are aggregated canonically, and accepted review certificates are converted into rules-v3 application transactions.
+Finalized governed provider work crosses into the pinned runtime, provider results are durably signed, independently funded reviewers rerun the pinned workload, quorum certificate fragments are aggregated canonically, and review certificates are converted into rules-v3 application transactions.
 
 ### Phase 6 submission and finality observation
 
@@ -55,4 +55,4 @@ Review, challenge and adjudication transactions have a bounded local consensus-s
 
 ### Phase 7 external testnet preparation
 
-The operator runbook and evidence validator define the evidence campaign without inventing operators. They prepare P14/P15 execution, hostile-ingress scenarios, privacy constraints, incident handling and observation-window validation. P14/P15 remain open until the required independent operators actually run the campaign and preserved evidence is reviewed.
+The operator runbook and evidence validator define the evidence campaign without inventing operators. They prepare P14/P15 execution, hostile-ingress scenarios, privacy constraints, candidate freeze/restart rules, incident handling and observation-window validation. P14/P15 remain open until the required independent operators actually run the campaign and preserved evidence is reviewed.
