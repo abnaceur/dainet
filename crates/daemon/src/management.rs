@@ -64,6 +64,11 @@ fn public_account(engine: &Engine) -> Result<Value> {
         .trusted_profile_fingerprint
         .as_deref()
         .context("public profile fingerprint missing")?;
+    let profile = engine
+        .config
+        .network_profile
+        .as_ref()
+        .context("public network profile missing")?;
     let path = engine.config.data_dir.join("public-settlement.json");
     let file = match fs::OpenOptions::new()
         .read(true)
@@ -99,6 +104,7 @@ fn public_account(engine: &Engine) -> Result<Value> {
     ensure!(
         snapshot.schema_version == 1
             && snapshot.profile_fingerprint.as_deref() == Some(expected_fingerprint)
+            && snapshot.application_genesis == profile.genesis_hash
             && snapshot.account == hex::encode(engine.identity.public_key())
             && hex32(&snapshot.application_genesis)
             && hex32(&snapshot.payer)
