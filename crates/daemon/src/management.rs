@@ -1,6 +1,141 @@
 use crate::runtime_client::Engine;
-use anyhow::{Context, Result};
-use serde_json::json;
+use anyhow::{ensure, Context, Result};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use std::{
+    fs,
+    io::Read,
+    os::unix::fs::{MetadataExt, OpenOptionsExt},
+};
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PublicSettlementSnapshot {
+    schema_version: u32,
+    profile_fingerprint: Option<String>,
+    application_genesis: String,
+    payer: String,
+    account: String,
+    intent: String,
+    policy: String,
+    observed_at_unix: u64,
+    maximum_header_age_seconds: u64,
+    finalized_state_height: u64,
+    proof_header_height: u64,
+    proof_header_hash: String,
+    available: u64,
+    sequence: u64,
+    reservation_remaining: u64,
+    cancelled: bool,
+    provider_result: String,
+    result_conflict: String,
+    review_committed: bool,
+    conflicting_review: bool,
+    challenge: String,
+    adjudication_committed: bool,
+    adjudication_conflict: String,
+    settle_at: u64,
+    policy_enabled: bool,
+}
+
+fn hex32(value: &str) -> bool {
+    value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
+}
+
+fn optional_hex32(value: &str) -> bool {
+    value.is_empty() || hex32(value)
+}
+
+fn release_stage(engine: &Engine) -> &'static str {
+    match engine.config.mode.as_str() {
+        "public-testnet" => "invited-public-testnet-candidate",
+        "permissionless-testnet" => "permissionless-public-testnet-candidate",
+        _ => "private-poc",
+    }
+}
+
+fn public_account(engine: &Engine) -> Result<Value> {
+    if engine.config.mode == "private" {
+        return Ok(json!({
+            "status":"disabled",
+            "spendable":false,
+            "reason":"private_mode"
+        }));
+    }
+    let expected_fingerprint = engine
+        .config
+        .trusted_profile_fingerprint
+        .as_deref()
+        .context("public profile fingerprint missing")?;
+    let path = engine.config.data_dir.join("public-settlement.json");
+    let file = match fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(rustix::fs::OFlags::NOFOLLOW.bits() as i32)
+        .open(&path)
+    {
+        Ok(file) => file,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            return Ok(json!({
+                "status":"unavailable",
+                "spendable":false,
+                "reason":"no_finalized_snapshot"
+            }));
+        }
+        Err(error) => return Err(error.into()),
+    };
+    let meta = file.metadata()?;
+    let uid = rustix::process::getuid().as_raw();
+    ensure!(
+        meta.is_file()
+            && meta.uid() == uid
+            && meta.mode() & 0o077 == 0
+            && (1..=16_384).contains(&meta.len()),
+        "unsafe finalized public settlement snapshot"
+    );
+    let mut bytes = Vec::new();
+    file.take(16_385).read_to_end(&mut bytes)?;
+    ensure!(
+        bytes.len() <= 16_384,
+        "finalized public settlement snapshot too large"
+    );
+    let snapshot: PublicSettlementSnapshot = serde_json::from_slice(&bytes)?;
+    ensure!(
+        snapshot.schema_version == 1
+            && snapshot.profile_fingerprint.as_deref() == Some(expected_fingerprint)
+            && snapshot.account == hex::encode(engine.identity.public_key())
+            && hex32(&snapshot.application_genesis)
+            && hex32(&snapshot.payer)
+            && hex32(&snapshot.account)
+            && hex32(&snapshot.intent)
+            && hex32(&snapshot.policy)
+            && hex32(&snapshot.proof_header_hash)
+            && optional_hex32(&snapshot.provider_result)
+            && optional_hex32(&snapshot.result_conflict)
+            && optional_hex32(&snapshot.challenge)
+            && optional_hex32(&snapshot.adjudication_conflict)
+            && (1..=30).contains(&snapshot.maximum_header_age_seconds)
+            && snapshot.proof_header_height == snapshot.finalized_state_height.saturating_add(1),
+        "finalized public settlement snapshot scope mismatch"
+    );
+    let now = dainet_scheduler::now()?;
+    ensure!(
+        snapshot.observed_at_unix <= now.saturating_add(5),
+        "finalized public settlement snapshot is from the future"
+    );
+    let age = now.saturating_sub(snapshot.observed_at_unix);
+    let status = if age <= snapshot.maximum_header_age_seconds {
+        "finalized"
+    } else {
+        "stale"
+    };
+    let mut value = serde_json::to_value(snapshot)?;
+    value["status"] = json!(status);
+    value["age_seconds"] = json!(age);
+    // This file is display/operations evidence only. Spending remains gated by
+    // fresh finality at the transaction-authorizing boundary.
+    value["spendable"] = json!(false);
+    Ok(value)
+}
 
 pub fn credits(engine: &Engine) -> Result<Vec<u8>> {
     engine.refresh_credits()?;
@@ -16,11 +151,12 @@ pub fn credits(engine: &Engine) -> Result<Vec<u8>> {
         .transpose()?;
     Ok(serde_json::to_vec(&json!({
         "version":dainet_api::management::VERSION,
-        "release_stage":"private-poc",
+        "release_stage":release_stage(engine),
         "observed_at":dainet_scheduler::now()?,
-        "public_account":null,
+        "public_account":public_account(engine)?,
         "sponsored_allowance":null,
         "report":report,
+        "note":"Public balances are displayed only from a profile-bound independently witnessed finalized snapshot; cached display state never authorizes spending."
     }))?)
 }
 
@@ -55,8 +191,9 @@ pub fn snapshot(engine: &Engine, uptime: u64) -> Result<Vec<u8>> {
     let value = json!({
         "version":dainet_api::management::VERSION,
         "software_version":env!("CARGO_PKG_VERSION"),
-        "release_stage":"private-poc",
+        "release_stage":release_stage(engine),
         "public_network_ready":false,
+        "public_account":public_account(engine)?,
         "local_onboarding_available":engine.config.registry.is_none() && !engine.config.sharing,
         "uptime_seconds":uptime,
         "paused":*engine.paused.borrow(),
