@@ -89,10 +89,10 @@ fn main() -> Result<()> {
                 "invalid rejected decision"
             );
         }
-        let (committee, role, quorum) = match candidate.phase {
+        let (committee, role) = match candidate.phase {
             1 => {
                 ensure!(candidate.challenge.is_empty(), "review cannot bind challenge");
-                (&assignment.reviewers, 2, assignment.review_quorum()?)
+                (&assignment.reviewers, 2)
             }
             2 => {
                 ensure!(
@@ -100,11 +100,7 @@ fn main() -> Result<()> {
                         && candidate.challenge == reservation.challenge,
                     "adjudication must bind active challenge"
                 );
-                (
-                    &assignment.adjudicators,
-                    3,
-                    assignment.adjudication_quorum()?,
-                )
+                (&assignment.adjudicators, 3)
             }
             _ => unreachable!("phase validated"),
         };
