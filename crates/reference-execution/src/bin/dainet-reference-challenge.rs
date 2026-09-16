@@ -13,12 +13,7 @@ use dainet_settlement::reference_funding::{
 };
 use prost::Message;
 use std::{
-    env, fs,
-    io::Write,
-    os::unix::fs::OpenOptionsExt,
-    path::Path,
-    str::FromStr,
-    time::Duration,
+    env, fs, io::Write, os::unix::fs::OpenOptionsExt, path::Path, str::FromStr, time::Duration,
 };
 use tendermint::{Hash, Time};
 
@@ -66,14 +61,12 @@ fn main() -> Result<()> {
     let work_policy = fs::read(&args[16])?;
     let issuer_account = fs::read(&args[17])?;
     let evidence = fs::read(&args[18])?;
-    ensure!(!evidence.is_empty() && evidence.len() <= 65_536, "challenge evidence bound");
-    let mut verifier = DurableVerifier::open(
-        Path::new(&args[2]),
-        &checkpoint,
-        &initial,
-        trust,
-        now()?,
-    )?;
+    ensure!(
+        !evidence.is_empty() && evidence.len() <= 65_536,
+        "challenge evidence bound"
+    );
+    let mut verifier =
+        DurableVerifier::open(Path::new(&args[2]), &checkpoint, &initial, trust, now()?)?;
     let snapshot = verifier.reference_snapshot_for_rules(
         3,
         &query,
@@ -106,7 +99,10 @@ fn main() -> Result<()> {
         &issuer,
         3,
     )?;
-    let sequence = account.sequence.checked_add(1).context("issuer sequence exhausted")?;
+    let sequence = account
+        .sequence
+        .checked_add(1)
+        .context("issuer sequence exhausted")?;
     let challenge = blake3::derive_key("dainet/reference-review-challenge-evidence/v1", &evidence);
     let command = Control {
         genesis: funding.reservation_genesis.clone(),
