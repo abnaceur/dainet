@@ -56,11 +56,8 @@ fn release_stage(engine: &Engine) -> &'static str {
 
 fn public_account(engine: &Engine) -> Result<Value> {
     if engine.config.mode == "private" {
-        return Ok(json!({
-            "status":"disabled",
-            "spendable":false,
-            "reason":"private_mode"
-        }));
+        // Preserve the existing Desktop19/private management contract exactly.
+        return Ok(Value::Null);
     }
     let expected_fingerprint = engine
         .config
