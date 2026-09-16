@@ -75,7 +75,7 @@ impl ReservationBook {
     pub fn from_genesis(bytes: &[u8]) -> Result<Self> {
         let g: ReservationGenesis = canonical(bytes, 262_144)?;
         ensure!(
-            matches!(g.version, 1 | 2 | 3),
+            matches!(g.version, 1..=3),
             "unsupported reservation rules"
         );
         let assignment = g.assignment.context("missing assignment")?;
