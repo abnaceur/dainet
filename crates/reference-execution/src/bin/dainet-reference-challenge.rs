@@ -30,7 +30,10 @@ fn main() -> Result<()> {
     let signer = Identity::load(Path::new(&args[1]))?;
     let account_bytes = fs::read(&args[2])?;
     let account = AccountState::decode(account_bytes.as_slice())?;
-    ensure!(account.encode_to_vec() == account_bytes, "noncanonical account state");
+    ensure!(
+        account.encode_to_vec() == account_bytes,
+        "noncanonical account state"
+    );
     let reservation_bytes = fs::read(&args[3])?;
     let reservation = Reservation::decode(reservation_bytes.as_slice())?;
     ensure!(
@@ -50,10 +53,10 @@ fn main() -> Result<()> {
             && reservation.challenge.is_empty()
             && (issuer.as_slice() == funding.payer
                 || issuer.as_slice() == funding.provider
-                || reservation
-                    .review
-                    .as_ref()
-                    .is_some_and(|certificate| certificate.votes.iter().any(|vote| vote.key == issuer))),
+                || reservation.review.as_ref().is_some_and(|certificate| certificate
+                    .votes
+                    .iter()
+                    .any(|vote| vote.key == issuer))),
         "signer/account/reservation cannot challenge this review"
     );
     let command = Control {
