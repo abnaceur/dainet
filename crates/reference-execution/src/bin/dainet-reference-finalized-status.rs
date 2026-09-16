@@ -51,13 +51,8 @@ fn main() -> Result<()> {
     let reservation = fs::read(&args[13])?;
     let assignment = fs::read(&args[14])?;
     let work_policy = fs::read(&args[15])?;
-    let mut verifier = DurableVerifier::open(
-        Path::new(&args[1]),
-        &checkpoint,
-        &initial,
-        policy,
-        now()?,
-    )?;
+    let mut verifier =
+        DurableVerifier::open(Path::new(&args[1]), &checkpoint, &initial, policy, now()?)?;
     let snapshot = verifier.reference_snapshot_for_rules(
         3,
         &query,
