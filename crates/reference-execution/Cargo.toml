@@ -18,7 +18,6 @@ serde_json.workspace = true
 sha2 = "=0.10.9"
 rustix.workspace = true
 tokio.workspace = true
-base64 = "=0.22.1"
 dainet-api = { path = "../api" }
 dainet-identity = { path = "../identity" }
 dainet-protocol = { path = "../protocol" }
