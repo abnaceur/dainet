@@ -64,10 +64,7 @@ fn persist(path: &Path, bytes: &[u8]) -> Result<()> {
             "unsafe existing finalized snapshot"
         );
     }
-    let temporary = parent.join(format!(
-        ".public-settlement-{}.tmp",
-        std::process::id()
-    ));
+    let temporary = parent.join(format!(".public-settlement-{}.tmp", std::process::id()));
     let mut file = fs::OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -221,7 +218,10 @@ fn main() -> Result<()> {
         "policy_enabled": snapshot.policy_enabled()
     });
     let bytes = serde_json::to_vec(&value)?;
-    ensure!(bytes.len() <= MAX_SNAPSHOT, "finalized snapshot exceeds bound");
+    ensure!(
+        bytes.len() <= MAX_SNAPSHOT,
+        "finalized snapshot exceeds bound"
+    );
     if let Some(path) = output {
         persist(Path::new(path), &bytes)?;
     }
