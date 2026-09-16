@@ -125,7 +125,10 @@ fn main() -> Result<()> {
                 }),
             "adjudication vote lacks exact funded finalized start"
         );
-        ensure!(vote.signature.len() == 64, "adjudication vote signature length");
+        ensure!(
+            vote.signature.len() == 64,
+            "adjudication vote signature length"
+        );
         votes.push(vote);
     }
 
@@ -141,7 +144,10 @@ fn main() -> Result<()> {
         votes,
     };
     let bytes = certificate.encode_to_vec();
-    ensure!(bytes.len() <= 16_384, "adjudication certificate exceeds bound");
+    ensure!(
+        bytes.len() <= 16_384,
+        "adjudication certificate exceeds bound"
+    );
     let mut output = fs::OpenOptions::new()
         .write(true)
         .create_new(true)
