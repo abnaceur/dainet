@@ -106,8 +106,7 @@ fn main() -> Result<()> {
     let reservation = read_bound(&args[14], MAX_PROOF, "reservation proof")?;
     let assignment = read_bound(&args[15], MAX_PROOF, "assignment proof")?;
     let policy_proof = read_bound(&args[16], MAX_PROOF, "policy proof")?;
-    let maximum_header_age_seconds: u64 =
-        args[17].parse().context("invalid maximum header age")?;
+    let maximum_header_age_seconds: u64 = args[17].parse().context("invalid maximum header age")?;
     let query = ReferenceQuery {
         application_genesis,
         payer,
