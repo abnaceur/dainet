@@ -136,14 +136,30 @@ campaign/
 
 No private keys, raw home directories, validator private state, authentication tokens, exact residential addresses or credentials may enter the evidence tree.
 
-## 8. Daily record minimum fields
+## 8. Campaign validator fields
 
-Each operator daily record should include:
+`campaign.json` minimum fields used by the validator:
 
-- `schema_version`;
-- `date`;
-- software version/package hash;
-- profile fingerprint;
+- `schema_version`: `1`;
+- `mode`: `invited-testnet` or `permissionless-testnet`;
+- `release_sha256`: lowercase 64-character hex;
+- `profile_fingerprint`: lowercase 64-character hex;
+- `application_genesis`: lowercase 64-character hex;
+- `source_commit`: full lowercase 40-character Git commit SHA;
+- `observation_start`: ISO date;
+- `observation_end`: ISO date.
+
+Each `operators/<evidence-id>/enrollment.json` must bind that operator to the same release hash, profile fingerprint and application genesis, and include `schema_version`, `evidence_id`, `independence_attested`, `independence_attestation_ref`, `access_class`, `region`, `node_id` and `peer_id`.
+
+Each daily JSON record must include `schema_version`, `date`, the same release hash/profile fingerprint/application genesis, and `material_safety_failure`. A changed candidate hash or a material safety failure causes validation failure and requires the observation campaign/window to be restarted or explicitly superseded.
+
+The validator rejects obvious sensitive-field names including private keys, passwords, tokens, mnemonics, seeds and exact residential addresses. This is a safety check, not a complete DLP system; evidence still requires human review before publication.
+
+## 9. Daily record operational content
+
+In addition to the validator's minimum fields, each operator daily record should include:
+
+- software version;
 - node/peer IDs;
 - observed connected peer count;
 - bootstrap and relay reachability summary;
@@ -152,11 +168,10 @@ Each operator daily record should include:
 - catalog state summary;
 - finalized-settlement state (`finalized`, `stale` or `unavailable`);
 - resource-limit breaches, if any;
-- `material_safety_failure` boolean;
 - incident references.
 
 Metrics are evidence, not a reason to exclude failed nodes from denominators.
 
-## 9. Acceptance boundary
+## 10. Acceptance boundary
 
-Passing this runbook does not by itself authorize a production launch. P16 independent security/release review, P17 production topology/signing/profile deployment and P18 fresh-user production acceptance remain mandatory after P14/P15.
+Passing this runbook or validator does not by itself authorize a production launch. P16 independent security/release review, P17 production topology/signing/profile deployment and P18 fresh-user production acceptance remain mandatory after P14/P15.
