@@ -410,7 +410,7 @@ impl ReservationBook {
         let intents: Vec<Vec<u8>> = self.reservations.keys().cloned().collect();
         for intent in intents {
             enum Action {
-                Finalize(DecisionCertificate),
+                Finalize(Box<DecisionCertificate>),
                 Refund,
                 None,
             }
@@ -428,13 +428,15 @@ impl ReservationBook {
                         && reservation.settle_at > 0
                         && self.height >= reservation.settle_at
                     {
-                        Action::Finalize(reservation.adjudication.clone().expect("checked"))
+                        Action::Finalize(Box::new(
+                            reservation.adjudication.clone().expect("checked"),
+                        ))
                     } else if reservation.challenge.is_empty()
                         && reservation.review.is_some()
                         && reservation.settle_at > 0
                         && self.height >= reservation.settle_at
                     {
-                        Action::Finalize(reservation.review.clone().expect("checked"))
+                        Action::Finalize(Box::new(reservation.review.clone().expect("checked")))
                     } else if self.height >= funding.final_deadline {
                         Action::Refund
                     } else {
@@ -443,7 +445,9 @@ impl ReservationBook {
                 }
             };
             match action {
-                Action::Finalize(certificate) => self.finalize_certificate(&intent, certificate)?,
+                Action::Finalize(certificate) => {
+                    self.finalize_certificate(&intent, *certificate)?
+                }
                 Action::Refund => self.refund_intent(&intent)?,
                 Action::None => {}
             }
