@@ -11,6 +11,7 @@ cargo test --workspace --locked
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo run --quiet --locked --bin dainet -- --version
 cargo run --quiet --locked --bin dainetd -- --version
+python3 -m py_compile scripts/validate-public-testnet-evidence.py
 
 if [ "$(id -u)" -eq 0 ]; then
     runuser -u nobody -- python3 tests/identity-smoke.py

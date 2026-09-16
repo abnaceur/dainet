@@ -211,17 +211,19 @@ impl Application {
                         &bytes,
                         dainet_settlement::reference_funding::MAX_FUNDING_BYTES,
                     )
-                    .is_ok_and(|op| match (next.version, op.action) {
-                        (3, Some(operation::Action::Control(_))) => true,
-                        (
-                            4,
-                            Some(
-                                operation::Action::Control(_)
-                                | operation::Action::Review(_)
-                                | operation::Action::Adjudicate(_),
-                            ),
-                        ) => true,
-                        _ => false,
+                    .is_ok_and(|op| {
+                        matches!(
+                            (next.version, op.action),
+                            (3, Some(operation::Action::Control(_)))
+                                | (
+                                    4,
+                                    Some(
+                                        operation::Action::Control(_)
+                                            | operation::Action::Review(_)
+                                            | operation::Action::Adjudicate(_),
+                                    ),
+                                )
+                        )
                     })
                 } else {
                     false

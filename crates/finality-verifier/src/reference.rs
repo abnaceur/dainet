@@ -16,6 +16,8 @@ use tendermint::Time;
 /// Expected identities are locally selected, never learned from proof payloads.
 pub struct ReferenceQuery {
     pub application_genesis: [u8; 32],
+    /// Funding payer bound by the reservation. The observed account may be a
+    /// different funded participant when using `reference_account_snapshot_for_rules`.
     pub payer: [u8; 32],
     pub intent: [u8; 32],
     pub policy: [u8; 32],
@@ -73,6 +75,21 @@ impl DurableVerifier {
         proofs: ReferenceProofs<'_>,
         now: Time,
     ) -> Result<ReferenceSnapshot> {
+        self.reference_account_snapshot_for_rules(rules, query, query.payer, proofs, now)
+    }
+
+    /// Authenticate an arbitrary account from the same finalized application
+    /// root while independently keeping the reservation bound to its real payer.
+    /// This is required for providers/reviewers/adjudicators to observe earned
+    /// balances without pretending they funded the reservation themselves.
+    pub fn reference_account_snapshot_for_rules(
+        &mut self,
+        rules: u32,
+        query: &ReferenceQuery,
+        account_key: [u8; 32],
+        proofs: ReferenceProofs<'_>,
+        now: Time,
+    ) -> Result<ReferenceSnapshot> {
         ensure!(matches!(rules, 1 | 2 | 3), "unsupported reference rules");
         ensure!(
             (1..=30).contains(&query.maximum_header_age_seconds),
@@ -101,7 +118,7 @@ impl DurableVerifier {
         let g = &query.application_genesis;
         let h = finalized.state_height;
         let account =
-            proof::verify_account_for_rules(proofs.account, g, h, &root, &query.payer, rules)?;
+            proof::verify_account_for_rules(proofs.account, g, h, &root, &account_key, rules)?;
         let reservation = proof::verify_reservation_for_rules(
             proofs.reservation,
             g,

@@ -15,6 +15,7 @@ root=Path(__file__).resolve().parent.parent
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--version',default='0.1.0~m10')
 parser.add_argument('--desktop',action='store_true',help='Include the experimental GTK management app; does not enable public networking')
+parser.add_argument('--public-operator-tools',action='store_true',help='Include internal public-testnet settlement/finality operator tools under /usr/lib/dainet/operator; does not configure or enable a public network')
 args=parser.parse_args()
 subprocess.run(['dpkg','--validate-version',args.version],check=True)
 if not all(c.isalnum() or c in '.+~-' for c in args.version): raise SystemExit('Invalid version')
@@ -29,6 +30,23 @@ with tempfile.TemporaryDirectory(prefix='dainet-deb-') as temp:
         dest=stage/target; dest.parent.mkdir(parents=True,exist_ok=True); shutil.copyfile(root/source,dest); dest.chmod(mode)
     for binary in ['dainet','dainetd']:
         copy('target/x86_64-unknown-linux-musl/release/'+binary,'usr/bin/'+binary,0o755)
+    if args.public_operator_tools:
+        operator_binaries=[
+            'dainet-reference-review',
+            'dainet-reference-aggregate',
+            'dainet-reference-review-transaction',
+            'dainet-reference-challenge',
+            'dainet-reference-adjudicate',
+            'dainet-reference-adjudicate-aggregate',
+            'dainet-reference-adjudicate-transaction',
+            'dainet-reference-submit',
+            'dainet-reference-finalized-state',
+        ]
+        for binary in operator_binaries:
+            source=root/'target/x86_64-unknown-linux-musl/release'/binary
+            if not source.is_file():
+                raise SystemExit(f'Missing public operator binary {binary}; build workspace release binaries before packaging.')
+            copy('target/x86_64-unknown-linux-musl/release/'+binary,'usr/lib/dainet/operator/'+binary,0o755)
     copy('config/system.toml','etc/dainet/config.toml')
     copy('packaging/dainet.service','lib/systemd/system/dainet.service')
     copy('packaging/dainet-runtime.service','lib/systemd/system/dainet-runtime.service')
@@ -59,7 +77,9 @@ with tempfile.TemporaryDirectory(prefix='dainet-deb-') as temp:
         copy('docs/public/DESKTOP.md','usr/share/doc/dainet/DESKTOP.md')
     for script in ['postinst','prerm','postrm']: copy('packaging/debian/'+script,'DEBIAN/'+script,0o755)
     desktop_deps=', python3-gi, gir1.2-gtk-3.0, gir1.2-ayatanaappindicator3-0.1 | gir1.2-appindicator3-0.1, librsvg2-common, policykit-1, at-spi2-core' if args.desktop else ''
-    (stage/'DEBIAN/control').write_text(f'Package: dainet\nVersion: {args.version}\nSection: net\nPriority: optional\nArchitecture: amd64\nMaintainer: DAInet contributors <maintainers@example.invalid>\nDepends: adduser, systemd, python3, gpgv{desktop_deps}\nDescription: Experimental private DAInet node\n Private protocol foundation; see the packaged installation guide.\n')
+    description='Experimental DAInet public-testnet candidate node' if args.public_operator_tools else 'Experimental private DAInet node'
+    detail=' Includes internal operator tools but no public profile or production authority.' if args.public_operator_tools else ' Private protocol foundation; see the packaged installation guide.'
+    (stage/'DEBIAN/control').write_text(f'Package: dainet\nVersion: {args.version}\nSection: net\nPriority: optional\nArchitecture: amd64\nMaintainer: DAInet contributors <maintainers@example.invalid>\nDepends: adduser, systemd, python3, gpgv{desktop_deps}\nDescription: {description}\n{detail}\n')
     (stage/'DEBIAN/conffiles').write_text('/etc/dainet/config.toml\n')
     # Package ownership alone is insufficient: a developer umask of 0002 must
     # not ship group-writable code directories, including privileged helpers.
@@ -75,6 +95,6 @@ checksum.write_text(hashlib.sha256(output.read_bytes()).hexdigest()+'  '+output.
 lock=tomllib.loads((root/'Cargo.lock').read_text())
 components=[{'type':'library','name':p['name'],'version':p['version'],'purl':f"pkg:cargo/{p['name']}@{p['version']}"} for p in lock['package']]
 output.with_suffix('.deb.cdx.json').write_text(json.dumps({'bomFormat':'CycloneDX','specVersion':'1.5','version':1,'components':components},indent=2)+'\n')
-output.with_suffix('.deb.build.json').write_text(json.dumps({'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),'dirty':bool(subprocess.check_output(['git','status','--porcelain'],cwd=root)),'rust':'1.85.1','target':'x86_64-unknown-linux-musl','package_version':args.version,'desktop_candidate':args.desktop,'signing':'unsigned until sign-release.sh is invoked'},indent=2)+'\n')
+output.with_suffix('.deb.build.json').write_text(json.dumps({'source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),'dirty':bool(subprocess.check_output(['git','status','--porcelain'],cwd=root)),'rust':'1.85.1','target':'x86_64-unknown-linux-musl','package_version':args.version,'desktop_candidate':args.desktop,'public_operator_tools':args.public_operator_tools,'signing':'unsigned until sign-release.sh is invoked'},indent=2)+'\n')
 shutil.copyfile(root/'packaging/install.py',dist/'install.py')
 print(output)

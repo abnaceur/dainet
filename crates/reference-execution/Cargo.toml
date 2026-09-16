@@ -11,6 +11,7 @@ workspace = true
 
 [dependencies]
 anyhow.workspace = true
+base64 = "=0.22.1"
 blake3.workspace = true
 hex.workspace = true
 prost.workspace = true
@@ -32,4 +33,3 @@ tendermint = "=0.40.4"
 serde.workspace = true
 dainet-governance = { path = "../governance" }
 tendermint-testgen = "=0.40.4"
-base64 = "=0.22.1"

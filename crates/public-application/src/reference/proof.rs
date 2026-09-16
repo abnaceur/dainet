@@ -92,7 +92,7 @@ fn verified(
     key: &[u8],
     rules: u32,
 ) -> Result<Leaf> {
-    ensure!(matches!(rules, 1 | 2 | 3), "unsupported reference rules");
+    ensure!(matches!(rules, 1..=3), "unsupported reference rules");
     let p: Inclusion = crate::decode(bytes, MAX_PROOF)?;
     ensure!(
         p.total > 0 && p.total <= MAX_LEAVES && p.index < p.total && p.siblings.len() <= 13,

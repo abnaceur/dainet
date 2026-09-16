@@ -88,6 +88,12 @@ fn set_policy(app: &mut reference::Application, voters: &[Identity], revision: u
     }
     .encode_to_vec();
     assert_eq!(block(app, vec![first]), vec![Outcome::Accepted]);
+    let activation = app
+        .governance()
+        .proposals()
+        .find(|pending| pending.id == id)
+        .unwrap()
+        .activation;
     let votes: Vec<_> = (0..3)
         .map(|i| {
             governance_transaction(
@@ -102,8 +108,9 @@ fn set_policy(app: &mut reference::Application, voters: &[Identity], revision: u
         })
         .collect();
     assert_eq!(block(app, votes), vec![Outcome::Accepted; 3]);
-    block(app, vec![]);
-    block(app, vec![]);
+    while app.height() < activation {
+        block(app, vec![]);
+    }
     assert_eq!(app.policy_admits_new_work(), enabled);
 }
 
