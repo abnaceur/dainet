@@ -24,7 +24,10 @@ fn hex32(value: &str, label: &str) -> Result<[u8; 32]> {
 
 fn read_bound(path: &str, maximum: u64, label: &str) -> Result<Vec<u8>> {
     let metadata = fs::metadata(path)?;
-    ensure!(metadata.is_file() && metadata.len() > 0 && metadata.len() <= maximum, "invalid {label} size");
+    ensure!(
+        metadata.is_file() && metadata.len() > 0 && metadata.len() <= maximum,
+        "invalid {label} size"
+    );
     Ok(fs::read(path)?)
 }
 
@@ -52,15 +55,30 @@ fn main() -> Result<()> {
         block_hash: Hash::Sha256(pin_hash),
     };
     let trust_seconds: u64 = args[8].parse().context("invalid trust seconds")?;
-    ensure!((30..=2_592_000).contains(&trust_seconds), "trust period outside bound");
+    ensure!(
+        (30..=2_592_000).contains(&trust_seconds),
+        "trust period outside bound"
+    );
     let policy = TrustPolicy {
         trusting_period: Duration::from_secs(trust_seconds),
         clock_drift: Duration::from_secs(2),
     };
     let current_time = now()?;
-    let initial = read_bound(&args[5], dainet_finality_verifier::MAX_LIGHT_BLOCK_BYTES as u64, "initial light block")?;
-    let primary = read_bound(&args[6], dainet_finality_verifier::MAX_LIGHT_BLOCK_BYTES as u64, "primary light block")?;
-    let witness = read_bound(&args[7], dainet_finality_verifier::MAX_LIGHT_BLOCK_BYTES as u64, "witness light block")?;
+    let initial = read_bound(
+        &args[5],
+        dainet_finality_verifier::MAX_LIGHT_BLOCK_BYTES as u64,
+        "initial light block",
+    )?;
+    let primary = read_bound(
+        &args[6],
+        dainet_finality_verifier::MAX_LIGHT_BLOCK_BYTES as u64,
+        "primary light block",
+    )?;
+    let witness = read_bound(
+        &args[7],
+        dainet_finality_verifier::MAX_LIGHT_BLOCK_BYTES as u64,
+        "witness light block",
+    )?;
     let mut verifier = DurableVerifier::open(
         Path::new(&args[1]),
         &checkpoint,
@@ -88,7 +106,8 @@ fn main() -> Result<()> {
     let reservation = read_bound(&args[14], MAX_PROOF, "reservation proof")?;
     let assignment = read_bound(&args[15], MAX_PROOF, "assignment proof")?;
     let policy_proof = read_bound(&args[16], MAX_PROOF, "policy proof")?;
-    let maximum_header_age_seconds: u64 = args[17].parse().context("invalid maximum header age")?;
+    let maximum_header_age_seconds: u64 =
+        args[17].parse().context("invalid maximum header age")?;
     let query = ReferenceQuery {
         application_genesis,
         payer,
