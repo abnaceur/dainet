@@ -16,6 +16,7 @@ tokio.workspace = true
 prost.workspace = true
 rustix.workspace = true
 blake3.workspace = true
+base64 = "=0.22.1"
 dainet-p2p = { path = "../p2p" }
 dainet-store = { path = "../store" }
 dainet-resource-agent = { path = "../resource-agent" }
