@@ -4,7 +4,6 @@
 //! transaction submission cannot silently turn an arbitrary remote RPC server
 //! into a trust source. A commit response is not a finality proof.
 use anyhow::{ensure, Context, Result};
-use base64::{engine::general_purpose::STANDARD, Engine as _};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::net::SocketAddr;
@@ -18,6 +17,7 @@ pub const PUBLIC_SUBMIT_OPERATION: u32 = 50;
 const MAX_HTTP_RESPONSE: usize = 1_048_576;
 const MAX_RPC_REQUEST: usize = 131_072;
 const RPC_DEADLINE: Duration = Duration::from_secs(30);
+const BASE64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -29,6 +29,28 @@ pub struct CommitReceipt {
     pub check_code: u64,
     pub execution_code: u64,
     pub finality: bool,
+}
+
+fn encode_base64(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let a = chunk[0];
+        let b = chunk.get(1).copied().unwrap_or(0);
+        let c = chunk.get(2).copied().unwrap_or(0);
+        out.push(BASE64[(a >> 2) as usize] as char);
+        out.push(BASE64[(((a & 0x03) << 4) | (b >> 4)) as usize] as char);
+        if chunk.len() > 1 {
+            out.push(BASE64[(((b & 0x0f) << 2) | (c >> 6)) as usize] as char);
+        } else {
+            out.push('=');
+        }
+        if chunk.len() > 2 {
+            out.push(BASE64[(c & 0x3f) as usize] as char);
+        } else {
+            out.push('=');
+        }
+    }
+    out
 }
 
 pub fn validate_loopback(address: &str) -> Result<SocketAddr> {
@@ -101,7 +123,7 @@ pub async fn submit_loopback(
         "jsonrpc": "2.0",
         "id": "dainet-public-submit-v1",
         "method": "broadcast_tx_commit",
-        "params": {"tx": STANDARD.encode(transaction)}
+        "params": {"tx": encode_base64(transaction)}
     });
     let body = serde_json::to_vec(&rpc)?;
     ensure!(body.len() <= MAX_RPC_REQUEST, "consensus request exceeds bound");
@@ -175,6 +197,15 @@ pub async fn submit_loopback(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn base64_encoder_matches_rfc4648_vectors() {
+        assert_eq!(encode_base64(b""), "");
+        assert_eq!(encode_base64(b"f"), "Zg==");
+        assert_eq!(encode_base64(b"fo"), "Zm8=");
+        assert_eq!(encode_base64(b"foo"), "Zm9v");
+        assert_eq!(encode_base64(b"foobar"), "Zm9vYmFy");
+    }
 
     #[test]
     fn consensus_endpoint_must_be_numeric_loopback() {
