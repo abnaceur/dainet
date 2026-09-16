@@ -148,8 +148,8 @@ fn validate_context(
             && policy.runtime == assignment.runtime
             && policy.suite == assignment.suite
             && policy.provider == funding.provider
-            && &offer.intent[..] == funding.intent
-            && &offer.payer[..] == funding.payer
+            && offer.intent[..] == funding.intent
+            && offer.payer[..] == funding.payer
             && job.commitment().as_slice() == funding.job,
         "governed execution context mismatch"
     );
@@ -168,7 +168,7 @@ fn validate_context(
         .context("missing funded provider line")?;
     ensure!(
         line.payee == funding.provider
-            && &offer.work_id[..] == line.work_id
+            && offer.work_id[..] == line.work_id
             && line.price_numerator == offer.price_numerator
             && line.price_denominator == offer.price_denominator
             && line.policy == assignment.policy

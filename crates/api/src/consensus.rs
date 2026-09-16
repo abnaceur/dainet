@@ -126,7 +126,10 @@ pub async fn submit_loopback(
         "params": {"tx": encode_base64(transaction)}
     });
     let body = serde_json::to_vec(&rpc)?;
-    ensure!(body.len() <= MAX_RPC_REQUEST, "consensus request exceeds bound");
+    ensure!(
+        body.len() <= MAX_RPC_REQUEST,
+        "consensus request exceeds bound"
+    );
     let request = format!(
         "POST / HTTP/1.1\r\nHost: {address}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
         body.len()
@@ -161,7 +164,9 @@ pub async fn submit_loopback(
         value.get("error").is_none_or(Value::is_null),
         "consensus RPC returned JSON-RPC error"
     );
-    let result = value.get("result").context("missing consensus RPC result")?;
+    let result = value
+        .get("result")
+        .context("missing consensus RPC result")?;
     let check_code = result_code(result, "check_tx")?;
     let execution_field = if result.get("tx_result").is_some() {
         "tx_result"

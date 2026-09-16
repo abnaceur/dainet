@@ -90,7 +90,7 @@ impl DurableVerifier {
         proofs: ReferenceProofs<'_>,
         now: Time,
     ) -> Result<ReferenceSnapshot> {
-        ensure!(matches!(rules, 1 | 2 | 3), "unsupported reference rules");
+        ensure!(matches!(rules, 1..=3), "unsupported reference rules");
         ensure!(
             (1..=30).contains(&query.maximum_header_age_seconds),
             "reference freshness bound"

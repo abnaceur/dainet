@@ -26,10 +26,7 @@ fn main() -> Result<()> {
         certificate.encode_to_vec() == bytes,
         "noncanonical decision certificate"
     );
-    let decision = certificate
-        .decision
-        .as_ref()
-        .context("missing decision")?;
+    let decision = certificate.decision.as_ref().context("missing decision")?;
     ensure!(
         decision.version == 1 && !certificate.votes.is_empty(),
         "invalid decision certificate"
@@ -49,7 +46,10 @@ fn main() -> Result<()> {
     }
     let action = match decision.phase {
         1 => {
-            ensure!(decision.challenge.is_empty(), "review cannot bind challenge");
+            ensure!(
+                decision.challenge.is_empty(),
+                "review cannot bind challenge"
+            );
             operation::Action::Review(certificate)
         }
         2 => {

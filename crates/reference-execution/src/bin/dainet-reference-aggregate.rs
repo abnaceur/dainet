@@ -91,7 +91,10 @@ fn main() -> Result<()> {
         }
         let (committee, role) = match candidate.phase {
             1 => {
-                ensure!(candidate.challenge.is_empty(), "review cannot bind challenge");
+                ensure!(
+                    candidate.challenge.is_empty(),
+                    "review cannot bind challenge"
+                );
                 (&assignment.reviewers, 2)
             }
             2 => {

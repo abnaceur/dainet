@@ -25,6 +25,8 @@ use tendermint::Time;
 const APP_ID: u32 = 0x44414656;
 const MAX_HEADERS: u64 = 4096;
 const MAX_BYTES: u64 = 64 * 1024 * 1024;
+type LocalWorkStart = (Vec<u8>, Vec<u8>, u64, Vec<u8>);
+type SignedResultRecord = (Vec<u8>, Vec<u8>, Vec<u8>, Vec<u8>);
 
 pub struct DurableVerifier {
     pub(crate) db: Connection,
@@ -431,7 +433,7 @@ impl DurableVerifier {
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
         guard(&tx, &self.verifier, self.bytes)?;
         observe_work_time(&tx, now)?;
-        let local_start: Option<(Vec<u8>, Vec<u8>, u64, Vec<u8>)> = tx
+        let local_start: Option<LocalWorkStart> = tx
             .query_row(
                 "SELECT intent,job,height,header_hash FROM work_starts WHERE work_id=?1",
                 [&offer.work_id],
@@ -456,7 +458,7 @@ impl DurableVerifier {
             !start_sequence_reserved,
             "provider sequence already reserved for another start"
         );
-        let old: Option<(Vec<u8>, Vec<u8>, Vec<u8>, Vec<u8>)> = tx
+        let old: Option<SignedResultRecord> = tx
             .query_row(
                 "SELECT work_id,start_nonce,result,payload FROM signed_results WHERE provider=?1 AND sequence=?2",
                 params![&policy.provider, sequence],

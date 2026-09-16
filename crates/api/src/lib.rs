@@ -1,3 +1,4 @@
+pub mod consensus;
 pub mod management;
 pub mod public_profile;
 use anyhow::{bail, Context, Result};
