@@ -16,6 +16,7 @@ rand.workspace = true
 rustix.workspace = true
 serde_json.workspace = true
 ed25519-dalek.workspace = true
+hex.workspace = true
 tendermint = "=0.40.4"
 tendermint-light-client-verifier = "=0.40.4"
 
@@ -28,7 +29,6 @@ dainet-identity = { path = "../identity" }
 
 [dev-dependencies]
 dainet-governance = { path = "../governance" }
-hex.workspace = true
 base64 = "=0.22.1"
 tendermint-testgen = "=0.40.4"
 serde.workspace = true
