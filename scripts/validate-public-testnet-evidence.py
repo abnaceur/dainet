@@ -86,9 +86,9 @@ def validate(root: pathlib.Path) -> dict[str, Any]:
     mode = campaign.get("mode")
     if mode not in {"invited-testnet", "permissionless-testnet"}:
         raise ValueError("unsupported campaign mode")
-    require_hex64(campaign.get("release_sha256"), "release_sha256")
-    require_hex64(campaign.get("profile_fingerprint"), "profile_fingerprint")
-    require_hex64(campaign.get("application_genesis"), "application_genesis")
+    release_hash = require_hex64(campaign.get("release_sha256"), "release_sha256")
+    profile_hash = require_hex64(campaign.get("profile_fingerprint"), "profile_fingerprint")
+    application_genesis = require_hex64(campaign.get("application_genesis"), "application_genesis")
     source_commit = campaign.get("source_commit")
     if not isinstance(source_commit, str) or not re.fullmatch(r"[0-9a-f]{40}", source_commit):
         raise ValueError("source_commit must be a full lowercase commit SHA")
@@ -126,6 +126,12 @@ def validate(root: pathlib.Path) -> dict[str, Any]:
                 raise ValueError(f"invalid node_id: {entry.name}")
             if not isinstance(peer_id, str) or not peer_id or len(peer_id) > 128:
                 raise ValueError(f"invalid peer_id: {entry.name}")
+            if enrollment.get("release_sha256") != release_hash:
+                raise ValueError(f"operator package differs from campaign: {entry.name}")
+            if enrollment.get("profile_fingerprint") != profile_hash:
+                raise ValueError(f"operator profile differs from campaign: {entry.name}")
+            if enrollment.get("application_genesis") != application_genesis:
+                raise ValueError(f"operator genesis differs from campaign: {entry.name}")
             enrollments.append(enrollment)
 
     dates = [start + dt.timedelta(days=i) for i in range((end - start).days + 1)]
@@ -142,6 +148,12 @@ def validate(root: pathlib.Path) -> dict[str, Any]:
             scan_forbidden(record)
             if record.get("schema_version") != 1 or record.get("date") != day.isoformat():
                 raise ValueError(f"invalid daily record: {path}")
+            if record.get("release_sha256") != release_hash:
+                raise ValueError(f"daily package hash changed: {path}")
+            if record.get("profile_fingerprint") != profile_hash:
+                raise ValueError(f"daily profile changed: {path}")
+            if record.get("application_genesis") != application_genesis:
+                raise ValueError(f"daily genesis changed: {path}")
             if record.get("material_safety_failure") is True:
                 raise ValueError(f"material safety failure recorded: {path}; restart observation window")
             daily_records += 1
