@@ -24,11 +24,11 @@ fn main() -> Result<()> {
         bail!("CometBFT RPC rejected transaction: {error}");
     }
     let result = response.get("result").context("missing RPC result")?;
-    let code = result
-        .get("code")
-        .and_then(Value::as_u64)
-        .unwrap_or(0);
-    ensure!(code == 0, "consensus mempool rejected transaction: {result}");
+    let code = result.get("code").and_then(Value::as_u64).unwrap_or(0);
+    ensure!(
+        code == 0,
+        "consensus mempool rejected transaction: {result}"
+    );
     let hash = result
         .get("hash")
         .and_then(Value::as_str)
