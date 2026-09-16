@@ -20,8 +20,13 @@ const RPC_TIMEOUT: Duration = Duration::from_secs(5);
 const MAX_WAIT: Duration = Duration::from_secs(120);
 
 fn endpoint(value: &str) -> Result<SocketAddr> {
-    let address: SocketAddr = value.parse().context("invalid CometBFT RPC socket address")?;
-    ensure!(address.ip().is_loopback(), "CometBFT RPC must be loopback-only");
+    let address: SocketAddr = value
+        .parse()
+        .context("invalid CometBFT RPC socket address")?;
+    ensure!(
+        address.ip().is_loopback(),
+        "CometBFT RPC must be loopback-only"
+    );
     Ok(address)
 }
 
@@ -43,18 +48,24 @@ fn rpc(address: SocketAddr, body: &Value) -> Result<Value> {
     stream
         .take((MAX_RPC_RESPONSE + 1) as u64)
         .read_to_end(&mut response)?;
-    ensure!(response.len() <= MAX_RPC_RESPONSE, "RPC response exceeds bound");
+    ensure!(
+        response.len() <= MAX_RPC_RESPONSE,
+        "RPC response exceeds bound"
+    );
     let header_end = response
         .windows(4)
         .position(|w| w == b"\r\n\r\n")
         .context("invalid HTTP response")?;
     let headers = std::str::from_utf8(&response[..header_end])?;
     let status = headers.lines().next().context("missing HTTP status")?;
-    ensure!(status.starts_with("HTTP/1.1 200 ") || status.starts_with("HTTP/1.0 200 "), "CometBFT RPC HTTP failure");
     ensure!(
-        !headers
-            .lines()
-            .any(|line| line.to_ascii_lowercase().starts_with("transfer-encoding: chunked")),
+        status.starts_with("HTTP/1.1 200 ") || status.starts_with("HTTP/1.0 200 "),
+        "CometBFT RPC HTTP failure"
+    );
+    ensure!(
+        !headers.lines().any(|line| line
+            .to_ascii_lowercase()
+            .starts_with("transfer-encoding: chunked")),
         "chunked RPC responses are unsupported"
     );
     let value: Value = serde_json::from_slice(&response[header_end + 4..])?;
@@ -105,8 +116,13 @@ fn main() -> Result<()> {
             "params": {"tx": tx}
         }),
     )?;
-    let result = broadcast.get("result").context("missing broadcast result")?;
-    ensure!(numeric_code(result.get("code").context("missing CheckTx code")?)? == 0, "transaction rejected by CheckTx: {result}");
+    let result = broadcast
+        .get("result")
+        .context("missing broadcast result")?;
+    ensure!(
+        numeric_code(result.get("code").context("missing CheckTx code")?)? == 0,
+        "transaction rejected by CheckTx: {result}"
+    );
     let hash = result
         .get("hash")
         .and_then(Value::as_str)
@@ -150,7 +166,10 @@ fn main() -> Result<()> {
                 return Ok(());
             }
         }
-        ensure!(Instant::now() < deadline, "transaction inclusion wait expired");
+        ensure!(
+            Instant::now() < deadline,
+            "transaction inclusion wait expired"
+        );
         thread::sleep(Duration::from_millis(500));
     }
 }
