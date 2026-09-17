@@ -46,6 +46,9 @@ distinct committee members, matching verdicts and valid signatures before it can
 construct the existing review/adjudication operation. Independent role-start and
 recomputation/vote production are still operator-tool paths and remain the next
 daemon integration gate.
+Finalized closed reservations are now pruned from the 64-entry watch set, while
+missing/unproven reservations are retained. Structured management status includes
+the durable settlement-inbox count.
 
 `dainet-profile-generate` now validates through the same `NetworkProfile` code as
 daemon startup and atomically emits deterministic `network-profile.json` plus its

@@ -312,3 +312,8 @@ submits the resulting existing application operation over loopback consensus.
 Failed recomputation is never converted into a rejection here; vote creation still
 belongs to the independent execution path. The ordered application revalidates
 the complete certificate and finality remains a later observation.
+
+Completed reservations are removed from the daemon's bounded finality watch list
+only after a valid finalized proof reports zero remaining funds. Missing views,
+source failure or unfinalized inclusion never prune an intent. The management
+snapshot exposes the bounded settlement-inbox count for operational visibility.

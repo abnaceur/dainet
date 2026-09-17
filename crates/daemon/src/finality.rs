@@ -453,6 +453,7 @@ fn verify_and_persist(config: &Config, bundles: &[Bundle], account: [u8; 32]) ->
         "inactive or mismatched work policy"
     );
     let mut snapshots = Vec::new();
+    let mut closed_intents = Vec::new();
     for view in &bundles[0].views {
         let payer = hex32(&view.payer, "payer")?;
         let intent = hex32(&view.intent, "intent")?;
@@ -483,6 +484,9 @@ fn verify_and_persist(config: &Config, bundles: &[Bundle], account: [u8; 32]) ->
         )?;
         let view_account_state = snapshot.account();
         let reservation = snapshot.reservation();
+        if reservation.remaining == 0 {
+            closed_intents.push(view.intent.clone());
+        }
         snapshots.push(serde_json::json!({
             "payer":view.payer,"account":hex::encode(account),"intent":view.intent,"policy":view.policy,
             "available":view_account_state.available,"sequence":view_account_state.sequence,
@@ -516,6 +520,14 @@ fn verify_and_persist(config: &Config, bundles: &[Bundle], account: [u8; 32]) ->
         &serde_json::json!({"schema_version":1,"status":"finalized","observed_at_unix":observed_at}),
     )?;
     observe_finalized_submission(config, &finalized_intents, root.state_height)?;
+    if !closed_intents.is_empty() {
+        let mut active = watched(config)?;
+        active.retain(|intent| !closed_intents.contains(intent));
+        persist(
+            &config.data_dir.join("public-finality-watch.json"),
+            &serde_json::to_value(active)?,
+        )?;
+    }
     Ok(())
 }
 

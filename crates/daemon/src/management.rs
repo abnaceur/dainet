@@ -285,11 +285,15 @@ pub fn snapshot(engine: &Engine, uptime: u64) -> Result<Vec<u8>> {
     let usage = store.usage()?;
     let models = store.list()?;
     drop(store);
-    let jobs = engine
-        .jobs
-        .lock()
-        .map_err(|_| anyhow::anyhow!("job journal unavailable"))?
-        .list()?;
+    let (jobs, settlement_inbox) = {
+        let mut journal = engine
+            .jobs
+            .lock()
+            .map_err(|_| anyhow::anyhow!("job journal unavailable"))?;
+        let jobs = journal.list()?;
+        let settlement_inbox = journal.settlement_inbox(dainet_scheduler::now()?)?.len();
+        (jobs, settlement_inbox)
+    };
     let balance = if engine.ledger.is_some() {
         Some(
             serde_json::from_slice::<serde_json::Value>(
@@ -324,6 +328,7 @@ pub fn snapshot(engine: &Engine, uptime: u64) -> Result<Vec<u8>> {
         "storage_used":usage,
         "models":models,
         "jobs":jobs.into_iter().take(32).collect::<Vec<_>>(),
+        "settlement_inbox":settlement_inbox,
         "balance":balance,
         "network":engine.network.as_ref().map(|n| {
             let network=n.snapshot();
