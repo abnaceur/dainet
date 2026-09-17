@@ -53,6 +53,11 @@ Settlement artifacts and finality watches now bind payer and intent, allowing
 non-payer role nodes to retrieve the correct finalized reservation while proving
 their own account separately. The query source cannot assert payer authority; the
 reservation proof verifier remains authoritative.
+The daemon now uses the existing durable finality signer to create and submit
+funded reviewer/adjudicator starts for the local assigned identity. Starts require
+fresh witnessed state and enabled, unpaused contribution, and independent work is
+not launched until the start is observed in finalized reservation state. Automated
+recomputation and outbound vote delivery remain the next source gate.
 At source commit `ca7fbe0`, locked workspace build/tests, strict all-target
 Clippy and `scripts/check.sh` pass locally with Rust 1.85.1. The first clean build
 attempt was interrupted by a full host filesystem and one crates.io timeout;

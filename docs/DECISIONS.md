@@ -328,3 +328,15 @@ payer only as query context; the existing proof verifier must still prove the
 reservation under the finalized root. The separate top-level account proof remains
 for the local role identity. Legacy intent-only watches migrate using that actual
 local identity.
+
+## ADR 0032 — Daemon-owned finalized role starts
+
+When contribution is enabled and the daemon is not paused, a locally assigned
+reviewer or adjudicator may start only from a fresh independently witnessed
+reservation snapshot. Reuse the existing durable finality role-start signer: it
+checks committee membership, funded line, exact work ID, active phase/deadline,
+local finalized account sequence and absence of an earlier start, then reserves
+the sequence and random nonce before exposing signed bytes. Submit the resulting
+application transaction only over the loopback consensus bridge and wait for a
+later finalized reservation proof before any recomputation. Disabled/paused
+contribution never starts role work.

@@ -43,7 +43,10 @@ impl SignedGovernedRoleStart {
 
 fn decoded_start(bytes: &[u8]) -> Result<Control> {
     let tx = ApplicationTransaction::decode(bytes)?;
-    ensure!(tx.kind == 2 && tx.encode_to_vec() == bytes, "invalid cached role start");
+    ensure!(
+        tx.kind == 2 && tx.encode_to_vec() == bytes,
+        "invalid cached role start"
+    );
     let op = Operation::decode(tx.payload.as_slice())?;
     let operation::Action::Control(signed) = op.action.context("cached role start action")? else {
         anyhow::bail!("cached role start is not control");
@@ -63,7 +66,10 @@ impl DurableVerifier {
         proofs: GovernedRoleStartProofs<'_>,
         now: Time,
     ) -> Result<SignedGovernedRoleStart> {
-        ensure!(matches!(role, 2 | 3), "funded role must be reviewer or adjudicator");
+        ensure!(
+            matches!(role, 2 | 3),
+            "funded role must be reviewer or adjudicator"
+        );
         fresh(&self.verifier, now)?;
         let snapshot = self.reference_snapshot_for_rules(3, query, proofs.reference, now)?;
         let root = snapshot.finalized();
@@ -90,15 +96,19 @@ impl DurableVerifier {
         } else {
             &assignment.adjudicators
         };
-        ensure!(committee.contains(&key.to_vec()), "signer is not assigned to funded role");
+        ensure!(
+            committee.contains(&key.to_vec()),
+            "signer is not assigned to funded role"
+        );
         let line = funding
             .lines
             .iter()
             .find(|entry| {
                 entry.role == role
-                    && entry.terms.as_ref().is_some_and(|terms| {
-                        terms.payee == key && terms.work_id == work_id
-                    })
+                    && entry
+                        .terms
+                        .as_ref()
+                        .is_some_and(|terms| terms.payee == key && terms.work_id == work_id)
             })
             .and_then(|entry| entry.terms.as_ref())
             .context("missing funded role line")?;
@@ -106,7 +116,10 @@ impl DurableVerifier {
             line.maximum_units == 1
                 && line.job_commitment == funding.job
                 && line.policy == assignment.policy
-                && !reservation.starts.iter().any(|start| start.work_id == work_id),
+                && !reservation
+                    .starts
+                    .iter()
+                    .any(|start| start.work_id == work_id),
             "invalid or already-started funded role"
         );
         let submission_height = root
@@ -192,7 +205,10 @@ impl DurableVerifier {
         rand::rngs::OsRng
             .try_fill_bytes(&mut nonce)
             .map_err(|_| anyhow::anyhow!("OS entropy unavailable"))?;
-        ensure!(nonce.iter().any(|value| *value != 0), "invalid random nonce");
+        ensure!(
+            nonce.iter().any(|value| *value != 0),
+            "invalid random nonce"
+        );
         let command = Control {
             genesis: funding.reservation_genesis.clone(),
             issuer: key.to_vec(),
@@ -226,8 +242,12 @@ impl DurableVerifier {
             .encode_to_vec(),
         }
         .encode_to_vec();
-        ensure!(bytes.len() <= 4096, "signed governed role start exceeds bound");
-        let count: u64 = db.query_row("SELECT COUNT(*) FROM signed_starts", [], |row| row.get(0))?;
+        ensure!(
+            bytes.len() <= 4096,
+            "signed governed role start exceeds bound"
+        );
+        let count: u64 =
+            db.query_row("SELECT COUNT(*) FROM signed_starts", [], |row| row.get(0))?;
         ensure!(count < 4096, "signed start history full; preserve records");
         db.execute(
             "INSERT INTO signed_starts VALUES(?1,?2,?3,?4)",

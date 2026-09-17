@@ -397,3 +397,9 @@ Settlement artifact payer fields are signed transport context, not proof of paye
 authority. They select a reservation proof query, after which the durable verifier
 checks the reservation and funding envelope against finalized state. The local
 reviewer/adjudicator account proof remains separate for role-sequence authorization.
+
+Automatic role starts cannot be triggered from an inbox claim alone. The daemon
+requires a fresh durable-finality snapshot, local committee membership, a funded
+role line and current finalized local sequence. The signer durably reserves the
+sequence and nonce before submission. Contribution-disabled or paused nodes do not
+start reviewer/adjudicator work, and consensus inclusion is still not finality.

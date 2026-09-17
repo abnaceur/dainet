@@ -10,6 +10,7 @@
 pub mod journal;
 pub mod reference;
 pub mod reference_funding;
+pub mod reference_role;
 pub mod reference_start;
 
 use anyhow::{bail, ensure, Context, Result};

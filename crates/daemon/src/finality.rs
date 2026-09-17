@@ -5,6 +5,7 @@ use dainet_finality_verifier::{
     journal::DurableVerifier,
     reference::{ReferenceProofs, ReferenceQuery},
     reference_funding::{FundingAuthorization, FundingProofs},
+    reference_role::GovernedRoleStartProofs,
     Checkpoint, FinalityVerifier, TrustPolicy,
 };
 use futures::StreamExt;
@@ -314,16 +315,24 @@ pub async fn submit_operation(
         payload: operation.encode_to_vec(),
     }
     .encode_to_vec();
+    submit_transaction(config, intent, &transaction).await
+}
+
+async fn submit_transaction(
+    config: &Config,
+    intent: &[u8],
+    transaction: &[u8],
+) -> Result<dainet_api::consensus::CommitReceipt> {
     let rpc = config
         .consensus_rpc
         .as_deref()
         .context("local consensus RPC is not configured")?;
-    record_submission(config, &transaction, intent, "submitted", None, None)?;
-    match dainet_api::consensus::submit_loopback(rpc, &transaction, 65_536).await {
+    record_submission(config, transaction, intent, "submitted", None, None)?;
+    match dainet_api::consensus::submit_loopback(rpc, transaction, 65_536).await {
         Ok(receipt) => {
             let expected = record_submission(
                 config,
-                &transaction,
+                transaction,
                 intent,
                 "included",
                 Some(receipt.height),
@@ -338,7 +347,7 @@ pub async fn submit_operation(
         Err(error) => {
             let _ = record_submission(
                 config,
-                &transaction,
+                transaction,
                 intent,
                 "pending",
                 None,
@@ -347,6 +356,101 @@ pub async fn submit_operation(
             Err(error)
         }
     }
+}
+
+pub async fn authorize_role_start(
+    config: &Config,
+    identity: &dainet_identity::Identity,
+    payer: [u8; 32],
+    intent: [u8; 32],
+    role: u32,
+) -> Result<dainet_api::consensus::CommitReceipt> {
+    ensure!(matches!(role, 2 | 3), "invalid funded role");
+    let bundles = synchronize(config, identity.public_key()).await?;
+    let profile = config.network_profile.as_ref().context("network profile")?;
+    let view = bundles[0]
+        .views
+        .iter()
+        .find(|view| view.payer == hex::encode(payer) && view.intent == hex::encode(intent))
+        .context("finalized reservation view unavailable")?;
+    let state = settlement_state(config)?.context("fresh settlement state unavailable")?;
+    let assignment = state.assignment;
+    let local = identity.public_key();
+    let committee = if role == 2 {
+        &assignment.reviewers
+    } else {
+        &assignment.adjudicators
+    };
+    ensure!(
+        committee.contains(&local.to_vec()),
+        "local identity is not assigned"
+    );
+    let reservation = state
+        .reservations
+        .iter()
+        .find(|reservation| {
+            reservation
+                .funding
+                .as_ref()
+                .is_some_and(|funding| funding.payer == payer && funding.intent == intent)
+        })
+        .context("fresh reservation unavailable")?;
+    let funding = reservation.funding.as_ref().context("missing funding")?;
+    let work_id: [u8; 32] = funding
+        .lines
+        .iter()
+        .find(|line| {
+            line.role == role
+                && line
+                    .terms
+                    .as_ref()
+                    .is_some_and(|terms| terms.payee == local)
+        })
+        .and_then(|line| line.terms.as_ref())
+        .context("missing local funded role line")?
+        .work_id
+        .as_slice()
+        .try_into()?;
+    let (time, _) = now()?;
+    let initial = serde_json::to_vec(&bundles[0].checkpoint_light_block)?;
+    let mut verifier = DurableVerifier::open(
+        &config.data_dir.join("public-finality.sqlite3"),
+        &checkpoint(profile)?,
+        &initial,
+        TrustPolicy {
+            trusting_period: Duration::from_secs(profile.trust_period_seconds),
+            clock_drift: Duration::from_secs(2),
+        },
+        time,
+    )?;
+    let account_proof = hex::decode(&view.account_proof)?;
+    let reservation_proof = hex::decode(&view.reservation_proof)?;
+    let assignment_proof = hex::decode(&view.assignment_proof)?;
+    let policy_proof = hex::decode(&view.policy_proof)?;
+    let role_account_proof = hex::decode(&bundles[0].account_proof)?;
+    let start = verifier.sign_governed_reference_role_start(
+        role,
+        work_id,
+        identity,
+        &ReferenceQuery {
+            application_genesis: hex32(&profile.genesis_hash, "application genesis")?,
+            payer,
+            intent,
+            policy: hex32(&profile.work_policy, "work policy")?,
+            maximum_header_age_seconds: profile.maximum_header_age_seconds,
+        },
+        GovernedRoleStartProofs {
+            reference: ReferenceProofs {
+                account: &account_proof,
+                reservation: &reservation_proof,
+                assignment: &assignment_proof,
+                policy: &policy_proof,
+            },
+            role_account: &role_account_proof,
+        },
+        time,
+    )?;
+    submit_transaction(config, &intent, start.bytes()).await
 }
 
 fn observe_finalized_submission(config: &Config, intents: &[String], height: u64) -> Result<()> {

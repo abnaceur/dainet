@@ -20,6 +20,56 @@ async fn process(engine: &Engine, completed: &mut HashSet<(Vec<u8>, u32)>) -> Re
     let Some(state) = finality::settlement_state(&engine.config)? else {
         return Ok(());
     };
+    let local = engine.identity.public_key();
+    for reservation in state
+        .reservations
+        .iter()
+        .filter(|_| engine.config.sharing && !*engine.paused.borrow())
+    {
+        let Some(funding) = reservation.funding.as_ref() else {
+            continue;
+        };
+        let role = if state.assignment.reviewers.contains(&local.to_vec())
+            && !reservation.result.is_empty()
+            && reservation.review.is_none()
+            && reservation.challenge.is_empty()
+        {
+            2
+        } else if state.assignment.adjudicators.contains(&local.to_vec())
+            && !reservation.challenge.is_empty()
+            && reservation.adjudication.is_none()
+            && reservation.adjudication_conflict.is_empty()
+        {
+            3
+        } else {
+            continue;
+        };
+        let Some(line) = funding.lines.iter().find(|line| {
+            line.role == role
+                && line
+                    .terms
+                    .as_ref()
+                    .is_some_and(|terms| terms.payee == local)
+        }) else {
+            continue;
+        };
+        let Some(terms) = line.terms.as_ref() else {
+            continue;
+        };
+        if reservation
+            .starts
+            .iter()
+            .any(|start| start.work_id == terms.work_id)
+        {
+            continue;
+        }
+        let payer: [u8; 32] = funding.payer.as_slice().try_into()?;
+        let intent: [u8; 32] = funding.intent.as_slice().try_into()?;
+        finality::authorize_role_start(&engine.config, &engine.identity, payer, intent, role)
+            .await?;
+        // Wait for the submitted start to become finalized before any role work.
+        return Ok(());
+    }
     let inbox = engine
         .jobs
         .lock()
