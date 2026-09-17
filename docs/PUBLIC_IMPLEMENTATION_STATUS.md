@@ -26,6 +26,12 @@ BLAKE3 fingerprint file. The packaged operator-tools option includes it. The
 checked-in example intentionally uses `.invalid` endpoints and placeholder peer
 IDs; it is not a deployable or trusted profile.
 
+The profile now also pins the chain ID derived from application genesis,
+checkpoint height, trust period and maximum header age. This closes the
+configuration ambiguity that otherwise forced a daemon finality client to learn
+trust parameters from a query source. Focused API/profile tests pass locally;
+daemon retrieval and proof orchestration remain next.
+
 - [x] P01 — Contract and repository/environment inspection.
 - [ ] P02 — Owner selected open contribution with community-approved validators on 2026-09-13; this membership choice is resolved. [Trust/settlement interfaces and assumptions](public/TRUST_AND_SETTLEMENT_DESIGN.md), [draft executable governance rules](public/GOVERNANCE_APPLICATION.md) and [useful-service credit policy](public/CREDIT_POLICY.md) are documented. Governance application rules now have local implementation and tests; authoritative lifecycle/finality integration, verification/disputes and launch/sponsor parameters remain incomplete.
 - [ ] P03 — Stable local management API.

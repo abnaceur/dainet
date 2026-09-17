@@ -222,3 +222,13 @@ Private and testnet modes reject the production switch. Finality sources are par
 of the canonical profile fingerprint but never supply the checkpoint or genesis.
 This is dormant code capability only: it does not set a readiness flag, migrate
 testnet/private balances, or satisfy P16–P18 release and deployment gates.
+
+## ADR 0024 — Pin complete finality initialization parameters in the profile
+
+The checkpoint hash alone cannot initialize a light client without trusting a
+query source for its chain, height or freshness policy. Bind the derived chain ID,
+positive checkpoint height, bounded trust period and maximum accepted header age
+inside the same canonical network profile and fingerprint. Query sources may
+supply the matching light-block bytes and proofs, but cannot choose these values.
+Changing any value creates a different profile fingerprint; no automatic profile
+or balance migration is introduced.

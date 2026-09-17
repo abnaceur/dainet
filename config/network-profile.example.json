@@ -3,7 +3,11 @@
   "kind": "permissionless-testnet",
   "network_id": "dainet-public-testnet1",
   "genesis_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+  "chain_id": "dainet-1111111111111111111111111111111111111111",
+  "checkpoint_height": 10,
   "trusted_checkpoint": "2222222222222222222222222222222222222222222222222222222222222222",
+  "trust_period_seconds": 86400,
+  "maximum_header_age_seconds": 15,
   "protocol": "/dainet/identify/6",
   "bootstrap": [
     "/dns4/bootstrap-a.example.invalid/tcp/30333/p2p/REPLACE_WITH_PEER_ID",

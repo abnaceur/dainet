@@ -14,7 +14,11 @@ pub struct NetworkProfile {
     pub kind: String,
     pub network_id: String,
     pub genesis_hash: String,
+    pub chain_id: String,
+    pub checkpoint_height: u64,
     pub trusted_checkpoint: String,
+    pub trust_period_seconds: u64,
+    pub maximum_header_age_seconds: u64,
     pub protocol: String,
     pub bootstrap: Vec<String>,
     #[serde(default)]
@@ -51,6 +55,14 @@ impl NetworkProfile {
         }
         validate_hex32(&self.genesis_hash, "genesis hash")?;
         validate_hex32(&self.trusted_checkpoint, "trusted checkpoint")?;
+        let expected_chain = format!("dainet-{}", &self.genesis_hash[..40]);
+        if self.chain_id != expected_chain
+            || !(2..i64::MAX as u64).contains(&self.checkpoint_height)
+            || !(30..=2_592_000).contains(&self.trust_period_seconds)
+            || !(1..=30).contains(&self.maximum_header_age_seconds)
+        {
+            bail!("invalid public finality trust parameters");
+        }
         if let Some(policy) = &self.registry_policy {
             let digest = policy
                 .strip_prefix("blake3:")
@@ -141,7 +153,11 @@ mod tests {
             kind: "invited-testnet".into(),
             network_id: "dainet-alpha".into(),
             genesis_hash: "11".repeat(32),
+            chain_id: format!("dainet-{}", "11".repeat(20)),
+            checkpoint_height: 10,
             trusted_checkpoint: "22".repeat(32),
+            trust_period_seconds: 86_400,
+            maximum_header_age_seconds: 15,
             protocol: "/dainet/identify/6".into(),
             bootstrap: vec!["/ip4/203.0.113.10/tcp/30333/p2p/example".into()],
             relays: vec![],
@@ -170,6 +186,10 @@ mod tests {
         registry.registry_policy = Some(format!("blake3:{}", "33".repeat(32)));
         assert_ne!(registry.fingerprint().unwrap(), a);
         assert!(registry.verify_pin(&a).is_err());
+
+        let mut checkpoint = p.clone();
+        checkpoint.checkpoint_height += 1;
+        assert_ne!(checkpoint.fingerprint().unwrap(), a);
     }
 
     #[test]
@@ -188,6 +208,12 @@ mod tests {
         assert!(p.validate().is_err());
         p = profile();
         p.finality_sources = vec!["http://203.0.113.1:26657".into(); 2];
+        assert!(p.validate().is_err());
+        p = profile();
+        p.chain_id = "dainet-foreign".into();
+        assert!(p.validate().is_err());
+        p = profile();
+        p.maximum_header_age_seconds = 31;
         assert!(p.validate().is_err());
     }
 }
