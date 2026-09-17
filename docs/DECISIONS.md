@@ -286,3 +286,16 @@ may return the signed light block alone so the durable verifier catches up one
 adjacent height at a time, while authorization remains unavailable until proofs
 are again present. This does not expose CometBFT RPC or equate inclusion with
 finality.
+
+## ADR 0029 — Bounded point-to-point settlement artifact transport
+
+Carry the seven required settlement artifact classes over the existing bounded
+libp2p request-response transport, not gossip. Operations 60–66 map one-to-one to
+signed-envelope kinds 13–19 for provider result, evidence reference, reviewer
+vote, review certificate, challenge, adjudicator vote and adjudication certificate.
+Every canonical artifact binds the network ID, pinned profile fingerprint and
+reservation intent. The authenticated libp2p peer must match the envelope signer.
+All size, signature, expiry and context checks happen before the durable replay
+journal and bounded 1,024-item inbox are atomically changed. This increment is a
+transport/inbox boundary only; it does not fabricate votes or declare daemon
+review/adjudication orchestration complete.

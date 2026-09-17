@@ -607,7 +607,7 @@ async fn run(
                 Some(Command::Transfer(mut request,reply))=>{
                     let parsed=request.peer.parse::<PeerId>();
                     if let Ok(peer)=parsed {
-                        if peer_authorized(settings.mode,&allowed,&bans,&peer) && transfers.len()<8 && (request.operation<=4 || (30..=34).contains(&request.operation) || ((40..=42).contains(&request.operation) || (50..=52).contains(&request.operation))) {
+                        if peer_authorized(settings.mode,&allowed,&bans,&peer) && transfers.len()<8 && (request.operation<=4 || (30..=34).contains(&request.operation) || ((40..=42).contains(&request.operation) || (50..=52).contains(&request.operation) || (60..=66).contains(&request.operation))) {
                             request.peer.clear();
                             let request_copy=request.clone();
                             let id=swarm.behaviour_mut().transfer.send_request(&peer,request);
@@ -678,7 +678,7 @@ async fn run(
                         let rate_exceeded=if rate_table_full {true}else{let rate=rates.entry(peer).or_insert((Instant::now(),0));if rate.0.elapsed()>=Duration::from_secs(1){*rate=(Instant::now(),0);}rate.1=rate.1.saturating_add(1);rate.1>if permissionless(settings.mode){16}else{32}};
                         if bans.contains(&peer) || (permissionless(settings.mode) && !fresh.contains_key(&peer)) || workers.len()>=4 || rate_exceeded || (request.operation<=4 && !settings.serve_storage) || ((30..=34).contains(&request.operation) && !settings.serve_compute) {
                             let _=swarm.behaviour_mut().transfer.send_response(channel,transfer::Response {error:"storage_disabled_or_rate_limited".into(),..Default::default()});
-                        } else if (30..=34).contains(&request.operation) || ((40..=42).contains(&request.operation) || (50..=52).contains(&request.operation)) {
+                        } else if (30..=34).contains(&request.operation) || ((40..=42).contains(&request.operation) || (50..=52).contains(&request.operation) || (60..=66).contains(&request.operation)) {
                             let execution=execution.clone();
                             workers.spawn(async move {
                                 let (reply,wait)=oneshot::channel();

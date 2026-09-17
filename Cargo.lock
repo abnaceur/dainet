@@ -771,6 +771,7 @@ dependencies = [
  "anyhow",
  "blake3",
  "dainet-identity",
+ "dainet-settlement",
  "ed25519-dalek",
  "prost",
  "rand 0.8.6",

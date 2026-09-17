@@ -1,5 +1,5 @@
 //! Bounded work negotiation and durable job evidence. Credits are provisional.
-use anyhow::{bail, Context, Result};
+use anyhow::{bail, ensure, Context, Result};
 use dainet_identity::Identity;
 use dainet_protocol::{SignedEnvelope, VerifiedEnvelope};
 use prost::Message;
@@ -241,7 +241,8 @@ impl Journal {
    CREATE TABLE IF NOT EXISTS job_events(id INTEGER PRIMARY KEY,job TEXT NOT NULL,state TEXT NOT NULL,at INTEGER NOT NULL);
    CREATE TRIGGER IF NOT EXISTS work_no_update BEFORE UPDATE ON job_events BEGIN SELECT RAISE(ABORT,'append only'); END;
    CREATE TRIGGER IF NOT EXISTS work_no_delete BEFORE DELETE ON job_events BEGIN SELECT RAISE(ABORT,'append only'); END;
-   CREATE TABLE IF NOT EXISTS work_receipts(job TEXT PRIMARY KEY,receipt BLOB NOT NULL,ack BLOB NOT NULL);")?;
+   CREATE TABLE IF NOT EXISTS work_receipts(job TEXT PRIMARY KEY,receipt BLOB NOT NULL,ack BLOB NOT NULL);
+   CREATE TABLE IF NOT EXISTS settlement_inbox(id BLOB PRIMARY KEY,operation INTEGER NOT NULL,issuer BLOB NOT NULL,intent BLOB NOT NULL,artifact BLOB NOT NULL,received INTEGER NOT NULL,expires INTEGER NOT NULL);")?;
         let version: u32 =
             db.query_row("SELECT max(version) FROM work_metadata", [], |r| r.get(0))?;
         if version != 1 {
@@ -297,6 +298,78 @@ impl Journal {
                 ],
             )?;
         }
+        tx.commit()?;
+        Ok(value)
+    }
+    pub fn accept_settlement(
+        &mut self,
+        bytes: &[u8],
+        kind: u32,
+        operation: u32,
+        intent: &[u8],
+        artifact: &[u8],
+        at: u64,
+    ) -> Result<VerifiedEnvelope> {
+        if !(60..=66).contains(&operation)
+            || intent.len() != 32
+            || artifact.is_empty()
+            || artifact.len() > 49_152
+        {
+            bail!("invalid settlement inbox item");
+        }
+        let value = dainet_protocol::verify(bytes, kind, at)?;
+        let body = value.body();
+        let tx = self.0.transaction()?;
+        tx.execute("DELETE FROM work_seen WHERE expires<=?1", [at])?;
+        tx.execute("DELETE FROM settlement_inbox WHERE expires<=?1", [at])?;
+        let existing: Option<(u32, Vec<u8>, Vec<u8>)> = tx
+            .query_row(
+                "SELECT operation,intent,artifact FROM settlement_inbox WHERE id=?1",
+                [value.id().as_slice()],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )
+            .optional()?;
+        if let Some(existing) = existing {
+            ensure!(
+                existing.0 == operation && existing.1 == intent && existing.2 == artifact,
+                "conflicting settlement replay"
+            );
+            tx.commit()?;
+            return Ok(value);
+        }
+        let replay_count: u64 =
+            tx.query_row("SELECT count(*) FROM work_seen", [], |row| row.get(0))?;
+        let inbox_count: u64 =
+            tx.query_row("SELECT count(*) FROM settlement_inbox", [], |row| {
+                row.get(0)
+            })?;
+        ensure!(
+            replay_count < 8192 && inbox_count < 1024,
+            "settlement replay or inbox capacity"
+        );
+        tx.execute(
+            "INSERT INTO work_seen VALUES(?1,?2,?3,?4,?5,?6)",
+            params![
+                body.issuer,
+                body.kind,
+                body.sequence,
+                body.nonce,
+                value.id().as_slice(),
+                body.expires_at
+            ],
+        )?;
+        tx.execute(
+            "INSERT INTO settlement_inbox VALUES(?1,?2,?3,?4,?5,?6,?7)",
+            params![
+                value.id().as_slice(),
+                operation,
+                body.issuer,
+                intent,
+                artifact,
+                at,
+                body.expires_at
+            ],
+        )?;
         tx.commit()?;
         Ok(value)
     }
@@ -601,5 +674,35 @@ mod evidence_tests {
         j.accept(&first, 8, at).unwrap();
         assert!(j.accept(&first, 8, at + 30).is_err());
         assert!(j.accept(&first, 7, at).is_err());
+    }
+
+    #[test]
+    fn settlement_inbox_is_bounded_context_after_signature_and_idempotent() {
+        let mut journal = Journal::open(Path::new(":memory:")).unwrap();
+        let key = Identity::generate();
+        let at = now().unwrap();
+        let intent = vec![3; 32];
+        let artifact = dainet_protocol::settlement::Artifact {
+            version: 1,
+            kind: 1,
+            network_id: "test".into(),
+            profile_fingerprint: "11".repeat(32),
+            intent: intent.clone(),
+            payload: vec![4; 32],
+        }
+        .encode_to_vec();
+        let envelope = journal.sign(&key, 13, at + 30, &artifact).unwrap();
+        journal
+            .accept_settlement(&envelope, 13, 60, &intent, &artifact, at)
+            .unwrap();
+        journal
+            .accept_settlement(&envelope, 13, 60, &intent, &artifact, at)
+            .unwrap();
+        assert!(journal
+            .accept_settlement(&envelope, 13, 61, &intent, &artifact, at)
+            .is_err());
+        assert!(journal
+            .accept_settlement(&envelope, 13, 60, &[0; 31], &artifact, at)
+            .is_err());
     }
 }

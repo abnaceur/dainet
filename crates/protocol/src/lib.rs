@@ -1,5 +1,6 @@
 pub mod reference_result;
 pub mod runtime;
+pub mod settlement;
 use anyhow::{bail, Context, Result};
 use dainet_identity::Identity;
 use ed25519_dalek::{Signature, VerifyingKey};
@@ -96,7 +97,7 @@ pub fn verify(bytes: &[u8], expected_kind: u32, now: u64) -> Result<VerifiedEnve
     if body.protocol != "dainet"
         || body.version != 1
         || body.kind != expected_kind
-        || !(1..=12).contains(&body.kind)
+        || !(1..=19).contains(&body.kind)
     {
         bail!("envelope domain or version mismatch");
     }

@@ -35,6 +35,12 @@ and proof-finalized state. Focused tests and strict Clippy pass. Normal desktop
 funding construction, automated review/adjudication orchestration and full local
 multiprocess E2E remain active source gates; production activation and P07–P18
 external acceptance remain incomplete.
+The existing libp2p request-response channel now accepts seven bounded public
+settlement artifact operations. Signed canonical envelopes bind network, profile,
+intent and authenticated peer, then enter a durable bounded replay-protected inbox
+atomically. Artifact processing, independent recomputation, quorum aggregation and
+automatic consensus submission remain incomplete; transport admission itself is
+not a review or settlement decision.
 
 `dainet-profile-generate` now validates through the same `NetworkProfile` code as
 daemon startup and atomically emits deterministic `network-profile.json` plus its

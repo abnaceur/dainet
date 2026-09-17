@@ -377,3 +377,11 @@ Owner-only durable status distinguishes submitted, pending, included and finaliz
 only a subsequent independently witnessed reservation proof can create the final
 state. RPC failure cannot roll back the already reserved payer sequence, preventing
 a retry from signing conflicting bytes; operators must reconcile a pending hash.
+
+Settlement artifacts use point-to-point request-response operations 60–66 and
+distinct signed-envelope kinds. The receiver checks canonical encoding, bounded
+payload, signature/expiry, authenticated-peer identity, network, profile and
+reservation intent before atomically entering the replay cache and bounded inbox.
+Malformed or foreign-context messages therefore change no settlement state.
+Inbox admission is not a vote, quorum or consensus transition; later orchestration
+must independently validate the embedded existing settlement control/certificate.

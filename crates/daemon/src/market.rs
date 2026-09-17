@@ -77,6 +77,11 @@ async fn handle(
     peer: &str,
     r: &Request,
 ) -> Result<Response> {
+    if (dainet_protocol::settlement::FIRST_OPERATION..=dainet_protocol::settlement::LAST_OPERATION)
+        .contains(&r.operation)
+    {
+        return settlement_transport(engine, peer, r);
+    }
     if (50..=52).contains(&r.operation) {
         return engine.custody_rpc(r, peer);
     }
@@ -370,6 +375,64 @@ async fn handle(
         }
         _ => bail!("unsupported work operation"),
     }
+}
+
+fn settlement_transport(engine: &Engine, peer: &str, request: &Request) -> Result<Response> {
+    if engine.config.mode == "private"
+        || request.offset != 0
+        || !request.path.is_empty()
+        || !request.peer.is_empty()
+    {
+        bail!("public settlement transport unavailable");
+    }
+    let envelope_kind = dainet_protocol::settlement::envelope_kind(request.operation)?;
+    let at = work::now()?;
+    // Validate all rejectable context before updating the durable replay journal.
+    let envelope = dainet_protocol::verify(&request.data, envelope_kind, at)?;
+    if dainet_p2p::node_peer(&format!("ed25519:{}", hex::encode(&envelope.body().issuer)))?
+        .to_string()
+        != peer
+    {
+        bail!("settlement signer does not match authenticated peer");
+    }
+    let profile = engine
+        .config
+        .network_profile
+        .as_ref()
+        .context("public network profile required")?;
+    let fingerprint = engine
+        .config
+        .trusted_profile_fingerprint
+        .as_deref()
+        .context("trusted profile fingerprint required")?;
+    let expected_kind = request.operation - dainet_protocol::settlement::FIRST_OPERATION + 1;
+    let artifact = dainet_protocol::settlement::validate(
+        &envelope.body().payload,
+        expected_kind,
+        &profile.network_id,
+        fingerprint,
+    )?;
+    dainet_protocol::settlement::validate_payload(&artifact, &envelope.body().issuer)?;
+    if request.id != hex::encode(&artifact.intent) {
+        bail!("settlement request intent mismatch");
+    }
+    let accepted = engine
+        .jobs
+        .lock()
+        .map_err(|_| anyhow::anyhow!("journal lock"))?
+        .accept_settlement(
+            &request.data,
+            envelope_kind,
+            request.operation,
+            &artifact.intent,
+            &envelope.body().payload,
+            at,
+        )?;
+    Ok(Response {
+        data: accepted.id().to_vec(),
+        total: request.data.len() as u64,
+        ..Default::default()
+    })
 }
 fn supervise(
     engine: Engine,
