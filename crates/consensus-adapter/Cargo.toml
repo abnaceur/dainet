@@ -11,11 +11,18 @@ workspace = true
 
 [dependencies]
 anyhow.workspace = true
+axum.workspace = true
+base64 = "=0.22.1"
+futures.workspace = true
 prost.workspace = true
 hex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 rustix.workspace = true
+reqwest.workspace = true
+tokio.workspace = true
+dainet-api = { path = "../api" }
+dainet-finality-verifier = { path = "../finality-verifier" }
 dainet-governance = { path = "../governance" }
 dainet-public-application = { path = "../public-application" }
 tendermint-proto = { version = "=0.40.4", default-features = false }

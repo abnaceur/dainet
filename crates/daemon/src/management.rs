@@ -43,6 +43,12 @@ struct PublicFinalitySnapshot {
     proof_header_height: u64,
     proof_header_hash: String,
     account: String,
+    available: u64,
+    sequence: u64,
+    reservation_genesis: String,
+    work_policy: String,
+    assignment: String,
+    policy_enabled: bool,
     reservations: Vec<PublicSettlementSnapshot>,
 }
 
@@ -158,6 +164,13 @@ fn public_account(engine: &Engine) -> Result<Value> {
             && hex32(&snapshot.application_genesis)
             && hex32(&snapshot.account)
             && hex32(&snapshot.proof_header_hash)
+            && snapshot.reservation_genesis == profile.reservation_genesis
+            && snapshot.work_policy == profile.work_policy
+            && hex32(&snapshot.reservation_genesis)
+            && hex32(&snapshot.work_policy)
+            && !snapshot.assignment.is_empty()
+            && snapshot.assignment.len() <= 48_000
+            && snapshot.policy_enabled
             && (1..=30).contains(&snapshot.maximum_header_age_seconds)
             && snapshot.proof_header_height == snapshot.finalized_state_height.saturating_add(1)
             && snapshot.reservations.len() <= 64

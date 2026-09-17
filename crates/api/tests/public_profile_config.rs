@@ -17,6 +17,8 @@ fn public_config() -> Config {
         trusted_checkpoint: "22".repeat(32),
         trust_period_seconds: 86_400,
         maximum_header_age_seconds: 15,
+        reservation_genesis: "33".repeat(32),
+        work_policy: "44".repeat(32),
         protocol: "/dainet/identify/6".into(),
         bootstrap: vec![bootstrap.clone()],
         relays: vec![],

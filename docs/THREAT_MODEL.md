@@ -349,3 +349,23 @@ no-follow when consumed. Source unavailability or disagreement fails closed as
 upstream controlling multiple configured URLs remains an operational-independence
 risk and must be addressed by deployment evidence, not inferred from endpoint
 count.
+
+The validator-side finality source binds loopback and cannot be used as a public
+CometBFT proxy. Its upstream RPC endpoint must also be numeric loopback. It bounds
+deadlines, bytes, validator count and pagination, validates assembled light-block
+shape, and returns only the narrow account-proof route. TLS authentication,
+source-level request throttling and public exposure limits are the reverse proxy's
+responsibility. Compromise can withhold or corrupt responses but cannot replace a
+pinned checkpoint or produce accepted finality without valid consensus signatures;
+correlated source administration remains an external deployment risk.
+
+Public funding authorization does not read the management snapshot. It obtains
+fresh witnessed finality and authenticates the payer account, governed assignment
+and enabled policy against the resulting root. Profile-pinned application and
+reservation genesis values prevent a query source from changing the spending
+domain. Complete funding terms pass the existing canonical settlement validator;
+the actual reserved amount must fit the finalized balance. A durable append-only
+sequence reservation occurs before signed bytes are exposed, so concurrent or
+restart retries cannot sign different intents at one payer sequence. Finality
+unavailability, conflict, clock rollback, stale headers and proof mismatch fail
+closed. Local identity-key or root compromise remains outside this boundary.

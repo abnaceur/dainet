@@ -163,6 +163,12 @@ pub struct ValidatedFunding {
     line_caps: Vec<u64>,
 }
 impl ValidatedFunding {
+    /// Validate the funded review/adjudication rules used by the governed
+    /// reference application. This remains read-only and grants no execution.
+    pub fn verify_decision(bytes: &[u8], assignment: &Assignment, height: u64) -> Result<Self> {
+        Self::verify_version(bytes, assignment, height, 2)
+    }
+
     /// Compatibility verifier for the original funding-v1 envelope. New rules
     /// must opt in through the reservation rule version instead of silently
     /// widening what legacy callers accept.

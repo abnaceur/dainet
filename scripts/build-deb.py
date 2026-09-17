@@ -41,6 +41,7 @@ with tempfile.TemporaryDirectory(prefix='dainet-deb-') as temp:
             'dainet-reference-adjudicate-transaction',
             'dainet-reference-submit',
             'dainet-reference-finalized-state',
+            'dainet-finality-source',
             'dainet-profile-generate',
         ]
         for binary in operator_binaries:

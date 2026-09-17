@@ -21,6 +21,7 @@ serde_json.workspace = true
 dainet-identity = { path = "../identity" }
 dainet-accounting = { path = "../accounting" }
 dainet-store = { path = "../store" }
+dainet-settlement = { path = "../settlement" }
 rustix.workspace = true
 dainet-protocol = { path = "../protocol" }
 dainet-resource-agent = { path = "../resource-agent" }

@@ -246,3 +246,27 @@ owner-only snapshot becomes visible to management clients. Any disagreement is
 an explicit conflict; insufficient sources are unavailable. Cached snapshots
 remain display-only and cannot authorize a spend. Transaction signing requires a
 separate fresh-finality authorization boundary before public spending is enabled.
+
+## ADR 0026 — Loopback-only finality query source
+
+Provide a small validator-side query service instead of exposing CometBFT RPC or
+ABCI. It binds numeric loopback, queries numeric loopback RPC with strict time and
+byte bounds, assembles a complete signed light block from commit/current/next
+validator responses, and returns the committed account inclusion proof. A reviewed
+HTTPS reverse proxy exposes only the finality route. The daemon requests explicit
+successor heights and recovers its cursor from the durable verifier, preventing a
+missed block or restart from silently skipping the adjacent-header checks. Query
+operators remain untrusted witnesses and gain no consensus or governance power.
+
+## ADR 0027 — Durable fresh-finality funding authorization
+
+Pin the reservation-book genesis and governed work-policy ID in the network
+profile because neither may be selected by a query source. Public funding signing
+re-fetches independent finality, verifies the local account, assignment and active
+policy against that root, requires the next finalized account sequence and enough
+available balance, then validates the complete existing rules-v3 funding envelope.
+The verifier atomically records `(payer, sequence, intent, signed bytes)` before
+returning the signature. Exact retries return the same bytes; another intent at
+that sequence, stale finality, policy mismatch or insufficient balance fails.
+Disk/UI snapshots remain display-only. The local CLI is a diagnostic/automation
+surface; desktop construction of funding terms remains separate work.

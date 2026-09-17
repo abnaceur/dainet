@@ -12,6 +12,7 @@ mod runtime_client;
 mod runtime_hardware;
 use anyhow::{bail, Context, Result};
 use dainet_api::{Config, ControlRequest, ControlResponse};
+use prost::Message;
 use std::{
     env, fs,
     os::unix::fs::{FileTypeExt, OpenOptionsExt},
@@ -180,6 +181,15 @@ async fn run() -> Result<()> {
                     else if request.command=="pause" || request.command=="resume" {engine.paused.send_replace(request.command=="pause");}
                     else if request.command=="management_snapshot" {match management::snapshot(&engine,start.elapsed().as_secs()){Ok(data)=>store_reply=Some(dainet_store::rpc::Response{data,..Default::default()}),Err(e)=>error=e.to_string()}}
                     else if request.command=="management_credits" {match management::credits(&engine){Ok(data)=>store_reply=Some(dainet_store::rpc::Response{data,..Default::default()}),Err(e)=>error=e.to_string()}}
+                    else if request.command=="public_fund" {
+                        if let Some(operation)=request.store {
+                            let decoded=dainet_settlement::reference_funding::Funding::decode(operation.data.as_slice());
+                            match decoded {
+                                Ok(funding) if operation.data.len()<=dainet_settlement::reference_funding::MAX_FUNDING_BYTES && funding.encode_to_vec()==operation.data => match finality::authorize(&engine.config,&engine.identity,funding).await {Ok(data)=>store_reply=Some(dainet_store::rpc::Response{data,..Default::default()}),Err(e)=>error=e.to_string()},
+                                _=>error="invalid_noncanonical_funding".into(),
+                            }
+                        } else { error="missing_funding".into(); }
+                    }
                     else if request.command=="replication_health" {match engine.replication_health(){Ok(data)=>store_reply=Some(dainet_store::rpc::Response{data,..Default::default()}),Err(e)=>error=e.to_string()}}
                     else if request.command.starts_with("reputation:") {let node=request.command.trim_start_matches("reputation:");let node=if node.is_empty(){engine.identity.node_id()}else{node.into()};match engine.reputation_report(&node){Ok(value)=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&value).unwrap_or_default(),..Default::default()}),Err(e)=>error=e.to_string()}}
                     else if request.command.starts_with("job_") || request.command=="credits_receipts" {match job_control(&engine,&request.command) {Ok(data)=>store_reply=Some(dainet_store::rpc::Response{data,..Default::default()}),Err(e)=>error=e.to_string()}}

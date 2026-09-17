@@ -28,6 +28,7 @@ pub struct Adapter {
     genesis: Vec<u8>,
     chain_id: String,
     pending: Option<Pending>,
+    reference_history: BTreeMap<u64, dainet_public_application::reference::Application>,
 }
 struct Pending {
     block: Vec<u8>,
@@ -44,6 +45,7 @@ impl Adapter {
             genesis: genesis.to_vec(),
             chain_id,
             pending: None,
+            reference_history: BTreeMap::new(),
         })
     }
     pub fn open_combined(path: &Path, genesis: &[u8], budget: u64) -> Result<Self> {
@@ -57,6 +59,7 @@ impl Adapter {
             genesis: genesis.to_vec(),
             chain_id,
             pending: None,
+            reference_history: BTreeMap::new(),
         })
     }
     /// Explicitly opt in to reservation-only governed reference rules. The
@@ -69,11 +72,14 @@ impl Adapter {
             "dainet-{}",
             hex::encode(&journal.state().genesis_id()[..20])
         );
+        let mut reference_history = BTreeMap::new();
+        reference_history.insert(journal.state().height(), journal.state().clone());
         Ok(Self {
             journal: Backend::Reference(journal),
             genesis: genesis.to_vec(),
             chain_id,
             pending: None,
+            reference_history,
         })
     }
     pub fn root(&self) -> Vec<u8> {
@@ -281,22 +287,45 @@ impl Adapter {
                         self.root() == pending.response.app_hash,
                         "commit root mismatch"
                     );
+                    if let Some(app) = self.journal.reference_application() {
+                        self.reference_history.insert(app.height(), app.clone());
+                        while self.reference_history.len() > 64 {
+                            let oldest = *self
+                                .reference_history
+                                .first_key_value()
+                                .context("reference history")?
+                                .0;
+                            self.reference_history.remove(&oldest);
+                        }
+                    }
                     self.pending = None;
                 }
                 R::Commit(ResponseCommit { retain_height: 0 })
             }
             Q::Query(q) => {
+                let response_height = if q.height > 0 {
+                    q.height
+                } else {
+                    self.state().height() as i64
+                };
                 let result = (|| -> Result<Vec<u8>> {
                     if q.path.starts_with("/dainet/reference/") {
-                        let app = self
+                        let current = self
                             .journal
                             .reference_application()
                             .context("reference application required")?;
+                        let requested = if q.height == 0 {
+                            current.height()
+                        } else {
+                            u64::try_from(q.height).context("invalid proof height")?
+                        };
+                        let app = self
+                            .reference_history
+                            .get(&requested)
+                            .context("reference proof height unavailable")?;
                         ensure!(
-                            q.prove
-                                && q.data.len() == 32
-                                && (q.height == 0 || q.height == app.height() as i64),
-                            "only current committed reference proofs supported"
+                            q.prove && q.data.len() == 32,
+                            "only retained committed reference proofs supported"
                         );
                         let kind = match q.path.as_str() {
                             "/dainet/reference/account/v1" => 1,
@@ -328,7 +357,7 @@ impl Adapter {
                         code: 0,
                         key: q.data,
                         value: value.into(),
-                        height: self.state().height() as i64,
+                        height: response_height,
                         codespace: "dainet-inclusion-v1".into(),
                         ..Default::default()
                     },

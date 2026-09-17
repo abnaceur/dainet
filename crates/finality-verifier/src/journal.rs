@@ -148,7 +148,7 @@ impl DurableVerifier {
             tx.pragma_update(None, "user_version", 1)?;
         } else {
             ensure!(
-                app == APP_ID && (1..=6).contains(&version),
+                app == APP_ID && (1..=7).contains(&version),
                 "foreign or unsupported trust database"
             );
         }
@@ -198,6 +198,12 @@ impl DurableVerifier {
                 CREATE TRIGGER signed_results_no_update BEFORE UPDATE ON signed_results BEGIN SELECT RAISE(ABORT,'signed result'); END;
                 CREATE TRIGGER signed_results_no_delete BEFORE DELETE ON signed_results BEGIN SELECT RAISE(ABORT,'signed result'); END;")?;
             tx.pragma_update(None, "user_version", 6)?;
+        }
+        if version < 7 {
+            tx.execute_batch("CREATE TABLE signed_funding(payer BLOB NOT NULL CHECK(length(payer)=32), sequence INTEGER NOT NULL CHECK(sequence>0), intent BLOB NOT NULL UNIQUE CHECK(length(intent)=32), payload BLOB NOT NULL CHECK(length(payload)<=16384), PRIMARY KEY(payer,sequence));
+                CREATE TRIGGER signed_funding_no_update BEFORE UPDATE ON signed_funding BEGIN SELECT RAISE(ABORT,'signed funding'); END;
+                CREATE TRIGGER signed_funding_no_delete BEFORE DELETE ON signed_funding BEGIN SELECT RAISE(ABORT,'signed funding'); END;")?;
+            tx.pragma_update(None, "user_version", 7)?;
         }
         let stored: Vec<u8> = tx.query_row(
             "SELECT payload FROM pin WHERE id=1 AND length(payload)<=2048",

@@ -333,7 +333,7 @@ fn additive_work_schema_preserves_existing_v1_checkpoint_history() {
     drop(v);
     // Reconstruct the prior v1 schema by removing only the empty added tables.
     let db = rusqlite::Connection::open(&path).unwrap();
-    db.execute_batch("DROP TABLE signed_results; DROP TABLE signed_starts; DROP TABLE start_preparations; DROP TABLE work_clock; DROP TABLE work_policy; DROP TABLE work_starts; PRAGMA user_version=1;")
+    db.execute_batch("DROP TABLE signed_funding; DROP TABLE signed_results; DROP TABLE signed_starts; DROP TABLE start_preparations; DROP TABLE work_clock; DROP TABLE work_policy; DROP TABLE work_starts; PRAGMA user_version=1;")
         .unwrap();
     drop(db);
     let v = DurableVerifier::open(&path, &pin, &bytes, policy(), time(1002)).unwrap();
@@ -344,7 +344,7 @@ fn additive_work_schema_preserves_existing_v1_checkpoint_history() {
     let version: u32 = db
         .pragma_query_value(None, "user_version", |r| r.get(0))
         .unwrap();
-    assert_eq!(version, 6);
+    assert_eq!(version, 7);
     drop(db);
     std::fs::remove_dir_all(directory).unwrap();
 }

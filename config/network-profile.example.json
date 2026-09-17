@@ -8,6 +8,8 @@
   "trusted_checkpoint": "2222222222222222222222222222222222222222222222222222222222222222",
   "trust_period_seconds": 86400,
   "maximum_header_age_seconds": 15,
+  "reservation_genesis": "3333333333333333333333333333333333333333333333333333333333333333",
+  "work_policy": "4444444444444444444444444444444444444444444444444444444444444444",
   "protocol": "/dainet/identify/6",
   "bootstrap": [
     "/dns4/bootstrap-a.example.invalid/tcp/30333/p2p/REPLACE_WITH_PEER_ID",

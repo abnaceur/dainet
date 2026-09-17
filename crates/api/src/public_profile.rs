@@ -19,6 +19,10 @@ pub struct NetworkProfile {
     pub trusted_checkpoint: String,
     pub trust_period_seconds: u64,
     pub maximum_header_age_seconds: u64,
+    /// Reservation-book genesis and governed work policy are spending trust
+    /// parameters. Query sources cannot select either value.
+    pub reservation_genesis: String,
+    pub work_policy: String,
     pub protocol: String,
     pub bootstrap: Vec<String>,
     #[serde(default)]
@@ -55,6 +59,8 @@ impl NetworkProfile {
         }
         validate_hex32(&self.genesis_hash, "genesis hash")?;
         validate_hex32(&self.trusted_checkpoint, "trusted checkpoint")?;
+        validate_hex32(&self.reservation_genesis, "reservation genesis")?;
+        validate_hex32(&self.work_policy, "work policy")?;
         let expected_chain = format!("dainet-{}", &self.genesis_hash[..40]);
         if self.chain_id != expected_chain
             || !(2..i64::MAX as u64).contains(&self.checkpoint_height)
@@ -158,6 +164,8 @@ mod tests {
             trusted_checkpoint: "22".repeat(32),
             trust_period_seconds: 86_400,
             maximum_header_age_seconds: 15,
+            reservation_genesis: "33".repeat(32),
+            work_policy: "44".repeat(32),
             protocol: "/dainet/identify/6".into(),
             bootstrap: vec!["/ip4/203.0.113.10/tcp/30333/p2p/example".into()],
             relays: vec![],
@@ -190,6 +198,13 @@ mod tests {
         let mut checkpoint = p.clone();
         checkpoint.checkpoint_height += 1;
         assert_ne!(checkpoint.fingerprint().unwrap(), a);
+
+        let mut settlement = p.clone();
+        settlement.reservation_genesis = "55".repeat(32);
+        assert_ne!(settlement.fingerprint().unwrap(), a);
+        settlement = p.clone();
+        settlement.work_policy = "66".repeat(32);
+        assert_ne!(settlement.fingerprint().unwrap(), a);
     }
 
     #[test]

@@ -2,6 +2,7 @@
 use dainet_finality_verifier::{
     journal::DurableVerifier,
     reference::{ReferenceProofs, ReferenceQuery},
+    reference_funding::{FundingAuthorization, FundingProofs},
     Checkpoint, ConsensusLightBlock, TrustPolicy,
 };
 use dainet_governance::{proposal_id, transaction_signing_bytes, wire as g};
@@ -21,7 +22,7 @@ use tendermint_testgen::{Generator, Header, LightBlock, Validator};
 fn time(n: i64) -> Time {
     Time::from_unix_timestamp(n, 0).unwrap()
 }
-fn setup(version: u32) -> (Application, ReferenceQuery) {
+fn setup(version: u32) -> (Application, ReferenceQuery, Identity, Funding) {
     let mut voters: Vec<_> = (0..4).map(|_| Identity::generate()).collect();
     voters.sort_by_key(Identity::public_key);
     let payer = Identity::generate();
@@ -65,7 +66,11 @@ fn setup(version: u32) -> (Application, ReferenceQuery) {
                 .collect(),
         }),
         reservations: Some(ReservationGenesis {
-            version: if version == 3 { 2 } else { 1 },
+            version: match version {
+                3 => 2,
+                4 => 3,
+                _ => 1,
+            },
             assignment: Some(a),
             allocations: vec![Allocation {
                 account: payer.public_key().to_vec(),
@@ -166,7 +171,7 @@ fn setup(version: u32) -> (Application, ReferenceQuery) {
         }
     }
     let funding = Funding {
-        version: 1,
+        version: if version == 4 { 2 } else { 1 },
         genesis: a.genesis.clone(),
         payer: payer.public_key().to_vec(),
         sequence: 1,
@@ -181,13 +186,14 @@ fn setup(version: u32) -> (Application, ReferenceQuery) {
         final_deadline: 35,
         reservation_genesis: app.reservations().genesis_id().to_vec(),
     };
+    let original_funding = funding.clone();
     let tx = SignedFunding {
         signature: payer.sign(&signing_bytes(&funding)).to_vec(),
         funding: Some(funding),
     };
     let mut transactions = vec![Transaction {
         kind: 2,
-        payload: if version == 3 {
+        payload: if version >= 3 {
             Operation {
                 action: Some(operation::Action::Fund(tx.encode_to_vec())),
             }
@@ -197,7 +203,7 @@ fn setup(version: u32) -> (Application, ReferenceQuery) {
         },
     }
     .encode_to_vec()];
-    if version == 3 {
+    if version >= 3 {
         for (sequence, action) in [(1, 1), (2, 3)] {
             let c = Control {
                 genesis: app.reservations().genesis_id().to_vec(),
@@ -234,11 +240,11 @@ fn setup(version: u32) -> (Application, ReferenceQuery) {
         policy: [2; 32],
         maximum_header_age_seconds: 5,
     };
-    (app, q)
+    (app, q, payer, original_funding)
 }
 fn snapshot_case(version: u32) {
     let rules = if version == 3 { 2 } else { 1 };
-    let (mut app, mut query) = setup(version);
+    let (mut app, mut query, _, _) = setup(version);
     let validators: Vec<_> = ["a", "b", "c", "d"]
         .iter()
         .map(|s| Validator::new(s).voting_power(1))
@@ -397,4 +403,105 @@ fn durable_reference_snapshot_binds_finality_freshness_and_clock_floor() {
 #[test]
 fn durable_reference_controls_require_explicit_rules_and_fresh_headers() {
     snapshot_case(3);
+}
+
+#[test]
+fn fresh_funding_signing_reserves_sequence_and_rejects_cached_or_conflicting_spend() {
+    let (app, query, payer, mut funding) = setup(4);
+    funding.sequence = 2;
+    funding.intent = vec![77; 32];
+    funding.job = vec![88; 32];
+    for (index, role) in funding.lines.iter_mut().enumerate() {
+        let line = role.terms.as_mut().unwrap();
+        line.work_id = vec![index as u8 + 80; 32];
+        line.job_commitment = funding.job.clone();
+    }
+    let validators: Vec<_> = ["a", "b", "c", "d"]
+        .iter()
+        .map(|name| Validator::new(name).voting_power(1))
+        .collect();
+    let block = LightBlock::new_default_with_header(
+        Header::new(&validators)
+            .chain_id(&format!(
+                "dainet-{}",
+                hex::encode(&query.application_genesis[..20])
+            ))
+            .height(app.height() + 1)
+            .time(time(100))
+            .app_hash(app.state_root().try_into().unwrap()),
+    )
+    .generate()
+    .unwrap();
+    let initial = ConsensusLightBlock::new(
+        block.signed_header,
+        block.validators,
+        block.next_validators,
+        block.provider,
+    );
+    let pin = Checkpoint {
+        chain_id: initial.signed_header.header.chain_id.clone(),
+        height: initial.height().value(),
+        block_hash: initial.signed_header.header.hash(),
+    };
+    let initial = serde_json::to_vec(&initial).unwrap();
+    let directory = std::env::temp_dir().join(format!(
+        "dainet-funding-authorization-{}",
+        hex::encode(payer.public_key())
+    ));
+    fs::create_dir(&directory).unwrap();
+    fs::set_permissions(&directory, fs::Permissions::from_mode(0o700)).unwrap();
+    let mut verifier = DurableVerifier::open(
+        &directory.join("trust.sqlite"),
+        &pin,
+        &initial,
+        TrustPolicy {
+            trusting_period: Duration::from_secs(100),
+            clock_drift: Duration::from_secs(1),
+        },
+        time(100),
+    )
+    .unwrap();
+    let account = app.inclusion_proof(1, &query.payer).unwrap();
+    let assignment = app.inclusion_proof(4, &query.policy).unwrap();
+    let policy = app.inclusion_proof(3, &query.policy).unwrap();
+    let authorize = |funding| FundingAuthorization {
+        genesis: query.application_genesis,
+        reservation_genesis: app.reservations().genesis_id().try_into().unwrap(),
+        work_policy: query.policy,
+        maximum_header_age_seconds: 5,
+        funding,
+        proofs: FundingProofs {
+            account: &account,
+            assignment: &assignment,
+            policy: &policy,
+        },
+    };
+    let signed = verifier
+        .authorize_funding(&payer, authorize(funding.clone()), time(101))
+        .unwrap();
+    assert_eq!(
+        verifier
+            .authorize_funding(&payer, authorize(funding.clone()), time(102))
+            .unwrap(),
+        signed
+    );
+    let mut conflict = funding;
+    conflict.intent = vec![99; 32];
+    assert!(verifier
+        .authorize_funding(&payer, authorize(conflict), time(102))
+        .is_err());
+    assert!(verifier
+        .authorize_funding(
+            &payer,
+            authorize(
+                SignedFunding::decode(signed.as_slice())
+                    .unwrap()
+                    .funding
+                    .unwrap()
+            ),
+            time(105)
+        )
+        .is_err());
+    drop(verifier);
+    fs::remove_dir_all(directory).unwrap();
 }

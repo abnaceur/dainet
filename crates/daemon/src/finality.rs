@@ -4,9 +4,11 @@ use dainet_finality_verifier::{
     decode_light_block_json,
     journal::DurableVerifier,
     reference::{ReferenceProofs, ReferenceQuery},
+    reference_funding::{FundingAuthorization, FundingProofs},
     Checkpoint, FinalityVerifier, TrustPolicy,
 };
 use futures::StreamExt;
+use prost::Message;
 use serde::Deserialize;
 use std::{
     fs,
@@ -38,6 +40,9 @@ struct Bundle {
     schema_version: u32,
     checkpoint_light_block: serde_json::Value,
     light_block: serde_json::Value,
+    account_proof: String,
+    assignment_proof: String,
+    policy_proof: String,
     views: Vec<View>,
 }
 
@@ -56,8 +61,14 @@ fn now() -> Result<(Time, u64)> {
     ))
 }
 
-async fn fetch(client: &reqwest::Client, source: &str, account: &str) -> Result<Bundle> {
-    let url = format!("{source}/finality/v1/{account}");
+async fn fetch(
+    client: &reqwest::Client,
+    source: &str,
+    account: &str,
+    height: u64,
+    policy: &str,
+) -> Result<Bundle> {
+    let url = format!("{source}/finality/v1/{account}?height={height}&policy={policy}");
     let response = client.get(url).send().await?.error_for_status()?;
     if response
         .content_length()
@@ -115,6 +126,27 @@ fn checkpoint(profile: &NetworkProfile) -> Result<Checkpoint> {
     })
 }
 
+fn durable_height(config: &Config, bundles: &[Bundle]) -> Result<u64> {
+    ensure!(
+        bundles.len() >= 2,
+        "fewer than two finality sources available"
+    );
+    let profile = config.network_profile.as_ref().context("network profile")?;
+    let (time, _) = now()?;
+    let initial = serde_json::to_vec(&bundles[0].checkpoint_light_block)?;
+    let verifier = DurableVerifier::open(
+        &config.data_dir.join("public-finality.sqlite3"),
+        &checkpoint(profile)?,
+        &initial,
+        TrustPolicy {
+            trusting_period: Duration::from_secs(profile.trust_period_seconds),
+            clock_drift: Duration::from_secs(2),
+        },
+        time,
+    )?;
+    Ok(verifier.checkpoint().height)
+}
+
 fn verify_and_persist(config: &Config, bundles: &[Bundle], account: [u8; 32]) -> Result<()> {
     ensure!(
         bundles.len() >= 2,
@@ -169,6 +201,38 @@ fn verify_and_persist(config: &Config, bundles: &[Bundle], account: [u8; 32]) ->
     }
     let root = verifier.verified_head(time)?;
     let genesis = hex32(&profile.genesis_hash, "application genesis")?;
+    let account_proof = hex::decode(&bundles[0].account_proof).context("invalid account proof")?;
+    let account_state = dainet_public_application::reference::proof::verify_account_for_rules(
+        &account_proof,
+        &genesis,
+        root.state_height,
+        &root.root,
+        &account,
+        3,
+    )?;
+    let work_policy = hex32(&profile.work_policy, "work policy")?;
+    let assignment = dainet_public_application::reference::proof::verify_assignment_for_rules(
+        &hex::decode(&bundles[0].assignment_proof).context("invalid assignment proof")?,
+        &genesis,
+        root.state_height,
+        &root.root,
+        &work_policy,
+        3,
+    )?;
+    let approval = dainet_public_application::reference::proof::verify_policy_for_rules(
+        &hex::decode(&bundles[0].policy_proof).context("invalid policy proof")?,
+        &genesis,
+        root.state_height,
+        &root.root,
+        &work_policy,
+        3,
+    )?;
+    ensure!(
+        assignment.genesis == genesis
+            && approval.enabled
+            && approval.specification_root == assignment.id()?,
+        "inactive or mismatched work policy"
+    );
     let mut snapshots = Vec::new();
     for view in &bundles[0].views {
         let payer = hex32(&view.payer, "payer")?;
@@ -176,7 +240,7 @@ fn verify_and_persist(config: &Config, bundles: &[Bundle], account: [u8; 32]) ->
         let policy = hex32(&view.policy, "policy")?;
         let decode = |value: &str| hex::decode(value).context("invalid proof encoding");
         ensure!(payer == account, "finality payer is not local account");
-        let account_proof = decode(&view.account_proof)?;
+        let view_account_proof = decode(&view.account_proof)?;
         let reservation_proof = decode(&view.reservation_proof)?;
         let assignment_proof = decode(&view.assignment_proof)?;
         let policy_proof = decode(&view.policy_proof)?;
@@ -191,18 +255,18 @@ fn verify_and_persist(config: &Config, bundles: &[Bundle], account: [u8; 32]) ->
             },
             account,
             ReferenceProofs {
-                account: &account_proof,
+                account: &view_account_proof,
                 reservation: &reservation_proof,
                 assignment: &assignment_proof,
                 policy: &policy_proof,
             },
             time,
         )?;
-        let account_state = snapshot.account();
+        let view_account_state = snapshot.account();
         let reservation = snapshot.reservation();
         snapshots.push(serde_json::json!({
             "payer":view.payer,"account":hex::encode(account),"intent":view.intent,"policy":view.policy,
-            "available":account_state.available,"sequence":account_state.sequence,
+            "available":view_account_state.available,"sequence":view_account_state.sequence,
             "reservation_remaining":reservation.remaining,"cancelled":reservation.cancelled,
             "provider_result":hex::encode(&reservation.result),"result_conflict":hex::encode(&reservation.result_conflict),
             "review_committed":reservation.review.is_some(),"conflicting_review":reservation.conflicting_review.is_some(),
@@ -219,6 +283,9 @@ fn verify_and_persist(config: &Config, bundles: &[Bundle], account: [u8; 32]) ->
             "maximum_header_age_seconds":profile.maximum_header_age_seconds,
             "finalized_state_height":root.state_height,"proof_header_height":root.proof_header_height,
             "proof_header_hash":root.proof_header_hash.to_string(),"account":hex::encode(account),"reservations":snapshots
+            ,"available":account_state.available,"sequence":account_state.sequence
+            ,"reservation_genesis":profile.reservation_genesis,"work_policy":profile.work_policy,
+            "assignment":hex::encode(assignment.encode_to_vec()),"policy_enabled":approval.enabled
         }),
     )?;
     persist(
@@ -228,7 +295,7 @@ fn verify_and_persist(config: &Config, bundles: &[Bundle], account: [u8; 32]) ->
     Ok(())
 }
 
-async fn cycle(config: &Config, account: [u8; 32]) -> Result<()> {
+async fn synchronize(config: &Config, account: [u8; 32]) -> Result<Vec<Bundle>> {
     let profile = config.network_profile.as_ref().context("network profile")?;
     let client = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
@@ -236,23 +303,85 @@ async fn cycle(config: &Config, account: [u8; 32]) -> Result<()> {
         .timeout(Duration::from_secs(8))
         .build()?;
     let account_hex = hex::encode(account);
+    let mut requested = profile.checkpoint_height.saturating_add(1);
     let mut bundles = Vec::new();
-    for source in &profile.finality_sources {
-        if let Ok(bundle) = fetch(&client, source, &account_hex).await {
-            bundles.push(bundle);
+    for round in 0..2 {
+        bundles.clear();
+        for source in &profile.finality_sources {
+            if let Ok(bundle) = fetch(
+                &client,
+                source,
+                &account_hex,
+                requested,
+                &profile.work_policy,
+            )
+            .await
+            {
+                bundles.push(bundle);
+            }
         }
+        let next = durable_height(config, &bundles)?.saturating_add(1);
+        if next == requested || round == 1 {
+            break;
+        }
+        requested = next;
     }
-    verify_and_persist(config, &bundles, account)
+    verify_and_persist(config, &bundles, account)?;
+    Ok(bundles)
+}
+
+pub async fn authorize(
+    config: &Config,
+    identity: &dainet_identity::Identity,
+    funding: dainet_settlement::reference_funding::Funding,
+) -> Result<Vec<u8>> {
+    ensure!(
+        config.mode != "private",
+        "public funding unavailable in private mode"
+    );
+    let bundles = synchronize(config, identity.public_key()).await?;
+    let profile = config.network_profile.as_ref().context("network profile")?;
+    let (time, _) = now()?;
+    let initial = serde_json::to_vec(&bundles[0].checkpoint_light_block)?;
+    let mut verifier = DurableVerifier::open(
+        &config.data_dir.join("public-finality.sqlite3"),
+        &checkpoint(profile)?,
+        &initial,
+        TrustPolicy {
+            trusting_period: Duration::from_secs(profile.trust_period_seconds),
+            clock_drift: Duration::from_secs(2),
+        },
+        time,
+    )?;
+    let account = hex::decode(&bundles[0].account_proof)?;
+    let assignment = hex::decode(&bundles[0].assignment_proof)?;
+    let policy = hex::decode(&bundles[0].policy_proof)?;
+    verifier.authorize_funding(
+        identity,
+        FundingAuthorization {
+            genesis: hex32(&profile.genesis_hash, "application genesis")?,
+            reservation_genesis: hex32(&profile.reservation_genesis, "reservation genesis")?,
+            work_policy: hex32(&profile.work_policy, "work policy")?,
+            maximum_header_age_seconds: profile.maximum_header_age_seconds,
+            funding,
+            proofs: FundingProofs {
+                account: &account,
+                assignment: &assignment,
+                policy: &policy,
+            },
+        },
+        time,
+    )
 }
 
 pub fn start(config: Arc<Config>, account: [u8; 32]) -> Option<tokio::task::JoinHandle<()>> {
     (config.mode != "private").then(|| {
         tokio::spawn(async move {
-            let mut interval = tokio::time::interval(Duration::from_secs(10));
+            let mut interval = tokio::time::interval(Duration::from_secs(1));
             interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
             loop {
                 interval.tick().await;
-                if let Err(error) = cycle(&config, account).await {
+                if let Err(error) = synchronize(&config, account).await {
                     let state = if error.to_string().contains("conflict") {
                         "conflict"
                     } else {

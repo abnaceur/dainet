@@ -370,6 +370,21 @@ fn reference_backend_case(version: u32) {
         commit(&mut app);
     }
     assert!(app.state().work_policy(&[2; 32]).unwrap().enabled);
+    if version == 2 {
+        let historical = app
+            .handle(Request {
+                value: Some(request::Value::Query(RequestQuery {
+                    prove: true,
+                    path: "/dainet/reference/assignment/v1".into(),
+                    data: vec![2; 32].into(),
+                    height: 8,
+                })),
+            })
+            .unwrap();
+        assert!(
+            matches!(historical.value,Some(response::Value::Query(r)) if r.code == 0 && r.height == 8)
+        );
+    }
     let committed = app.root();
     drop(app);
     let mut app = Adapter::open_reference(&path, &genesis, 1_048_576).unwrap();
