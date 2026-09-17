@@ -270,3 +270,19 @@ returning the signature. Exact retries return the same bytes; another intent at
 that sequence, stale finality, policy mismatch or insufficient balance fails.
 Disk/UI snapshots remain display-only. The local CLI is a diagnostic/automation
 surface; desktop construction of funding terms remains separate work.
+
+## ADR 0028 — Restricted submission and finalized lifecycle observation
+
+Submit an authorized funding transaction only through an explicitly configured
+numeric loopback CometBFT RPC endpoint. The client bounds transaction/request and
+response bytes, applies one deadline to connect/write/read, rejects chunked or
+non-success responses, requires successful check and execution codes, and verifies
+the returned transaction hash against the exact submitted bytes. Persist the
+transition through `submitted` and consensus-reported `included`, but never call
+either final. A later daemon finality cycle marks it `finalized` only after the
+same reservation intent has a valid application proof under witnessed durable
+finality. Query-source restarts may temporarily lack old application proofs; they
+may return the signed light block alone so the durable verifier catches up one
+adjacent height at a time, while authorization remains unavailable until proofs
+are again present. This does not expose CometBFT RPC or equate inclusion with
+finality.

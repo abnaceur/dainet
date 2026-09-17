@@ -31,6 +31,7 @@ rand.workspace = true
 axum.workspace = true
 futures.workspace = true
 serde.workspace = true
+sha2 = "=0.10.9"
 reqwest.workspace = true
 tendermint = "=0.40.4"
 dainet-finality-verifier = { path = "../finality-verifier" }

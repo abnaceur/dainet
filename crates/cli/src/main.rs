@@ -62,7 +62,7 @@ async fn run() -> Result<()> {
     }
     match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         ["--version" | "-V" | "version"] => println!("dainet {} (experimental M10)", env!("CARGO_PKG_VERSION")),
-        [] | ["--help" | "-h"] => println!("Usage: dainet [--config PATH] COMMAND\n  model import|fetch|list|inspect|health|pin|unpin|gc  Verified storage\n  init --user       Create private configuration at PATH (never overwrites)\n  peer list|inspect|ban|unban  Private peer controls\n  network status [--json]  Discovery state\n  identity show [--json]  Show public node identity\n  node diagnostics PATH  Create a redacted archive\n  node pause|resume  Control execution\n  resource show|hardware|set  Resource policy\n  credits balance|receipts|reconcile|export|import  Provisional evidence\n  public fund UNSIGNED.pb SIGNED.pb  Fresh-finality funding authorization\n  reputation show [NODE]  Evidence dimensions and thresholds\n  job submit ROOT PROMPT [--mode local|community|auto|pipeline|hybrid] [--budget N] [--max-tokens N] [--device cpu|cuda:N]\n  config validate   Validate configuration without starting daemon\n  node status [--json]  Query daemon health\n  daemon start|stop|status  Show systemd service commands\n  --version\nExperimental M10: private networking and local reference inference are opt-in."),
+        [] | ["--help" | "-h"] => println!("Usage: dainet [--config PATH] COMMAND\n  model import|fetch|list|inspect|health|pin|unpin|gc  Verified storage\n  init --user       Create private configuration at PATH (never overwrites)\n  peer list|inspect|ban|unban  Private peer controls\n  network status [--json]  Discovery state\n  identity show [--json]  Show public node identity\n  node diagnostics PATH  Create a redacted archive\n  node pause|resume  Control execution\n  resource show|hardware|set  Resource policy\n  credits balance|receipts|reconcile|export|import  Provisional evidence\n  public fund UNSIGNED.pb RECEIPT.json  Authorize and submit public funding\n  reputation show [NODE]  Evidence dimensions and thresholds\n  job submit ROOT PROMPT [--mode local|community|auto|pipeline|hybrid] [--budget N] [--max-tokens N] [--device cpu|cuda:N]\n  config validate   Validate configuration without starting daemon\n  node status [--json]  Query daemon health\n  daemon start|stop|status  Show systemd service commands\n  --version\nExperimental M10: private networking and local reference inference are opt-in."),
         ["public","fund",input,output]=>public_fund(&Config::load(&config)?,std::path::Path::new(input),std::path::Path::new(output)).await?,
         ["management", action]=>management::run(&config, action).await?,
         ["reputation","show"]|["reputation","show","--json"]=>{let config=Config::load(&config)?;let value=dainet_api::request(&config,"reputation:").await?;println!("{}",String::from_utf8(value.store.context("reputation response")?.data)?);},
@@ -153,7 +153,7 @@ async fn public_fund(
         .open(output)?;
     file.write_all(&reply.data)?;
     file.sync_all()?;
-    println!("Signed public funding written after fresh-finality authorization.");
+    println!("Public funding authorized and submitted; inclusion receipt written (not finality).");
     Ok(())
 }
 

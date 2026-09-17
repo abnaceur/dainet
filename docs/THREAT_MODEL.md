@@ -369,3 +369,11 @@ sequence reservation occurs before signed bytes are exposed, so concurrent or
 restart retries cannot sign different intents at one payer sequence. Finality
 unavailability, conflict, clock rollback, stale headers and proof mismatch fail
 closed. Local identity-key or root compromise remains outside this boundary.
+
+Consensus submission is separately restricted to a configured numeric loopback
+socket. The bounded client verifies CometBFT's returned hash against SHA-256 of the
+exact transaction and treats successful `broadcast_tx_commit` only as inclusion.
+Owner-only durable status distinguishes submitted, pending, included and finalized;
+only a subsequent independently witnessed reservation proof can create the final
+state. RPC failure cannot roll back the already reserved payer sequence, preventing
+a retry from signing conflicting bytes; operators must reconcile a pending hash.

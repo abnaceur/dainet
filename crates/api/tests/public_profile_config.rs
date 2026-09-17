@@ -130,6 +130,20 @@ fn private_mode_rejects_public_profile_fields() {
 }
 
 #[test]
+fn consensus_submission_requires_public_mode_and_numeric_loopback() {
+    let mut public = public_config();
+    public.consensus_rpc = Some("127.0.0.1:26657".into());
+    public.validate().expect("loopback public consensus RPC");
+
+    public.consensus_rpc = Some("203.0.113.10:26657".into());
+    assert!(public.validate().is_err());
+
+    let mut private = Config::system();
+    private.consensus_rpc = Some("127.0.0.1:26657".into());
+    assert!(private.validate().is_err());
+}
+
+#[test]
 fn permissionless_profile_requires_empty_contributor_allowlist() {
     let mut config = public_config();
     config.mode = "permissionless-testnet".into();

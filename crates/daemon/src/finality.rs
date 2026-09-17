@@ -10,10 +10,11 @@ use dainet_finality_verifier::{
 use futures::StreamExt;
 use prost::Message;
 use serde::Deserialize;
+use sha2::{Digest, Sha256};
 use std::{
     fs,
-    io::Write,
-    os::unix::fs::OpenOptionsExt,
+    io::{Read, Write},
+    os::unix::fs::{MetadataExt, OpenOptionsExt},
     path::Path,
     sync::Arc,
     time::{Duration, SystemTime, UNIX_EPOCH},
@@ -67,8 +68,12 @@ async fn fetch(
     account: &str,
     height: u64,
     policy: &str,
+    intents: &[String],
 ) -> Result<Bundle> {
-    let url = format!("{source}/finality/v1/{account}?height={height}&policy={policy}");
+    let url = format!(
+        "{source}/finality/v1/{account}?height={height}&policy={policy}&intents={}",
+        intents.join(",")
+    );
     let response = client.get(url).send().await?.error_for_status()?;
     if response
         .content_length()
@@ -94,6 +99,66 @@ async fn fetch(
     Ok(bundle)
 }
 
+fn watched(config: &Config) -> Result<Vec<String>> {
+    let path = config.data_dir.join("public-finality-watch.json");
+    let bytes = match read_private(&path, 8192)? {
+        Some(bytes) => bytes,
+        None => return Ok(Vec::new()),
+    };
+    ensure!(bytes.len() <= 8192, "finality watch list exceeds bound");
+    let values: Vec<String> = serde_json::from_slice(&bytes)?;
+    ensure!(
+        values.len() <= 64
+            && values
+                .iter()
+                .all(|value| hex32(value, "watched intent").is_ok()),
+        "invalid finality watch list"
+    );
+    Ok(values)
+}
+
+fn watch(config: &Config, intent: &[u8]) -> Result<()> {
+    ensure!(intent.len() == 32, "invalid funding intent");
+    let mut values = watched(config)?;
+    let intent = hex::encode(intent);
+    if !values.contains(&intent) {
+        ensure!(values.len() < 64, "finality watch list full");
+        values.push(intent);
+        values.sort();
+    }
+    persist(
+        &config.data_dir.join("public-finality-watch.json"),
+        &serde_json::to_value(values)?,
+    )
+}
+
+fn read_private(path: &Path, maximum: usize) -> Result<Option<Vec<u8>>> {
+    let file = match fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(rustix::fs::OFlags::NOFOLLOW.bits() as i32)
+        .open(path)
+    {
+        Ok(file) => file,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(error.into()),
+    };
+    let metadata = file.metadata()?;
+    ensure!(metadata.is_file(), "state is not a regular file");
+    ensure!(
+        metadata.uid() == rustix::process::getuid().as_raw(),
+        "state owner mismatch"
+    );
+    ensure!(
+        metadata.mode() & 0o077 == 0,
+        "state permissions are too broad"
+    );
+    ensure!(metadata.len() <= maximum as u64, "state exceeds bound");
+    let mut bytes = Vec::new();
+    file.take((maximum + 1) as u64).read_to_end(&mut bytes)?;
+    ensure!(bytes.len() <= maximum, "state exceeds bound");
+    Ok(Some(bytes))
+}
+
 fn persist(path: &Path, value: &serde_json::Value) -> Result<()> {
     let bytes = serde_json::to_vec(value)?;
     ensure!(bytes.len() <= 65_536, "finality snapshot exceeds bound");
@@ -116,6 +181,55 @@ fn persist(path: &Path, value: &serde_json::Value) -> Result<()> {
         let _ = fs::remove_file(&temporary);
     }
     result
+}
+
+pub fn record_submission(
+    config: &Config,
+    transaction: &[u8],
+    intent: &[u8],
+    status: &str,
+    height: Option<u64>,
+    error: Option<&str>,
+) -> Result<String> {
+    ensure!(
+        matches!(status, "submitted" | "included" | "pending"),
+        "invalid submission status"
+    );
+    let hash = hex::encode(Sha256::digest(transaction));
+    ensure!(intent.len() == 32, "invalid submission intent");
+    let (_, observed_at_unix) = now()?;
+    persist(
+        &config.data_dir.join("public-submission.json"),
+        &serde_json::json!({
+            "schema_version":1,"status":status,"transaction_hash":hash,
+            "intent":hex::encode(intent),
+            "height":height,"observed_at_unix":observed_at_unix,"finality":false,
+            "error":error
+        }),
+    )?;
+    Ok(hash)
+}
+
+fn observe_finalized_submission(config: &Config, intents: &[String], height: u64) -> Result<()> {
+    let path = config.data_dir.join("public-submission.json");
+    let bytes = match read_private(&path, 4096)? {
+        Some(bytes) => bytes,
+        None => return Ok(()),
+    };
+    ensure!(bytes.len() <= 4096, "submission state exceeds bound");
+    let mut value: serde_json::Value = serde_json::from_slice(&bytes)?;
+    let intent = value
+        .get("intent")
+        .and_then(serde_json::Value::as_str)
+        .context("missing submission intent")?;
+    if intents.iter().any(|candidate| candidate == intent) {
+        value["status"] = serde_json::json!("finalized");
+        value["height"] = serde_json::json!(height);
+        value["finality"] = serde_json::json!(true);
+        value["error"] = serde_json::Value::Null;
+        persist(&path, &value)?;
+    }
+    Ok(())
 }
 
 fn checkpoint(profile: &NetworkProfile) -> Result<Checkpoint> {
@@ -275,6 +389,10 @@ fn verify_and_persist(config: &Config, bundles: &[Bundle], account: [u8; 32]) ->
             "policy_enabled":snapshot.policy_enabled()
         }));
     }
+    let finalized_intents: Vec<String> = snapshots
+        .iter()
+        .filter_map(|value| value.get("intent")?.as_str().map(str::to_owned))
+        .collect();
     persist(
         &config.data_dir.join("public-finality.json"),
         &serde_json::json!({
@@ -292,6 +410,7 @@ fn verify_and_persist(config: &Config, bundles: &[Bundle], account: [u8; 32]) ->
         &config.data_dir.join("public-finality-status.json"),
         &serde_json::json!({"schema_version":1,"status":"finalized","observed_at_unix":observed_at}),
     )?;
+    observe_finalized_submission(config, &finalized_intents, root.state_height)?;
     Ok(())
 }
 
@@ -303,6 +422,7 @@ async fn synchronize(config: &Config, account: [u8; 32]) -> Result<Vec<Bundle>> 
         .timeout(Duration::from_secs(8))
         .build()?;
     let account_hex = hex::encode(account);
+    let intents = watched(config)?;
     let mut requested = profile.checkpoint_height.saturating_add(1);
     let mut bundles = Vec::new();
     for round in 0..2 {
@@ -314,6 +434,7 @@ async fn synchronize(config: &Config, account: [u8; 32]) -> Result<Vec<Bundle>> 
                 &account_hex,
                 requested,
                 &profile.work_policy,
+                &intents,
             )
             .await
             {
@@ -356,7 +477,8 @@ pub async fn authorize(
     let account = hex::decode(&bundles[0].account_proof)?;
     let assignment = hex::decode(&bundles[0].assignment_proof)?;
     let policy = hex::decode(&bundles[0].policy_proof)?;
-    verifier.authorize_funding(
+    let intent = funding.intent.clone();
+    let signed = verifier.authorize_funding(
         identity,
         FundingAuthorization {
             genesis: hex32(&profile.genesis_hash, "application genesis")?,
@@ -371,7 +493,9 @@ pub async fn authorize(
             },
         },
         time,
-    )
+    )?;
+    watch(config, &intent)?;
+    Ok(signed)
 }
 
 pub fn start(config: Arc<Config>, account: [u8; 32]) -> Option<tokio::task::JoinHandle<()>> {

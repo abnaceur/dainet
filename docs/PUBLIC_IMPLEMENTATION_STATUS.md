@@ -28,11 +28,13 @@ serves bounded light blocks and retained application proofs, and is packaged as
 an optional operator tool. Profiles additionally pin reservation genesis and work
 policy. The daemon's local `public_fund` boundary re-fetches finality, verifies
 the account/assignment/active policy, validates existing settlement rules and
-balance, then atomically reserves the payer sequence before signing. Focused
-replay/conflict/stale-finality tests pass. Normal desktop funding construction,
-automated submission/settlement orchestration and full local multiprocess E2E
-remain active source gates; production activation and P07–P18 external acceptance
-remain incomplete.
+balance, then atomically reserves the payer sequence before signing. It now
+submits only through configured numeric loopback CometBFT RPC, verifies the
+returned transaction hash, and durably distinguishes submitted, pending, included
+and proof-finalized state. Focused tests and strict Clippy pass. Normal desktop
+funding construction, automated review/adjudication orchestration and full local
+multiprocess E2E remain active source gates; production activation and P07–P18
+external acceptance remain incomplete.
 
 `dainet-profile-generate` now validates through the same `NetworkProfile` code as
 daemon startup and atomically emits deterministic `network-profile.json` plus its

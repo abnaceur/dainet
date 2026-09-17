@@ -185,7 +185,31 @@ async fn run() -> Result<()> {
                         if let Some(operation)=request.store {
                             let decoded=dainet_settlement::reference_funding::Funding::decode(operation.data.as_slice());
                             match decoded {
-                                Ok(funding) if operation.data.len()<=dainet_settlement::reference_funding::MAX_FUNDING_BYTES && funding.encode_to_vec()==operation.data => match finality::authorize(&engine.config,&engine.identity,funding).await {Ok(data)=>store_reply=Some(dainet_store::rpc::Response{data,..Default::default()}),Err(e)=>error=e.to_string()},
+                                Ok(funding) if operation.data.len()<=dainet_settlement::reference_funding::MAX_FUNDING_BYTES && funding.encode_to_vec()==operation.data => {
+                                    let intent=funding.intent.clone();
+                                    match finality::authorize(&engine.config,&engine.identity,funding).await {
+                                        Ok(signed)=>{
+                                            let transaction=dainet_public_application::Transaction{kind:2,payload:dainet_settlement::reference_funding::Operation{action:Some(dainet_settlement::reference_funding::operation::Action::Fund(signed))}.encode_to_vec()}.encode_to_vec();
+                                            let rpc=engine.config.consensus_rpc.as_deref().context("local consensus RPC is not configured");
+                                            match rpc {
+                                                Ok(rpc)=>{
+                                                    match finality::record_submission(&engine.config,&transaction,&intent,"submitted",None,None) {
+                                                        Ok(_)=>match dainet_api::consensus::submit_loopback(rpc,&transaction,65_536).await {
+                                                            Ok(receipt)=>{
+                                                                let expected=finality::record_submission(&engine.config,&transaction,&intent,"included",Some(receipt.height),None);
+                                                                match expected {Ok(hash) if hash==receipt.transaction_hash=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&receipt).unwrap_or_default(),..Default::default()}),Ok(_)=>error="consensus transaction hash mismatch".into(),Err(e)=>error=e.to_string()}
+                                                            }
+                                                            Err(e)=>{let _=finality::record_submission(&engine.config,&transaction,&intent,"pending",None,Some(&e.to_string()));error=e.to_string();}
+                                                        },
+                                                        Err(e)=>error=e.to_string(),
+                                                    }
+                                                }
+                                                Err(e)=>error=e.to_string(),
+                                            }
+                                        }
+                                        Err(e)=>error=e.to_string()
+                                    }
+                                },
                                 _=>error="invalid_noncanonical_funding".into(),
                             }
                         } else { error="missing_funding".into(); }

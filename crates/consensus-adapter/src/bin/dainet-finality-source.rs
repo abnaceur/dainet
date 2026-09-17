@@ -30,6 +30,8 @@ struct App {
 struct HeightQuery {
     height: u64,
     policy: String,
+    #[serde(default)]
+    intents: String,
 }
 
 async fn rpc(app: &App, method: &str, query: &[(&str, String)]) -> Result<Value> {
@@ -168,21 +170,51 @@ async fn serve(
             &account,
             query.height - 1,
         )
-        .await?;
+        .await
+        .unwrap_or_default();
         let assignment = application_proof(
             &app,
             "/dainet/reference/assignment/v1",
             &query.policy,
             query.height - 1,
         )
-        .await?;
+        .await
+        .unwrap_or_default();
         let policy = application_proof(
             &app,
             "/dainet/reference/policy/v1",
             &query.policy,
             query.height - 1,
         )
-        .await?;
+        .await
+        .unwrap_or_default();
+        let intents: Vec<&str> = if query.intents.is_empty() {
+            Vec::new()
+        } else {
+            query.intents.split(',').collect()
+        };
+        ensure!(intents.len() <= 64, "too many reservation queries");
+        let mut views = Vec::with_capacity(intents.len());
+        for intent in intents {
+            if proof.is_empty() || assignment.is_empty() || policy.is_empty() {
+                break;
+            }
+            let Ok(reservation) = application_proof(
+                &app,
+                "/dainet/reference/reservation/v1",
+                intent,
+                query.height - 1,
+            )
+            .await
+            else {
+                continue;
+            };
+            views.push(json!({
+                "payer":account,"intent":intent,"policy":query.policy.clone(),
+                "account_proof":proof.clone(),"reservation_proof":reservation,
+                "assignment_proof":assignment.clone(),"policy_proof":policy.clone()
+            }));
+        }
         Ok::<_, anyhow::Error>(json!({
             "schema_version":1,
             "checkpoint_light_block":checkpoint,
@@ -190,7 +222,7 @@ async fn serve(
             "account_proof":proof,
             "assignment_proof":assignment,
             "policy_proof":policy,
-            "views":[]
+            "views":views
         }))
     }
     .await;

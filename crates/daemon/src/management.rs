@@ -62,6 +62,19 @@ struct PublicFinalityStatus {
     error: Option<String>,
 }
 
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PublicSubmission {
+    schema_version: u32,
+    status: String,
+    transaction_hash: String,
+    intent: String,
+    height: Option<u64>,
+    observed_at_unix: u64,
+    finality: bool,
+    error: Option<String>,
+}
+
 fn read_private_file(path: &std::path::Path, maximum: usize) -> Result<Option<Vec<u8>>> {
     let mut file = match fs::OpenOptions::new()
         .read(true)
@@ -104,6 +117,30 @@ fn release_stage(engine: &Engine) -> &'static str {
         "production" => "production-capability-disabled-by-release-gates",
         _ => "private-poc",
     }
+}
+
+fn public_submission(engine: &Engine) -> Result<Value> {
+    if engine.config.mode == "private" {
+        return Ok(Value::Null);
+    }
+    let Some(bytes) =
+        read_private_file(&engine.config.data_dir.join("public-submission.json"), 4096)?
+    else {
+        return Ok(Value::Null);
+    };
+    let submission: PublicSubmission = serde_json::from_slice(&bytes)?;
+    ensure!(
+        submission.schema_version == 1
+            && matches!(
+                submission.status.as_str(),
+                "submitted" | "included" | "pending" | "finalized"
+            )
+            && hex32(&submission.transaction_hash)
+            && hex32(&submission.intent)
+            && submission.finality == (submission.status == "finalized"),
+        "invalid public submission state"
+    );
+    Ok(serde_json::to_value(submission)?)
 }
 
 fn public_account(engine: &Engine) -> Result<Value> {
@@ -224,6 +261,7 @@ pub fn credits(engine: &Engine) -> Result<Vec<u8>> {
         "release_stage":release_stage(engine),
         "observed_at":dainet_scheduler::now()?,
         "public_account":public_account(engine)?,
+        "public_submission":public_submission(engine)?,
         "sponsored_allowance":null,
         "report":report,
         "note":"Public balances are displayed only from a profile-bound independently witnessed finalized snapshot; cached display state never authorizes spending."
@@ -264,6 +302,7 @@ pub fn snapshot(engine: &Engine, uptime: u64) -> Result<Vec<u8>> {
         "release_stage":release_stage(engine),
         "public_network_ready":false,
         "public_account":public_account(engine)?,
+        "public_submission":public_submission(engine)?,
         "local_onboarding_available":engine.config.registry.is_none() && !engine.config.sharing,
         "uptime_seconds":uptime,
         "paused":*engine.paused.borrow(),

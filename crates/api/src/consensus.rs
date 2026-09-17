@@ -6,6 +6,7 @@
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 use std::net::SocketAddr;
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
@@ -106,6 +107,51 @@ fn response_body(bytes: &[u8]) -> Result<&[u8]> {
     Ok(&bytes[split + 4..])
 }
 
+fn commit_receipt(value: &Value, transaction: &[u8]) -> Result<CommitReceipt> {
+    ensure!(
+        value.get("error").is_none_or(Value::is_null),
+        "consensus RPC returned JSON-RPC error"
+    );
+    let result = value
+        .get("result")
+        .context("missing consensus RPC result")?;
+    let check_code = result_code(result, "check_tx")?;
+    let execution_field = if result.get("tx_result").is_some() {
+        "tx_result"
+    } else {
+        "deliver_tx"
+    };
+    let execution_code = result_code(result, execution_field)?;
+    ensure!(
+        check_code == 0 && execution_code == 0,
+        "consensus rejected transaction: check={check_code}, execution={execution_code}"
+    );
+    let height = result_height(result)?;
+    ensure!(height > 0, "invalid committed height");
+    let hash = result
+        .get("hash")
+        .and_then(Value::as_str)
+        .context("missing transaction hash")?;
+    ensure!(
+        hash.len() == 64 && hash.bytes().all(|byte| byte.is_ascii_hexdigit()),
+        "invalid transaction hash"
+    );
+    let expected_hash = hex::encode(Sha256::digest(transaction));
+    ensure!(
+        hash.eq_ignore_ascii_case(&expected_hash),
+        "consensus transaction hash mismatch"
+    );
+    Ok(CommitReceipt {
+        version: 1,
+        status: "local-consensus-commit-reported".into(),
+        height,
+        transaction_hash: hash.to_ascii_lowercase(),
+        check_code,
+        execution_code,
+        finality: false,
+    })
+}
+
 pub async fn submit_loopback(
     address: &str,
     transaction: &[u8],
@@ -160,43 +206,7 @@ pub async fn submit_loopback(
         "consensus RPC response exceeds bound"
     );
     let value: Value = serde_json::from_slice(response_body(&response)?)?;
-    ensure!(
-        value.get("error").is_none_or(Value::is_null),
-        "consensus RPC returned JSON-RPC error"
-    );
-    let result = value
-        .get("result")
-        .context("missing consensus RPC result")?;
-    let check_code = result_code(result, "check_tx")?;
-    let execution_field = if result.get("tx_result").is_some() {
-        "tx_result"
-    } else {
-        "deliver_tx"
-    };
-    let execution_code = result_code(result, execution_field)?;
-    ensure!(
-        check_code == 0 && execution_code == 0,
-        "consensus rejected transaction: check={check_code}, execution={execution_code}"
-    );
-    let height = result_height(result)?;
-    ensure!(height > 0, "invalid committed height");
-    let hash = result
-        .get("hash")
-        .and_then(Value::as_str)
-        .context("missing transaction hash")?;
-    ensure!(
-        hash.len() == 64 && hash.bytes().all(|byte| byte.is_ascii_hexdigit()),
-        "invalid transaction hash"
-    );
-    Ok(CommitReceipt {
-        version: 1,
-        status: "local-consensus-commit-reported".into(),
-        height,
-        transaction_hash: hash.to_ascii_lowercase(),
-        check_code,
-        execution_code,
-        finality: false,
-    })
+    commit_receipt(&value, transaction)
 }
 
 #[cfg(test)]
@@ -233,5 +243,18 @@ mod tests {
             response_body(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}").unwrap(),
             b"{}"
         );
+    }
+
+    #[test]
+    fn commit_receipt_binds_hash_and_is_not_finality() {
+        let transaction = b"canonical transaction";
+        let hash = hex::encode(Sha256::digest(transaction));
+        let response = serde_json::json!({"result":{
+            "check_tx":{"code":0},"tx_result":{"code":0},"height":"12","hash":hash
+        }});
+        let receipt = commit_receipt(&response, transaction).expect("valid receipt");
+        assert_eq!(receipt.height, 12);
+        assert!(!receipt.finality);
+        assert!(commit_receipt(&response, b"different transaction").is_err());
     }
 }

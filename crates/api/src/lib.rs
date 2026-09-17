@@ -130,6 +130,9 @@ pub struct Config {
     pub trusted_profile_fingerprint: Option<String>,
     #[serde(default)]
     pub production_enabled: bool,
+    /// Optional local transaction bridge. It is never a finality or trust source.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub consensus_rpc: Option<String>,
     pub mode: String,
     pub sharing: bool,
     pub data_dir: PathBuf,
@@ -150,6 +153,7 @@ impl Config {
             network_profile: None,
             trusted_profile_fingerprint: None,
             production_enabled: false,
+            consensus_rpc: None,
             mode: "private".into(),
             sharing: false,
             data_dir: "/var/lib/dainet".into(),
@@ -221,6 +225,9 @@ impl Config {
                 if self.production_enabled {
                     bail!("private configuration cannot enable production mode");
                 }
+                if self.consensus_rpc.is_some() {
+                    bail!("private configuration cannot enable public consensus submission");
+                }
             }
             "public-testnet" | "permissionless-testnet" | "production" => {
                 let permissionless = self.mode == "permissionless-testnet";
@@ -261,6 +268,9 @@ impl Config {
                     .as_deref()
                     .context("public network mode requires a pinned profile fingerprint")?;
                 profile.verify_pin(fingerprint)?;
+                if let Some(address) = &self.consensus_rpc {
+                    consensus::validate_loopback(address)?;
+                }
                 if network.bootstrap != profile.bootstrap {
                     bail!(
                         "configured bootstrap addresses do not match the trusted network profile"

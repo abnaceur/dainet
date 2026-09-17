@@ -36,3 +36,20 @@ compares candidate headers, advances its durable verifier, and verifies the proo
 The source refuses incomplete or oversized validator sets and bounds all local
 RPC responses. Reservation/assignment/policy views remain additive to this base
 account response; absent views cannot authorize work or spending.
+
+## Funding submission lifecycle
+
+Public configurations that submit funding set `consensus_rpc` to a numeric
+loopback CometBFT RPC address such as `127.0.0.1:26657`. Remote addresses and this
+field in private mode are rejected. The daemon records `submitted`, verifies the
+returned transaction hash and records consensus-reported `included`; neither is
+finality. The status becomes `finalized` only when a later finality cycle verifies
+the matching reservation proof. A timeout is retained as `pending` because the
+transaction may have reached consensus. Reconcile it by transaction hash rather
+than constructing a new intent at the already reserved sequence.
+
+After a query-source restart, retained historical application proofs may not yet
+cover a lagging daemon. The source still returns the requested signed light block
+without proofs, allowing adjacent durable catch-up while the daemon reports
+unavailable and rejects authorization. Normal finalized state resumes only when
+valid account, assignment and policy proofs are available again.
