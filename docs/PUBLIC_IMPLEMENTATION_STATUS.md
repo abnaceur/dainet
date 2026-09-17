@@ -49,6 +49,10 @@ daemon integration gate.
 Finalized closed reservations are now pruned from the 64-entry watch set, while
 missing/unproven reservations are retained. Structured management status includes
 the durable settlement-inbox count.
+Settlement artifacts and finality watches now bind payer and intent, allowing
+non-payer role nodes to retrieve the correct finalized reservation while proving
+their own account separately. The query source cannot assert payer authority; the
+reservation proof verifier remains authoritative.
 At source commit `ca7fbe0`, locked workspace build/tests, strict all-target
 Clippy and `scripts/check.sh` pass locally with Rust 1.85.1. The first clean build
 attempt was interrupted by a full host filesystem and one crates.io timeout;

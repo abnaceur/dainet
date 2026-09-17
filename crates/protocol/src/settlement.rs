@@ -33,6 +33,8 @@ pub struct Artifact {
     pub intent: Vec<u8>,
     #[prost(bytes = "vec", tag = "6")]
     pub payload: Vec<u8>,
+    #[prost(bytes = "vec", tag = "7")]
+    pub payer: Vec<u8>,
 }
 
 #[derive(Clone, PartialEq, Message)]
@@ -79,7 +81,10 @@ pub fn validate(
             && artifact.profile_fingerprint == profile_fingerprint,
         "artifact network or profile mismatch"
     );
-    ensure!(artifact.intent.len() == 32, "artifact intent");
+    ensure!(
+        artifact.intent.len() == 32 && artifact.payer.len() == 32,
+        "artifact payer or intent"
+    );
     ensure!(
         !artifact.payload.is_empty() && artifact.payload.len() <= MAX_ARTIFACT,
         "artifact payload size"
@@ -188,6 +193,7 @@ mod tests {
             profile_fingerprint: fingerprint.clone(),
             intent: vec![7; 32],
             payload: vec![9; 64],
+            payer: vec![8; 32],
         }
         .encode_to_vec();
         validate(&value, 3, "dainet-test", &fingerprint).unwrap();
@@ -226,6 +232,7 @@ mod tests {
             profile_fingerprint: "11".repeat(32),
             intent,
             payload: signed.encode_to_vec(),
+            payer: vec![8; 32],
         };
         validate_payload(&artifact, &provider.public_key()).unwrap();
         assert!(validate_payload(&artifact, &Identity::generate().public_key()).is_err());

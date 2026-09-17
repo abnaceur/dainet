@@ -428,6 +428,12 @@ fn settlement_transport(engine: &Engine, peer: &str, request: &Request) -> Resul
             &envelope.body().payload,
             at,
         )?;
+    crate::finality::watch_reservation(
+        &engine.config,
+        &engine.identity.public_key(),
+        &artifact.payer,
+        &artifact.intent,
+    )?;
     Ok(Response {
         data: accepted.id().to_vec(),
         total: request.data.len() as u64,

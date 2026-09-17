@@ -9,7 +9,7 @@ use dainet_finality_verifier::{
 };
 use futures::StreamExt;
 use prost::Message;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
     fs,
@@ -27,6 +27,13 @@ pub struct SettlementState {
     pub height: u64,
     pub assignment: dainet_settlement::reference_funding::Assignment,
     pub reservations: Vec<dainet_settlement::reference_funding::Reservation>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Watch {
+    payer: String,
+    intent: String,
 }
 
 #[derive(Clone, Deserialize)]
@@ -74,12 +81,15 @@ async fn fetch(
     account: &str,
     height: u64,
     policy: &str,
-    intents: &[String],
+    watches: &[Watch],
 ) -> Result<Bundle> {
-    let url = format!(
-        "{source}/finality/v1/{account}?height={height}&policy={policy}&intents={}",
-        intents.join(",")
-    );
+    let watches = watches
+        .iter()
+        .map(|watch| format!("{}:{}", watch.payer, watch.intent))
+        .collect::<Vec<_>>()
+        .join(",");
+    let url =
+        format!("{source}/finality/v1/{account}?height={height}&policy={policy}&watches={watches}");
     let response = client.get(url).send().await?.error_for_status()?;
     if response
         .content_length()
@@ -105,32 +115,56 @@ async fn fetch(
     Ok(bundle)
 }
 
-fn watched(config: &Config) -> Result<Vec<String>> {
+fn watched(config: &Config, local_account: &[u8; 32]) -> Result<Vec<Watch>> {
     let path = config.data_dir.join("public-finality-watch.json");
     let bytes = match read_private(&path, 8192)? {
         Some(bytes) => bytes,
         None => return Ok(Vec::new()),
     };
     ensure!(bytes.len() <= 8192, "finality watch list exceeds bound");
-    let values: Vec<String> = serde_json::from_slice(&bytes)?;
+    let raw: Vec<serde_json::Value> = serde_json::from_slice(&bytes)?;
+    let mut values = Vec::with_capacity(raw.len());
+    for value in raw {
+        values.push(if let Some(intent) = value.as_str() {
+            Watch {
+                payer: hex::encode(local_account),
+                intent: intent.to_owned(),
+            }
+        } else {
+            serde_json::from_value(value)?
+        });
+    }
     ensure!(
         values.len() <= 64
             && values
                 .iter()
-                .all(|value| hex32(value, "watched intent").is_ok()),
+                .all(|value| hex32(&value.payer, "watched payer").is_ok()
+                    && hex32(&value.intent, "watched intent").is_ok()),
         "invalid finality watch list"
     );
     Ok(values)
 }
 
-fn watch(config: &Config, intent: &[u8]) -> Result<()> {
-    ensure!(intent.len() == 32, "invalid funding intent");
-    let mut values = watched(config)?;
-    let intent = hex::encode(intent);
-    if !values.contains(&intent) {
+pub fn watch_reservation(
+    config: &Config,
+    local_account: &[u8; 32],
+    payer: &[u8],
+    intent: &[u8],
+) -> Result<()> {
+    ensure!(
+        payer.len() == 32 && intent.len() == 32,
+        "invalid reservation watch"
+    );
+    let mut values = watched(config, local_account)?;
+    let value = Watch {
+        payer: hex::encode(payer),
+        intent: hex::encode(intent),
+    };
+    if !values.contains(&value) {
         ensure!(values.len() < 64, "finality watch list full");
-        values.push(intent);
-        values.sort();
+        values.push(value);
+        values
+            .sort_by(|left, right| (&left.payer, &left.intent).cmp(&(&right.payer, &right.intent)));
     }
     persist(
         &config.data_dir.join("public-finality-watch.json"),
@@ -459,7 +493,6 @@ fn verify_and_persist(config: &Config, bundles: &[Bundle], account: [u8; 32]) ->
         let intent = hex32(&view.intent, "intent")?;
         let policy = hex32(&view.policy, "policy")?;
         let decode = |value: &str| hex::decode(value).context("invalid proof encoding");
-        ensure!(payer == account, "finality payer is not local account");
         let view_account_proof = decode(&view.account_proof)?;
         let reservation_proof = decode(&view.reservation_proof)?;
         let assignment_proof = decode(&view.assignment_proof)?;
@@ -485,7 +518,10 @@ fn verify_and_persist(config: &Config, bundles: &[Bundle], account: [u8; 32]) ->
         let view_account_state = snapshot.account();
         let reservation = snapshot.reservation();
         if reservation.remaining == 0 {
-            closed_intents.push(view.intent.clone());
+            closed_intents.push(Watch {
+                payer: view.payer.clone(),
+                intent: view.intent.clone(),
+            });
         }
         snapshots.push(serde_json::json!({
             "payer":view.payer,"account":hex::encode(account),"intent":view.intent,"policy":view.policy,
@@ -521,8 +557,8 @@ fn verify_and_persist(config: &Config, bundles: &[Bundle], account: [u8; 32]) ->
     )?;
     observe_finalized_submission(config, &finalized_intents, root.state_height)?;
     if !closed_intents.is_empty() {
-        let mut active = watched(config)?;
-        active.retain(|intent| !closed_intents.contains(intent));
+        let mut active = watched(config, &account)?;
+        active.retain(|watch| !closed_intents.contains(watch));
         persist(
             &config.data_dir.join("public-finality-watch.json"),
             &serde_json::to_value(active)?,
@@ -539,7 +575,7 @@ async fn synchronize(config: &Config, account: [u8; 32]) -> Result<Vec<Bundle>> 
         .timeout(Duration::from_secs(8))
         .build()?;
     let account_hex = hex::encode(account);
-    let intents = watched(config)?;
+    let watches = watched(config, &account)?;
     let mut requested = profile.checkpoint_height.saturating_add(1);
     let mut bundles = Vec::new();
     for round in 0..2 {
@@ -551,7 +587,7 @@ async fn synchronize(config: &Config, account: [u8; 32]) -> Result<Vec<Bundle>> 
                 &account_hex,
                 requested,
                 &profile.work_policy,
-                &intents,
+                &watches,
             )
             .await
             {
@@ -611,7 +647,12 @@ pub async fn authorize(
         },
         time,
     )?;
-    watch(config, &intent)?;
+    watch_reservation(
+        config,
+        &identity.public_key(),
+        &identity.public_key(),
+        &intent,
+    )?;
     Ok(signed)
 }
 

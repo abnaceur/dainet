@@ -317,3 +317,14 @@ Completed reservations are removed from the daemon's bounded finality watch list
 only after a valid finalized proof reports zero remaining funds. Missing views,
 source failure or unfinalized inclusion never prune an intent. The management
 snapshot exposes the bounded settlement-inbox count for operational visibility.
+
+## ADR 0031 — Bind reservation watches to payer and intent
+
+Reviewer and adjudicator nodes are not the payer, so an intent-only watch cannot
+construct reservation query context without guessing authority. Every signed
+settlement artifact now carries the payer as well as intent, network and profile.
+The daemon persists bounded `(payer, intent)` watches. The source returns that
+payer only as query context; the existing proof verifier must still prove the
+reservation under the finalized root. The separate top-level account proof remains
+for the local role identity. Legacy intent-only watches migrate using that actual
+local identity.

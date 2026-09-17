@@ -31,7 +31,30 @@ struct HeightQuery {
     height: u64,
     policy: String,
     #[serde(default)]
-    intents: String,
+    watches: String,
+}
+
+fn reservation_watches(value: &str) -> Result<Vec<(&str, &str)>> {
+    let watches: Vec<&str> = if value.is_empty() {
+        Vec::new()
+    } else {
+        value.split(',').collect()
+    };
+    ensure!(watches.len() <= 64, "too many reservation queries");
+    watches
+        .into_iter()
+        .map(|watch| {
+            let (payer, intent) = watch.split_once(':').context("invalid reservation watch")?;
+            ensure!(
+                payer.len() == 64
+                    && intent.len() == 64
+                    && payer.bytes().all(|byte| byte.is_ascii_hexdigit())
+                    && intent.bytes().all(|byte| byte.is_ascii_hexdigit()),
+                "invalid reservation watch"
+            );
+            Ok((payer, intent))
+        })
+        .collect()
 }
 
 async fn rpc(app: &App, method: &str, query: &[(&str, String)]) -> Result<Value> {
@@ -188,14 +211,9 @@ async fn serve(
         )
         .await
         .unwrap_or_default();
-        let intents: Vec<&str> = if query.intents.is_empty() {
-            Vec::new()
-        } else {
-            query.intents.split(',').collect()
-        };
-        ensure!(intents.len() <= 64, "too many reservation queries");
-        let mut views = Vec::with_capacity(intents.len());
-        for intent in intents {
+        let watches = reservation_watches(&query.watches)?;
+        let mut views = Vec::with_capacity(watches.len());
+        for (payer, intent) in watches {
             if proof.is_empty() || assignment.is_empty() || policy.is_empty() {
                 break;
             }
@@ -210,7 +228,7 @@ async fn serve(
                 continue;
             };
             views.push(json!({
-                "payer":account,"intent":intent,"policy":query.policy.clone(),
+                "payer":payer,"intent":intent,"policy":query.policy.clone(),
                 "account_proof":proof.clone(),"reservation_proof":reservation,
                 "assignment_proof":assignment.clone(),"policy_proof":policy.clone()
             }));
@@ -268,4 +286,22 @@ async fn main() -> Result<()> {
     )
     .await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reservation_watch_binds_distinct_payer_and_intent() {
+        let payer = "11".repeat(32);
+        let intent = "22".repeat(32);
+        assert_eq!(
+            reservation_watches(&format!("{payer}:{intent}")).unwrap(),
+            vec![(payer.as_str(), intent.as_str())]
+        );
+        assert!(reservation_watches(&intent).is_err());
+        assert!(reservation_watches(&format!("{}:{intent}", "zz".repeat(32))).is_err());
+        assert!(reservation_watches(&vec![format!("{payer}:{intent}"); 65].join(",")).is_err());
+    }
 }

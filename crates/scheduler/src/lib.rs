@@ -720,6 +720,7 @@ mod evidence_tests {
             profile_fingerprint: "11".repeat(32),
             intent: intent.clone(),
             payload: vec![4; 32],
+            payer: vec![5; 32],
         }
         .encode_to_vec();
         let envelope = journal.sign(&key, 13, at + 30, &artifact).unwrap();

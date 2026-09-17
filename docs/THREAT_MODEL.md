@@ -392,3 +392,8 @@ to map to a distinct funded committee line and exact committed start. Conflictin
 verdicts, duplicate voters, bad signatures, stale deadlines and foreign scopes do
 not produce a certificate. A valid certificate is submitted through the same
 loopback-only bounded client and remains merely included until witnessed finality.
+
+Settlement artifact payer fields are signed transport context, not proof of payer
+authority. They select a reservation proof query, after which the durable verifier
+checks the reservation and funding envelope against finalized state. The local
+reviewer/adjudicator account proof remains separate for role-sequence authorization.
