@@ -49,6 +49,12 @@ daemon integration gate.
 Finalized closed reservations are now pruned from the 64-entry watch set, while
 missing/unproven reservations are retained. Structured management status includes
 the durable settlement-inbox count.
+At source commit `ca7fbe0`, locked workspace build/tests, strict all-target
+Clippy and `scripts/check.sh` pass locally with Rust 1.85.1. The first clean build
+attempt was interrupted by a full host filesystem and one crates.io timeout;
+regenerable local build artifacts were cleared, the locked dependency fetch was
+retried unchanged, and every check then passed. This is local source evidence,
+not CI, Internet-testnet or external acceptance evidence.
 
 `dainet-profile-generate` now validates through the same `NetworkProfile` code as
 daemon startup and atomically emits deterministic `network-profile.json` plus its
