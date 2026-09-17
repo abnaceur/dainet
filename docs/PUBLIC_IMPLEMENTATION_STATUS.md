@@ -20,6 +20,9 @@ Daemon-operated finality retrieval now uses the pinned checkpoint, bounded
 no-redirect source requests, two-source header agreement, the durable verifier,
 application-proof checks and atomic owner-only snapshots. Management exposes
 finalized/stale/unavailable/conflict without treating the snapshot as spendable.
+At source commit `0b169b5`, the full locked workspace tests, build, strict
+all-target Clippy and `scripts/check.sh` pass in the pinned Rust 1.85.1 container.
+This is local development evidence only.
 Fresh-finality transaction authorization remains the active source gate;
 production activation and P07–P18 external acceptance remain incomplete.
 
