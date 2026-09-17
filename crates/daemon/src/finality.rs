@@ -23,6 +23,12 @@ use tendermint::{Hash, Time};
 
 const MAX_RESPONSE: usize = 1_048_576;
 
+pub struct SettlementState {
+    pub height: u64,
+    pub assignment: dainet_settlement::reference_funding::Assignment,
+    pub reservations: Vec<dainet_settlement::reference_funding::Reservation>,
+}
+
 #[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct View {
@@ -159,9 +165,63 @@ fn read_private(path: &Path, maximum: usize) -> Result<Option<Vec<u8>>> {
     Ok(Some(bytes))
 }
 
+pub fn settlement_state(config: &Config) -> Result<Option<SettlementState>> {
+    #[derive(Deserialize)]
+    struct StoredReservation {
+        reservation: String,
+    }
+    #[derive(Deserialize)]
+    struct StoredState {
+        status: String,
+        observed_at_unix: u64,
+        finalized_state_height: u64,
+        assignment: String,
+        reservations: Vec<StoredReservation>,
+    }
+    let Some(bytes) = read_private(&config.data_dir.join("public-finality.json"), MAX_RESPONSE)?
+    else {
+        return Ok(None);
+    };
+    let stored: StoredState = serde_json::from_slice(&bytes)?;
+    let profile = config.network_profile.as_ref().context("network profile")?;
+    let (_, at) = now()?;
+    ensure!(
+        stored.status == "finalized"
+            && at.saturating_sub(stored.observed_at_unix) <= profile.maximum_header_age_seconds,
+        "settlement finality is stale"
+    );
+    let assignment_bytes = hex::decode(stored.assignment)?;
+    let assignment =
+        dainet_settlement::reference_funding::Assignment::decode(assignment_bytes.as_slice())?;
+    ensure!(
+        assignment.encode_to_vec() == assignment_bytes
+            && assignment.id()? == hex32(&profile.work_policy, "work policy")?,
+        "stored assignment mismatch"
+    );
+    let mut reservations = Vec::with_capacity(stored.reservations.len());
+    for value in stored.reservations {
+        let bytes = hex::decode(value.reservation)?;
+        let reservation =
+            dainet_settlement::reference_funding::Reservation::decode(bytes.as_slice())?;
+        ensure!(
+            reservation.encode_to_vec() == bytes,
+            "stored reservation encoding"
+        );
+        reservations.push(reservation);
+    }
+    Ok(Some(SettlementState {
+        height: stored.finalized_state_height,
+        assignment,
+        reservations,
+    }))
+}
+
 fn persist(path: &Path, value: &serde_json::Value) -> Result<()> {
     let bytes = serde_json::to_vec(value)?;
-    ensure!(bytes.len() <= 65_536, "finality snapshot exceeds bound");
+    ensure!(
+        bytes.len() <= MAX_RESPONSE,
+        "finality snapshot exceeds bound"
+    );
     let parent = path.parent().context("finality snapshot parent")?;
     let temporary = parent.join(format!(".finality-{}.tmp", std::process::id()));
     let mut file = fs::OpenOptions::new()
@@ -208,6 +268,51 @@ pub fn record_submission(
         }),
     )?;
     Ok(hash)
+}
+
+pub async fn submit_operation(
+    config: &Config,
+    intent: &[u8],
+    operation: dainet_settlement::reference_funding::Operation,
+) -> Result<dainet_api::consensus::CommitReceipt> {
+    let transaction = dainet_public_application::Transaction {
+        kind: 2,
+        payload: operation.encode_to_vec(),
+    }
+    .encode_to_vec();
+    let rpc = config
+        .consensus_rpc
+        .as_deref()
+        .context("local consensus RPC is not configured")?;
+    record_submission(config, &transaction, intent, "submitted", None, None)?;
+    match dainet_api::consensus::submit_loopback(rpc, &transaction, 65_536).await {
+        Ok(receipt) => {
+            let expected = record_submission(
+                config,
+                &transaction,
+                intent,
+                "included",
+                Some(receipt.height),
+                None,
+            )?;
+            ensure!(
+                expected == receipt.transaction_hash,
+                "consensus transaction hash mismatch"
+            );
+            Ok(receipt)
+        }
+        Err(error) => {
+            let _ = record_submission(
+                config,
+                &transaction,
+                intent,
+                "pending",
+                None,
+                Some(&error.to_string()),
+            );
+            Err(error)
+        }
+    }
 }
 
 fn observe_finalized_submission(config: &Config, intents: &[String], height: u64) -> Result<()> {
@@ -386,7 +491,7 @@ fn verify_and_persist(config: &Config, bundles: &[Bundle], account: [u8; 32]) ->
             "review_committed":reservation.review.is_some(),"conflicting_review":reservation.conflicting_review.is_some(),
             "challenge":hex::encode(&reservation.challenge),"adjudication_committed":reservation.adjudication.is_some(),
             "adjudication_conflict":hex::encode(&reservation.adjudication_conflict),"settle_at":reservation.settle_at,
-            "policy_enabled":snapshot.policy_enabled()
+            "policy_enabled":snapshot.policy_enabled(),"reservation":hex::encode(reservation.encode_to_vec())
         }));
     }
     let finalized_intents: Vec<String> = snapshots

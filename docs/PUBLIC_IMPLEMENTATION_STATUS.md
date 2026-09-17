@@ -38,9 +38,14 @@ external acceptance remain incomplete.
 The existing libp2p request-response channel now accepts seven bounded public
 settlement artifact operations. Signed canonical envelopes bind network, profile,
 intent and authenticated peer, then enter a durable bounded replay-protected inbox
-atomically. Artifact processing, independent recomputation, quorum aggregation and
-automatic consensus submission remain incomplete; transport admission itself is
-not a review or settlement decision.
+atomically. Transport admission itself is not a review or settlement decision.
+Quorum aggregation and submission are now daemon-operated for independently
+received review and adjudication fragments. The shared settlement-library path
+requires fresh finalized reservation state, exact funded starts, authorized
+distinct committee members, matching verdicts and valid signatures before it can
+construct the existing review/adjudication operation. Independent role-start and
+recomputation/vote production are still operator-tool paths and remain the next
+daemon integration gate.
 
 `dainet-profile-generate` now validates through the same `NetworkProfile` code as
 daemon startup and atomically emits deterministic `network-profile.json` plus its

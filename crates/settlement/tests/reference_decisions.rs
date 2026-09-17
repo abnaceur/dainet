@@ -273,6 +273,49 @@ fn accepted_reference_work_pays_only_quorum_roles_and_refunds_unused_budget() {
 }
 
 #[test]
+fn library_aggregator_requires_independent_funded_matching_fragments() {
+    let (mut book, assignment, funding) = book();
+    let start = control(&book, &funding, 2, 1, vec![]);
+    assert!(block(&mut book, vec![start])[0].is_ok());
+    let result = control(&book, &funding, 2, 3, vec![41; 32]);
+    assert!(block(&mut book, vec![result])[0].is_ok());
+    let starts: Vec<_> = [3_u8, 4, 5]
+        .into_iter()
+        .map(|who| control(&book, &funding, who, 1, vec![]))
+        .collect();
+    assert!(block(&mut book, starts).iter().all(Result::is_ok));
+    let fragments: Vec<_> = [3_u8, 4, 5]
+        .into_iter()
+        .map(|who| decision(&book, &assignment, &funding, 1, true, vec![], &[who]))
+        .collect();
+    assert!(aggregate_decision_fragments(
+        &assignment,
+        book.reservations().next().unwrap().1,
+        1,
+        book.height(),
+        &fragments[..2]
+    )
+    .is_err());
+    let certificate = aggregate_decision_fragments(
+        &assignment,
+        book.reservations().next().unwrap().1,
+        1,
+        book.height(),
+        &fragments,
+    )
+    .unwrap();
+    assert_eq!(certificate.votes.len(), 3);
+    assert!(block(
+        &mut book,
+        vec![Operation {
+            action: Some(operation::Action::Review(certificate)),
+        }
+        .encode_to_vec()]
+    )[0]
+    .is_ok());
+}
+
+#[test]
 fn challenged_acceptance_waits_for_independent_adjudication_and_can_be_rejected() {
     let (mut book, assignment, funding) = book();
     prepare_review(&mut book, &assignment, &funding);

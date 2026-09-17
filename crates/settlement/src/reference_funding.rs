@@ -10,7 +10,10 @@ mod control;
 mod decision;
 mod reservations;
 pub use control::{control_signing_bytes, operation, Control, Operation, RoleStart, SignedControl};
-pub use decision::{decision_vote_signing_bytes, Decision, DecisionCertificate, DecisionVote};
+pub use decision::{
+    aggregate_decision_fragments, decision_vote_signing_bytes, Decision, DecisionCertificate,
+    DecisionVote,
+};
 pub use reservations::{Reservation, ReservationBook, ReservationGenesis};
 
 const DOMAIN: &[u8] = b"dainet/experimental-reference-funding/v1\0";

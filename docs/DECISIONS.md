@@ -299,3 +299,16 @@ All size, signature, expiry and context checks happen before the durable replay
 journal and bounded 1,024-item inbox are atomically changed. This increment is a
 transport/inbox boundary only; it does not fabricate votes or declare daemon
 review/adjudication orchestration complete.
+
+## ADR 0030 — Aggregate only finalized, funded decision fragments
+
+Move decision-fragment aggregation into the settlement library so daemon and
+diagnostic paths share exact checks. Aggregation requires a fresh finalized
+reservation and assignment, an active phase/deadline, independently funded exact
+role starts, distinct authorized committee keys, valid vote signatures, identical
+verdicts and the existing two-thirds-plus-one quorum. The daemon worker reads the
+bounded durable inbox, aggregates only review/adjudication vote operations and
+submits the resulting existing application operation over loopback consensus.
+Failed recomputation is never converted into a rejection here; vote creation still
+belongs to the independent execution path. The ordered application revalidates
+the complete certificate and finality remains a later observation.

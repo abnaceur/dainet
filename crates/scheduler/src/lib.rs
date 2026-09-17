@@ -221,6 +221,16 @@ pub fn transition(from: &str, to: &str) -> bool {
     )
 }
 pub struct Journal(Connection);
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SettlementInboxItem {
+    pub id: Vec<u8>,
+    pub operation: u32,
+    pub issuer: Vec<u8>,
+    pub intent: Vec<u8>,
+    pub artifact: Vec<u8>,
+    pub received: u64,
+    pub expires: u64,
+}
 impl Journal {
     pub fn open(path: &Path) -> Result<Self> {
         let db = Connection::open_with_flags(
@@ -372,6 +382,27 @@ impl Journal {
         )?;
         tx.commit()?;
         Ok(value)
+    }
+    pub fn settlement_inbox(&mut self, at: u64) -> Result<Vec<SettlementInboxItem>> {
+        self.0
+            .execute("DELETE FROM settlement_inbox WHERE expires<=?1", [at])?;
+        let mut query = self.0.prepare(
+            "SELECT id,operation,issuer,intent,artifact,received,expires FROM settlement_inbox ORDER BY received,id LIMIT 1024",
+        )?;
+        let values = query
+            .query_map([], |row| {
+                Ok(SettlementInboxItem {
+                    id: row.get(0)?,
+                    operation: row.get(1)?,
+                    issuer: row.get(2)?,
+                    intent: row.get(3)?,
+                    artifact: row.get(4)?,
+                    received: row.get(5)?,
+                    expires: row.get(6)?,
+                })
+            })?
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        Ok(values)
     }
     pub fn create(&mut self, spec: &Spec, role: &str) -> Result<()> {
         spec.validate(now()?)?;

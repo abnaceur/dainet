@@ -28,6 +28,8 @@ struct PublicSettlementSnapshot {
     adjudication_conflict: String,
     settle_at: u64,
     policy_enabled: bool,
+    #[serde(skip_serializing)]
+    reservation: String,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -181,7 +183,7 @@ fn public_account(engine: &Engine) -> Result<Value> {
         );
     }
     let path = engine.config.data_dir.join("public-finality.json");
-    let bytes = match read_private_file(&path, 65_536)? {
+    let bytes = match read_private_file(&path, 1_048_576)? {
         Some(bytes) => bytes,
         None => {
             return Ok(json!({
@@ -221,6 +223,13 @@ fn public_account(engine: &Engine) -> Result<Value> {
                     && optional_hex32(&reservation.result_conflict)
                     && optional_hex32(&reservation.challenge)
                     && optional_hex32(&reservation.adjudication_conflict)
+                    && !reservation.reservation.is_empty()
+                    && reservation.reservation.len() <= 131_072
+                    && reservation.reservation.len() % 2 == 0
+                    && reservation
+                        .reservation
+                        .bytes()
+                        .all(|byte| byte.is_ascii_hexdigit())
             }),
         "finalized public settlement snapshot scope mismatch"
     );

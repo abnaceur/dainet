@@ -385,3 +385,10 @@ reservation intent before atomically entering the replay cache and bounded inbox
 Malformed or foreign-context messages therefore change no settlement state.
 Inbox admission is not a vote, quorum or consensus transition; later orchestration
 must independently validate the embedded existing settlement control/certificate.
+
+The settlement worker cannot turn message count into quorum. It decodes the raw
+finalized reservation retained in the owner-only snapshot and requires each vote
+to map to a distinct funded committee line and exact committed start. Conflicting
+verdicts, duplicate voters, bad signatures, stale deadlines and foreign scopes do
+not produce a certificate. A valid certificate is submitted through the same
+loopback-only bounded client and remains merely included until witnessed finality.
