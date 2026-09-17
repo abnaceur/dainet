@@ -232,3 +232,17 @@ inside the same canonical network profile and fingerprint. Query sources may
 supply the matching light-block bytes and proofs, but cannot choose these values.
 Changing any value creates a different profile fingerprint; no automatic profile
 or balance migration is introduced.
+
+## ADR 0025 — Daemon-owned bounded finality synchronization
+
+Run public finality synchronization inside `dainetd` rather than requiring users
+to move light-block and proof files. The daemon initializes only from the pinned
+profile checkpoint, queries every configured source over the profile-validated
+transport, disables redirects, bounds time and response bytes, and requires at
+least two sources to return the identical candidate header. It advances the
+existing durable verifier and verifies account, reservation, assignment and
+policy proofs against its authenticated application root before an atomic
+owner-only snapshot becomes visible to management clients. Any disagreement is
+an explicit conflict; insufficient sources are unavailable. Cached snapshots
+remain display-only and cannot authorize a spend. Transaction signing requires a
+separate fresh-finality authorization boundary before public spending is enabled.

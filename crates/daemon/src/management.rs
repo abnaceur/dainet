@@ -11,18 +11,10 @@ use std::{
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct PublicSettlementSnapshot {
-    schema_version: u32,
-    profile_fingerprint: Option<String>,
-    application_genesis: String,
     payer: String,
     account: String,
     intent: String,
     policy: String,
-    observed_at_unix: u64,
-    maximum_header_age_seconds: u64,
-    finalized_state_height: u64,
-    proof_header_height: u64,
-    proof_header_hash: String,
     available: u64,
     sequence: u64,
     reservation_remaining: u64,
@@ -36,6 +28,59 @@ struct PublicSettlementSnapshot {
     adjudication_conflict: String,
     settle_at: u64,
     policy_enabled: bool,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PublicFinalitySnapshot {
+    schema_version: u32,
+    status: String,
+    profile_fingerprint: Option<String>,
+    application_genesis: String,
+    observed_at_unix: u64,
+    maximum_header_age_seconds: u64,
+    finalized_state_height: u64,
+    proof_header_height: u64,
+    proof_header_hash: String,
+    account: String,
+    reservations: Vec<PublicSettlementSnapshot>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PublicFinalityStatus {
+    schema_version: u32,
+    status: String,
+    observed_at_unix: u64,
+    #[serde(default)]
+    error: Option<String>,
+}
+
+fn read_private_file(path: &std::path::Path, maximum: usize) -> Result<Option<Vec<u8>>> {
+    let mut file = match fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(rustix::fs::OFlags::NOFOLLOW.bits() as i32)
+        .open(path)
+    {
+        Ok(file) => file,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(error.into()),
+    };
+    let meta = file.metadata()?;
+    let uid = rustix::process::getuid().as_raw();
+    ensure!(
+        meta.is_file() && meta.uid() == uid && meta.mode() & 0o077 == 0 && meta.len() > 0,
+        "unsafe public finality state file"
+    );
+    let mut bytes = Vec::new();
+    file.by_ref()
+        .take(u64::try_from(maximum)?.saturating_add(1))
+        .read_to_end(&mut bytes)?;
+    ensure!(
+        bytes.len() <= maximum,
+        "public finality state file too large"
+    );
+    Ok(Some(bytes))
 }
 
 fn hex32(value: &str) -> bool {
@@ -70,55 +115,63 @@ fn public_account(engine: &Engine) -> Result<Value> {
         .network_profile
         .as_ref()
         .context("public network profile missing")?;
-    let path = engine.config.data_dir.join("public-settlement.json");
-    let file = match fs::OpenOptions::new()
-        .read(true)
-        .custom_flags(rustix::fs::OFlags::NOFOLLOW.bits() as i32)
-        .open(&path)
-    {
-        Ok(file) => file,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+    if let Some(bytes) = read_private_file(
+        &engine.config.data_dir.join("public-finality-status.json"),
+        4096,
+    )? {
+        let state: PublicFinalityStatus = serde_json::from_slice(&bytes)?;
+        ensure!(
+            state.schema_version == 1,
+            "unsupported public finality status"
+        );
+        if matches!(state.status.as_str(), "unavailable" | "conflict") {
+            return Ok(json!({
+                "status":state.status,
+                "spendable":false,
+                "observed_at_unix":state.observed_at_unix,
+                "reason":state.error
+            }));
+        }
+        ensure!(
+            state.status == "finalized",
+            "invalid public finality status"
+        );
+    }
+    let path = engine.config.data_dir.join("public-finality.json");
+    let bytes = match read_private_file(&path, 65_536)? {
+        Some(bytes) => bytes,
+        None => {
             return Ok(json!({
                 "status":"unavailable",
                 "spendable":false,
                 "reason":"no_finalized_snapshot"
             }));
         }
-        Err(error) => return Err(error.into()),
     };
-    let meta = file.metadata()?;
-    let uid = rustix::process::getuid().as_raw();
-    ensure!(
-        meta.is_file()
-            && meta.uid() == uid
-            && meta.mode() & 0o077 == 0
-            && (1..=16_384).contains(&meta.len()),
-        "unsafe finalized public settlement snapshot"
-    );
-    let mut bytes = Vec::new();
-    file.take(16_385).read_to_end(&mut bytes)?;
-    ensure!(
-        bytes.len() <= 16_384,
-        "finalized public settlement snapshot too large"
-    );
-    let snapshot: PublicSettlementSnapshot = serde_json::from_slice(&bytes)?;
+    let snapshot: PublicFinalitySnapshot = serde_json::from_slice(&bytes)?;
     ensure!(
         snapshot.schema_version == 1
+            && snapshot.status == "finalized"
             && snapshot.profile_fingerprint.as_deref() == Some(expected_fingerprint)
             && snapshot.application_genesis == profile.genesis_hash
             && snapshot.account == hex::encode(engine.identity.public_key())
             && hex32(&snapshot.application_genesis)
-            && hex32(&snapshot.payer)
             && hex32(&snapshot.account)
-            && hex32(&snapshot.intent)
-            && hex32(&snapshot.policy)
             && hex32(&snapshot.proof_header_hash)
-            && optional_hex32(&snapshot.provider_result)
-            && optional_hex32(&snapshot.result_conflict)
-            && optional_hex32(&snapshot.challenge)
-            && optional_hex32(&snapshot.adjudication_conflict)
             && (1..=30).contains(&snapshot.maximum_header_age_seconds)
-            && snapshot.proof_header_height == snapshot.finalized_state_height.saturating_add(1),
+            && snapshot.proof_header_height == snapshot.finalized_state_height.saturating_add(1)
+            && snapshot.reservations.len() <= 64
+            && snapshot.reservations.iter().all(|reservation| {
+                reservation.account == snapshot.account
+                    && hex32(&reservation.payer)
+                    && hex32(&reservation.account)
+                    && hex32(&reservation.intent)
+                    && hex32(&reservation.policy)
+                    && optional_hex32(&reservation.provider_result)
+                    && optional_hex32(&reservation.result_conflict)
+                    && optional_hex32(&reservation.challenge)
+                    && optional_hex32(&reservation.adjudication_conflict)
+            }),
         "finalized public settlement snapshot scope mismatch"
     );
     let now = dainet_scheduler::now()?;

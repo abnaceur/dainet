@@ -273,6 +273,14 @@ impl DurableVerifier {
         guard(&self.db, &self.verifier, self.bytes)?;
         self.verifier.verify_state_root(height, root)
     }
+    /// Return the current consensus-authenticated application root after durable
+    /// freshness/conflict checks. Object authorization still requires a proof.
+    pub fn verified_head(&self, now: Time) -> Result<VerifiedStateRoot> {
+        fresh(&self.verifier, now)?;
+        check_work_time(&self.db, now)?;
+        guard(&self.db, &self.verifier, self.bytes)?;
+        crate::state_root(&self.verifier.head)
+    }
     /// Verify both next-header inputs from the same previous trusted state.
     /// Invalid inputs never advance. Valid conflicting commitments persist a
     /// safety latch; neither branch becomes authorization. Transport must bind

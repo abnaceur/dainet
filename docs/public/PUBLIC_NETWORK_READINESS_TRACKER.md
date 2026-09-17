@@ -4,8 +4,9 @@ This file maps the production contract's remaining public-network gates to imple
 
 ## Active work
 
-- Main source repair and dormant production-profile boundary are implemented
-  locally on 2026-09-16; daemon finality orchestration remains active work.
+- Main source repair, dormant production-profile boundary and daemon finality
+  synchronization are implemented locally as of 2026-09-17. Fresh-finality
+  transaction authorization remains active source work.
 - Issue #4 — P07/P08 real Internet NAT/relay/DCUtR and hostile-ingress evidence.
 - Issue #5 — P09-P13 adversarial permissionless, public catalog/persistence, settlement and governance acceptance.
 - Issue #6 — P14/P15 independently operated invited and permissionless Internet testnets, including the 30-day observation requirement.

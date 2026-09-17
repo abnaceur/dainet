@@ -1,6 +1,6 @@
 # Public production implementation status
 
-Updated: 2026-09-16. Objective: public production network plus Linux desktop app. **Not production-ready.** The accepted private M0–M10 POC is preserved.
+Updated: 2026-09-17. Objective: public production network plus Linux desktop app. **Not production-ready.** The accepted private M0–M10 POC is preserved.
 
 ## Current public-V1 candidate work
 
@@ -16,9 +16,12 @@ It requires an explicit `production_enabled` switch, cannot masquerade as either
 testnet mode, and binds two to eight distinct HTTPS finality/query sources into
 the pinned profile fingerprint. Private behavior is unchanged and no balance is
 migrated. Focused API/P2P tests, workspace tests and strict Clippy pass locally.
-Daemon-operated finality retrieval/snapshot persistence and fresh-finality spend
-authorization remain the active source gate; production activation and P07–P18
-external acceptance remain incomplete.
+Daemon-operated finality retrieval now uses the pinned checkpoint, bounded
+no-redirect source requests, two-source header agreement, the durable verifier,
+application-proof checks and atomic owner-only snapshots. Management exposes
+finalized/stale/unavailable/conflict without treating the snapshot as spendable.
+Fresh-finality transaction authorization remains the active source gate;
+production activation and P07–P18 external acceptance remain incomplete.
 
 `dainet-profile-generate` now validates through the same `NetworkProfile` code as
 daemon startup and atomically emits deterministic `network-profile.json` plus its

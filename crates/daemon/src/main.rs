@@ -1,4 +1,5 @@
 mod credits;
+mod finality;
 mod gateway;
 mod limited_listener;
 mod management;
@@ -129,6 +130,7 @@ async fn run() -> Result<()> {
         dainet_identity::Identity::load(&config.data_dir.join("identity.key"))?,
         network.clone(),
     )?;
+    let finality_task = finality::start(engine.config.clone(), engine.identity.public_key());
     let market_task = market::start(engine.clone(), execution_rx);
     let repair_task = replication::start(engine.clone());
     let mut gateway_task = gateway::start(engine.clone()).await?;
@@ -213,6 +215,9 @@ async fn run() -> Result<()> {
         }
     }
     repair_task.abort();
+    if let Some(task) = finality_task {
+        task.abort();
+    }
     market_task.abort();
     if let Some(task) = gateway_task {
         task.abort();

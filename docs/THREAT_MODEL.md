@@ -334,3 +334,18 @@ unadvertised `.chunk-import-PID-TIME` file; administrators may remove such files
 only after confirming no import is running. No automated broad deletion occurs.
 Remote peers cannot invoke this operation or create these staging files. Preserve
 the failed desktop17 installed test and verify the fix with PrivateTmp enabled.
+
+### Public finality-source ingress (2026-09-17)
+
+Finality/query endpoints are untrusted data sources, not trust-root discovery.
+The profile pins chain, genesis, checkpoint, freshness policy and source list.
+The daemon rejects redirects, oversized or slow responses, noncanonical/invalid
+light blocks, wrong checkpoints, proof/root/context mismatches and candidate
+header disagreement. At least two configured sources must agree, while durable
+verification preserves the existing witness and clock-floor checks across
+restart. Snapshots and status files are atomically replaced, owner-only and
+no-follow when consumed. Source unavailability or disagreement fails closed as
+`unavailable` or `conflict`; stale snapshots are not spend authority. A common
+upstream controlling multiple configured URLs remains an operational-independence
+risk and must be addressed by deployment evidence, not inferred from endpoint
+count.
