@@ -153,20 +153,13 @@ management gates. `scripts/release-check.py`, Python compilation, shell syntax a
 diff hygiene also pass. Release signing/verification mechanics passed with a fresh
 disposable primary key plus signing subkey and exact primary-fingerprint pinning;
 that key was deleted and is not production custody or P16 evidence.
-A current `0.2.0~public1` desktop/operator package was then built with the pinned
+A pre-freeze `0.2.0~public1` desktop/operator package was built with the pinned
 Rust 1.85.1 musl container after regenerating lock-bound third-party notices. Its
 checksum, build metadata, normalized permissions, desktop Python and exact
-packaged/release binary hashes pass. The controlled decision workflow also passes
-using the operator binaries extracted from that exact package, with marker
-`PACKAGED_PUBLIC_OPERATOR_CONTROLLED_WORKFLOW_PASS`. The candidate is deliberately
-recorded as dirty and unsigned for release purposes. The rebuilt package SHA-256 is
-`4693d1c219c33f77403ba9cc5bef305a19b1f32bbefc0ca126fd02341d6db527`;
-its upgrade fixture is
-`0f19c406565a2c0155a9973fc9e71a33644ea0738836172cc2376d6df63a6fed`.
-One-day disposable signatures under primary fingerprint
-`31388CFA4905CE94CBE37D56FE1FACB3A0E82B1C` exist only for installer-fixture
-verification. The secret fixture key was deleted; this is not P16 custody or
-production-signing evidence.
+packaged/release binary hashes passed. The controlled decision workflow also
+passed using the operator binaries extracted from that exact package, with marker
+`PACKAGED_PUBLIC_OPERATOR_CONTROLLED_WORKFLOW_PASS`. That package was deliberately
+recorded as dirty and unsigned and was superseded by the clean freeze below.
 The provisioned `dainet-vm-test:bookworm` runner supplies the required QEMU and
 cloud-image tools. The exact rebuilt package passed clean KVM lifecycles on Ubuntu
 22.04, Ubuntu 24.04 and Debian 12: corrupt-package rejection, fresh unprivileged
@@ -183,6 +176,30 @@ restart scenarios and signed ordered funded reference execution. Its log is
 `.build/reference-execution-vm-evidence-1790013821033446328`. These are controlled
 local KVM checks. They do not establish independent operators, a deployed public
 profile, production signing custody or any P07–P18 acceptance.
+
+The locally reviewed source was then frozen at commit
+`d988f46b7dcb0d2055d62834edfc38747f18b0af` and pushed without changing remote
+`main` as branch `release/public-v1-candidate-d988f46`. The exact-commit build
+metadata reports `dirty: false`. Package `0.2.0~public1` has SHA-256
+`8a3cef2fd830381ad15d2db094c1ed4a246feb8daeb2c880bd722c9f0fcf4d06`; its
+upgrade fixture has SHA-256
+`f41a308744e51d8a94b7d844449f110b00cc0c4b9af26523362cfa3b524385ae`.
+The extracted-package controlled workflow passed again. Exact-package clean KVM
+lifecycles passed on Ubuntu 22.04, Ubuntu 24.04 and Debian 12; retained logs are
+`.build/P05-public1-clean-jammy-installer.log`,
+`.build/P05-public1-clean-noble-installer.log` and
+`.build/P05-public1-clean-bookworm-installer.log`. The deep Ubuntu 24.04 run also
+passed again; its log is `.build/P02-public1-clean-noble-deep-installed.log` and
+its bounded exported evidence is
+`.build/reference-execution-vm-evidence-1790016530108498293`. That evidence
+explicitly records `public_network_evidence: false` and
+`independent_operator_evidence: false`. `dist/public1-release-candidate.json`
+binds the source archive, package, checksum, SBOM and build-metadata hashes;
+`dist/public1-deployment-inputs.required.json` records the externally controlled
+profile/genesis, infrastructure, custody and operator inputs still absent. A
+one-day VM-only signing secret was deleted after these installer runs. No
+production signature, deployable profile, application genesis, public
+infrastructure or independent acceptance is claimed.
 Earlier, at source commit `ca7fbe0`, locked workspace build/tests, strict all-target
 Clippy and `scripts/check.sh` pass locally with Rust 1.85.1. The first clean build
 attempt was interrupted by a full host filesystem and one crates.io timeout;

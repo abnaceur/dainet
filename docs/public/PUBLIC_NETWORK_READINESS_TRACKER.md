@@ -15,6 +15,15 @@ This file maps the production contract's remaining public-network gates to imple
   checks; successful new-path public funding/provider operation and every external
   acceptance gate still require the frozen P14 profile/infrastructure and genuinely
   independent operators.
+- Source commit `d988f46b7dcb0d2055d62834edfc38747f18b0af` is frozen on
+  `release/public-v1-candidate-d988f46`. Its clean-build `0.2.0~public1` package
+  SHA-256 is
+  `8a3cef2fd830381ad15d2db094c1ed4a246feb8daeb2c880bd722c9f0fcf4d06`.
+  Extracted-package checks, all three clean KVM installer lifecycles and the deep
+  Ubuntu 24.04 signed funded-runtime scenario pass on those exact bytes. The
+  package remains unsigned by a production authority and unbound to any real
+  network profile or genesis. No infrastructure inventory, production custodian
+  key or independent operator roster was available in the development workspace.
 - Issue #4 — P07/P08 real Internet NAT/relay/DCUtR and hostile-ingress evidence.
 - Issue #5 — P09-P13 adversarial permissionless, public catalog/persistence, settlement and governance acceptance.
 - Issue #6 — P14/P15 independently operated invited and permissionless Internet testnets, including the 30-day observation requirement.
