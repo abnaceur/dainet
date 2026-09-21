@@ -9,6 +9,7 @@ cargo fmt --all -- --check
 cargo build --workspace --locked
 cargo test --workspace --locked
 cargo clippy --workspace --all-targets --locked -- -D warnings
+./scripts/test-controlled-decisions.sh
 cargo run --quiet --locked --bin dainet -- --version
 cargo run --quiet --locked --bin dainetd -- --version
 python3 -m py_compile scripts/validate-public-testnet-evidence.py

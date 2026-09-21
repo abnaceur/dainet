@@ -313,6 +313,13 @@ Failed recomputation is never converted into a rejection here; vote creation sti
 belongs to the independent execution path. The ordered application revalidates
 the complete certificate and finality remains a later observation.
 
+Validate each single-vote fragment independently before quorum selection. Exact
+retries from one voter are deduplicated, malformed or unfunded extras are ignored,
+and only votes over one byte-exact decision are aggregated. If two distinct valid
+decision groups both reach quorum, submit neither and report the conflict. Thus an
+extra Byzantine message cannot poison an otherwise valid quorum, while the daemon
+also does not choose silently between conflicting quorums.
+
 Completed reservations are removed from the daemon's bounded finality watch list
 only after a valid finalized proof reports zero remaining funds. Missing views,
 source failure or unfinalized inclusion never prune an intent. The management
@@ -340,3 +347,102 @@ the sequence and random nonce before exposing signed bytes. Submit the resulting
 application transaction only over the loopback consensus bridge and wait for a
 later finalized reservation proof before any recomputation. Disabled/paused
 contribution never starts role work.
+
+## ADR 0033 — Role-scoped public settlement artifact egress
+
+Keep node-key transport signing inside the daemon. The owner-only CLI may supply
+one canonical artifact and target peer, but the daemon sends it only when a fresh
+finalized reservation binds the artifact payer/intent, the local identity is the
+provider/reviewer/adjudicator/challenger allowed for that artifact kind, and the
+target is a funded participant. Validate the embedded authority signature before
+advancing the transport sequence and require the remote durable-inbox envelope ID
+as the acknowledgment. Cache the exact signed envelope durably for its bounded
+lifetime so retries reuse one sequence, nonce and inbox entry; do not suppress
+new wrappers at the receiver and thereby lose sequence-reuse evidence. Distinct
+payloads remain separate evidence. Delivery is not a vote decision,
+consensus inclusion, finality or payment.
+The outbox table is an additive cache in the existing job journal; it does not
+rewrite jobs, receipts, inbox evidence, identities or private/public balances.
+
+## ADR 0034 — Inline provider evidence and daemon-owned committee votes
+
+Version the evidence-reference payload instead of changing the seven artifact
+operations. Version 1 remains a content pointer for compatibility but cannot
+drive automatic work. Version 2 carries the exact UTF-8 prompt, 1–32 token bound
+and canonical length-delimited provider event stream inside the existing 49,152
+byte artifact ceiling. Domain-separated commitments bind the raw transcript and
+the complete bundle. A reviewer reconstructs the funded `ReferenceJob`, runs the
+existing fail-closed transcript collector, and requires its result commitment to
+equal the unique finalized provider result before local execution begins.
+
+After an exact finalized funded reviewer/adjudicator start, the daemon may invoke
+only the pinned installed reference adapter through its existing isolated local
+runtime path. Record a one-shot execution tombstone after validating provider
+evidence and before runtime handoff; a crash or runtime/configuration failure
+produces no vote and does not cause an automatic rerun. A completed run that
+differs from the authenticated provider transcript produces the protocol's signed
+rejection; exact agreement produces acceptance. Persist the resulting artifact by
+`(intent, phase, work_id)` before delivery, bind it to the finalized start nonce,
+and reject any conflicting rewrite. Restarts reuse the vote rather than purchasing
+or executing the funded role twice. Delivery targets only the relevant funded
+committee plus payer/provider and still conveys inbox admission rather than
+quorum, inclusion, finality or payment.
+
+The prompt must be disclosed to independently assigned reviewers and, after a
+challenge, adjudicators so they can reproduce this fixed workload. Transport
+encryption protects it in transit from nonparticipants, not from those operators
+or their local storage. Evidence egress permits reviewer destinations only while
+initial review is active and adjudicator destinations only after a challenge;
+payer/provider access does not add disclosure because they already supplied or
+executed the prompt. This limitation must be visible before public spending;
+the scheme is verification, not confidential inference.
+
+## ADR 0035 — Finality-gated provider completion and reviewed desktop funding
+
+Make governed provider completion one daemon-owned sequence: authenticate the
+funded payer/intent and job commitment from fresh witnessed state, durably prepare
+and sign the provider start, wait for its exact nonce in finalized state, consume
+the one-use runtime admission, capture the canonical bounded event stream, and
+sign the resulting commitment from a refreshed proof. Stage the matching evidence
+artifact before submitting the result. The settlement worker may disclose that
+artifact only after finalized state contains the same unique result. Successful
+participant deliveries are journaled by operation, intent, peer and artifact hash,
+so restart retries missing peers without republishing acknowledged evidence.
+Pausing prevents new provider execution but does not strand evidence for already
+finalized work. The manual completion command remains a recovery/operator path;
+it must satisfy the same signed-result, funded-start and evidence checks.
+
+Desktop funding uses a read-only daemon preview over the authenticated local
+management boundary. The preview validates the complete unsigned v2 assignment,
+role, deadline and charge structure against fresh finalized sequence/balance and
+shows maximum debit, exact reserved amount, verification and prompt-disclosure
+terms. Confirmation binds intent and maximum debit, then the daemon repeats the
+preview before the existing fresh-proof signer runs. A cached desktop balance or
+preview never authorizes spending, and cancellation sends no funding request.
+The profile-pinned reservation genesis is part of preview validation. Available
+balance is compared with the exact sum of funded role caps, which is what the
+atomic ledger reserves; `maximum_debit` remains the signed upper ceiling and may
+legitimately exceed that sum. The final signer and application independently
+enforce the same genesis, exact reservation and ceiling relationships.
+
+## ADR 0036 — Authoritative operator aggregation and controlled process workflow
+
+The packaged aggregation commands call the same settlement-library validator as
+the daemon and require an explicit authenticated state height. They read bounded
+canonical regular files without following a final-component symlink, require
+exact funded role starts, verify every signature and deadline, and create a new
+mode-0600 output only after a byte-identical quorum exists. The compatibility
+adjudication entry point shares this implementation instead of source-including a
+second binary. Transaction construction remains separate from submission and
+finality.
+
+Keep the controlled process workflow as a source gate. Fresh committee identities
+sign in distinct child processes, and the shipped aggregators/transaction builders
+drive accepted review, rejected review, challenged adjudication, malformed and
+minority rejection, provider equivocation, and durable journal reopen. This proves
+the cryptographic/application orchestration boundary only. It does not replace the
+installed pinned-runtime check or any independent, Internet, security-review,
+release-custody, observation, deployment, or end-user acceptance evidence.
+The same harness may select an explicit operator directory solely to verify the
+exact binaries extracted from a candidate package; regular files with executable
+mode are required. This does not turn package extraction into host installation.

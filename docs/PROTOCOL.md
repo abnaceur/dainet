@@ -80,6 +80,40 @@ partials recovered after interruption are synchronized before promotion. Network
 range transfers keep their existing size and per-range synchronization semantics.
 The local import path never grants model admission or credits.
 
+## Public settlement artifact delivery candidate
+
+Public settlement operations 60–66 map to signed-envelope kinds 13–19 and
+artifact kinds 1–7. The local `public_settlement_send` control operation accepts
+one already canonical inner artifact plus a destination peer. The daemon checks
+the pinned network/profile, fresh finalized parent reservation, local role and
+funded participant destination before signing the outer transport envelope.
+Receivers authenticate the libp2p peer against that envelope and persist only a
+fully validated artifact. The sender durably caches and reuses the exact signed
+envelope during its five-minute lifetime, so retries retain the same sequence,
+nonce and inbox ID. After expiry both bounded caches may discard it; a changed
+payload is a distinct artifact and remains separately observable as equivocation.
+The peer acknowledgment is only the received envelope ID and conveys no
+application-finality or work-correctness claim.
+
+Evidence artifact kind 2 has two explicit payload versions. Version 1 is a
+pointer-only `{result, transcript, content_root}` reference and is not executable
+by the daemon. Version 2 additionally carries the exact nonempty UTF-8 prompt
+(maximum 4,096 bytes), output-token limit (1–32) and at most 40,000 bytes / 33
+canonical length-delimited runtime events. Its transcript is
+`derive_key("dainet/provider-event-transcript/v1", events)`. Its `blake3:` content
+root is `derive_key("dainet/provider-evidence-bundle/v2", canonical_payload)` with
+the root field cleared. The provider transport signature authenticates this
+bundle; reviewers additionally reconstruct the funded job and require the
+collected result commitment to match finalized reservation state.
+
+The daemon persists a completed local vote keyed by intent, phase and funded work
+ID, together with its exact finalized start nonce. It will not recompute or
+replace that vote after restart. A missing/invalid bundle or local runtime failure
+produces no vote; authenticated work already handed to the runtime is not retried
+automatically after failure or restart. An independently completed but different result produces a
+signed rejection. Evidence and vote transport remains separate from certificate
+quorum, application inclusion, witnessed finality and payment.
+
 
 ## P029 — Local import across the installed service namespace
 

@@ -252,7 +252,12 @@ impl Journal {
    CREATE TRIGGER IF NOT EXISTS work_no_update BEFORE UPDATE ON job_events BEGIN SELECT RAISE(ABORT,'append only'); END;
    CREATE TRIGGER IF NOT EXISTS work_no_delete BEFORE DELETE ON job_events BEGIN SELECT RAISE(ABORT,'append only'); END;
    CREATE TABLE IF NOT EXISTS work_receipts(job TEXT PRIMARY KEY,receipt BLOB NOT NULL,ack BLOB NOT NULL);
-   CREATE TABLE IF NOT EXISTS settlement_inbox(id BLOB PRIMARY KEY,operation INTEGER NOT NULL,issuer BLOB NOT NULL,intent BLOB NOT NULL,artifact BLOB NOT NULL,received INTEGER NOT NULL,expires INTEGER NOT NULL);")?;
+   CREATE TABLE IF NOT EXISTS settlement_inbox(id BLOB PRIMARY KEY,operation INTEGER NOT NULL,issuer BLOB NOT NULL,intent BLOB NOT NULL,artifact BLOB NOT NULL,received INTEGER NOT NULL,expires INTEGER NOT NULL);
+   CREATE TABLE IF NOT EXISTS settlement_outbox(operation INTEGER NOT NULL,intent BLOB NOT NULL,artifact BLOB NOT NULL,envelope BLOB NOT NULL,expires INTEGER NOT NULL,PRIMARY KEY(operation,intent,artifact));
+   CREATE TABLE IF NOT EXISTS settlement_provider_evidence(intent BLOB PRIMARY KEY CHECK(length(intent)=32),artifact BLOB NOT NULL CHECK(length(artifact)<=49152),created INTEGER NOT NULL);
+   CREATE TABLE IF NOT EXISTS settlement_deliveries(operation INTEGER NOT NULL,intent BLOB NOT NULL CHECK(length(intent)=32),peer TEXT NOT NULL,artifact_hash BLOB NOT NULL CHECK(length(artifact_hash)=32),delivered INTEGER NOT NULL,PRIMARY KEY(operation,intent,peer,artifact_hash));
+   CREATE TABLE IF NOT EXISTS settlement_votes(intent BLOB NOT NULL,phase INTEGER NOT NULL,work_id BLOB NOT NULL,start_nonce BLOB NOT NULL,artifact BLOB NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(intent,phase,work_id));
+   CREATE TABLE IF NOT EXISTS settlement_vote_attempts(intent BLOB NOT NULL,phase INTEGER NOT NULL,work_id BLOB NOT NULL,start_nonce BLOB NOT NULL,state TEXT NOT NULL,started INTEGER NOT NULL,PRIMARY KEY(intent,phase,work_id));")?;
         let version: u32 =
             db.query_row("SELECT max(version) FROM work_metadata", [], |r| r.get(0))?;
         if version != 1 {
@@ -280,6 +285,167 @@ impl Journal {
         tx.execute("INSERT INTO work_sequences VALUES(?1,?2) ON CONFLICT(kind) DO UPDATE SET seq=excluded.seq",params![kind,next])?;
         tx.commit()?;
         dainet_protocol::sign(key, kind, next, now()?, expires, value.encode_to_vec())
+    }
+    pub fn sign_settlement(
+        &mut self,
+        key: &Identity,
+        operation: u32,
+        at: u64,
+        artifact: &dainet_protocol::settlement::Artifact,
+    ) -> Result<Vec<u8>> {
+        let kind = dainet_protocol::settlement::envelope_kind(operation)?;
+        let expected_artifact_kind = kind - dainet_protocol::settlement::FIRST_ENVELOPE_KIND + 1;
+        let artifact_bytes = artifact.encode_to_vec();
+        ensure!(
+            artifact.kind == expected_artifact_kind
+                && artifact.intent.len() == 32
+                && !artifact_bytes.is_empty()
+                && artifact_bytes.len() <= 49_152,
+            "invalid settlement outbox artifact"
+        );
+        let expires = at.checked_add(300).context("settlement expiry overflow")?;
+        let tx = self.0.transaction()?;
+        tx.execute("DELETE FROM settlement_outbox WHERE expires<=?1", [at])?;
+        let existing: Option<Vec<u8>> = tx
+            .query_row(
+                "SELECT envelope FROM settlement_outbox WHERE operation=?1 AND intent=?2 AND artifact=?3",
+                params![operation, artifact.intent, artifact_bytes],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if let Some(envelope) = existing {
+            tx.commit()?;
+            return Ok(envelope);
+        }
+        let count: u64 = tx.query_row("SELECT count(*) FROM settlement_outbox", [], |row| {
+            row.get(0)
+        })?;
+        ensure!(count < 1024, "settlement outbox capacity");
+        let previous: u64 = tx.query_row(
+            "SELECT COALESCE((SELECT seq FROM work_sequences WHERE kind=?1),0)",
+            [kind],
+            |row| row.get(0),
+        )?;
+        let next = previous
+            .checked_add(1)
+            .filter(|value| *value <= i64::MAX as u64)
+            .context("work sequence exhausted")?;
+        let envelope = dainet_protocol::sign(key, kind, next, at, expires, artifact_bytes.clone())?;
+        tx.execute("INSERT INTO work_sequences VALUES(?1,?2) ON CONFLICT(kind) DO UPDATE SET seq=excluded.seq",params![kind,next])?;
+        tx.execute(
+            "INSERT INTO settlement_outbox VALUES(?1,?2,?3,?4,?5)",
+            params![
+                operation,
+                artifact.intent,
+                artifact_bytes,
+                envelope,
+                expires
+            ],
+        )?;
+        tx.commit()?;
+        Ok(envelope)
+    }
+    /// Retain exactly one provider evidence artifact per funded intent before
+    /// result submission. A retry may repeat the same bytes; replacement would
+    /// conceal provider equivocation and is therefore rejected.
+    pub fn save_provider_evidence(
+        &mut self,
+        intent: &[u8],
+        artifact: &[u8],
+        at: u64,
+    ) -> Result<()> {
+        ensure!(
+            intent.len() == 32 && !artifact.is_empty() && artifact.len() <= 49_152,
+            "invalid provider evidence"
+        );
+        let tx = self.0.transaction()?;
+        let existing: Option<Vec<u8>> = tx
+            .query_row(
+                "SELECT artifact FROM settlement_provider_evidence WHERE intent=?1",
+                [intent],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if let Some(existing) = existing {
+            ensure!(existing == artifact, "conflicting provider evidence");
+            tx.commit()?;
+            return Ok(());
+        }
+        let count: u64 = tx.query_row(
+            "SELECT count(*) FROM settlement_provider_evidence",
+            [],
+            |row| row.get(0),
+        )?;
+        ensure!(count < 1024, "provider evidence capacity");
+        tx.execute(
+            "INSERT INTO settlement_provider_evidence VALUES(?1,?2,?3)",
+            params![intent, artifact, at],
+        )?;
+        tx.commit()?;
+        Ok(())
+    }
+    pub fn provider_evidence(&self, intent: &[u8]) -> Result<Option<Vec<u8>>> {
+        ensure!(intent.len() == 32, "invalid provider evidence intent");
+        Ok(self
+            .0
+            .query_row(
+                "SELECT artifact FROM settlement_provider_evidence WHERE intent=?1",
+                [intent],
+                |row| row.get(0),
+            )
+            .optional()?)
+    }
+    pub fn settlement_delivered(
+        &self,
+        operation: u32,
+        intent: &[u8],
+        peer: &str,
+        artifact_hash: &[u8; 32],
+    ) -> Result<bool> {
+        ensure!(
+            (60..=66).contains(&operation)
+                && intent.len() == 32
+                && !peer.is_empty()
+                && peer.len() <= 128,
+            "invalid settlement delivery"
+        );
+        Ok(self.0.query_row(
+            "SELECT EXISTS(SELECT 1 FROM settlement_deliveries WHERE operation=?1 AND intent=?2 AND peer=?3 AND artifact_hash=?4)",
+            params![operation, intent, peer, artifact_hash],
+            |row| row.get(0),
+        )?)
+    }
+    pub fn save_settlement_delivery(
+        &mut self,
+        operation: u32,
+        intent: &[u8],
+        peer: &str,
+        artifact_hash: &[u8; 32],
+        at: u64,
+    ) -> Result<()> {
+        ensure!(
+            (60..=66).contains(&operation)
+                && intent.len() == 32
+                && !peer.is_empty()
+                && peer.len() <= 128,
+            "invalid settlement delivery"
+        );
+        let tx = self.0.transaction()?;
+        let count: u64 = tx.query_row("SELECT count(*) FROM settlement_deliveries", [], |row| {
+            row.get(0)
+        })?;
+        let exists: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM settlement_deliveries WHERE operation=?1 AND intent=?2 AND peer=?3 AND artifact_hash=?4)",
+            params![operation, intent, peer, artifact_hash],
+            |row| row.get(0),
+        )?;
+        ensure!(exists || count < 4096, "settlement delivery capacity");
+        tx.execute(
+            "INSERT OR IGNORE INTO settlement_deliveries VALUES(?1,?2,?3,?4,?5)",
+            params![operation, intent, peer, artifact_hash, at],
+        )?;
+        tx.commit()?;
+        Ok(())
     }
     pub fn accept(&mut self, bytes: &[u8], kind: u32, at: u64) -> Result<VerifiedEnvelope> {
         let value = dainet_protocol::verify(bytes, kind, at)?;
@@ -403,6 +569,172 @@ impl Journal {
             })?
             .collect::<std::result::Result<Vec<_>, _>>()?;
         Ok(values)
+    }
+    /// Return a previously completed local committee vote. Unlike transport
+    /// envelopes this record does not expire: recomputation is one funded work
+    /// action and must not be repeated merely because the daemon restarted.
+    pub fn settlement_vote(
+        &self,
+        intent: &[u8],
+        phase: u32,
+        work_id: &[u8],
+        start_nonce: &[u8],
+    ) -> Result<Option<Vec<u8>>> {
+        ensure!(
+            intent.len() == 32
+                && matches!(phase, 1 | 2)
+                && work_id.len() == 32
+                && start_nonce.len() == 32,
+            "invalid settlement vote key"
+        );
+        let value: Option<(Vec<u8>, Vec<u8>)> = self
+            .0
+            .query_row(
+                "SELECT start_nonce,artifact FROM settlement_votes WHERE intent=?1 AND phase=?2 AND work_id=?3",
+                params![intent, phase, work_id],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()?;
+        if let Some((stored_nonce, artifact)) = value {
+            ensure!(
+                stored_nonce == start_nonce,
+                "conflicting finalized role start"
+            );
+            return Ok(Some(artifact));
+        }
+        Ok(None)
+    }
+    pub fn settlement_vote_counts(&self) -> Result<(u64, u64)> {
+        let attempts: u64 =
+            self.0
+                .query_row("SELECT count(*) FROM settlement_vote_attempts", [], |row| {
+                    row.get(0)
+                })?;
+        let completed: u64 = self.0.query_row(
+            "SELECT count(*) FROM settlement_vote_attempts WHERE state='completed'",
+            [],
+            |row| row.get(0),
+        )?;
+        ensure!(completed <= attempts, "settlement vote journal corruption");
+        Ok((attempts, completed))
+    }
+    /// Durably consume the one local execution opportunity attached to a funded
+    /// committee start. `false` means this exact role work was already attempted;
+    /// crashes and runtime failures intentionally do not trigger automatic reruns.
+    pub fn begin_settlement_vote(
+        &mut self,
+        intent: &[u8],
+        phase: u32,
+        work_id: &[u8],
+        start_nonce: &[u8],
+        at: u64,
+    ) -> Result<bool> {
+        ensure!(
+            intent.len() == 32
+                && matches!(phase, 1 | 2)
+                && work_id.len() == 32
+                && start_nonce.len() == 32,
+            "invalid settlement vote attempt"
+        );
+        let tx = self.0.transaction()?;
+        let existing: Option<Vec<u8>> = tx
+            .query_row(
+                "SELECT start_nonce FROM settlement_vote_attempts WHERE intent=?1 AND phase=?2 AND work_id=?3",
+                params![intent, phase, work_id],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if let Some(stored_nonce) = existing {
+            ensure!(
+                stored_nonce == start_nonce,
+                "conflicting finalized role start"
+            );
+            tx.commit()?;
+            return Ok(false);
+        }
+        let count: u64 =
+            tx.query_row("SELECT count(*) FROM settlement_vote_attempts", [], |row| {
+                row.get(0)
+            })?;
+        ensure!(count < 1024, "settlement vote attempt capacity");
+        tx.execute(
+            "INSERT INTO settlement_vote_attempts VALUES(?1,?2,?3,?4,'started',?5)",
+            params![intent, phase, work_id, start_nonce, at],
+        )?;
+        tx.commit()?;
+        Ok(true)
+    }
+    pub fn save_settlement_vote(
+        &mut self,
+        intent: &[u8],
+        phase: u32,
+        work_id: &[u8],
+        start_nonce: &[u8],
+        artifact: &[u8],
+        at: u64,
+    ) -> Result<()> {
+        ensure!(
+            intent.len() == 32
+                && matches!(phase, 1 | 2)
+                && work_id.len() == 32
+                && start_nonce.len() == 32
+                && !artifact.is_empty()
+                && artifact.len() <= 49_152,
+            "invalid settlement vote"
+        );
+        let tx = self.0.transaction()?;
+        let existing: Option<(Vec<u8>, Vec<u8>)> = tx
+            .query_row(
+                "SELECT start_nonce,artifact FROM settlement_votes WHERE intent=?1 AND phase=?2 AND work_id=?3",
+                params![intent, phase, work_id],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()?;
+        if let Some((stored_nonce, stored_artifact)) = existing {
+            ensure!(
+                stored_nonce == start_nonce && stored_artifact == artifact,
+                "conflicting durable settlement vote"
+            );
+            tx.commit()?;
+            return Ok(());
+        }
+        let count: u64 = tx.query_row("SELECT count(*) FROM settlement_votes", [], |row| {
+            row.get(0)
+        })?;
+        ensure!(count < 1024, "settlement vote capacity");
+        let attempted: Option<Vec<u8>> = tx
+            .query_row(
+                "SELECT start_nonce FROM settlement_vote_attempts WHERE intent=?1 AND phase=?2 AND work_id=?3",
+                params![intent, phase, work_id],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if let Some(attempted_nonce) = attempted {
+            ensure!(
+                attempted_nonce == start_nonce,
+                "conflicting settlement vote attempt"
+            );
+            tx.execute(
+                "UPDATE settlement_vote_attempts SET state='completed' WHERE intent=?1 AND phase=?2 AND work_id=?3",
+                params![intent, phase, work_id],
+            )?;
+        } else {
+            let attempt_count: u64 =
+                tx.query_row("SELECT count(*) FROM settlement_vote_attempts", [], |row| {
+                    row.get(0)
+                })?;
+            ensure!(attempt_count < 1024, "settlement vote attempt capacity");
+            tx.execute(
+                "INSERT INTO settlement_vote_attempts VALUES(?1,?2,?3,?4,'completed',?5)",
+                params![intent, phase, work_id, start_nonce, at],
+            )?;
+        }
+        tx.execute(
+            "INSERT INTO settlement_votes VALUES(?1,?2,?3,?4,?5,?6)",
+            params![intent, phase, work_id, start_nonce, artifact, at],
+        )?;
+        tx.commit()?;
+        Ok(())
     }
     pub fn create(&mut self, spec: &Spec, role: &str) -> Result<()> {
         spec.validate(now()?)?;
@@ -736,5 +1068,127 @@ mod evidence_tests {
         assert!(journal
             .accept_settlement(&envelope, 13, 60, &[0; 31], &artifact, at)
             .is_err());
+    }
+
+    #[test]
+    fn settlement_outbox_reuses_exact_envelope_until_expiry() {
+        let path = std::env::temp_dir().join(format!(
+            "dainet-settlement-outbox-{}-{}.sqlite3",
+            std::process::id(),
+            hex::encode(rand::random::<[u8; 16]>())
+        ));
+        let key = Identity::generate();
+        let at = now().unwrap();
+        let artifact = dainet_protocol::settlement::Artifact {
+            version: 1,
+            kind: 3,
+            network_id: "test".into(),
+            profile_fingerprint: "11".repeat(32),
+            intent: vec![3; 32],
+            payload: vec![4; 32],
+            payer: vec![5; 32],
+        };
+        let first = Journal::open(&path)
+            .unwrap()
+            .sign_settlement(&key, 62, at, &artifact)
+            .unwrap();
+        let retry = Journal::open(&path)
+            .unwrap()
+            .sign_settlement(&key, 62, at + 1, &artifact)
+            .unwrap();
+        assert_eq!(first, retry);
+        let renewed = Journal::open(&path)
+            .unwrap()
+            .sign_settlement(&key, 62, at + 300, &artifact)
+            .unwrap();
+        assert_ne!(first, renewed);
+        dainet_protocol::verify(&renewed, 15, at + 300).unwrap();
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn completed_settlement_vote_survives_restart_and_rejects_conflicts() {
+        let path = std::env::temp_dir().join(format!(
+            "dainet-settlement-vote-{}-{}.sqlite3",
+            std::process::id(),
+            hex::encode(rand::random::<[u8; 16]>())
+        ));
+        let intent = [1; 32];
+        let work_id = [2; 32];
+        let nonce = [3; 32];
+        let artifact = [4; 128];
+        let mut initial = Journal::open(&path).unwrap();
+        assert!(initial
+            .begin_settlement_vote(&intent, 1, &work_id, &nonce, 6)
+            .unwrap());
+        assert_eq!(initial.settlement_vote_counts().unwrap(), (1, 0));
+        assert!(!initial
+            .begin_settlement_vote(&intent, 1, &work_id, &nonce, 7)
+            .unwrap());
+        initial
+            .save_settlement_vote(&intent, 1, &work_id, &nonce, &artifact, 7)
+            .unwrap();
+        assert_eq!(initial.settlement_vote_counts().unwrap(), (1, 1));
+        drop(initial);
+        let mut restarted = Journal::open(&path).unwrap();
+        assert!(!restarted
+            .begin_settlement_vote(&intent, 1, &work_id, &nonce, 8)
+            .unwrap());
+        assert!(restarted
+            .begin_settlement_vote(&intent, 1, &work_id, &[8; 32], 8)
+            .is_err());
+        assert_eq!(
+            restarted
+                .settlement_vote(&intent, 1, &work_id, &nonce)
+                .unwrap(),
+            Some(artifact.to_vec())
+        );
+        assert!(restarted
+            .save_settlement_vote(&intent, 1, &work_id, &[8; 32], &artifact, 8)
+            .is_err());
+        assert!(restarted
+            .save_settlement_vote(&intent, 1, &work_id, &nonce, &[9; 128], 8)
+            .is_err());
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn provider_evidence_and_delivery_receipt_survive_restart() {
+        let path = std::env::temp_dir().join(format!(
+            "dainet-provider-evidence-{}-{}.sqlite3",
+            std::process::id(),
+            hex::encode(rand::random::<[u8; 16]>())
+        ));
+        let intent = [1; 32];
+        let evidence = [2; 256];
+        let digest: [u8; 32] = blake3::hash(&evidence).into();
+        let peer = "12D3KooWJ7uY7h1Y5yP2xYQeXKJfVh8z6RTgKpSkAfakePeer";
+        let mut initial = Journal::open(&path).unwrap();
+        initial
+            .save_provider_evidence(&intent, &evidence, 10)
+            .unwrap();
+        initial
+            .save_provider_evidence(&intent, &evidence, 11)
+            .unwrap();
+        assert!(initial
+            .save_provider_evidence(&intent, &[3; 256], 11)
+            .is_err());
+        assert!(!initial
+            .settlement_delivered(61, &intent, peer, &digest)
+            .unwrap());
+        initial
+            .save_settlement_delivery(61, &intent, peer, &digest, 12)
+            .unwrap();
+        drop(initial);
+
+        let restarted = Journal::open(&path).unwrap();
+        assert_eq!(
+            restarted.provider_evidence(&intent).unwrap(),
+            Some(evidence.to_vec())
+        );
+        assert!(restarted
+            .settlement_delivered(61, &intent, peer, &digest)
+            .unwrap());
+        std::fs::remove_file(path).unwrap();
     }
 }

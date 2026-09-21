@@ -15,6 +15,8 @@ pub const LAST_ENVELOPE_KIND: u32 = 19;
 pub const FIRST_OPERATION: u32 = 60;
 pub const LAST_OPERATION: u32 = 66;
 const MAX_ARTIFACT: usize = 49_152;
+const MAX_EVIDENCE_TRANSCRIPT: usize = 40_000;
+const MAX_EVIDENCE_EVENTS: usize = 33;
 
 #[derive(Clone, PartialEq, Message)]
 pub struct Artifact {
@@ -47,6 +49,127 @@ pub struct EvidenceReference {
     pub transcript: Vec<u8>,
     #[prost(string, tag = "4")]
     pub content_root: String,
+    /// Present only in version 2. The prompt is disclosed solely to the funded
+    /// committee participants selected by the authenticated assignment.
+    #[prost(string, tag = "5")]
+    pub prompt: String,
+    #[prost(uint32, tag = "6")]
+    pub maximum_output_tokens: u32,
+    /// Canonical protobuf length-delimited runtime Events from the provider run.
+    #[prost(bytes = "vec", tag = "7")]
+    pub events: Vec<u8>,
+}
+
+/// Local provider-to-daemon completion handoff. Both fields retain their
+/// canonical encodings so the daemon can validate the signed result and stage
+/// the exact evidence artifact before submitting anything to consensus.
+#[derive(Clone, PartialEq, Message)]
+pub struct ProviderCompletion {
+    #[prost(bytes = "vec", tag = "1")]
+    pub result_transaction: Vec<u8>,
+    #[prost(bytes = "vec", tag = "2")]
+    pub evidence_artifact: Vec<u8>,
+}
+
+/// Bounded local request for the daemon-owned governed provider lifecycle.
+/// The prompt is never submitted to consensus; it becomes participant-scoped
+/// evidence only after the matching result commitment is finalized.
+#[derive(Clone, PartialEq, Message)]
+pub struct ProviderExecution {
+    #[prost(bytes = "vec", tag = "1")]
+    pub payer: Vec<u8>,
+    #[prost(bytes = "vec", tag = "2")]
+    pub intent: Vec<u8>,
+    #[prost(string, tag = "3")]
+    pub prompt: String,
+    #[prost(uint32, tag = "4")]
+    pub maximum_output_tokens: u32,
+}
+
+/// Return the content address of a version-2 evidence bundle. The root field is
+/// cleared before hashing, avoiding a self-referential encoding while binding
+/// every other field byte-for-byte.
+pub fn evidence_content_root(evidence: &EvidenceReference) -> Result<String> {
+    ensure!(evidence.version == 2, "unsupported inline evidence version");
+    let mut committed = evidence.clone();
+    committed.content_root.clear();
+    Ok(format!(
+        "blake3:{}",
+        hex::encode(blake3::derive_key(
+            "dainet/provider-evidence-bundle/v2",
+            &committed.encode_to_vec(),
+        ))
+    ))
+}
+
+/// Decode the inline provider transcript while proving that no alternate wire
+/// spelling or unbounded event list was accepted.
+pub fn evidence_events(evidence: &EvidenceReference) -> Result<Vec<crate::runtime::Event>> {
+    ensure!(
+        !evidence.events.is_empty() && evidence.events.len() <= MAX_EVIDENCE_TRANSCRIPT,
+        "evidence transcript size"
+    );
+    let mut remaining = evidence.events.as_slice();
+    let mut events = Vec::new();
+    while !remaining.is_empty() {
+        ensure!(events.len() < MAX_EVIDENCE_EVENTS, "evidence event count");
+        events.push(crate::runtime::Event::decode_length_delimited(
+            &mut remaining,
+        )?);
+    }
+    let mut canonical = Vec::with_capacity(evidence.events.len());
+    for event in &events {
+        event.encode_length_delimited(&mut canonical)?;
+    }
+    ensure!(
+        canonical == evidence.events,
+        "noncanonical evidence transcript"
+    );
+    Ok(events)
+}
+
+pub fn validate_evidence(evidence: &EvidenceReference) -> Result<()> {
+    match evidence.version {
+        1 => ensure!(
+            evidence.result.len() == 32
+                && evidence.transcript.len() == 32
+                && evidence.content_root.len() == 71
+                && evidence.content_root.starts_with("blake3:")
+                && evidence.content_root[7..]
+                    .bytes()
+                    .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+                && evidence.prompt.is_empty()
+                && evidence.maximum_output_tokens == 0
+                && evidence.events.is_empty(),
+            "evidence reference context"
+        ),
+        2 => {
+            ensure!(
+                evidence.result.len() == 32
+                    && evidence.transcript.len() == 32
+                    && !evidence.prompt.is_empty()
+                    && evidence.prompt.len() <= 4096
+                    && (1..=32).contains(&evidence.maximum_output_tokens),
+                "inline evidence context"
+            );
+            let events = evidence_events(evidence)?;
+            ensure!(
+                events.len() >= 2
+                    && evidence.transcript
+                        == blake3::derive_key(
+                            "dainet/provider-event-transcript/v1",
+                            &evidence.events,
+                        ),
+                "inline evidence transcript commitment"
+            );
+            ensure!(
+                evidence.content_root == evidence_content_root(evidence)?,
+                "inline evidence content root"
+            );
+        }
+        _ => anyhow::bail!("unsupported evidence version"),
+    }
+    Ok(())
 }
 
 pub fn envelope_kind(operation: u32) -> Result<u32> {
@@ -124,17 +247,7 @@ pub fn validate_payload(artifact: &Artifact, transport_issuer: &[u8]) -> Result<
         }
         2 => {
             let evidence: EvidenceReference = canonical(&artifact.payload)?;
-            ensure!(
-                evidence.version == 1
-                    && evidence.result.len() == 32
-                    && evidence.transcript.len() == 32
-                    && evidence.content_root.len() == 71
-                    && evidence.content_root.starts_with("blake3:")
-                    && evidence.content_root[7..]
-                        .bytes()
-                        .all(|byte| byte.is_ascii_hexdigit()),
-                "evidence reference context"
-            );
+            validate_evidence(&evidence)?;
         }
         3 | 4 | 6 | 7 => {
             let certificate: DecisionCertificate = canonical(&artifact.payload)?;
@@ -182,6 +295,18 @@ mod tests {
     use super::*;
     use dainet_identity::Identity;
     use dainet_settlement::reference_funding::{Control, SignedControl};
+
+    fn event(kind: u32, generated_tokens: u32) -> crate::runtime::Event {
+        crate::runtime::Event {
+            version: 1,
+            job_id: "0123456789abcdef0123456789abcdef".into(),
+            kind,
+            token_id: if kind == 1 { 2 } else { 0 },
+            generated_tokens,
+            input_tokens: 4,
+            ..Default::default()
+        }
+    }
 
     #[test]
     fn canonical_artifacts_bind_operation_network_profile_and_intent() {
@@ -239,5 +364,34 @@ mod tests {
         let mut malformed = artifact;
         malformed.payload.push(0);
         assert!(validate_payload(&malformed, &provider.public_key()).is_err());
+    }
+
+    #[test]
+    fn inline_evidence_binds_prompt_limits_and_canonical_transcript() {
+        let mut events = Vec::new();
+        event(1, 1).encode_length_delimited(&mut events).unwrap();
+        event(2, 1).encode_length_delimited(&mut events).unwrap();
+        let mut evidence = EvidenceReference {
+            version: 2,
+            result: vec![3; 32],
+            transcript: blake3::derive_key("dainet/provider-event-transcript/v1", &events).to_vec(),
+            content_root: String::new(),
+            prompt: "bounded private prompt".into(),
+            maximum_output_tokens: 1,
+            events,
+        };
+        evidence.content_root = evidence_content_root(&evidence).unwrap();
+        validate_evidence(&evidence).unwrap();
+        assert_eq!(evidence_events(&evidence).unwrap().len(), 2);
+
+        let mut changed = evidence.clone();
+        changed.prompt.push('!');
+        assert!(validate_evidence(&changed).is_err());
+        changed = evidence.clone();
+        changed.events.push(0);
+        assert!(validate_evidence(&changed).is_err());
+        changed = evidence;
+        changed.maximum_output_tokens = 33;
+        assert!(validate_evidence(&changed).is_err());
     }
 }

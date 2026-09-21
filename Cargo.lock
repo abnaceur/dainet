@@ -668,6 +668,7 @@ version = "0.1.0-dev"
 dependencies = [
  "anyhow",
  "axum",
+ "blake3",
  "dainet-accounting",
  "dainet-api",
  "dainet-finality-verifier",
@@ -675,6 +676,7 @@ dependencies = [
  "dainet-p2p",
  "dainet-protocol",
  "dainet-public-application",
+ "dainet-reference-execution",
  "dainet-registry",
  "dainet-reputation",
  "dainet-resource-agent",
@@ -773,6 +775,7 @@ dependencies = [
  "dainet-identity",
  "dainet-settlement",
  "ed25519-dalek",
+ "hex",
  "prost",
  "rand 0.8.6",
 ]

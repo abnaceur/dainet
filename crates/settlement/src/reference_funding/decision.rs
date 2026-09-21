@@ -85,6 +85,125 @@ fn same_verdict(left: &Decision, right: &Decision) -> bool {
         && left.provider_units == right.provider_units
 }
 
+/// Validate one independently signed committee fragment without requiring a
+/// quorum. This lets bounded orchestrators discard malformed/duplicate traffic
+/// before selecting an exact-decision quorum; final aggregation revalidates all
+/// inputs and remains authoritative.
+pub fn validate_decision_fragment(
+    assignment: &super::Assignment,
+    reservation: &Reservation,
+    phase: u32,
+    height: u64,
+    fragment: &DecisionCertificate,
+) -> Result<(Decision, DecisionVote)> {
+    assignment.validate()?;
+    ensure!(matches!(phase, 1 | 2), "decision phase");
+    let funding = reservation.funding.as_ref().context("missing funding")?;
+    ensure!(
+        funding.version == 2
+            && funding.assignment == assignment.id()?
+            && funding.provider != funding.payer
+            && reservation.remaining > 0
+            && reservation.result_conflict.is_empty()
+            && !reservation.result.is_empty(),
+        "reservation is not decision-ready"
+    );
+    ensure!(
+        (phase == 1
+            && reservation.review.is_none()
+            && reservation.challenge.is_empty()
+            && height < funding.review_deadline)
+            || (phase == 2
+                && !reservation.challenge.is_empty()
+                && reservation.adjudication.is_none()
+                && reservation.adjudication_conflict.is_empty()
+                && height < funding.final_deadline),
+        "decision phase is not active"
+    );
+    ensure!(fragment.votes.len() == 1, "fragment must contain one vote");
+    let candidate = fragment
+        .decision
+        .as_ref()
+        .context("fragment missing decision")?;
+    let provider = funding
+        .lines
+        .iter()
+        .find(|entry| entry.role == 1)
+        .and_then(|entry| entry.terms.as_ref())
+        .context("missing funded provider line")?;
+    ensure!(
+        candidate.version == 1
+            && candidate.phase == phase
+            && candidate.genesis == funding.reservation_genesis
+            && candidate.intent == funding.intent
+            && candidate.assignment == funding.assignment
+            && candidate.assignment_epoch == assignment.epoch
+            && candidate.job == funding.job
+            && candidate.suite == assignment.suite
+            && candidate.provider_work_id == provider.work_id
+            && candidate.provider_start_nonce.len() == 32
+            && reservation.starts.iter().any(|start| {
+                start.work_id == provider.work_id && start.nonce == candidate.provider_start_nonce
+            })
+            && candidate.provider_result == reservation.result
+            && ((phase == 1 && candidate.challenge.is_empty())
+                || (phase == 2 && candidate.challenge == reservation.challenge)),
+        "decision fragment scope mismatch"
+    );
+    if candidate.accepted {
+        ensure!(
+            candidate.expected_result == reservation.result
+                && candidate.provider_units > 0
+                && candidate.provider_units <= provider.maximum_units,
+            "invalid accepted decision"
+        );
+    } else {
+        ensure!(
+            candidate.expected_result.len() == 32
+                && candidate.expected_result != reservation.result
+                && candidate.provider_units == 0,
+            "invalid rejected decision"
+        );
+    }
+    let (committee, role) = if phase == 1 {
+        (&assignment.reviewers, 2)
+    } else {
+        (&assignment.adjudicators, 3)
+    };
+    let vote = fragment.votes[0].clone();
+    ensure!(
+        committee.contains(&vote.key) && vote.key != funding.payer && vote.key != funding.provider,
+        "unauthorized decision voter"
+    );
+    let line = funding
+        .lines
+        .iter()
+        .find(|entry| {
+            entry.role == role
+                && entry
+                    .terms
+                    .as_ref()
+                    .is_some_and(|terms| terms.payee == vote.key && terms.work_id == vote.work_id)
+        })
+        .and_then(|entry| entry.terms.as_ref())
+        .context("decision vote is not funded")?;
+    ensure!(
+        line.maximum_units == 1
+            && line.policy == assignment.policy
+            && line.job_commitment == funding.job
+            && reservation
+                .starts
+                .iter()
+                .any(|start| { start.work_id == vote.work_id && start.nonce == vote.start_nonce }),
+        "decision vote lacks exact funded start"
+    );
+    public(&vote.key)?.verify_strict(
+        &decision_vote_signing_bytes(candidate, &vote.work_id, &vote.start_nonce),
+        &Signature::from_slice(&vote.signature)?,
+    )?;
+    Ok((candidate.clone(), vote))
+}
+
 /// Combine independently signed single-vote fragments after checking their
 /// funded committee role, exact finalized start and identical verdict. The
 /// ordered application remains authoritative and revalidates the certificate.
@@ -157,6 +276,11 @@ pub fn aggregate_decision_fragments(
                 && candidate.job == funding.job
                 && candidate.suite == assignment.suite
                 && candidate.provider_work_id == provider.work_id
+                && candidate.provider_start_nonce.len() == 32
+                && reservation.starts.iter().any(|start| {
+                    start.work_id == provider.work_id
+                        && start.nonce == candidate.provider_start_nonce
+                })
                 && candidate.provider_result == reservation.result
                 && ((phase == 1 && candidate.challenge.is_empty())
                     || (phase == 2 && candidate.challenge == reservation.challenge)),

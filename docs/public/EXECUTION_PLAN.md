@@ -23,18 +23,20 @@ The private Desktop19 baseline and installer/runtime work remain preserved. Publ
 - atomically persisted owner-only, profile/genesis/account-bound finalized settlement snapshots;
 - daemon management exposure that reports missing/stale/finalized public settlement state but never marks cached display state spendable;
 - P14/P15 operator runbook and campaign evidence validation that preserves the distinction between evidence completeness and acceptance.
+- current desktop/operator package extraction plus clean Ubuntu 22.04, Ubuntu
+  24.04 and Debian 12 KVM installation/systemd/public-profile fail-closed funding
+  checks, with deep trained-runtime and controlled funded-reference checks on
+  Ubuntu 24.04.
 
 This is a public-testnet candidate source boundary. It does not by itself accept P07-P18.
 
 ## Immediate queue
 
-1. Complete daemon-owned continuous finality retrieval, witness agreement,
-   authenticated proof fetching, atomic snapshot persistence and stale/conflict
-   reporting using the existing durable verifier. Cached display snapshots remain
-   non-spendable.
-2. Integrate fresh-finality reservation/spend authorization and daemon settlement
-   orchestration, then run the required controlled multi-process accept/reject
-   scenarios. Inclusion must remain distinct from finality.
+1. Keep daemon-owned finality retrieval, proof-bound funding, provider execution,
+   evidence delivery and committee orchestration green under focused regression
+   checks. Cached display snapshots and inclusion remain non-authoritative.
+2. Run `scripts/test-controlled-decisions.sh` for every settlement/operator-tool
+   change. Its local process evidence never substitutes for independent operators.
 3. Keep main green under workspace build/test/clippy, source-credential, license
    and campaign-validator syntax gates. Migration safety must not be weakened.
 4. Freeze one candidate package and public network profile for P14. Record exact source commit, package SHA-256, profile fingerprint, application genesis, registry policy, bootstrap/relay/finality-source set and runtime/model IDs.

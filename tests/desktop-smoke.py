@@ -26,10 +26,19 @@ try:
         {'version':1,'id':1,'operation':'runtime-install','arguments':{'expected_lock_sha256':'0'*64,'accept_install':False}},
         {'version':1,'id':1,'operation':'runtime-install','arguments':{'expected_lock_sha256':'0'*64,'accept_install':True,'wheelhouse':'/tmp'}},
         {'version':1,'id':1,'operation':'credits','arguments':{'account':'other-account'}},
+        {'version':1,'id':1,'operation':'public-funding-preview','arguments':{'funding_hex':'0'}},
+        {'version':1,'id':1,'operation':'public-funding-preview','arguments':{'funding_hex':'gg'}},
+        {'version':1,'id':1,'operation':'public-funding-submit','arguments':{'funding_hex':'00','intent':'0'*64,'maximum_debit':1,'accept':False}},
+        {'version':1,'id':1,'operation':'public-funding-submit','arguments':{'funding_hex':'00','intent':'0'*64,'maximum_debit':True,'accept':True}},
     ]:
         try:command(bad)
         except ValueError:pass
         else:raise AssertionError('unsafe helper request accepted')
+    preview=command({'version':1,'id':1,'operation':'public-funding-preview','arguments':{'funding_hex':'00'}})
+    assert preview[0]==['management','public-funding-preview'] and json.loads(preview[1])=={'funding_hex':'00'} and preview[2:] == (True,30)
+    submit=command({'version':1,'id':1,'operation':'public-funding-submit','arguments':{'funding_hex':'00','intent':'1'*64,'maximum_debit':7,'accept':True}})
+    assert submit[0]==['management','public-funding-submit'] and json.loads(submit[1])=={'funding_hex':'00','intent':'1'*64,'maximum_debit':7,'accept':True} and submit[2:] == (True,30)
+    print('DESKTOP_PUBLIC_FUNDING_HELPER_BOUNDARY_GATE_PASS')
     # An authorized helper child still has strict output and elapsed-time bounds.
     assert bounded_run(['/usr/bin/python3','-c','import sys; sys.stdout.write(sys.stdin.read())'],'x'*16384,3,20000).stdout=='x'*16384
     for program,deadline in [('print("x"*100000)',3),('import sys; sys.stderr.write("x"*100000)',3),('import time; time.sleep(5)',.1)]:
@@ -88,6 +97,15 @@ try:
             assert window.credit_values['available'].get_text()=='Not configured'
             assert window.credit_values['sponsored'].get_text()=='Not configured'
             assert client.call('credits')['report'] is None
+            public_candidate=client.call('credits')
+            public_candidate['release_stage']='public-candidate'
+            public_candidate['public_account']={'status':'finalized','available':17}
+            window.render_credits(public_candidate)
+            assert window.credit_values['public'].get_text()=='17 finalized credits'
+            assert window.funding_button.get_sensitive()
+            window.render_credits(client.call('credits'))
+            assert not window.funding_button.get_sensitive()
+            print('DESKTOP_PUBLIC_FUNDING_FINALITY_DISPLAY_GATE_PASS')
             window.pause_button.clicked();wait(lambda:not window.busy and window.state['paused'])
             assert client.call('snapshot')['paused']
             window.pause_button.clicked();wait(lambda:not window.busy and not window.state['paused'])

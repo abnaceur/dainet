@@ -1,6 +1,6 @@
 # Public production implementation status
 
-Updated: 2026-09-17. Objective: public production network plus Linux desktop app. **Not production-ready.** The accepted private M0–M10 POC is preserved.
+Updated: 2026-09-21. Objective: public production network plus Linux desktop app. **Not production-ready.** The accepted private M0–M10 POC is preserved.
 
 ## Current public-V1 candidate work
 
@@ -32,8 +32,9 @@ balance, then atomically reserves the payer sequence before signing. It now
 submits only through configured numeric loopback CometBFT RPC, verifies the
 returned transaction hash, and durably distinguishes submitted, pending, included
 and proof-finalized state. Focused tests and strict Clippy pass. Normal desktop
-funding construction, automated review/adjudication orchestration and full local
-multiprocess E2E remain active source gates; production activation and P07–P18
+funding construction, governed provider completion/evidence publication and the
+full local multi-process review/adjudication E2E remain active source gates;
+production activation and P07–P18
 external acceptance remain incomplete.
 The existing libp2p request-response channel now accepts seven bounded public
 settlement artifact operations. Signed canonical envelopes bind network, profile,
@@ -43,9 +44,7 @@ Quorum aggregation and submission are now daemon-operated for independently
 received review and adjudication fragments. The shared settlement-library path
 requires fresh finalized reservation state, exact funded starts, authorized
 distinct committee members, matching verdicts and valid signatures before it can
-construct the existing review/adjudication operation. Independent role-start and
-recomputation/vote production are still operator-tool paths and remain the next
-daemon integration gate.
+construct the existing review/adjudication operation.
 Finalized closed reservations are now pruned from the 64-entry watch set, while
 missing/unproven reservations are retained. Structured management status includes
 the durable settlement-inbox count.
@@ -56,9 +55,135 @@ reservation proof verifier remains authoritative.
 The daemon now uses the existing durable finality signer to create and submit
 funded reviewer/adjudicator starts for the local assigned identity. Starts require
 fresh witnessed state and enabled, unpaused contribution, and independent work is
-not launched until the start is observed in finalized reservation state. Automated
-recomputation and outbound vote delivery remain the next source gate.
-At source commit `ca7fbe0`, locked workspace build/tests, strict all-target
+not launched until the start is observed in finalized reservation state.
+The owner-only `public send` path now provides bounded outbound delivery without
+exposing the node key: the daemon requires fresh finalized reservation state,
+the correct local artifact role and a funded participant destination, then checks
+the peer's durable-inbox acknowledgment. Exact retries reuse one durably cached
+five-minute envelope, sequence, nonce and inbox entry; distinct payloads remain
+visible as possible equivocation. Focused scheduler and daemon role/recipient
+checks pass locally.
+Evidence-reference version 2 now carries a bounded canonical prompt/transcript
+bundle authenticated by the provider transport identity. The daemon reconstructs
+the exact funded job and provider result, invokes the existing pinned isolated
+reference adapter only after the local funded start is finalized, and signs either
+agreement or a commitment-bound completed mismatch. Runtime/setup failure signs
+nothing; a durable pre-handoff tombstone prevents automatic failure/crash reruns.
+Each local vote is durable before delivery and bound to its exact role
+start, so restart cannot silently recompute or replace it. The new packaged
+`dainet-reference-evidence` tool creates the provider artifact; distribution is
+still an explicit provider operation. Focused protocol, reference-execution,
+scheduler and daemon tests plus strict affected-target Clippy pass locally. Raw
+prompts are visible to committee operators and their local inbox storage; evidence
+egress is restricted to the active review/adjudication phase. Fragment selection
+now validates and deduplicates each voter within an exact-decision group, so an
+extra malformed/conflicting minority fragment cannot poison an otherwise valid
+quorum; simultaneous distinct valid quorums fail closed. Management exposes
+attempt/completion counts without treating them as settlement evidence. This
+does not accept P02/P12 or any public deployment gate.
+The complete local `scripts/check.sh` baseline then passed the locked workspace
+build/tests, formatting, strict all-target Clippy, version commands, identity,
+TCP/QUIC discovery, storage, runtime-configuration and management gates with the
+inline-evidence/vote path present. The subsequent one-shot pre-runtime tombstone
+hardening passed its focused scheduler/daemon tests and strict affected-target
+Clippy. Phase-scoped evidence egress, per-fragment validation, provider-start
+nonce binding and Byzantine-noise-resistant quorum selection then passed focused
+settlement/daemon tests, strict affected-target Clippy and the management smoke
+gate. These are local engineering checks, not hosted CI or public acceptance.
+On 2026-09-21, a complete local `scripts/check.sh` run passed locked workspace
+build/tests, formatting, strict all-target Clippy, version commands, identity,
+TCP/QUIC discovery, storage, runtime-configuration and management gates. Final
+CLI no-follow/bounded-read and restart-durable outbox hardening then passed the
+focused scheduler/daemon tests plus strict affected-target Clippy. The first
+baseline attempt completed its workspace tests but ran out of host disk during Clippy; only
+regenerable Cargo target directories were cleaned before the successful unchanged
+rerun. This is local source evidence, not hosted CI, Internet-operation or external
+acceptance evidence.
+The governed provider path now owns start preparation/signing, exact-start
+finality wait, one-use installed runtime execution, canonical event capture,
+fresh-proof result signing and result submission. The matching evidence artifact
+is staged durably before submission and is distributed automatically only after
+the same unique result is witnessed in finalized state. Exact acknowledged
+deliveries survive restart; missing recipients remain retryable, reviewer and
+adjudicator disclosure stays phase-scoped, and pause does not strand evidence for
+already completed work. The manual `public complete` command remains a checked
+recovery path. Focused scheduler, protocol, settlement, reference-execution and
+daemon tests plus strict affected-target Clippy pass locally.
+
+The desktop Credits page now supports bounded unsigned public-funding import,
+fresh read-only preview, explicit confirmation and submission through the fixed
+helper/management allowlist. The preview validates v2 assignment/role/deadline
+and charge terms against finalized sequence/balance and the profile-pinned
+reservation genesis, then shows exact reservation, maximum debit, verification
+and committee prompt-disclosure terms. Balance admission uses the exact role-cap
+sum the atomic ledger reserves; a higher signed maximum-debit ceiling is displayed
+but is not falsely treated as an additional reservation. Confirmation
+binds intent/debit and is revalidated before the existing proof-bound daemon
+signer; cached display state grants no authority. Python syntax and focused helper
+boundary checks pass locally. The installed Ubuntu 22.04, Ubuntu 24.04 and Debian
+12 GTK exercises now start the shipped daemon with a generated and pinned
+invited-testnet profile and deliberately unavailable loopback finality witnesses.
+They verify the exact public-candidate label, unavailable balance and disabled funding action with marker
+`DESKTOP_INSTALLED_PUBLIC_PROFILE_FAIL_CLOSED_FUNDING_GATE_PASS`. This is a
+fail-closed installed boundary, not a successful funding transaction or P04/P12
+acceptance.
+The existing real-daemon GTK smoke harness now also passes
+`DESKTOP_PUBLIC_FUNDING_HELPER_BOUNDARY_GATE_PASS` and
+`DESKTOP_PUBLIC_FUNDING_FINALITY_DISPLAY_GATE_PASS`: malformed/unconfirmed helper
+requests reject, and the funding button enables only for a finalized public-account
+view. The display check injects a local UI fixture after connecting to the real
+private daemon; it does not sign funding. The installed public-profile check above
+separately verifies the unavailable-finality boundary.
+The operator aggregation commands now call the daemon's authoritative funded
+fragment validator with an explicit state height and bounded canonical no-follow
+inputs. A new controlled workflow runs fresh reviewer/adjudicator signer processes
+through the shipped aggregators and transaction builders. It passes accepted and
+rejected review, challenged rejection adjudication, journal reopen, provider
+equivocation/refund and malformed/minority/mixed-verdict rejection. Command:
+`./scripts/test-controlled-decisions.sh`; marker:
+`CONTROLLED_MULTIPROCESS_ACCEPT_REJECT_ADJUDICATION_RESTART_EQUIVOCATION_PASS`.
+This is local cryptographic/application evidence and performs no ML inference,
+consensus-finality proof or independent-operator work. The separate installed
+runtime and daemon checks remain complementary; no P02/P12 or external gate is
+accepted by this run.
+The complete local `scripts/check.sh` baseline then passed locked workspace build
+and tests, formatting, strict all-target Clippy, the controlled decision workflow,
+version commands, identity, TCP/QUIC discovery, storage, runtime-configuration and
+management gates. `scripts/release-check.py`, Python compilation, shell syntax and
+diff hygiene also pass. Release signing/verification mechanics passed with a fresh
+disposable primary key plus signing subkey and exact primary-fingerprint pinning;
+that key was deleted and is not production custody or P16 evidence.
+A current `0.2.0~public1` desktop/operator package was then built with the pinned
+Rust 1.85.1 musl container after regenerating lock-bound third-party notices. Its
+checksum, build metadata, normalized permissions, desktop Python and exact
+packaged/release binary hashes pass. The controlled decision workflow also passes
+using the operator binaries extracted from that exact package, with marker
+`PACKAGED_PUBLIC_OPERATOR_CONTROLLED_WORKFLOW_PASS`. The candidate is deliberately
+recorded as dirty and unsigned for release purposes. The rebuilt package SHA-256 is
+`4693d1c219c33f77403ba9cc5bef305a19b1f32bbefc0ca126fd02341d6db527`;
+its upgrade fixture is
+`0f19c406565a2c0155a9973fc9e71a33644ea0738836172cc2376d6df63a6fed`.
+One-day disposable signatures under primary fingerprint
+`31388CFA4905CE94CBE37D56FE1FACB3A0E82B1C` exist only for installer-fixture
+verification. The secret fixture key was deleted; this is not P16 custody or
+production-signing evidence.
+The provisioned `dainet-vm-test:bookworm` runner supplies the required QEMU and
+cloud-image tools. The exact rebuilt package passed clean KVM lifecycles on Ubuntu
+22.04, Ubuntu 24.04 and Debian 12: corrupt-package rejection, fresh unprivileged
+systemd installation, installed GTK/accessibility, the pinned public-profile
+fail-closed funding display, private TCP/QUIC, state and identity-preserving
+upgrade, abrupt restart, uninstall preservation and confirmed purge. Retained logs
+are `.build/P05-public1-jammy-installer.log`,
+`.build/P05-public1-noble-rebuilt-installer.log` and
+`.build/P05-public1-bookworm-installer.log`. A separate deep Ubuntu 24.04 run on
+the same rebuilt bytes passed installed runtime setup/retry/repair, trained-model
+activation/inference/cancellation, real controlled CometBFT finality/partition/
+restart scenarios and signed ordered funded reference execution. Its log is
+`.build/P02-public1-noble-deep-installed.log`; exported bounded evidence is
+`.build/reference-execution-vm-evidence-1790013821033446328`. These are controlled
+local KVM checks. They do not establish independent operators, a deployed public
+profile, production signing custody or any P07–P18 acceptance.
+Earlier, at source commit `ca7fbe0`, locked workspace build/tests, strict all-target
 Clippy and `scripts/check.sh` pass locally with Rust 1.85.1. The first clean build
 attempt was interrupted by a full host filesystem and one crates.io timeout;
 regenerable local build artifacts were cleared, the locked dependency fetch was
@@ -74,11 +199,12 @@ IDs; it is not a deployable or trusted profile.
 The profile now also pins the chain ID derived from application genesis,
 checkpoint height, trust period and maximum header age. This closes the
 configuration ambiguity that otherwise forced a daemon finality client to learn
-trust parameters from a query source. Focused API/profile tests pass locally;
-daemon retrieval and proof orchestration remain next.
+trust parameters from a query source. Daemon retrieval, proof orchestration and
+the funded lifecycle are now source-integrated; deployment against independently
+operated sources remains an external gate.
 
 - [x] P01 — Contract and repository/environment inspection.
-- [ ] P02 — Owner selected open contribution with community-approved validators on 2026-09-13; this membership choice is resolved. [Trust/settlement interfaces and assumptions](public/TRUST_AND_SETTLEMENT_DESIGN.md), [draft executable governance rules](public/GOVERNANCE_APPLICATION.md) and [useful-service credit policy](public/CREDIT_POLICY.md) are documented. Governance application rules now have local implementation and tests; authoritative lifecycle/finality integration, verification/disputes and launch/sponsor parameters remain incomplete.
+- [ ] P02 — Owner selected open contribution with community-approved validators on 2026-09-13; this membership choice is resolved. [Trust/settlement interfaces and assumptions](public/TRUST_AND_SETTLEMENT_DESIGN.md), [draft executable governance rules](public/GOVERNANCE_APPLICATION.md) and [useful-service credit policy](public/CREDIT_POLICY.md) are documented. Governance, finality, funded provider/review/adjudication and dispute lifecycle are source-integrated and pass controlled checks; launch/sponsor parameters, independent operation and acceptance evidence remain incomplete.
 - [ ] P03 — Stable local management API.
 - [ ] P04 — Native Linux desktop application.
 - [ ] P05 — Unified tested Linux installer.
@@ -96,7 +222,25 @@ daemon retrieval and proof orchestration remain next.
 - [ ] P17 — Actual public deployment.
 - [ ] P18 — End-user public-network acceptance.
 
-Next work: integrate a reviewed GPU resource/runtime profile and continue funded verification/public integration; then continue governed funded verification and public integration. Provider signing from witnessed account state and durable sequence reservations is implemented experimentally. Governed funded verification, newcomer services and public profile/claim/dispute integration remain unfinished. Controlled tests do not accept public gates. The persistent-goal service reports usageLimited; root continues available interactive work and preserves this queue.
+The requested repository-controlled workflow is source-complete: daemon-owned
+provider execution and finality-gated evidence publication, automatic funded
+review/adjudication orchestration, authoritative multi-process accept/reject/
+challenge aggregation and proof-bound desktop funding confirmation are implemented.
+The exact candidate tools, installed fail-closed public desktop boundary and the
+separate installed trained/funded reference path have controlled local evidence.
+The next release step is a clean reviewed commit and frozen invited-testnet package,
+profile and genesis for P14. A successful installed transaction through the new
+daemon-owned public path must use that controlled profile/finality environment and
+must not be inferred from the fail-closed UI test or the earlier installed reference
+fixture. Independent Internet operators, public infrastructure, security review,
+observation, production signing custody, deployment and fresh-user acceptance
+remain external P07–P18 work and cannot be manufactured from this checkout.
+The reviewed GPU
+resource/runtime profile remains a separate P06 source track; public launch may
+continue to use the supported CPU reference workload. Production launch parameters,
+sponsor/newcomer policy activation and external multi-operator validation remain
+unfinished.
+Controlled tests do not accept public gates.
 
 External dependencies: real public infrastructure and verified profile, at least three independently administered bootstrap operators and two relay operators, independent validators/contributors across residential networks, independent reviewers, and the P15 30-day/20-host/three-region observation. Actual local NVIDIA GTX 1650 Ti hardware (4 GiB, driver 595.84) is now detected, so isolated GPU validation is locally actionable; the broader supported hardware matrix remains external. No deployed public endpoints or operator-independence evidence exists in this checkout. Parallel agents hit a service usage limit after leaving their source changes; root integration continues.
 

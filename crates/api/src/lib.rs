@@ -572,6 +572,15 @@ pub async fn local_store_request(
     command: &str,
     request: dainet_store::rpc::Request,
 ) -> Result<dainet_store::rpc::Response> {
+    local_store_request_timeout(config, command, request, TIMEOUT).await
+}
+
+pub async fn local_store_request_timeout(
+    config: &Config,
+    command: &str,
+    request: dainet_store::rpc::Request,
+    timeout: Duration,
+) -> Result<dainet_store::rpc::Response> {
     let mut stream =
         tokio::time::timeout(TIMEOUT, UnixStream::connect(&config.socket_path)).await??;
     write_message(
@@ -584,7 +593,7 @@ pub async fn local_store_request(
         },
     )
     .await?;
-    let reply: ControlResponse = read_message(&mut stream).await?;
+    let reply: ControlResponse = read_message_timeout(&mut stream, timeout).await?;
     if reply.version != CONTROL_VERSION || !reply.error.is_empty() {
         bail!("local request failed: {}", reply.error);
     }

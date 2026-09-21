@@ -13,6 +13,7 @@ Every command accepts `--config PATH` before its group. Default config is `/etc/
 | Health | `model health ROOT [PEER]`, `model health ROOT --network` for opted-in replica health |
 | Jobs | `job submit ROOT PROMPT [--mode local\|community\|auto\|pipeline\|hybrid] [--budget N] [--max-tokens N] [--device cpu\|cuda:N] [--providers PEERS]`, `job status\|cancel ID`, `job history [--json]` |
 | Accounting | `credits balance [--json]`, `credits balance NODE --json`, `credits receipts [--json]`, `credits reconcile PEERS`, `credits export NEW_FILE`, `credits import FILE` |
+| Public settlement (candidate) | `public fund UNSIGNED.pb RECEIPT.json`, `public execute PAYER INTENT PROMPT.txt MAX_TOKENS RECEIPT.json`, `public complete RESULT_TX.pb EVIDENCE.pb RECEIPT.json`, `public send PEER OP ARTIFACT.pb` |
 | Reputation | `reputation show [NODE] [--json]` |
 
 `PEERS` is a comma-separated list of at most eight peer IDs. Public node IDs (`ed25519:...`) and transport peer IDs are distinct representations of the same key; do not interchange their CLI positions. Import/export does not transmit keys. Model roots are exact `blake3:` identifiers, not mutable aliases.
@@ -31,3 +32,50 @@ DAInet extensions are `device`, `mode` and `max_budget`. Defaults are CPU, local
 For streaming, set `stream=true`. Responses use SSE deltas, a finish reason and `[DONE]`; failures emit an explicit error and never concatenate incompatible retries. Nonstreaming responses collect the same verified execution stream. HTTP validation/admission/resource failures return an error object with a DAInet code. Processing peers see prompt/activation data; transport encryption does not provide confidentiality against them.
 
 The Unix control protocol is version 9 with owner-only socket access. It is the privileged local management surface; wire fields, size limits and private peer protocols are documented in PROTOCOL.md. CLI commands are the supported operator interface for managing it.
+
+The authenticated management snapshot reports `settlement_inbox`,
+`settlement_vote_attempts`, and `settlement_votes`. An attempt without a completed
+vote indicates a one-shot committee execution that did not reach durable vote
+publication; it is operational state, not proof of peer fault or payment.
+
+`public send` is a candidate operator path for operations 60–66. The daemon, not
+the CLI, creates the transport envelope with the node key. It requires a fresh
+finalized reservation snapshot, verifies the canonical artifact and embedded
+authority signature, checks that the local identity may emit that artifact kind,
+and restricts the destination to the funded payer, provider, reviewer or
+adjudicator set. A successful response proves durable peer-inbox admission only;
+it is not consensus inclusion, finality, a valid quorum or payment.
+
+Public operator packages also include
+`dainet-reference-evidence POLICY.pb PROMPT.txt MAX_TOKENS PROVIDER_EVENTS.pbld NETWORK_ID PROFILE_FINGERPRINT PAYER_HEX INTENT_HEX NEW_ARTIFACT.pb`.
+It verifies the canonical policy and completed provider transcript, then creates
+the bounded version-2 artifact consumed by `public send PEER 61 ARTIFACT.pb`.
+The artifact contains the prompt in cleartext. Send it only to the funded review
+committee and, if challenged, the funded adjudication committee; authenticated
+transport is not confidentiality from those operators or their machines. The
+daemon enforces those finalized phase restrictions for evidence destinations.
+
+The packaged decision tools validate against the same settlement-library rules as
+the daemon. `dainet-reference-aggregate ASSIGNMENT.pb RESERVATION.pb STATE_HEIGHT
+NEW_CERTIFICATE.pb FRAGMENT.pb...` accepts either active decision phase and derives
+the phase from the first fragment. `dainet-reference-adjudicate-aggregate` has the
+same arguments but requires phase 2. Both require canonical regular files, the
+authenticated current state height, exact funded starts, valid distinct signatures,
+one byte-identical verdict and quorum before creating a mode-0600 output. The
+corresponding `*-transaction CERTIFICATE.pb NEW_TRANSACTION.pb` tool constructs a
+canonical application transaction; it does not submit it or establish finality.
+
+`public execute` is the normal governed provider path. It waits for the exact
+prepared provider start to become final, runs the installed pinned CPU reference
+runtime once, captures its canonical events, signs the matching result and stages
+automatic participant-scoped evidence publication. The command can take as long
+as the bounded runtime and finality waits. `public complete` is the recovery path
+for an already signed governed result transaction plus its exact evidence artifact;
+the daemon rechecks both against fresh funded state before submission. Neither a
+submission receipt nor evidence delivery is settlement finality.
+
+The desktop Credits page exposes `public-funding-preview` and
+`public-funding-submit` through the fixed helper allowlist. It reads at most 16 KiB
+from the user-selected unsigned funding file, sends only bytes to the privileged
+side, displays exact charges/verification/privacy, and binds confirmation to the
+intent and maximum debit. The daemon repeats validation before signing.

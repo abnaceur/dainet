@@ -11,6 +11,7 @@ workspace = true
 anyhow.workspace = true
 prost.workspace = true
 blake3.workspace = true
+hex.workspace = true
 rand.workspace = true
 ed25519-dalek.workspace = true
 dainet-identity = { path = "../identity" }

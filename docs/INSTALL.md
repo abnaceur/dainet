@@ -1,8 +1,8 @@
-# Linux installation — controlled POC
+# Linux installation — controlled POC and public candidate
 
 Target: Ubuntu 22.04/24.04 and Debian 12 on x86_64 with systemd. The node provides persistent identity, opt-in private peer discovery, verified model storage and isolated inference. Sharing and execution are disabled by default. The pinned reference runtime is installed separately; see [runtime setup](RUNTIME.md). ARM packages are not verified.
 
-Build from this checkout with the pinned development container, then run `python3 scripts/build-deb.py`. The binaries must first be built using `cargo build --release --locked --target x86_64-unknown-linux-musl` inside that container. Sign the package checksum using `scripts/sign-release.sh dist/dainet_0.1.0~m10_amd64.deb KEY_ID`.
+Build from this checkout with the pinned development container, then run `python3 scripts/build-deb.py`. The binaries must first be built using `cargo build --release --locked --target x86_64-unknown-linux-musl` inside that container. A duly authorized release custodian signs the already verified package checksum using a full fingerprint: `scripts/sign-release.sh dist/dainet_0.1.0~m10_amd64.deb FULL_40_CHARACTER_FINGERPRINT`. Consumers can recheck the artifact, checksum and exact signer with `scripts/verify-release.sh PACKAGE PACKAGE.sha256.asc TRUSTED_FULL_FINGERPRINT`. Local use of these scripts is not production key-custody evidence.
 
 Download the package, its `.sha256` and `.sha256.asc` files, and `install.py`. Obtain a trusted binary OpenPGP keyring through an independent channel. Review the installer before running:
 
@@ -24,7 +24,7 @@ To initialize development user mode, choose a new config directory owned by you:
 ./target/debug/dainet --config "$HOME/.config/dainet/config.toml" node status --json
 ```
 
-The parent config directory must have mode 0700. `init` never overwrites existing config. Identity is initialized atomically on first startup or user initialization. See IDENTITY.md for backup and permissions. Config validation rejects unknown fields, unsupported versions, public modes, inconsistent sharing policies, and unsafe paths.
+The parent config directory must have mode 0700. `init` never overwrites existing config. Identity is initialized atomically on first startup or user initialization. See IDENTITY.md for backup and permissions. Config validation rejects unknown fields, unsupported versions, unpinned or inconsistent public profiles, inconsistent sharing policies, and unsafe paths. Public-testnet and production-capability configurations require their exact reviewed profile and do not ship as defaults. Installing a candidate package does not join or authorize a public network.
 
 Upgrade with the same verified installer command and the exact new version. The installer preserves existing configuration using dpkg conffile semantics, and preserves state/cache. M2 creates schema 1; M3 migrates non-destructively to schema 2 for outgoing sequences, bans and cached peer addresses. Stop the service before a filesystem backup and copy the entire state directory. For rollback, stop the service and explicitly install a verified prior package; never downgrade across an incompatible future data migration without that version's migration instructions.
 

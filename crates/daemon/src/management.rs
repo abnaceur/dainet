@@ -285,14 +285,20 @@ pub fn snapshot(engine: &Engine, uptime: u64) -> Result<Vec<u8>> {
     let usage = store.usage()?;
     let models = store.list()?;
     drop(store);
-    let (jobs, settlement_inbox) = {
+    let (jobs, settlement_inbox, settlement_vote_attempts, settlement_votes) = {
         let mut journal = engine
             .jobs
             .lock()
             .map_err(|_| anyhow::anyhow!("job journal unavailable"))?;
         let jobs = journal.list()?;
         let settlement_inbox = journal.settlement_inbox(dainet_scheduler::now()?)?.len();
-        (jobs, settlement_inbox)
+        let (settlement_vote_attempts, settlement_votes) = journal.settlement_vote_counts()?;
+        (
+            jobs,
+            settlement_inbox,
+            settlement_vote_attempts,
+            settlement_votes,
+        )
     };
     let balance = if engine.ledger.is_some() {
         Some(
@@ -329,6 +335,8 @@ pub fn snapshot(engine: &Engine, uptime: u64) -> Result<Vec<u8>> {
         "models":models,
         "jobs":jobs.into_iter().take(32).collect::<Vec<_>>(),
         "settlement_inbox":settlement_inbox,
+        "settlement_vote_attempts":settlement_vote_attempts,
+        "settlement_votes":settlement_votes,
         "balance":balance,
         "network":engine.network.as_ref().map(|n| {
             let network=n.snapshot();

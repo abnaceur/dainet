@@ -4,11 +4,17 @@ This file maps the production contract's remaining public-network gates to imple
 
 ## Active work
 
-- Main source repair, dormant production-profile boundary and daemon finality
-  synchronization are implemented locally as of 2026-09-17. The bounded
-  validator-side query source and durable fresh-finality funding signer are also
-  implemented; desktop construction, automated submission and settlement-worker
-  orchestration remain active source work.
+- Dormant production-profile/finality, proof-bound desktop funding, daemon-owned
+  provider execution/evidence drain and settlement-worker review/adjudication are
+  implemented locally as of 2026-09-21. The controlled multi-process decision
+  workflow and the same workflow through exact extracted candidate-package tools
+  pass. Clean Ubuntu 22.04, Ubuntu 24.04 and Debian 12 KVM lifecycles now also
+  pass the installed pinned public-profile fail-closed desktop boundary, and a
+  deep Ubuntu 24.04 run on the exact rebuilt package passes trained runtime plus
+  controlled signed funded reference execution. These remain local self-operated
+  checks; successful new-path public funding/provider operation and every external
+  acceptance gate still require the frozen P14 profile/infrastructure and genuinely
+  independent operators.
 - Issue #4 — P07/P08 real Internet NAT/relay/DCUtR and hostile-ingress evidence.
 - Issue #5 — P09-P13 adversarial permissionless, public catalog/persistence, settlement and governance acceptance.
 - Issue #6 — P14/P15 independently operated invited and permissionless Internet testnets, including the 30-day observation requirement.
@@ -45,7 +51,8 @@ Local containers, local VMs, self-controlled identities, generated operators, co
 
 ## Release sequence
 
-1. Merge PR #13 only after the required repository checks pass.
+1. Freeze a clean reviewed source commit only after the required repository and
+   installed-candidate checks pass.
 2. Produce one signed candidate release and one pinned invited-testnet profile; freeze both hashes for P14.
 3. Run P14 with independent operators and retain raw host/network/recovery evidence.
 4. Fix any material finding and issue a new frozen candidate/profile if required.

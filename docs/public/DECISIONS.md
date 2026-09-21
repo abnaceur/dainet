@@ -584,3 +584,77 @@ distinct HTTPS finality/query sources in addition to the existing network ID,
 application genesis, checkpoint, protocol, bootstrap/relay set and registry policy.
 Endpoints never discover trust roots. This source capability cannot mark the
 network ready, import testnet balances or bypass P14–P18 evidence and release gates.
+
+## P041 — Daemon-signed, participant-scoped settlement delivery
+
+The public artifact CLI never reads or exports the node key. The daemon validates
+the canonical inner artifact, fresh finalized parent, local role and funded target
+before creating the outer transport envelope. The sender durably reuses the exact
+envelope for bounded retries, preserving one sequence, nonce and inbox item, while
+a changed signed payload remains visible for conflict handling. The additive
+outbox cache changes no existing identity, receipt or balance. Peer acknowledgment means durable inbox admission
+only; governed recomputation, quorum aggregation and witnessed finality remain
+separate transitions.
+
+## P042 — Canonical inline evidence and restart-stable local votes
+
+Use evidence-reference version 2 for automated reference verification: it binds
+the exact prompt, output-token ceiling, canonical provider event bytes, transcript
+digest and provider result within the existing bounded signed artifact. Pointer-only
+version 1 remains decodable but cannot trigger daemon recomputation. Authenticate
+the provider envelope and finalized payer/intent/funding before treating the
+bundle as input; conflicting provider bundles fail closed.
+
+Only a finalized locally funded role start can invoke the installed pinned CPU
+reference adapter. A durable one-shot tombstone precedes runtime handoff, so a
+crash or adapter/setup failure signs nothing and does not auto-rerun, while a valid independent
+result signs acceptance or a commitment-bound rejection. Store that one vote
+before network delivery and require the same start nonce on every restart. Send
+review votes to the review committee and adjudication votes to the adjudication
+committee, with payer/provider visibility; ordinary aggregation still requires
+the funded quorum. Committee members necessarily learn the prompt. This design
+does not claim prompt confidentiality, independent operators, public deployment
+or completed P02/P12 acceptance.
+
+## P043 — Automatic provider evidence drain and desktop funding confirmation
+
+The governed provider command owns the complete start/finality/runtime/result
+sequence. It captures the exact canonical runtime events while producing the
+result, constructs the inline evidence without an operator transcript-editing
+step, stages those exact bytes durably, and submits the signed result. Evidence is
+not sent merely because local execution completed: the daemon waits until fresh
+witnessed reservation state contains the same unique result commitment. Reviewers
+receive it only during review; adjudicators only after challenge. Acknowledged
+peer deliveries survive restart, while unavailable recipients remain retryable.
+
+The Linux desktop may import a bounded unsigned funding protobuf as ordinary user
+data. The privileged helper accepts only its hex bytes, never a path. A read-only
+preview checks fresh public state and complete v2 terms, then displays the exact
+reserved amount, payer ceiling, role charges, verification level and disclosure
+of prompt/transcript to funded participants. Submission requires explicit
+confirmation bound to the previewed intent and maximum debit and revalidates
+before the node key signs. This is funding integration, not proof of a deployed
+network, a final balance, independent committees or external acceptance.
+Preview admission binds the profile's reservation genesis and compares finalized
+available balance to the exact role-cap sum that will be reserved. The separately
+displayed `maximum_debit` is a signed ceiling, not an additional reservation; it
+may exceed the exact sum without making an otherwise fundable request fail.
+
+## P044 — One aggregation authority and an explicitly scoped process gate
+
+Operator aggregation now delegates to the same funded-fragment validator used by
+the daemon, including current-height phase/deadline checks, exact starts, distinct
+committee members and Ed25519 verification. The command cannot create or replace
+an output before quorum validation succeeds. A controlled source workflow uses
+fresh keys and separate signer processes, then the shipped aggregation and
+transaction commands, to cover accept, reject, challenge/adjudication, restart,
+malformed/minority input and provider equivocation.
+
+This gate does not execute the ML adapter and does not convert locally generated
+identities into independent operators. It composes with the separate installed
+runtime and daemon evidence checks, but P07-P18 still require their stated external
+Internet, independence, review, time, custody, deployment and user evidence.
+For candidate inspection, the harness can be pointed at a single explicit
+extracted operator directory and requires executable regular files. That verifies
+the package bytes used for aggregation and transaction construction, not systemd
+installation or public-network operation.

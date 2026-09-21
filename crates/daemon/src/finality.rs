@@ -2,12 +2,15 @@ use anyhow::{bail, ensure, Context, Result};
 use dainet_api::{public_profile::NetworkProfile, Config};
 use dainet_finality_verifier::{
     decode_light_block_json,
-    journal::DurableVerifier,
+    journal::{DurableVerifier, GovernedResultProofs},
     reference::{ReferenceProofs, ReferenceQuery},
     reference_funding::{FundingAuthorization, FundingProofs},
     reference_role::GovernedRoleStartProofs,
+    reference_start::GovernedStartProofs,
+    work::{ReferenceJob, WorkOffer, WorkPolicy},
     Checkpoint, FinalityVerifier, TrustPolicy,
 };
+use dainet_protocol::settlement::{Artifact, ProviderCompletion, ProviderExecution};
 use futures::StreamExt;
 use prost::Message;
 use serde::{Deserialize, Serialize};
@@ -26,6 +29,8 @@ const MAX_RESPONSE: usize = 1_048_576;
 
 pub struct SettlementState {
     pub height: u64,
+    pub available: u64,
+    pub sequence: u64,
     pub assignment: dainet_settlement::reference_funding::Assignment,
     pub reservations: Vec<dainet_settlement::reference_funding::Reservation>,
 }
@@ -210,6 +215,8 @@ pub fn settlement_state(config: &Config) -> Result<Option<SettlementState>> {
         status: String,
         observed_at_unix: u64,
         finalized_state_height: u64,
+        available: u64,
+        sequence: u64,
         assignment: String,
         reservations: Vec<StoredReservation>,
     }
@@ -246,8 +253,74 @@ pub fn settlement_state(config: &Config) -> Result<Option<SettlementState>> {
     }
     Ok(Some(SettlementState {
         height: stored.finalized_state_height,
+        available: stored.available,
+        sequence: stored.sequence,
         assignment,
         reservations,
+    }))
+}
+
+pub fn preview_funding(
+    config: &Config,
+    identity: &dainet_identity::Identity,
+    funding: dainet_settlement::reference_funding::Funding,
+) -> Result<serde_json::Value> {
+    ensure!(
+        config.mode != "private",
+        "public funding unavailable in private mode"
+    );
+    let profile = config.network_profile.as_ref().context("network profile")?;
+    let state = settlement_state(config)?.context("fresh settlement state unavailable")?;
+    ensure!(
+        funding.payer == identity.public_key()
+            && funding.sequence
+                == state
+                    .sequence
+                    .checked_add(1)
+                    .context("payer sequence exhausted")?
+            && funding.reservation_genesis
+                == hex32(&profile.reservation_genesis, "reservation genesis")?,
+        "funding payer, sequence or reservation genesis mismatch"
+    );
+    let validated =
+        dainet_settlement::reference_funding::ValidatedFunding::verify_unsigned_decision(
+            funding,
+            &state.assignment,
+            state.height,
+        )?;
+    ensure!(
+        validated.reserved() <= state.available,
+        "insufficient finalized public balance"
+    );
+    let terms = validated.terms();
+    let lines = terms
+        .lines
+        .iter()
+        .zip(validated.line_caps())
+        .map(|(line, cap)| {
+            let value = line.terms.as_ref().context("missing role terms")?;
+            Ok(serde_json::json!({
+                "role":line.role,
+                "payee":hex::encode(&value.payee),
+                "maximum_units":value.maximum_units,
+                "maximum_charge":cap
+            }))
+        })
+        .collect::<Result<Vec<_>>>()?;
+    Ok(serde_json::json!({
+        "version":1,
+        "intent":hex::encode(&terms.intent),
+        "provider":hex::encode(&terms.provider),
+        "job":hex::encode(&terms.job),
+        "available":state.available,
+        "reserved":validated.reserved(),
+        "maximum_debit":terms.maximum_debit,
+        "provider_deadline":terms.provider_deadline,
+        "review_deadline":terms.review_deadline,
+        "final_deadline":terms.final_deadline,
+        "verification":"independent funded review with challenge/adjudication",
+        "privacy":"The provider receives the prompt; funded reviewers receive the exact prompt and runtime transcript, and funded adjudicators receive them after a challenge.",
+        "lines":lines
     }))
 }
 
@@ -708,6 +781,262 @@ async fn synchronize(config: &Config, account: [u8; 32]) -> Result<Vec<Bundle>> 
     Ok(bundles)
 }
 
+struct DecodedReferenceProofs {
+    account: Vec<u8>,
+    reservation: Vec<u8>,
+    assignment: Vec<u8>,
+    policy: Vec<u8>,
+}
+
+fn reference_proofs(view: &View) -> Result<DecodedReferenceProofs> {
+    Ok(DecodedReferenceProofs {
+        account: hex::decode(&view.account_proof)?,
+        reservation: hex::decode(&view.reservation_proof)?,
+        assignment: hex::decode(&view.assignment_proof)?,
+        policy: hex::decode(&view.policy_proof)?,
+    })
+}
+
+/// Run the complete one-use provider path. The returned handoff has not yet
+/// published evidence: the caller stages it and submits the result atomically at
+/// the daemon boundary, after which the settlement worker waits for finality.
+pub async fn execute_provider(
+    config: &Config,
+    identity: &dainet_identity::Identity,
+    request: ProviderExecution,
+) -> Result<ProviderCompletion> {
+    ensure!(
+        config.mode != "private"
+            && request.payer.len() == 32
+            && request.intent.len() == 32
+            && !request.prompt.is_empty()
+            && request.prompt.len() <= 4096
+            && (1..=32).contains(&request.maximum_output_tokens),
+        "invalid governed provider request"
+    );
+    let payer: [u8; 32] = request.payer.as_slice().try_into()?;
+    let intent: [u8; 32] = request.intent.as_slice().try_into()?;
+    watch_reservation(config, &identity.public_key(), &payer, &intent)?;
+    let mut bundles = synchronize(config, identity.public_key()).await?;
+    let profile = config.network_profile.as_ref().context("network profile")?;
+    let state = settlement_state(config)?.context("fresh settlement state unavailable")?;
+    let reservation = state
+        .reservations
+        .iter()
+        .find(|reservation| {
+            reservation
+                .funding
+                .as_ref()
+                .is_some_and(|funding| funding.payer == payer && funding.intent == intent)
+        })
+        .context("funded provider reservation unavailable")?;
+    let funding = reservation.funding.as_ref().context("missing funding")?;
+    ensure!(
+        funding.provider == identity.public_key()
+            && reservation.result.is_empty()
+            && reservation.result_conflict.is_empty(),
+        "local identity is not the pending funded provider"
+    );
+    let line = funding
+        .lines
+        .iter()
+        .find(|line| line.role == 1)
+        .and_then(|line| line.terms.as_ref())
+        .context("missing funded provider line")?;
+    let policy = WorkPolicy {
+        application_genesis: state.assignment.genesis.clone(),
+        provider: funding.provider.clone(),
+        policy: state.assignment.policy.clone(),
+        suite: state.assignment.suite.clone(),
+        model: state.assignment.model.clone(),
+        runtime: state.assignment.runtime.clone(),
+        maximum_header_age_seconds: profile.maximum_header_age_seconds,
+        minimum_claim_lead_blocks: 2,
+    };
+    let offer = WorkOffer {
+        intent,
+        work_id: line.work_id.as_slice().try_into()?,
+        payer,
+        price_numerator: line.price_numerator,
+        price_denominator: line.price_denominator,
+    };
+    let job = ReferenceJob::new(
+        &policy,
+        request.prompt.clone(),
+        request.maximum_output_tokens,
+    )?;
+    ensure!(
+        job.commitment().as_slice() == funding.job,
+        "provider prompt/job mismatch"
+    );
+    let query = ReferenceQuery {
+        application_genesis: hex32(&profile.genesis_hash, "application genesis")?,
+        payer,
+        intent,
+        policy: hex32(&profile.work_policy, "work policy")?,
+        maximum_header_age_seconds: profile.maximum_header_age_seconds,
+    };
+    let view = bundles[0]
+        .views
+        .iter()
+        .find(|view| view.payer == hex::encode(payer) && view.intent == hex::encode(intent))
+        .context("provider finality view unavailable")?;
+    let proofs = reference_proofs(view)?;
+    let provider_account = hex::decode(&bundles[0].account_proof)?;
+    let initial = serde_json::to_vec(&bundles[0].checkpoint_light_block)?;
+    let (time, _) = now()?;
+    let mut verifier = DurableVerifier::open(
+        &config.data_dir.join("public-finality.sqlite3"),
+        &checkpoint(profile)?,
+        &initial,
+        TrustPolicy {
+            trusting_period: Duration::from_secs(profile.trust_period_seconds),
+            clock_drift: Duration::from_secs(2),
+        },
+        time,
+    )?;
+    let mut ticket = verifier.prepare_governed_reference_start(
+        &policy,
+        &offer,
+        job,
+        &query,
+        GovernedStartProofs {
+            reference: ReferenceProofs {
+                account: &proofs.account,
+                reservation: &proofs.reservation,
+                assignment: &proofs.assignment,
+                policy: &proofs.policy,
+            },
+            provider_account: &provider_account,
+        },
+        time,
+    )?;
+    let start = verifier.sign_governed_reference_start(&ticket, identity, time)?;
+    submit_transaction(config, &intent, start.bytes()).await?;
+    drop(verifier);
+
+    let wait_until = std::time::Instant::now() + Duration::from_secs(60);
+    loop {
+        ensure!(
+            std::time::Instant::now() < wait_until,
+            "provider start finality deadline"
+        );
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        if let Ok(next) = synchronize(config, identity.public_key()).await {
+            let finalized = settlement_state(config)?.is_some_and(|state| {
+                state.reservations.iter().any(|reservation| {
+                    reservation.funding.as_ref().is_some_and(|funding| {
+                        funding.payer == payer
+                            && funding.intent == intent
+                            && reservation.starts.iter().any(|start| {
+                                start.work_id == ticket.command().work_id
+                                    && start.nonce == ticket.command().nonce
+                            })
+                    })
+                })
+            });
+            bundles = next;
+            if finalized {
+                break;
+            }
+        }
+    }
+    let view = bundles[0]
+        .views
+        .iter()
+        .find(|view| view.payer == hex::encode(payer) && view.intent == hex::encode(intent))
+        .context("finalized provider start view unavailable")?;
+    let proofs = reference_proofs(view)?;
+    let provider_account = hex::decode(&bundles[0].account_proof)?;
+    let initial = serde_json::to_vec(&bundles[0].checkpoint_light_block)?;
+    let (time, _) = now()?;
+    let mut verifier = DurableVerifier::open(
+        &config.data_dir.join("public-finality.sqlite3"),
+        &checkpoint(profile)?,
+        &initial,
+        TrustPolicy {
+            trusting_period: Duration::from_secs(profile.trust_period_seconds),
+            clock_drift: Duration::from_secs(2),
+        },
+        time,
+    )?;
+    let admitted = verifier.admit_governed_reference_start(
+        &mut ticket,
+        &query,
+        GovernedStartProofs {
+            reference: ReferenceProofs {
+                account: &proofs.account,
+                reservation: &proofs.reservation,
+                assignment: &proofs.assignment,
+                policy: &proofs.policy,
+            },
+            provider_account: &provider_account,
+        },
+        time,
+    )?;
+    drop(verifier);
+    let completed = dainet_reference_execution::execute_governed(admitted).await?;
+    let evidence = completed.evidence()?;
+    ensure!(
+        evidence.result == completed.result().commitment(),
+        "captured provider evidence/result mismatch"
+    );
+
+    bundles = synchronize(config, identity.public_key()).await?;
+    let view = bundles[0]
+        .views
+        .iter()
+        .find(|view| view.payer == hex::encode(payer) && view.intent == hex::encode(intent))
+        .context("provider result finality view unavailable")?;
+    let proofs = reference_proofs(view)?;
+    let provider_account = hex::decode(&bundles[0].account_proof)?;
+    let initial = serde_json::to_vec(&bundles[0].checkpoint_light_block)?;
+    let (time, _) = now()?;
+    let mut verifier = DurableVerifier::open(
+        &config.data_dir.join("public-finality.sqlite3"),
+        &checkpoint(profile)?,
+        &initial,
+        TrustPolicy {
+            trusting_period: Duration::from_secs(profile.trust_period_seconds),
+            clock_drift: Duration::from_secs(2),
+        },
+        time,
+    )?;
+    let signed = verifier.sign_governed_reference_result(
+        completed.admission(),
+        identity,
+        completed.result().commitment(),
+        &query,
+        GovernedResultProofs {
+            reference: ReferenceProofs {
+                account: &proofs.account,
+                reservation: &proofs.reservation,
+                assignment: &proofs.assignment,
+                policy: &proofs.policy,
+            },
+            provider_account: &provider_account,
+        },
+        time,
+    )?;
+    let artifact = Artifact {
+        version: 1,
+        kind: 2,
+        network_id: profile.network_id.clone(),
+        profile_fingerprint: config
+            .trusted_profile_fingerprint
+            .clone()
+            .context("trusted profile fingerprint required")?,
+        intent: intent.to_vec(),
+        payload: evidence.encode_to_vec(),
+        payer: payer.to_vec(),
+    };
+    dainet_protocol::settlement::validate_payload(&artifact, &identity.public_key())?;
+    Ok(ProviderCompletion {
+        result_transaction: signed.bytes().to_vec(),
+        evidence_artifact: artifact.encode_to_vec(),
+    })
+}
+
 pub async fn authorize(
     config: &Config,
     identity: &dainet_identity::Identity,
@@ -787,4 +1116,136 @@ pub fn start(config: Arc<Config>, account: [u8; 32]) -> Option<tokio::task::Join
             }
         })
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use dainet_settlement::{
+        reference_funding::{Assignment, Funding, RoleLine},
+        wire::Line,
+    };
+    use std::os::unix::fs::PermissionsExt;
+
+    fn key() -> Vec<u8> {
+        dainet_identity::Identity::generate().public_key().to_vec()
+    }
+
+    fn funding_fixture(payer: Vec<u8>) -> (Assignment, Funding) {
+        let mut assignment = Assignment {
+            genesis: vec![1; 32],
+            policy: vec![2; 32],
+            epoch: 1,
+            model: vec![3; 32],
+            runtime: vec![4; 32],
+            suite: vec![5; 32],
+            reviewers: (0..4).map(|_| key()).collect(),
+            adjudicators: (0..4).map(|_| key()).collect(),
+            challenge_blocks: 5,
+            maximum_lifetime_blocks: 100,
+        };
+        assignment.reviewers.sort();
+        assignment.adjudicators.sort();
+        let provider = key();
+        let mut lines = Vec::new();
+        for (role, payees) in [
+            (1, vec![provider.clone()]),
+            (2, assignment.reviewers.clone()),
+            (3, assignment.adjudicators.clone()),
+        ] {
+            for payee in payees {
+                lines.push(RoleLine {
+                    role,
+                    terms: Some(Line {
+                        work_id: vec![u8::try_from(lines.len() + 1).unwrap(); 32],
+                        payee,
+                        policy: assignment.policy.clone(),
+                        job_commitment: vec![8; 32],
+                        maximum_units: if role == 1 { 32 } else { 1 },
+                        price_numerator: if role == 1 { 3 } else { 2 },
+                        price_denominator: 1,
+                    }),
+                });
+            }
+        }
+        let funding = Funding {
+            version: 2,
+            genesis: assignment.genesis.clone(),
+            payer,
+            sequence: 1,
+            intent: vec![9; 32],
+            assignment: assignment.id().unwrap(),
+            job: vec![8; 32],
+            provider,
+            lines,
+            maximum_debit: 200,
+            provider_deadline: 10,
+            review_deadline: 20,
+            final_deadline: 30,
+            reservation_genesis: vec![10; 32],
+        };
+        (assignment, funding)
+    }
+
+    #[test]
+    fn funding_preview_uses_exact_reservation_and_profile_genesis() {
+        let identity = dainet_identity::Identity::generate();
+        let (assignment, funding) = funding_fixture(identity.public_key().to_vec());
+        let directory = std::env::temp_dir().join(format!(
+            "dainet-funding-preview-{}-{}",
+            std::process::id(),
+            hex::encode(rand::random::<[u8; 8]>())
+        ));
+        fs::create_dir(&directory).unwrap();
+        fs::set_permissions(&directory, fs::Permissions::from_mode(0o700)).unwrap();
+        let profile = NetworkProfile {
+            schema_version: 1,
+            kind: "invited-testnet".into(),
+            network_id: "funding-preview-test".into(),
+            genesis_hash: "11".repeat(32),
+            chain_id: format!("dainet-{}", "11".repeat(20)),
+            checkpoint_height: 2,
+            trusted_checkpoint: "22".repeat(32),
+            trust_period_seconds: 86_400,
+            maximum_header_age_seconds: 30,
+            reservation_genesis: "0a".repeat(32),
+            work_policy: hex::encode(assignment.id().unwrap()),
+            protocol: "/dainet/identify/6".into(),
+            bootstrap: vec!["/ip4/127.0.0.1/tcp/30333/p2p/test".into()],
+            relays: vec![],
+            finality_sources: vec![
+                "http://127.0.0.1:26657".into(),
+                "http://127.0.0.1:26658".into(),
+            ],
+            registry_policy: None,
+        };
+        let (_, observed_at_unix) = now().unwrap();
+        persist(
+            &directory.join("public-finality.json"),
+            &serde_json::json!({
+                "status":"finalized",
+                "observed_at_unix":observed_at_unix,
+                "finalized_state_height":1,
+                "available":112,
+                "sequence":0,
+                "assignment":hex::encode(assignment.encode_to_vec()),
+                "reservations":[]
+            }),
+        )
+        .unwrap();
+        let mut config = Config::system();
+        config.mode = "public-testnet".into();
+        config.data_dir = directory.clone();
+        config.network_profile = Some(profile);
+
+        let preview = preview_funding(&config, &identity, funding.clone()).unwrap();
+        assert_eq!(preview["available"], 112);
+        assert_eq!(preview["reserved"], 112);
+        assert_eq!(preview["maximum_debit"], 200);
+
+        let mut foreign = funding;
+        foreign.reservation_genesis = vec![11; 32];
+        assert!(preview_funding(&config, &identity, foreign).is_err());
+        fs::remove_dir_all(directory).unwrap();
+    }
 }

@@ -13,6 +13,8 @@ jobs:
         run: cargo build --locked --workspace --examples --bins
       - name: Build checksum-pinned upstream engine
         run: python3 scripts/build-consensus-engine.py
+      - name: Controlled multi-process review and adjudication workflow
+        run: ./scripts/test-controlled-decisions.sh
       - name: Real engine governance, quorum, recovery and client proofs
         run: python3 tests/consensus-engine.py --engine .build/tools/cometbft-v0.38.25 --verifier target/debug/examples/verify-engine-fixture
       - name: Real engine competing credit holds and atomic application recovery

@@ -32,7 +32,7 @@ async fn run() -> Result<()> {
             ["model", "import" | "propose" | "validate" | "revoke"]
                 | ["identity", "show"]
                 | ["node", "diagnostics"]
-                | ["public", "fund"]
+                | ["public", "fund" | "complete" | "execute"]
         )
     {
         use std::os::unix::fs::MetadataExt;
@@ -62,8 +62,11 @@ async fn run() -> Result<()> {
     }
     match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         ["--version" | "-V" | "version"] => println!("dainet {} (experimental M10)", env!("CARGO_PKG_VERSION")),
-        [] | ["--help" | "-h"] => println!("Usage: dainet [--config PATH] COMMAND\n  model import|fetch|list|inspect|health|pin|unpin|gc  Verified storage\n  init --user       Create private configuration at PATH (never overwrites)\n  peer list|inspect|ban|unban  Private peer controls\n  network status [--json]  Discovery state\n  identity show [--json]  Show public node identity\n  node diagnostics PATH  Create a redacted archive\n  node pause|resume  Control execution\n  resource show|hardware|set  Resource policy\n  credits balance|receipts|reconcile|export|import  Provisional evidence\n  public fund UNSIGNED.pb RECEIPT.json  Authorize and submit public funding\n  reputation show [NODE]  Evidence dimensions and thresholds\n  job submit ROOT PROMPT [--mode local|community|auto|pipeline|hybrid] [--budget N] [--max-tokens N] [--device cpu|cuda:N]\n  config validate   Validate configuration without starting daemon\n  node status [--json]  Query daemon health\n  daemon start|stop|status  Show systemd service commands\n  --version\nExperimental M10: private networking and local reference inference are opt-in."),
+        [] | ["--help" | "-h"] => println!("Usage: dainet [--config PATH] COMMAND\n  model import|fetch|list|inspect|health|pin|unpin|gc  Verified storage\n  init --user       Create private configuration at PATH (never overwrites)\n  peer list|inspect|ban|unban  Private peer controls\n  network status [--json]  Discovery state\n  identity show [--json]  Show public node identity\n  node diagnostics PATH  Create a redacted archive\n  node pause|resume  Control execution\n  resource show|hardware|set  Resource policy\n  credits balance|receipts|reconcile|export|import  Provisional evidence\n  public fund UNSIGNED.pb RECEIPT.json  Authorize and submit public funding\n  public execute PAYER INTENT PROMPT.txt MAX_TOKENS RECEIPT.json  Run the governed provider lifecycle\n  public complete RESULT_TX.pb EVIDENCE.pb RECEIPT.json  Submit result and stage automatic evidence publication\n  public send PEER OP ARTIFACT.pb  Deliver an authorized settlement artifact\n  reputation show [NODE]  Evidence dimensions and thresholds\n  job submit ROOT PROMPT [--mode local|community|auto|pipeline|hybrid] [--budget N] [--max-tokens N] [--device cpu|cuda:N]\n  config validate   Validate configuration without starting daemon\n  node status [--json]  Query daemon health\n  daemon start|stop|status  Show systemd service commands\n  --version\nExperimental M10: private networking and local reference inference are opt-in."),
         ["public","fund",input,output]=>public_fund(&Config::load(&config)?,std::path::Path::new(input),std::path::Path::new(output)).await?,
+        ["public","execute",payer,intent,prompt,tokens,output]=>public_execute(&Config::load(&config)?,payer,intent,std::path::Path::new(prompt),tokens,std::path::Path::new(output)).await?,
+        ["public","complete",result,evidence,output]=>public_complete(&Config::load(&config)?,std::path::Path::new(result),std::path::Path::new(evidence),std::path::Path::new(output)).await?,
+        ["public","send",peer,operation,input]=>public_send(&Config::load(&config)?,peer,operation,std::path::Path::new(input)).await?,
         ["management", action]=>management::run(&config, action).await?,
         ["reputation","show"]|["reputation","show","--json"]=>{let config=Config::load(&config)?;let value=dainet_api::request(&config,"reputation:").await?;println!("{}",String::from_utf8(value.store.context("reputation response")?.data)?);},
         ["reputation","show",node]|["reputation","show",node,"--json"]=>{let config=Config::load(&config)?;let value=dainet_api::request(&config,&format!("reputation:{node}")).await?;println!("{}",String::from_utf8(value.store.context("reputation response")?.data)?);},
@@ -111,7 +114,14 @@ async fn run() -> Result<()> {
                 println!("{}",serde_json::to_string_pretty(value)?);
             } else { dainet_api::request(&config,&format!("peer_{action}:{peer}")).await?; println!("Peer policy updated."); }
         }
-        ["config", "validate"] => { let value=Config::load(&config)?; println!("Configuration valid (private, sharing {}).",if value.sharing{"enabled"}else{"disabled"}); }
+        ["config", "validate"] => {
+            let value = Config::load(&config)?;
+            println!(
+                "Configuration valid ({}, sharing {}).",
+                value.mode,
+                if value.sharing { "enabled" } else { "disabled" }
+            );
+        }
         ["node", "status"] | ["node", "status", "--json"] => {
             let reply = dainet_api::status(&Config::load(&config)?).await?;
             if args.last().map(String::as_str) == Some("--json") { println!("{}", serde_json::to_string(&reply)?); }
@@ -120,6 +130,51 @@ async fn run() -> Result<()> {
         ["daemon", operation @ ("start" | "stop" | "status")] => println!("Run: sudo systemctl {operation} dainet.service"),
         _ => bail!("unsupported command; use --help"),
     }
+    Ok(())
+}
+
+async fn public_send(
+    config: &Config,
+    peer: &str,
+    operation: &str,
+    input: &std::path::Path,
+) -> Result<()> {
+    use std::{io::Read, os::unix::fs::OpenOptionsExt};
+
+    let operation: u32 = operation.parse().context("invalid settlement operation")?;
+    if !(dainet_protocol::settlement::FIRST_OPERATION..=dainet_protocol::settlement::LAST_OPERATION)
+        .contains(&operation)
+    {
+        bail!("settlement operation must be 60 through 66");
+    }
+    let mut file = std::fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(rustix::fs::OFlags::NOFOLLOW.bits() as i32)
+        .open(input)?;
+    let metadata = file.metadata()?;
+    if !metadata.is_file() || metadata.len() == 0 || metadata.len() > 49_152 {
+        bail!("settlement artifact must be a bounded regular file");
+    }
+    let mut data = Vec::with_capacity(metadata.len() as usize);
+    file.by_ref().take(49_153).read_to_end(&mut data)?;
+    if data.len() > 49_152 {
+        bail!("settlement artifact exceeds bound");
+    }
+    let reply = dainet_api::local_store_request(
+        config,
+        "public_settlement_send",
+        dainet_store::rpc::Request {
+            operation,
+            data,
+            peer: peer.to_owned(),
+            ..Default::default()
+        },
+    )
+    .await?;
+    if reply.data.len() != 32 {
+        bail!("invalid settlement delivery acknowledgment");
+    }
+    println!("Settlement artifact delivered and durably accepted by the peer.");
     Ok(())
 }
 
@@ -154,6 +209,113 @@ async fn public_fund(
     file.write_all(&reply.data)?;
     file.sync_all()?;
     println!("Public funding authorized and submitted; inclusion receipt written (not finality).");
+    Ok(())
+}
+
+fn read_public_input(path: &std::path::Path, maximum: usize, label: &str) -> Result<Vec<u8>> {
+    use std::{io::Read, os::unix::fs::OpenOptionsExt};
+    let mut file = std::fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(rustix::fs::OFlags::NOFOLLOW.bits() as i32)
+        .open(path)?;
+    let metadata = file.metadata()?;
+    if !metadata.is_file() || metadata.len() == 0 || metadata.len() > maximum as u64 {
+        bail!("{label} must be a bounded regular file");
+    }
+    let mut bytes = Vec::with_capacity(metadata.len() as usize);
+    file.by_ref()
+        .take(u64::try_from(maximum)?.saturating_add(1))
+        .read_to_end(&mut bytes)?;
+    if bytes.is_empty() || bytes.len() > maximum {
+        bail!("{label} exceeds its bound");
+    }
+    Ok(bytes)
+}
+
+async fn public_complete(
+    config: &Config,
+    result: &std::path::Path,
+    evidence: &std::path::Path,
+    output: &std::path::Path,
+) -> Result<()> {
+    use prost::Message;
+    use std::{io::Write, os::unix::fs::OpenOptionsExt};
+    let completion = dainet_protocol::settlement::ProviderCompletion {
+        result_transaction: read_public_input(result, 4096, "signed result transaction")?,
+        evidence_artifact: read_public_input(evidence, 49_152, "provider evidence artifact")?,
+    };
+    let data = completion.encode_to_vec();
+    if data.len() > 60_000 {
+        bail!("provider completion exceeds control bound");
+    }
+    let reply = dainet_api::local_store_request(
+        config,
+        "public_provider_complete",
+        dainet_store::rpc::Request {
+            data,
+            ..Default::default()
+        },
+    )
+    .await?;
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(output)?;
+    file.write_all(&reply.data)?;
+    file.sync_all()?;
+    println!(
+        "Provider result submitted; exact evidence is staged for automatic publication after finality."
+    );
+    Ok(())
+}
+
+async fn public_execute(
+    config: &Config,
+    payer: &str,
+    intent: &str,
+    prompt: &std::path::Path,
+    tokens: &str,
+    output: &std::path::Path,
+) -> Result<()> {
+    use prost::Message;
+    use std::{io::Write, os::unix::fs::OpenOptionsExt, time::Duration};
+    let payer = hex::decode(payer).context("invalid payer")?;
+    let intent = hex::decode(intent).context("invalid intent")?;
+    let maximum_output_tokens: u32 = tokens.parse().context("invalid output limit")?;
+    let prompt = String::from_utf8(read_public_input(prompt, 4096, "provider prompt")?)?;
+    if payer.len() != 32
+        || intent.len() != 32
+        || !(1..=32).contains(&maximum_output_tokens)
+        || prompt.is_empty()
+    {
+        bail!("invalid governed provider request");
+    }
+    let data = dainet_protocol::settlement::ProviderExecution {
+        payer,
+        intent,
+        prompt,
+        maximum_output_tokens,
+    }
+    .encode_to_vec();
+    let reply = dainet_api::local_store_request_timeout(
+        config,
+        "public_provider_execute",
+        dainet_store::rpc::Request {
+            data,
+            ..Default::default()
+        },
+        Duration::from_secs(900),
+    )
+    .await?;
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(output)?;
+    file.write_all(&reply.data)?;
+    file.sync_all()?;
+    println!("Governed provider result submitted; evidence publication will follow finality.");
     Ok(())
 }
 

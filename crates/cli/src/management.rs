@@ -1,4 +1,4 @@
-use anyhow::{bail, Context, Result};
+use anyhow::{bail, ensure, Context, Result};
 use dainet_api::{
     management::{revision, LocalModelEdit, ResourceEdit, VERSION},
     Config,
@@ -9,6 +9,90 @@ use std::{io::Read, path::Path};
 async fn operation(path: &Path, action: &str) -> Result<Value> {
     let config = Config::load(path)?;
     match action {
+        "public-funding-preview" | "public-funding-submit" => {
+            let mut bytes = Vec::new();
+            std::io::stdin().take(40001).read_to_end(&mut bytes)?;
+            if bytes.len() > 40000 {
+                bail!("request_too_large");
+            }
+            let request: Value = serde_json::from_slice(&bytes)?;
+            let fields = request.as_object().context("funding request object")?;
+            let expected = if action == "public-funding-preview" {
+                &["funding_hex"][..]
+            } else {
+                &["accept", "funding_hex", "intent", "maximum_debit"][..]
+            };
+            let mut names = fields.keys().map(String::as_str).collect::<Vec<_>>();
+            names.sort_unstable();
+            ensure!(names == expected, "invalid funding request fields");
+            let funding_hex = fields
+                .get("funding_hex")
+                .and_then(Value::as_str)
+                .context("missing funding")?;
+            ensure!(
+                !funding_hex.is_empty()
+                    && funding_hex.len()
+                        <= dainet_settlement::reference_funding::MAX_FUNDING_BYTES * 2
+                    && funding_hex.bytes().all(|byte| byte.is_ascii_hexdigit()),
+                "invalid funding encoding"
+            );
+            let data = hex::decode(funding_hex)?;
+            if action == "public-funding-preview" {
+                let reply = dainet_api::local_store_request(
+                    &config,
+                    "public_funding_preview",
+                    dainet_store::rpc::Request {
+                        data,
+                        ..Default::default()
+                    },
+                )
+                .await?;
+                return Ok(serde_json::from_slice(&reply.data)?);
+            }
+            ensure!(
+                fields.get("accept").and_then(Value::as_bool) == Some(true),
+                "funding confirmation required"
+            );
+            let intent = fields
+                .get("intent")
+                .and_then(Value::as_str)
+                .context("missing confirmed intent")?;
+            let maximum_debit = fields
+                .get("maximum_debit")
+                .and_then(Value::as_u64)
+                .context("missing confirmed maximum debit")?;
+            let preview = dainet_api::local_store_request(
+                &config,
+                "public_funding_preview",
+                dainet_store::rpc::Request {
+                    data: data.clone(),
+                    ..Default::default()
+                },
+            )
+            .await?;
+            let preview: Value = serde_json::from_slice(&preview.data)?;
+            ensure!(
+                preview.get("intent").and_then(Value::as_str) == Some(intent)
+                    && preview.get("maximum_debit").and_then(Value::as_u64) == Some(maximum_debit),
+                "funding changed after confirmation"
+            );
+            let reply = dainet_api::local_store_request(
+                &config,
+                "public_fund",
+                dainet_store::rpc::Request {
+                    data,
+                    ..Default::default()
+                },
+            )
+            .await?;
+            Ok(json!({
+                "version":1,
+                "status":"included_not_finalized",
+                "intent":intent,
+                "maximum_debit":maximum_debit,
+                "receipt":serde_json::from_slice::<Value>(&reply.data)?
+            }))
+        }
         "credits" => {
             let response = dainet_api::request(&config, "management_credits").await?;
             Ok(serde_json::from_slice(

@@ -11,8 +11,8 @@ mod decision;
 mod reservations;
 pub use control::{control_signing_bytes, operation, Control, Operation, RoleStart, SignedControl};
 pub use decision::{
-    aggregate_decision_fragments, decision_vote_signing_bytes, Decision, DecisionCertificate,
-    DecisionVote,
+    aggregate_decision_fragments, decision_vote_signing_bytes, validate_decision_fragment,
+    Decision, DecisionCertificate, DecisionVote,
 };
 pub use reservations::{Reservation, ReservationBook, ReservationGenesis};
 
@@ -166,6 +166,17 @@ pub struct ValidatedFunding {
     line_caps: Vec<u64>,
 }
 impl ValidatedFunding {
+    /// Read-only validation for a payer's unsigned funding preview. This checks
+    /// the complete assignment, role, deadline and budget structure but grants
+    /// no authority; final signing still requires fresh account/finality proofs.
+    pub fn verify_unsigned_decision(
+        funding: Funding,
+        assignment: &Assignment,
+        height: u64,
+    ) -> Result<Self> {
+        Self::validate_terms(funding, assignment, height, 2)
+    }
+
     /// Validate the funded review/adjudication rules used by the governed
     /// reference application. This remains read-only and grants no execution.
     pub fn verify_decision(bytes: &[u8], assignment: &Assignment, height: u64) -> Result<Self> {
@@ -212,6 +223,23 @@ impl ValidatedFunding {
             &signing_bytes(&terms),
             &Signature::from_slice(&envelope.signature)?,
         )?;
+        Self::validate_terms(terms, assignment, height, funding_version)
+    }
+
+    fn validate_terms(
+        terms: Funding,
+        assignment: &Assignment,
+        height: u64,
+        funding_version: u32,
+    ) -> Result<Self> {
+        ensure!(
+            terms.version == funding_version,
+            "unsupported funding version"
+        );
+        ensure!(
+            terms.genesis == assignment.genesis && terms.assignment == assignment.id()?,
+            "assignment mismatch"
+        );
         public(&terms.provider)?;
         ensure!(
             terms.payer != terms.provider && terms.sequence > 0,

@@ -32,6 +32,16 @@ def command(request):
             if args:raise ValueError('unexpected arguments')
             body = ''
         return ['management', op], body, True, 30
+    if op in {'public-funding-preview','public-funding-submit'}:
+        expected={'funding_hex'} if op.endswith('preview') else {'funding_hex','intent','maximum_debit','accept'}
+        if set(args)!=expected or type(args.get('funding_hex')) is not str or not re.fullmatch(r'[0-9a-f]{2,32768}',args['funding_hex']):raise ValueError('invalid public funding payload')
+        if op.endswith('submit'):
+            if type(args['intent']) is not str or not re.fullmatch(r'[0-9a-f]{64}',args['intent']):raise ValueError('invalid confirmed funding intent')
+            if type(args['maximum_debit']) is not int or type(args['maximum_debit']) is bool or not 1<=args['maximum_debit']<=2**63-1:raise ValueError('invalid confirmed funding limit')
+            if args['accept'] is not True:raise ValueError('funding confirmation required')
+        body=json.dumps(args,separators=(',',':'))
+        if len(body.encode())>40000:raise ValueError('funding request too large')
+        return ['management',op],body,True,30
     if op == 'infer':
         if set(args) != {'root','prompt','mode','max_tokens','budget'}:raise ValueError('invalid inference fields')
         if type(args['root']) is not str or not re.fullmatch(r'blake3:[0-9a-f]{64}',args['root']):raise ValueError('invalid model root')

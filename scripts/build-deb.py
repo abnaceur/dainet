@@ -33,6 +33,7 @@ with tempfile.TemporaryDirectory(prefix='dainet-deb-') as temp:
     if args.public_operator_tools:
         operator_binaries=[
             'dainet-reference-review',
+            'dainet-reference-evidence',
             'dainet-reference-aggregate',
             'dainet-reference-review-transaction',
             'dainet-reference-challenge',

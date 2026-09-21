@@ -18,7 +18,10 @@ actual GUI cancellation and real funded-network report consistency. Remaining
 public farming/collusion/finality threats are in public/CREDIT_POLICY.md and
 public/TRUST_AND_SETTLEMENT_DESIGN.md; these UI controls do not resolve them.
 
-Status: initial inventory, not a completed security review. M1 listens only on an owner-protected Unix socket. It does not load models, execute jobs, or persist cryptographic identities. Private directory checks, peer UID checks, bounded framing, and root-execution rejection are implemented; installer VM verification is in progress. Community-test and open-experimental modes are not implemented or enabled.
+Status: cumulative inventory, not a completed security review. The quoted M1
+boundaries in the historical sections below no longer describe the current
+candidate. Current public-testnet/production capabilities remain opt-in and
+profile-pinned; their newer threat boundaries are recorded later in this file.
 
 | Threat | Required mitigation / future acceptance evidence | Milestone |
 | --- | --- | --- |
@@ -392,6 +395,10 @@ to map to a distinct funded committee line and exact committed start. Conflictin
 verdicts, duplicate voters, bad signatures, stale deadlines and foreign scopes do
 not produce a certificate. A valid certificate is submitted through the same
 loopback-only bounded client and remains merely included until witnessed finality.
+The worker validates fragments one at a time, deduplicates a voter within one
+exact-decision group, and searches groups independently. Malformed duplicates or
+a minority conflicting verdict cannot poison an honest quorum. More than one
+valid quorum is surfaced as a conflict and nothing is submitted automatically.
 
 Settlement artifact payer fields are signed transport context, not proof of payer
 authority. They select a reservation proof query, after which the durable verifier
@@ -403,3 +410,77 @@ requires a fresh durable-finality snapshot, local committee membership, a funded
 role line and current finalized local sequence. The signer durably reserves the
 sequence and nonce before submission. Contribution-disabled or paused nodes do not
 start reviewer/adjudicator work, and consensus inclusion is still not finality.
+
+The owner-only artifact-send surface is not a generic signing or exfiltration
+endpoint. It rejects private mode, missing/stale finalized state, foreign
+network/profile/payer/intent, role-inappropriate local senders and destinations
+outside the funded participant set. Inner authority signatures are checked before
+the durable transport sequence advances. Honest retries cannot fill the bounded
+inbox or consume new sequences because the sender reuses its exact owner-only
+cached envelope until expiry. The receiver still applies ordinary sequence/nonce
+replay checks; different signed bytes remain distinct so retry handling cannot
+hide equivocation.
+
+Automatic committee execution accepts only evidence-reference version 2 from the
+authenticated funded provider. The bundle has strict prompt/event/count/byte
+bounds, canonical framing, domain-separated transcript/content commitments and
+must reconstruct the exact funded job and unique finalized provider result.
+Multiple byte-distinct authenticated bundles for one live intent fail closed.
+Only an exact finalized local funded start reaches the pinned installed reference
+adapter. Setup, isolation, model, transcript or runtime failure signs nothing;
+only a completed independent mismatch can justify a rejection vote. A durable
+one-shot tombstone is written immediately before runtime handoff, preventing crash
+or failure loops from repeatedly consuming local compute; operator intervention
+cannot erase it through the supported API.
+
+A completed local vote is written durably before delivery and bound to intent,
+phase, work ID and start nonce. A restart reuses it; a changed nonce or artifact
+is an error. This prevents repeated recomputation from becoming multiple paid role
+actions, but does not make a local signer honest or available. Delivery retries
+remain bounded authenticated inbox operations and cannot replace quorum/finality.
+
+Reference verification necessarily discloses the raw prompt to every selected
+reviewer and, after challenge, adjudicator. Noise encryption hides it from passive
+network observers, not committee operators, compromised hosts, local backups or
+storage remnants in their owner-only inbox journal. Outbound evidence is phase
+restricted: reviewers only during initial review and adjudicators only after a
+challenge, in addition to payer/provider who already possess the prompt. Public UX must disclose this
+before spending. No confidential-compute, zero-knowledge or prompt-erasure claim
+is made by this candidate path.
+
+Provider completion no longer depends on an operator copying runtime events into
+an evidence file. The governed daemon path captures the same event bytes used by
+the result collector, stages the evidence before result submission, and releases
+it only after a fresh finalized reservation proves that exact result. The staged
+record is immutable per intent; a different bundle is retained as a conflict
+rather than silently replacing prior evidence. Durable delivery receipts prevent
+restart-driven redisclosure to peers that already acknowledged the exact artifact.
+They do not prove that a remote operator erased the prompt or kept it private.
+
+Desktop funding previews are non-authoritative. The helper receives bounded bytes,
+not a caller-controlled privileged path; preview validates unsigned v2 terms
+against fresh finalized assignment, sequence, profile-pinned reservation genesis
+and balance. Balance admission uses the exact role-cap sum the ledger reserves,
+while the separately displayed maximum debit remains a signed upper ceiling.
+Confirmation binds the exact intent and maximum debit. The actual signing boundary
+independently refreshes proofs and durably reserves its sequence. A stale screenshot,
+modified file, changed balance or changed preview therefore cannot become spend authority.
+An authorized local administrator can still intentionally approve spending, which
+is within the desktop management trust boundary.
+
+Operator-side aggregation must not be a weaker parser than daemon aggregation.
+Otherwise a malformed signature, stale deadline, unfunded start or duplicate voter
+could pass an offline tool and fail only after submission. All operator aggregation
+entry points therefore use the authoritative settlement validator, bounded
+canonical no-follow reads, explicit state height and create-new owner-only output.
+The controlled process gate exercises negative inputs and durable replay, but its
+fresh keys share one administrative host. It is evidence against implementation
+regressions, not collusion, operator compromise, Internet partitions or false
+claims of independence.
+
+The installed public-profile desktop check deliberately uses two unavailable
+loopback witnesses. It proves only that the shipped daemon and GTK app expose an
+unavailable public account and disable funding rather than falling back to cached
+or private credits. It does not exercise a successful signature, public finality,
+provider execution or external availability. The separate installed funded
+reference run is controlled loopback evidence and cannot fill those gaps.

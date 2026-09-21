@@ -93,6 +93,22 @@ fn payer_authorizes_all_compute_review_and_recovery_shares() {
     // Reviewers need no input balance; the atomic ledger, not this envelope,
     // must reserve the payer's finite 112-unit budget before any start.
 }
+
+#[test]
+fn unsigned_decision_preview_validates_terms_without_granting_signature_authority() {
+    let (a, mut f) = fixture();
+    f.version = 2;
+    let preview = ValidatedFunding::verify_unsigned_decision(f.clone(), &a, 1).unwrap();
+    assert_eq!(preview.reserved(), 112);
+    assert_eq!(preview.terms(), &f);
+
+    let mut wrong_assignment = f.clone();
+    wrong_assignment.assignment[0] ^= 1;
+    assert!(ValidatedFunding::verify_unsigned_decision(wrong_assignment, &a, 1).is_err());
+    let mut over_budget = f;
+    over_budget.maximum_debit = 111;
+    assert!(ValidatedFunding::verify_unsigned_decision(over_budget, &a, 1).is_err());
+}
 #[test]
 fn assignment_and_payer_signature_bind_every_term() {
     let (a, f) = fixture();

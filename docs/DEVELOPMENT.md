@@ -34,6 +34,28 @@ Run `scripts/prepare-test-release.py` to generate disposable test signatures and
 
 Build `scripts/Dockerfile.vm` as `dainet-vm-test:bookworm`. Tests use actual QEMU/KVM guests with systemd and destroy only generated guest overlays. The host needs Docker and accessible /dev/kvm. When running the container unprivileged, pass the KVM device GID as a supplementary group. No host systemd service or driver is changed.
 
+For a public desktop/operator candidate, pass both `--desktop` and
+`--public-operator-tools` to `scripts/build-deb.py`, then run
+`python3 scripts/test-packaged-public-candidate.py PACKAGE.deb`. This checks the
+exact extracted static/operator binaries and reruns the controlled decision flow;
+it does not replace the VM/systemd gate. `scripts/test-installer-vms.py` accepts
+`--test-keyring PATH` for a disposable candidate key without overwriting the
+retained fixture key and reports missing QEMU/cloud-image utilities before creating
+a guest.
+
+The project VM runner image contains the QEMU/cloud-image utilities even when the
+host PATH does not. Run it with `/dev/kvm`, the device GID and the checkout bind,
+for example:
+
+```sh
+docker run --rm --device /dev/kvm --group-add "$(stat -c %g /dev/kvm)" \
+  --network host -v "$PWD:/workspace" -w /workspace dainet-vm-test:bookworm \
+  python3 scripts/test-installer-vms.py noble --package-version '0.2.0~public1' \
+  --test-keyring .build/public1-test-release.gpg
+```
+
+This is a controlled local VM gate, not hosted CI or public/independent evidence.
+
 The manual installer CI workflow consumes the locally built signed fixtures in dist/ and verified images/keyring in .build/. It deliberately requires a provisioned runner rather than pretending these large VM prerequisites exist on every runner. Execute that exact workflow with act 0.2.89 and --bind so it sees the prepared fixtures:
 
 ```sh

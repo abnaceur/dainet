@@ -288,6 +288,17 @@ fn library_aggregator_requires_independent_funded_matching_fragments() {
         .into_iter()
         .map(|who| decision(&book, &assignment, &funding, 1, true, vec![], &[who]))
         .collect();
+    let reservation = book.reservations().next().unwrap().1;
+    let (validated, vote) =
+        validate_decision_fragment(&assignment, reservation, 1, book.height(), &fragments[0])
+            .unwrap();
+    assert_eq!(validated.phase, 1);
+    assert_eq!(vote.key, key(3));
+    let mut malformed = fragments[0].clone();
+    malformed.votes[0].start_nonce[0] ^= 1;
+    assert!(
+        validate_decision_fragment(&assignment, reservation, 1, book.height(), &malformed).is_err()
+    );
     assert!(aggregate_decision_fragments(
         &assignment,
         book.reservations().next().unwrap().1,

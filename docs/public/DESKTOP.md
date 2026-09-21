@@ -1,5 +1,24 @@
 # Linux desktop candidate
 
+## Public1 source candidate — controlled local verification
+
+The current source adds proof-bound public funding review/confirmation without
+making the GUI an accounting authority. A finalized profile-bound account view is
+required before the funding action enables. The review shows exact reserved role
+caps, the signed maximum-debit ceiling, verification level and prompt/transcript
+disclosure; confirmation is revalidated by the daemon against fresh proofs before
+signing.
+
+The `0.2.0~public1` desktop/operator package passed clean Ubuntu 22.04, Ubuntu
+24.04 and Debian 12 KVM systemd lifecycles. Each installed GTK test generated and
+pinned an invited-testnet profile with unavailable witnesses, then verified the
+public-candidate warning, unavailable balance and disabled funding action. A deep
+Ubuntu 24.04 run on the exact rebuilt package passed the trained CPU runtime and
+controlled signed funded-reference workflow. These tests do not provide a
+deployable network profile, successful new-path public funding, independent
+operators, production signing or public acceptance. The older immutable desktop
+bundle notes below remain historical records.
+
 ## Tray increment (verified desktop12 candidate)
 
 Current bundle: `dist/dainet-linux-amd64-0.2.0-desktop12-candidate.tar.gz`.
@@ -94,6 +113,17 @@ continues to enforce the budget; this dialog does not turn private reservations
 into globally final authorizations. Failed account refreshes mark displayed
 history stale. This increment requires matching daemon/CLI management support;
 it is not part of the immutable desktop4 artifact documented below.
+
+For a configured public candidate, Credits now displays only a fresh
+profile-bound finalized balance and enables “Review public funding request”. The
+user selects a bounded unsigned funding protobuf; the unprivileged app reads it
+and passes only encoded bytes through the allowlisted helper. Before confirmation,
+the dialog shows maximum debit, exact reserved amount, every funded role charge,
+the independent review/adjudication level and the fact that provider and funded
+committee operators receive the prompt/transcript. Cancel signs or submits
+nothing. The confirmed intent and debit are revalidated immediately before the
+daemon's existing proof-bound funding signer runs. Included is shown separately
+from proof-finalized. No desktop display or preview is spend authority.
 
 This is a native GTK 3 node manager under development. It is not a public-network release. The accepted POC bundle remains unchanged.
 

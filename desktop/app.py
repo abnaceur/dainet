@@ -65,16 +65,32 @@ class Window(Gtk.ApplicationWindow):
         ]):
             grid.attach(Gtk.Label(label=title,xalign=0),0,row,1,1)
             value=Gtk.Label(label='Not loaded',xalign=0);value.set_selectable(True);grid.attach(value,1,row,1,1);self.credit_values[key]=value
-        info=Gtk.Label(label='Public earning will require useful, funded work that passes verification. Allocating resources, staying online or reporting power use does not create credits. A sponsored introduction will be separate from earnings; none is configured here.',xalign=0);info.set_line_wrap(True);box.pack_start(info,False,False,0)
+        info=Gtk.Label(label='Public earning requires useful, funded work that passes independent verification. Allocating resources, staying online or reporting power use does not create credits. Funding discloses the prompt to the provider and funded review committee.',xalign=0);info.set_line_wrap(True);box.pack_start(info,False,False,0)
+        self.funding_button=Gtk.Button(label='Review public funding request…');self.funding_button.set_sensitive(False);self.funding_button.connect('clicked',self.review_public_funding);box.pack_start(self.funding_button,False,False,0)
+        self.funding_status=Gtk.Label(label='A fresh verified public profile and finalized balance are required before funding.',xalign=0);self.funding_status.set_line_wrap(True);box.pack_start(self.funding_status,False,False,0)
         resources=Gtk.Button(label='Manage allocated resources');resources.connect('clicked',lambda _:self.stack.set_visible_child_name('resources'));box.pack_start(resources,False,False,0)
         self.credit_receipts=Gtk.TextView(editable=False,cursor_visible=False);self.credit_receipts.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
         scroll=Gtk.ScrolledWindow();scroll.set_min_content_height(140);scroll.add(self.credit_receipts);box.pack_start(scroll,True,True,0)
         return box
     def render_credits(self,value):
         # No numeric public balance is inferred from the private journal.
-        if value['version']!=1 or value['release_stage']!='private-poc' or value['public_account'] is not None or value['sponsored_allowance'] is not None:
+        if value['version']!=1 or value['sponsored_allowance'] is not None:
             raise ValueError('Unsupported credit report; public settlement cannot be inferred')
-        self.credit_values['public'].set_text('Unavailable — no verified public network')
+        public=value['public_account']
+        if value['release_stage']=='private-poc':
+            if public is not None:raise ValueError('Private node supplied a public account')
+            self.credit_values['public'].set_text('Unavailable — no verified public network')
+            self.funding_button.set_sensitive(False)
+            self.funding_status.set_text('A fresh verified public profile and finalized balance are required before funding.')
+        elif isinstance(public,dict) and public.get('status')=='finalized' and type(public.get('available')) is int:
+            self.credit_values['public'].set_text(str(public['available'])+' finalized credits')
+            self.funding_button.set_sensitive(not self.busy)
+            self.funding_status.set_text('Funding requests are revalidated against fresh finality immediately before signing. Displayed balances never authorize spending by themselves.')
+        else:
+            status=public.get('status','unavailable') if isinstance(public,dict) else 'unavailable'
+            self.credit_values['public'].set_text('Unavailable — '+status)
+            self.funding_button.set_sensitive(False)
+            self.funding_status.set_text('Public finality is '+status+'. Funding remains disabled until a fresh verified snapshot is available.')
         self.credit_values['sponsored'].set_text('Not configured')
         report=value['report']
         if report is None:
@@ -99,6 +115,30 @@ class Window(Gtk.ApplicationWindow):
             state={'included':'Included in private projection','disputed':'Disputed — excluded from totals','superseded':'Superseded custody statement — excluded from totals'}[row['projection']]
             lines.append(f"{direction}: {e['units']} private credits · {e['kind']}\n{state}\nRecord: {e['id']}\nWork: {e['business']}\n")
         self.credit_receipts.get_buffer().set_text('\n'.join(lines))
+    def review_public_funding(self,*_):
+        if self.busy or not self.funding_button.get_sensitive():return
+        chooser=Gtk.FileChooserDialog(title='Select unsigned public funding request',transient_for=self,action=Gtk.FileChooserAction.OPEN)
+        chooser.add_buttons('Cancel',Gtk.ResponseType.CANCEL,'Review',Gtk.ResponseType.OK)
+        response=chooser.run();path=chooser.get_filename();chooser.destroy()
+        if response!=Gtk.ResponseType.OK or not path:return
+        try:
+            with open(path,'rb') as source:data=source.read(16385)
+            if not data or len(data)>16384:raise ValueError('Funding request must contain 1–16384 bytes.')
+        except (OSError,ValueError) as error:
+            self.status.set_text(str(error));return
+        encoded=data.hex()
+        def reviewed(preview):
+            roles={1:'provider execution',2:'independent review',3:'independent adjudication'}
+            lines='\n'.join(f"• {roles.get(row['role'],'unknown role')}: maximum {row['maximum_charge']} credits ({row['maximum_units']} units)" for row in preview['lines'])
+            dialog=Gtk.MessageDialog(transient_for=self,modal=True,message_type=Gtk.MessageType.WARNING,buttons=Gtk.ButtonsType.OK_CANCEL,text='Fund this public job?')
+            dialog.format_secondary_text(f"Maximum debit: {preview['maximum_debit']} credits\nExact reserved amount: {preview['reserved']} credits\nFinalized available balance: {preview['available']} credits\nProvider: {preview['provider']}\nIntent: {preview['intent']}\n\n{lines}\n\nVerification: {preview['verification']}\nPrivacy: {preview['privacy']}\n\nSubmission is final only after proof-finalized consensus. Cancel sends nothing.")
+            dialog.set_default_response(Gtk.ResponseType.CANCEL)
+            accepted=dialog.run()==Gtk.ResponseType.OK;dialog.destroy()
+            if not accepted:
+                self.status.set_text('Funding cancelled before signing. No public credits were reserved.');return
+            arguments={'funding_hex':encoded,'intent':preview['intent'],'maximum_debit':preview['maximum_debit'],'accept':True}
+            self.task(lambda:self.client.call('public-funding-submit',arguments),lambda result:self.refresh('Funding submitted for '+result['intent']+'. Inclusion is not finality.'))
+        self.task(lambda:self.client.call('public-funding-preview',{'funding_hex':encoded}),reviewed)
     def setup_page(self):
         box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=12)
         label=Gtk.Label(label='Prepare this computer for local AI execution',xalign=0);box.pack_start(label,False,False,0)
@@ -427,6 +467,11 @@ class Window(Gtk.ApplicationWindow):
             if message:self.status.set_text(message)
         self.task(work,rendered,failed)
     def render(self,value):
+        if value['release_stage']=='private-poc':
+            self.notice.set_text('Private node manager candidate. No production public network is configured.')
+        else:
+            account=value.get('public_account') or {};profile=account.get('profile_fingerprint','unavailable')
+            self.notice.set_text(f"Public-network candidate ({value['release_stage']}). Profile: {profile}. This is not accepted production; unavailable, stale or conflicting finality disables funding.")
         selected=self.model_choice.get_active_id();self.model_choice.remove_all()
         for root in value['models']:self.model_choice.append(root,root)
         if selected in value['models']:self.model_choice.set_active_id(selected)

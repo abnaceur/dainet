@@ -204,6 +204,44 @@ async fn run() -> Result<()> {
                             }
                         } else { error="missing_funding".into(); }
                     }
+                    else if request.command=="public_funding_preview" {
+                        if let Some(operation)=request.store {
+                            let decoded=dainet_settlement::reference_funding::Funding::decode(operation.data.as_slice());
+                            match decoded {
+                                Ok(funding) if operation.data.len()<=dainet_settlement::reference_funding::MAX_FUNDING_BYTES && funding.encode_to_vec()==operation.data => {
+                                    match finality::preview_funding(&engine.config,&engine.identity,funding) {
+                                        Ok(value)=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&value).unwrap_or_default(),..Default::default()}),
+                                        Err(e)=>error=e.to_string(),
+                                    }
+                                },
+                                _=>error="invalid_noncanonical_funding".into(),
+                            }
+                        } else { error="missing_funding".into(); }
+                    }
+                    else if request.command=="public_settlement_send" {
+                        if let Some(operation)=request.store {
+                            match settlement_worker::send_artifact(&engine,operation.operation,&operation.peer,&operation.data).await {
+                                Ok(reply)=>store_reply=Some(reply),
+                                Err(e)=>error=e.to_string(),
+                            }
+                        } else { error="missing_settlement_artifact".into(); }
+                    }
+                    else if request.command=="public_provider_complete" {
+                        if let Some(operation)=request.store {
+                            match settlement_worker::complete_provider(&engine,&operation.data).await {
+                                Ok(receipt)=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&receipt).unwrap_or_default(),..Default::default()}),
+                                Err(e)=>error=e.to_string(),
+                            }
+                        } else { error="missing_provider_completion".into(); }
+                    }
+                    else if request.command=="public_provider_execute" {
+                        if let Some(operation)=request.store {
+                            match settlement_worker::execute_provider(&engine,&operation.data).await {
+                                Ok(receipt)=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&receipt).unwrap_or_default(),..Default::default()}),
+                                Err(e)=>error=e.to_string(),
+                            }
+                        } else { error="missing_provider_execution".into(); }
+                    }
                     else if request.command=="replication_health" {match engine.replication_health(){Ok(data)=>store_reply=Some(dainet_store::rpc::Response{data,..Default::default()}),Err(e)=>error=e.to_string()}}
                     else if request.command.starts_with("reputation:") {let node=request.command.trim_start_matches("reputation:");let node=if node.is_empty(){engine.identity.node_id()}else{node.into()};match engine.reputation_report(&node){Ok(value)=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&value).unwrap_or_default(),..Default::default()}),Err(e)=>error=e.to_string()}}
                     else if request.command.starts_with("job_") || request.command=="credits_receipts" {match job_control(&engine,&request.command) {Ok(data)=>store_reply=Some(dainet_store::rpc::Response{data,..Default::default()}),Err(e)=>error=e.to_string()}}

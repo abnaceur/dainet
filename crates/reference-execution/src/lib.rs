@@ -9,7 +9,13 @@ use dainet_finality_verifier::{
 use dainet_protocol::{
     reference_result::{Collector, ReferenceResult},
     runtime::{Event, Request},
+    settlement::{evidence_content_root, evidence_events, validate_evidence, EvidenceReference},
 };
+use dainet_settlement::reference_funding::{
+    decision_vote_signing_bytes, Assignment, Decision, DecisionCertificate, DecisionVote,
+    Reservation,
+};
+use prost::Message;
 use sha2::{Digest, Sha256};
 use std::{
     fs,
@@ -154,7 +160,12 @@ fn installed_runtime() -> Result<PathBuf> {
     }
     Ok(active)
 }
-fn configuration(p: &WorkPolicy, job: &ReferenceJob, provider: bool) -> Result<(Config, PathBuf)> {
+fn configuration_from(
+    p: &WorkPolicy,
+    job: &ReferenceJob,
+    provider: bool,
+    supplied: Option<&Config>,
+) -> Result<(Config, PathBuf)> {
     ensure!(
         p.runtime == runtime_root() && p.suite == suite_root(),
         "unsupported executable suite/runtime"
@@ -165,7 +176,10 @@ fn configuration(p: &WorkPolicy, job: &ReferenceJob, provider: bool) -> Result<(
     );
     job.ensure_policy(p)?;
     let generation = installed_runtime()?;
-    let config = Config::load(Path::new("/etc/dainet/config.toml"))?;
+    let config = match supplied {
+        Some(config) => config.clone(),
+        None => Config::load(Path::new("/etc/dainet/config.toml"))?,
+    };
     ensure!(
         config.socket_path == Path::new("/run/dainet/control.sock")
             && config.data_dir == Path::new("/var/lib/dainet")
@@ -202,6 +216,9 @@ fn configuration(p: &WorkPolicy, job: &ReferenceJob, provider: bool) -> Result<(
     );
     Ok((config, generation))
 }
+fn configuration(p: &WorkPolicy, job: &ReferenceJob, provider: bool) -> Result<(Config, PathBuf)> {
+    configuration_from(p, job, provider, None)
+}
 /// Actual completed local run, bound to the complete admitted context. It is not
 /// a settlement receipt; no public reward is issued by this module.
 pub struct ExecutedWork {
@@ -223,6 +240,7 @@ impl ExecutedWork {
 pub struct ExecutedGovernedWork {
     admission: GovernedAdmittedWork,
     result: ReferenceResult,
+    events: Vec<u8>,
 }
 impl ExecutedGovernedWork {
     pub fn admission(&self) -> &GovernedAdmittedWork {
@@ -231,6 +249,21 @@ impl ExecutedGovernedWork {
     pub fn result(&self) -> &ReferenceResult {
         &self.result
     }
+    /// Reconstruct the exact bounded provider evidence from the runtime stream
+    /// captured during this one-use governed execution.
+    pub fn evidence(&self) -> Result<EvidenceReference> {
+        build_provider_evidence(
+            self.admission.policy(),
+            self.admission.job().prompt().to_owned(),
+            self.admission.job().maximum_output_tokens(),
+            self.events.clone(),
+        )
+    }
+}
+
+struct RuntimeOutput {
+    result: ReferenceResult,
+    events: Vec<u8>,
 }
 
 #[derive(Clone, Copy)]
@@ -262,7 +295,8 @@ pub async fn execute(admission: AdmittedWork) -> Result<ExecutedWork> {
         &job_id,
         Some(RuntimeAdmission::Legacy(&admission)),
     )
-    .await?;
+    .await?
+    .result;
     ensure!(
         installed_runtime()? == generation,
         "runtime generation changed during execution"
@@ -281,7 +315,7 @@ pub async fn execute_governed(admission: GovernedAdmittedWork) -> Result<Execute
     scope.extend_from_slice(admission.start_nonce());
     let job_id =
         hex::encode(&blake3::derive_key("dainet/governed-admitted-runtime-job/v1", &scope)[..16]);
-    let result = run(
+    let output = run(
         &config,
         admission.policy(),
         admission.job(),
@@ -293,7 +327,11 @@ pub async fn execute_governed(admission: GovernedAdmittedWork) -> Result<Execute
         installed_runtime()? == generation,
         "runtime generation changed during governed execution"
     );
-    Ok(ExecutedGovernedWork { admission, result })
+    Ok(ExecutedGovernedWork {
+        admission,
+        result: output.result,
+        events: output.events,
+    })
 }
 
 /// Independently execute the pinned reference runtime and return the canonical
@@ -305,12 +343,301 @@ pub async fn recompute_result(
     attempt: [u8; 16],
 ) -> Result<ReferenceResult> {
     let (config, generation) = configuration(policy, job, false)?;
-    let actual = run(&config, policy, job, &hex::encode(attempt), None).await?;
+    let actual = run(&config, policy, job, &hex::encode(attempt), None)
+        .await?
+        .result;
     ensure!(
         installed_runtime()? == generation,
         "runtime generation changed during recomputation"
     );
     Ok(actual)
+}
+
+/// Daemon-owned variant of [`recompute_result`] which uses the already parsed
+/// configuration. The same fixed system paths, pinned runtime, model manifest,
+/// resource bounds and local socket identity checks remain mandatory.
+pub async fn recompute_result_with_config(
+    config: &Config,
+    policy: &WorkPolicy,
+    job: &ReferenceJob,
+    attempt: [u8; 16],
+) -> Result<ReferenceResult> {
+    let (config, generation) = configuration_from(policy, job, false, Some(config))?;
+    let actual = run(&config, policy, job, &hex::encode(attempt), None)
+        .await?
+        .result;
+    ensure!(
+        installed_runtime()? == generation,
+        "runtime generation changed during recomputation"
+    );
+    Ok(actual)
+}
+
+/// A provider transcript whose canonical event stream and result commitment
+/// have been checked against the exact funded job.
+pub struct VerifiedProviderEvidence {
+    job: ReferenceJob,
+    result: ReferenceResult,
+}
+impl VerifiedProviderEvidence {
+    pub fn job(&self) -> &ReferenceJob {
+        &self.job
+    }
+    pub fn result(&self) -> &ReferenceResult {
+        &self.result
+    }
+}
+
+/// Construct the canonical inline evidence that the provider distributes after
+/// its result commitment is finalized. This deliberately contains the prompt;
+/// callers must send it only over the participant-authorized settlement path.
+pub fn build_provider_evidence(
+    policy: &WorkPolicy,
+    prompt: String,
+    maximum_output_tokens: u32,
+    event_bytes: Vec<u8>,
+) -> Result<EvidenceReference> {
+    let job = ReferenceJob::new(policy, prompt.clone(), maximum_output_tokens)?;
+    let mut evidence = EvidenceReference {
+        version: 2,
+        result: vec![0; 32],
+        transcript: blake3::derive_key("dainet/provider-event-transcript/v1", &event_bytes)
+            .to_vec(),
+        content_root: String::new(),
+        prompt,
+        maximum_output_tokens,
+        events: event_bytes,
+    };
+    let events = evidence_events(&evidence)?;
+    let first = events
+        .first()
+        .context("provider event transcript is empty")?;
+    ensure!(!first.job_id.is_empty(), "provider event job id missing");
+    let mut collector = Collector::new(
+        &first.job_id,
+        job.commitment(),
+        maximum_output_tokens,
+        65_536,
+    )?;
+    for event in &events {
+        collector.push(event)?;
+    }
+    evidence.result = collector.finish()?.commitment().to_vec();
+    evidence.content_root = evidence_content_root(&evidence)?;
+    validate_evidence(&evidence)?;
+    Ok(evidence)
+}
+
+pub fn verify_provider_evidence(
+    policy: &WorkPolicy,
+    evidence: &EvidenceReference,
+) -> Result<VerifiedProviderEvidence> {
+    validate_evidence(evidence)?;
+    ensure!(evidence.version == 2, "inline provider evidence required");
+    let job = ReferenceJob::new(
+        policy,
+        evidence.prompt.clone(),
+        evidence.maximum_output_tokens,
+    )?;
+    let events = evidence_events(evidence)?;
+    let first = events
+        .first()
+        .context("provider event transcript is empty")?;
+    ensure!(!first.job_id.is_empty(), "provider event job id missing");
+    let mut collector = Collector::new(
+        &first.job_id,
+        job.commitment(),
+        job.maximum_output_tokens(),
+        65_536,
+    )?;
+    for event in &events {
+        collector.push(event)?;
+    }
+    let result = collector.finish()?;
+    ensure!(
+        result.commitment().as_slice() == evidence.result,
+        "provider result commitment mismatch"
+    );
+    Ok(VerifiedProviderEvidence { job, result })
+}
+
+pub struct DecisionRequest<'a> {
+    pub config: &'a Config,
+    pub policy: &'a WorkPolicy,
+    pub assignment: &'a Assignment,
+    pub reservation: &'a Reservation,
+    pub evidence: &'a EvidenceReference,
+    pub signer: &'a dainet_identity::Identity,
+    pub work_id: [u8; 32],
+    pub start_nonce: [u8; 32],
+    pub attempt: [u8; 16],
+    /// 1 review, 2 adjudication.
+    pub phase: u32,
+}
+
+/// Produce exactly one funded role vote after authenticating the complete
+/// assignment/reservation/start/evidence context and independently executing
+/// the pinned reference runtime.
+pub async fn build_decision_fragment(request: DecisionRequest<'_>) -> Result<DecisionCertificate> {
+    ensure!(matches!(request.phase, 1 | 2), "invalid decision phase");
+    request.assignment.validate()?;
+    let funding = request
+        .reservation
+        .funding
+        .as_ref()
+        .context("missing funded reservation")?;
+    let assignment_id = request.assignment.id()?;
+    let provider_evidence = verify_provider_evidence(request.policy, request.evidence)?;
+    ensure!(
+        funding.version == 2
+            && funding.assignment == assignment_id
+            && funding.job == provider_evidence.job().commitment()
+            && funding.provider == request.policy.provider
+            && request.assignment.genesis == request.policy.application_genesis
+            && request.assignment.policy == request.policy.policy
+            && request.assignment.model == request.policy.model
+            && request.assignment.runtime == request.policy.runtime
+            && request.assignment.suite == request.policy.suite,
+        "decision funding/execution scope mismatch"
+    );
+    ensure!(
+        request.reservation.remaining > 0
+            && request.reservation.result_conflict.is_empty()
+            && request.reservation.result == provider_evidence.result().commitment(),
+        "provider result is not the unique committed reservation result"
+    );
+    if request.phase == 1 {
+        ensure!(
+            request.reservation.review.is_none() && request.reservation.challenge.is_empty(),
+            "reservation is not awaiting review"
+        );
+    } else {
+        ensure!(
+            !request.reservation.challenge.is_empty()
+                && request.reservation.adjudication.is_none()
+                && request.reservation.adjudication_conflict.is_empty(),
+            "reservation is not in an adjudicable dispute state"
+        );
+    }
+
+    let provider_line = funding
+        .lines
+        .iter()
+        .find(|entry| entry.role == 1)
+        .and_then(|entry| entry.terms.as_ref())
+        .context("missing funded provider line")?;
+    ensure!(
+        provider_line.payee == funding.provider
+            && provider_line.job_commitment == funding.job
+            && provider_line.policy == request.assignment.policy,
+        "provider line scope mismatch"
+    );
+    let provider_start = request
+        .reservation
+        .starts
+        .iter()
+        .find(|start| start.work_id == provider_line.work_id)
+        .context("provider result lacks finalized provider start")?;
+
+    let key = request.signer.public_key();
+    let (role, committee) = if request.phase == 1 {
+        (2, &request.assignment.reviewers)
+    } else {
+        (3, &request.assignment.adjudicators)
+    };
+    ensure!(
+        committee.contains(&key.to_vec())
+            && key.as_slice() != funding.payer
+            && key.as_slice() != funding.provider,
+        "signer is not an independent assigned decision member"
+    );
+    let line = funding
+        .lines
+        .iter()
+        .find(|entry| {
+            entry.role == role
+                && entry
+                    .terms
+                    .as_ref()
+                    .is_some_and(|line| line.payee == key && line.work_id == request.work_id)
+        })
+        .and_then(|entry| entry.terms.as_ref())
+        .context("decision work is not funded by this reservation")?;
+    ensure!(
+        line.maximum_units == 1
+            && line.job_commitment == funding.job
+            && line.policy == request.assignment.policy
+            && request.reservation.starts.iter().any(|start| {
+                start.work_id == request.work_id && start.nonce == request.start_nonce
+            }),
+        "decision vote lacks exact finalized funded start"
+    );
+
+    let actual = recompute_result_with_config(
+        request.config,
+        request.policy,
+        provider_evidence.job(),
+        request.attempt,
+    )
+    .await?;
+    let accepted = actual.matches(provider_evidence.result());
+    let provider_units = if accepted {
+        let units = u64::from(provider_evidence.result().generated_tokens());
+        ensure!(
+            units > 0 && units <= provider_line.maximum_units,
+            "provider units exceed funded line"
+        );
+        units
+    } else {
+        ensure!(
+            actual.commitment() != provider_evidence.result().commitment(),
+            "rejection must bind a distinct independently recomputed result"
+        );
+        0
+    };
+    let decision = Decision {
+        version: 1,
+        phase: request.phase,
+        genesis: funding.reservation_genesis.clone(),
+        intent: funding.intent.clone(),
+        assignment: assignment_id,
+        assignment_epoch: request.assignment.epoch,
+        job: funding.job.clone(),
+        suite: request.assignment.suite.clone(),
+        provider_work_id: provider_line.work_id.clone(),
+        provider_start_nonce: provider_start.nonce.clone(),
+        provider_result: provider_evidence.result().commitment().to_vec(),
+        expected_result: actual.commitment().to_vec(),
+        accepted,
+        provider_units,
+        challenge: if request.phase == 1 {
+            Vec::new()
+        } else {
+            request.reservation.challenge.clone()
+        },
+    };
+    let vote = DecisionVote {
+        key: key.to_vec(),
+        work_id: request.work_id.to_vec(),
+        start_nonce: request.start_nonce.to_vec(),
+        signature: request
+            .signer
+            .sign(&decision_vote_signing_bytes(
+                &decision,
+                &request.work_id,
+                &request.start_nonce,
+            ))
+            .to_vec(),
+    };
+    let certificate = DecisionCertificate {
+        decision: Some(decision),
+        votes: vec![vote],
+    };
+    ensure!(
+        certificate.encoded_len() <= 16_384,
+        "decision certificate fragment exceeds bound"
+    );
+    Ok(certificate)
 }
 
 /// Independent local recomputation requiring an exact transcript match. This is
@@ -334,7 +661,7 @@ async fn run(
     job: &ReferenceJob,
     job_id: &str,
     admission: Option<RuntimeAdmission<'_>>,
-) -> Result<ReferenceResult> {
+) -> Result<RuntimeOutput> {
     let duration = Duration::from_secs(u64::from(config.resources.max_seconds) + 8);
     tokio::time::timeout(duration, async {
         safe_directory(Path::new("/run/dainet"), rustix::process::getuid().as_raw())?;
@@ -377,9 +704,15 @@ async fn run(
             job.maximum_output_tokens(),
             config.resources.max_output_bytes as usize,
         )?;
+        let mut events = Vec::new();
+        let mut event_count = 0_usize;
         loop {
             let event: Event = dainet_api::read_message_timeout(&mut stream, duration).await?;
             collector.push(&event)?;
+            event_count += 1;
+            ensure!(event_count <= 33, "provider evidence event count");
+            event.encode_length_delimited(&mut events)?;
+            ensure!(events.len() <= 40_000, "provider evidence transcript size");
             if event.kind == 2 {
                 break;
             }
@@ -394,7 +727,10 @@ async fn run(
                 == 0,
             "trailing runtime output"
         );
-        collector.finish()
+        Ok(RuntimeOutput {
+            result: collector.finish()?,
+            events,
+        })
     })
     .await
     .context("reference execution deadline; stream closed to cancel")?
@@ -404,6 +740,57 @@ async fn run(
 mod tests {
     use super::*;
     use std::os::unix::fs::PermissionsExt;
+
+    fn policy() -> WorkPolicy {
+        WorkPolicy {
+            application_genesis: vec![1; 32],
+            provider: dainet_identity::Identity::generate().public_key().to_vec(),
+            policy: vec![2; 32],
+            suite: vec![3; 32],
+            model: vec![4; 32],
+            runtime: vec![5; 32],
+            maximum_header_age_seconds: 5,
+            minimum_claim_lead_blocks: 2,
+        }
+    }
+
+    #[test]
+    fn provider_evidence_round_trips_exact_job_and_transcript() {
+        let policy = policy();
+        let job_id = "0123456789abcdef0123456789abcdef";
+        let mut events = Vec::new();
+        Event {
+            version: 1,
+            job_id: job_id.into(),
+            kind: 1,
+            token_id: 2,
+            generated_tokens: 1,
+            input_tokens: 4,
+            ..Default::default()
+        }
+        .encode_length_delimited(&mut events)
+        .unwrap();
+        Event {
+            version: 1,
+            job_id: job_id.into(),
+            kind: 2,
+            generated_tokens: 1,
+            input_tokens: 4,
+            ..Default::default()
+        }
+        .encode_length_delimited(&mut events)
+        .unwrap();
+        let evidence =
+            build_provider_evidence(&policy, "private prompt".into(), 1, events).unwrap();
+        let verified = verify_provider_evidence(&policy, &evidence).unwrap();
+        assert_eq!(verified.job().prompt(), "private prompt");
+        assert_eq!(verified.result().generated_tokens(), 1);
+
+        let mut altered = evidence;
+        altered.prompt.push('!');
+        assert!(verify_provider_evidence(&policy, &altered).is_err());
+    }
+
     #[test]
     fn runtime_files_reject_mismatches_symlinks_and_writable_inputs() {
         let dir = std::env::temp_dir().join(format!("dainet-runtime-pin-{}", std::process::id()));

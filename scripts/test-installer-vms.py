@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import socket
 import subprocess
 import tempfile
@@ -20,6 +21,7 @@ parser.add_argument('--trained',action='store_true',help='Include pinned trained
 parser.add_argument('--signed-reference',action='store_true',help='Exercise installed provider signing with verified account and durable sequence')
 parser.add_argument('--ordered-reference',action='store_true',help='Require durable local nonce and v4 start grant in the installed runtime test')
 parser.add_argument('--reference-execution',action='store_true',help='Exercise actual funded reference execution against installed CPU broker')
+parser.add_argument('--test-keyring',type=Path,help='Disposable development public keyring used only to verify the supplied package fixtures')
 args=parser.parse_args()
 if args.signed_reference and not args.ordered_reference:parser.error('--signed-reference requires --ordered-reference')
 if args.ordered_reference and not args.reference_execution:parser.error('--ordered-reference requires --reference-execution')
@@ -27,7 +29,12 @@ if args.reference_execution and not args.trained:parser.error('--reference-execu
 if args.trained and (not args.runtime or args.distribution!='noble'):parser.error('--trained requires --runtime on noble')
 if not re.fullmatch(r'[A-Za-z0-9.+~:-]+',args.package_version): raise ValueError('invalid package version')
 root=Path(__file__).resolve().parent.parent; image=root/'.build/vm-images'/f'{args.distribution}.qcow2'
+test_keyring=(args.test_keyring or root/'.build/test-release.gpg').resolve()
+assert test_keyring.is_file() and not test_keyring.is_symlink(), 'Regular test release keyring required'
 assert image.is_file() and image.with_suffix('.source').is_file(), 'Verified cloud image required'
+required_commands=['cloud-localds','qemu-img','qemu-system-x86_64','ssh','scp','ssh-keygen']
+missing_commands=[command for command in required_commands if shutil.which(command) is None]
+if missing_commands:parser.error('missing VM tools: '+', '.join(missing_commands))
 expected=image.with_suffix('.source').read_text().splitlines()[1]
 digest=hashlib.sha512() if len(expected)==128 else hashlib.sha256()
 with image.open('rb') as stream:
@@ -64,13 +71,14 @@ with tempfile.TemporaryDirectory(prefix='dainet-vm-',dir=root/'.build') as folde
         subprocess.run(ssh+['mkdir -p /tmp/dainet-test'],check=True)
         scp=['scp','-q','-i',str(work/'ssh'),'-P',str(port),'-o',f'UserKnownHostsFile={work}/known_hosts','-o','BatchMode=yes']
         packages=[root/'dist'/f'dainet_{args.package_version}_amd64.deb',root/'dist'/f'dainet_{args.package_version}+upgrade_amd64.deb']
-        files=[Path(str(p)+suffix) for p in packages for suffix in ['', '.sha256','.sha256.asc']]+[root/'dist/install.py',root/'.build/test-release.gpg',root/'tests/installer-guest.py',root/'tests/desktop-installed-guest.py',root/'tests/desktop-operations.py',root/'tests/desktop-resources.py']
+        files=[Path(str(p)+suffix) for p in packages for suffix in ['', '.sha256','.sha256.asc']]+[root/'dist/install.py',root/'tests/installer-guest.py',root/'tests/desktop-installed-guest.py',root/'tests/desktop-operations.py',root/'tests/desktop-resources.py']
         if args.runtime:files += [root/'tests/runtime-guest.py',root/'tests/desktop-runtime-guest.py',root/'tests/desktop-setup-guest.py',root/'.build/runtime-fixtures.tar']
         if args.trained:files += [root/'tests/trained-runtime-guest.py',root/'tests/trained-desktop-guest.py',root/'.build/trained-model.tar']
         if args.reference_execution:
             files += [root/'tests/reference-execution-guest.py',root/'tests/consensus-engine.py',root/'tests/consensus_links.py',root/'.build/tools/cometbft-v0.38.25',root/'target/debug/dainet-consensus-adapter']
             files += [root/'target/debug/examples'/name for name in ['governance-driver','verify-engine-fixture','verify-work-fixture','execute-funded-fixture','prepare-start-client']]
         subprocess.run(scp+[str(f) for f in files]+[user+'@127.0.0.1:/tmp/dainet-test/'],check=True)
+        subprocess.run(scp+[str(test_keyring),user+'@127.0.0.1:/tmp/dainet-test/test-release.gpg'],check=True)
         subprocess.run(ssh+[shlex.join(['sudo','python3','/tmp/dainet-test/runtime-guest.py' if args.runtime else '/tmp/dainet-test/installer-guest.py',args.package_version])],check=True,timeout=1200)
         if args.trained:subprocess.run(ssh+['sudo python3 /tmp/dainet-test/trained-runtime-guest.py'],check=True,timeout=1200)
         if args.reference_execution:
