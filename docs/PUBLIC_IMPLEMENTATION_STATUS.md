@@ -17,9 +17,26 @@ locally. `scripts/check.sh` also passes in full: locked workspace build/tests,
 strict all-target Clippy, controlled multi-process decisions, version commands
 and the identity/discovery TCP+QUIC/store/runtime/management smoke gates. These
 are local development checks, not hosted CI or external evidence. Package and
-installed-upgrade checks remain pending for this increment. The
+installed-upgrade evidence for this increment is recorded below. The
 frozen public1 candidate predates P046 and is superseded for peer-only production.
 No public profile/genesis or deployed peer was invented.
+
+Clean source commit `5e5c3009fae8becaa1b5163b8eaa32c90d2aa023` produced the
+unsigned local candidate `dist/dainet_0.2.0~public2_amd64.deb`, SHA-256
+`be466b8da9fa332b8900c5072a0e832a12a35dbe712510af9e6916f1dd714d4a`.
+Its build metadata reports `dirty: false`, Rust 1.85.1 and the musl target. The
+exact extracted package passed `test-packaged-public-candidate.py`, including the
+controlled multi-process decision workflow. It was then verified with a newly
+generated one-day disposable local test key and upgraded on the development
+Ubuntu host from `0.2.0~desktop19` through the offline hardened installer.
+Debian retained the modified private conffile; its hash and the protected node
+identity hash were unchanged. The service stopped cleanly, restarted with zero
+restart attempts and reported healthy through the service account. The installed
+GTK launcher remained live for an eight-second display smoke and was then
+terminated; the daemon was left active. The node database changed only across
+the expected stop/start audit boundary. This is one local in-place candidate
+upgrade, not a clean-host matrix, production signature, public-network test or
+external acceptance evidence.
 
 Main was repaired at source commit `4a9442f`: the duplicate
 `dainet-public-application` dependency was removed, the existing bounded
