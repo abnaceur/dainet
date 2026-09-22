@@ -10,6 +10,7 @@ from pathlib import Path
 import subprocess
 import tarfile
 import tempfile
+import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_FILE = 32 * 1024 * 1024
@@ -109,6 +110,15 @@ def main():
         "limitations": report["limitations"],
     }
     inventory_bytes = (json.dumps(inventory, indent=2) + "\n").encode()
+    join_config = regular_bytes(state / "local-host-production.toml", 64_000)
+    parsed_config = tomllib.loads(join_config.decode())
+    if (
+        parsed_config.get("mode") != "production"
+        or parsed_config.get("trusted_profile_fingerprint") != report["profile_fingerprint"]
+        or parsed_config.get("network_profile") != profile
+        or "consensus_rpc" in parsed_config
+    ):
+        raise ValueError("standard peer configuration does not match the signed profile")
     joining = f"""# DAInet founder-network onboarding candidate
 
 This bundle is peer-to-peer: the production profile contains no HTTP finality
@@ -120,6 +130,20 @@ then use `dainet-profile-generate` in a new empty directory to independently
 recompute profile fingerprint `{report['profile_fingerprint']}` from the bundled
 `network-profile.json`. Verify the package checksum signature with the same
 authenticated public key before running the hardened installer.
+
+For a fresh package installation, validate `dainet-production.toml`, install it
+as `/etc/dainet/config.toml` with root ownership and mode 0644, and restart
+`dainet.service`. This configuration preserves the package's private node key and
+state paths, disables serving by default, and joins only as a non-validator peer.
+Do not overwrite an existing operator configuration without reviewing and
+merging its resource policy first.
+
+```sh
+sudo dainet --config "$PWD/dainet-production.toml" config validate
+sudo install -o root -g root -m 0644 dainet-production.toml /etc/dainet/config.toml
+sudo systemctl restart dainet.service
+sudo runuser -u dainet -- dainet --config /etc/dainet/config.toml node status --json
+```
 
 The addresses are not yet independent production infrastructure. All listed
 validators/bootstrap/finality roles share one founder host and operator, and
@@ -136,6 +160,7 @@ bundle as P14-P18 acceptance or production signing custody.
         "network-profile.fingerprint.asc": regular_bytes(profile_dir / "network-profile.fingerprint.asc", 16_384),
         "profile-signing-public.asc": regular_bytes(state / "network/profile-signing-public.asc", 64_000),
         "application-genesis.json": regular_bytes(state / "network/application-genesis.json", 64_000),
+        "dainet-production.toml": join_config,
         package.name: package_bytes,
         package.name + ".sha256": regular_bytes(Path(str(package) + ".sha256"), 1024),
         package.name + ".sha256.asc": regular_bytes(Path(str(package) + ".sha256.asc"), 16_384),
