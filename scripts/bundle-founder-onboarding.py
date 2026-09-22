@@ -124,12 +124,30 @@ def main():
 This bundle is peer-to-peer: the production profile contains no HTTP finality
 source or mandatory hosted service. Before importing anything, independently
 authenticate founder signing fingerprint `{report['profile_signing_fingerprint']}`.
+Verify the detached signature beside the outer archive before extracting it;
+the outer signed checksum authenticates this joining guide and installer in
+addition to the package and profile signatures inside.
 
 Verify `network-profile.fingerprint.asc` against `network-profile.fingerprint`,
 then use `dainet-profile-generate` in a new empty directory to independently
 recompute profile fingerprint `{report['profile_fingerprint']}` from the bundled
 `network-profile.json`. Verify the package checksum signature with the same
 authenticated public key before running the hardened installer.
+
+Create a dedicated binary keyring from the separately authenticated public key,
+then install the exact package:
+
+```sh
+mkdir -m 0700 dainet-verify
+gpg --homedir "$PWD/dainet-verify" --batch --import profile-signing-public.asc
+gpg --homedir "$PWD/dainet-verify" --batch --output founder-release.gpg \
+  --export {report['profile_signing_fingerprint']}
+gpgv --keyring "$PWD/founder-release.gpg" \
+  {package.name}.sha256.asc {package.name}.sha256
+sha256sum -c {package.name}.sha256
+sudo python3 install.py {package.name} --version {build['package_version']} \
+  --keyring "$PWD/founder-release.gpg"
+```
 
 For a fresh package installation, validate `dainet-production.toml`, install it
 as `/etc/dainet/config.toml` with root ownership and mode 0644, and restart
@@ -161,6 +179,7 @@ bundle as P14-P18 acceptance or production signing custody.
         "profile-signing-public.asc": regular_bytes(state / "network/profile-signing-public.asc", 64_000),
         "application-genesis.json": regular_bytes(state / "network/application-genesis.json", 64_000),
         "dainet-production.toml": join_config,
+        "install.py": regular_bytes(ROOT / "dist/install.py", 131_072),
         package.name: package_bytes,
         package.name + ".sha256": regular_bytes(Path(str(package) + ".sha256"), 1024),
         package.name + ".sha256.asc": regular_bytes(Path(str(package) + ".sha256.asc"), 16_384),
@@ -187,7 +206,15 @@ bundle as P14-P18 acceptance or production signing custody.
     except Exception:
         output.unlink(missing_ok=True)
         raise
-    print(json.dumps({"bundle": str(output), "sha256": hashlib.sha256(output.read_bytes()).hexdigest()}))
+    bundle_hash = hashlib.sha256(output.read_bytes()).hexdigest()
+    checksum_path = Path(str(output) + ".sha256")
+    checksum_record = f"{bundle_hash}  {output.name}\n".encode()
+    checksum_descriptor = os.open(checksum_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+    with os.fdopen(checksum_descriptor, "wb") as checksum_output:
+        checksum_output.write(checksum_record)
+        checksum_output.flush()
+        os.fsync(checksum_output.fileno())
+    print(json.dumps({"bundle": str(output), "sha256": bundle_hash, "checksum": str(checksum_path)}))
 
 
 if __name__ == "__main__":

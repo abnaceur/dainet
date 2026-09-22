@@ -34,6 +34,9 @@ python3 scripts/bundle-founder-onboarding.py \
 ```
 
 The command verifies the profile signature, profile/report pin, clean package
-source, and package checksum before writing a deterministic archive. Publishing
-that archive does not make the advertised ingress reachable or turn founder key
-custody into production custody; those checks remain external.
+source, package checksum and package signature before writing a deterministic
+archive plus checksum. Sign that outer checksum with `scripts/sign-release.sh`
+before distribution so the joining guide and fresh-peer configuration are also
+authenticated. Publishing the archive does not make the advertised ingress
+reachable or turn founder key custody into production custody; those checks
+remain external.
