@@ -91,8 +91,29 @@ package `0.2.0~public3`, SHA-256
 before joining the founder seed. Its signature uses the same founder key noted
 above, not separated production release custody. The package build records a
 dirty source tree and is operational development evidence only; it is not the
-clean release candidate. A clean successor is required after the founder-seed
-source and documentation freeze.
+clean release candidate.
+
+The founder-seed implementation was frozen at clean source commit
+`3e30f397df2abbee392b2ce9923cdbefd6c871c1`. The full local `scripts/check.sh`
+gate passed immediately before the commit. Static workspace binaries were then
+rebuilt from that exact clean revision with Rust 1.85.1 for
+`x86_64-unknown-linux-musl`. Package `0.2.0~public4`, SHA-256
+`93dd74203dadbeb2d0556b24d05ee0febf45b1c1eaf9812dedd543e5751d0cc2`,
+reports `dirty: false`; its extracted operator tools passed the controlled
+multi-process accept/reject/adjudication gate. The package checksum has a
+verified signature from the same local founder key. This remains candidate
+signing, not P16 production custody.
+
+The hardened offline installer upgraded the host from public3 to public4 while
+preserving byte-identical production configuration and node-identity hashes.
+After upgrading and rebuilding/restarting the four-node image, all containers
+were healthy, all validators were converged at height 1284 with
+`catching_up=false`, the host service was active with zero restarts, and the host
+again had four connected peers with fresh signed records. A fresh finalized
+snapshot reported the expected profile, enabled policy and 1,000,000 available
+units. These exact-host checks do not close clean-host installation, independent
+operator, Internet ingress, observation, external review or production-custody
+gates.
 
 Main was repaired at source commit `4a9442f`: the duplicate
 `dainet-public-application` dependency was removed, the existing bounded

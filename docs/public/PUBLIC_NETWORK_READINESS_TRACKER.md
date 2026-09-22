@@ -19,9 +19,10 @@ This file maps the production contract's remaining public-network gates to imple
   profiles pin two to eight query identities plus matching bootstrap addresses;
   two-witness consensus/proof verification remains authoritative. Focused
   two-node transport checks and the earlier full local baseline pass. The frozen
-  public1 package predates this rule and is superseded for peer-only production;
-  public2 and public3 are local development/upgrade candidates. This does not
-  close any external gate.
+  public1 package predates this rule and is superseded for peer-only production.
+  Clean source `3e30f397df2abbee392b2ce9923cdbefd6c871c1` produced the locally
+  founder-signed public4 candidate recorded in `PUBLIC_IMPLEMENTATION_STATUS.md`;
+  it is installed on the founder host. This does not close any external gate.
 - Dormant production-profile/finality, proof-bound desktop funding, daemon-owned
   provider execution/evidence drain and settlement-worker review/adjudication are
   implemented locally as of 2026-09-21. The controlled multi-process decision
