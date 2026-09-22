@@ -1,6 +1,7 @@
 //! Experimental governance ABCI 0.38 adapter. Not a public settlement service.
 //! CometBFT supplies consensus; this local trusted interface never verifies it.
 mod backend;
+pub mod finality_source;
 pub mod transport;
 use anyhow::{ensure, Context, Result};
 use backend::{Backend, Evaluation};

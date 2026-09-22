@@ -279,7 +279,13 @@ pub async fn execute_provider(
         "provider execution is disabled or paused"
     );
     let request: dainet_protocol::settlement::ProviderExecution = canonical(bytes)?;
-    let completion = finality::execute_provider(&engine.config, &engine.identity, request).await?;
+    let completion = finality::execute_provider(
+        &engine.config,
+        engine.network.as_ref(),
+        &engine.identity,
+        request,
+    )
+    .await?;
     complete_provider(engine, &completion.encode_to_vec()).await
 }
 
@@ -702,8 +708,15 @@ async fn process(
             }
             let payer: [u8; 32] = funding.payer.as_slice().try_into()?;
             let intent: [u8; 32] = funding.intent.as_slice().try_into()?;
-            finality::authorize_role_start(&engine.config, &engine.identity, payer, intent, role)
-                .await?;
+            finality::authorize_role_start(
+                &engine.config,
+                engine.network.as_ref(),
+                &engine.identity,
+                payer,
+                intent,
+                role,
+            )
+            .await?;
             // Wait for the submitted start to become finalized before any role work.
             return Ok(());
         }

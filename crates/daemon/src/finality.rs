@@ -121,6 +121,42 @@ async fn fetch(
     Ok(bundle)
 }
 
+async fn fetch_peer(
+    network: &dainet_p2p::Handle,
+    node: &str,
+    account: [u8; 32],
+    height: u64,
+    policy: [u8; 32],
+    watches: &[Watch],
+) -> Result<Bundle> {
+    let peer = dainet_p2p::node_peer(node)?;
+    let query = dainet_p2p::finality::Query {
+        account: account.to_vec(),
+        height,
+        policy: policy.to_vec(),
+        watches: watches
+            .iter()
+            .map(|watch| {
+                Ok(dainet_p2p::finality::Watch {
+                    payer: hex32(&watch.payer, "watched payer")?.to_vec(),
+                    intent: hex32(&watch.intent, "watched intent")?.to_vec(),
+                })
+            })
+            .collect::<Result<_>>()?,
+    };
+    let reply = network.finality(peer, query).await?;
+    ensure!(
+        reply.bundle.len() <= MAX_RESPONSE,
+        "finality response exceeds bound"
+    );
+    let bundle: Bundle = serde_json::from_slice(&reply.bundle)?;
+    ensure!(
+        bundle.schema_version == 1 && bundle.views.len() <= 64,
+        "unsupported finality bundle"
+    );
+    Ok(bundle)
+}
+
 fn watched(config: &Config, local_account: &[u8; 32]) -> Result<Vec<Watch>> {
     let path = config.data_dir.join("public-finality-watch.json");
     let bytes = match read_private(&path, 8192)? {
@@ -433,13 +469,14 @@ async fn submit_transaction(
 
 pub async fn authorize_role_start(
     config: &Config,
+    network: Option<&dainet_p2p::Handle>,
     identity: &dainet_identity::Identity,
     payer: [u8; 32],
     intent: [u8; 32],
     role: u32,
 ) -> Result<dainet_api::consensus::CommitReceipt> {
     ensure!(matches!(role, 2 | 3), "invalid funded role");
-    let bundles = synchronize(config, identity.public_key()).await?;
+    let bundles = synchronize(config, network, identity.public_key()).await?;
     let profile = config.network_profile.as_ref().context("network profile")?;
     let view = bundles[0]
         .views
@@ -744,31 +781,47 @@ fn verify_and_persist(config: &Config, bundles: &[Bundle], account: [u8; 32]) ->
     Ok(())
 }
 
-async fn synchronize(config: &Config, account: [u8; 32]) -> Result<Vec<Bundle>> {
+async fn synchronize(
+    config: &Config,
+    network: Option<&dainet_p2p::Handle>,
+    account: [u8; 32],
+) -> Result<Vec<Bundle>> {
     let profile = config.network_profile.as_ref().context("network profile")?;
-    let client = reqwest::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .connect_timeout(Duration::from_secs(3))
-        .timeout(Duration::from_secs(8))
-        .build()?;
     let account_hex = hex::encode(account);
     let watches = watched(config, &account)?;
+    let policy = hex32(&profile.work_policy, "work policy")?;
     let mut requested = profile.checkpoint_height.saturating_add(1);
     let mut bundles = Vec::new();
     for round in 0..2 {
         bundles.clear();
-        for source in &profile.finality_sources {
-            if let Ok(bundle) = fetch(
-                &client,
-                source,
-                &account_hex,
-                requested,
-                &profile.work_policy,
-                &watches,
-            )
-            .await
-            {
-                bundles.push(bundle);
+        if profile.schema_version == 2 {
+            let network = network.context("peer finality transport unavailable")?;
+            for peer in &profile.finality_peers {
+                if let Ok(bundle) =
+                    fetch_peer(network, peer, account, requested, policy, &watches).await
+                {
+                    bundles.push(bundle);
+                }
+            }
+        } else {
+            let client = reqwest::Client::builder()
+                .redirect(reqwest::redirect::Policy::none())
+                .connect_timeout(Duration::from_secs(3))
+                .timeout(Duration::from_secs(8))
+                .build()?;
+            for source in &profile.finality_sources {
+                if let Ok(bundle) = fetch(
+                    &client,
+                    source,
+                    &account_hex,
+                    requested,
+                    &profile.work_policy,
+                    &watches,
+                )
+                .await
+                {
+                    bundles.push(bundle);
+                }
             }
         }
         let next = durable_height(config, &bundles)?.saturating_add(1);
@@ -802,6 +855,7 @@ fn reference_proofs(view: &View) -> Result<DecodedReferenceProofs> {
 /// the daemon boundary, after which the settlement worker waits for finality.
 pub async fn execute_provider(
     config: &Config,
+    network: Option<&dainet_p2p::Handle>,
     identity: &dainet_identity::Identity,
     request: ProviderExecution,
 ) -> Result<ProviderCompletion> {
@@ -817,7 +871,7 @@ pub async fn execute_provider(
     let payer: [u8; 32] = request.payer.as_slice().try_into()?;
     let intent: [u8; 32] = request.intent.as_slice().try_into()?;
     watch_reservation(config, &identity.public_key(), &payer, &intent)?;
-    let mut bundles = synchronize(config, identity.public_key()).await?;
+    let mut bundles = synchronize(config, network, identity.public_key()).await?;
     let profile = config.network_profile.as_ref().context("network profile")?;
     let state = settlement_state(config)?.context("fresh settlement state unavailable")?;
     let reservation = state
@@ -922,7 +976,7 @@ pub async fn execute_provider(
             "provider start finality deadline"
         );
         tokio::time::sleep(Duration::from_secs(1)).await;
-        if let Ok(next) = synchronize(config, identity.public_key()).await {
+        if let Ok(next) = synchronize(config, network, identity.public_key()).await {
             let finalized = settlement_state(config)?.is_some_and(|state| {
                 state.reservations.iter().any(|reservation| {
                     reservation.funding.as_ref().is_some_and(|funding| {
@@ -982,7 +1036,7 @@ pub async fn execute_provider(
         "captured provider evidence/result mismatch"
     );
 
-    bundles = synchronize(config, identity.public_key()).await?;
+    bundles = synchronize(config, network, identity.public_key()).await?;
     let view = bundles[0]
         .views
         .iter()
@@ -1039,6 +1093,7 @@ pub async fn execute_provider(
 
 pub async fn authorize(
     config: &Config,
+    network: Option<&dainet_p2p::Handle>,
     identity: &dainet_identity::Identity,
     funding: dainet_settlement::reference_funding::Funding,
 ) -> Result<Vec<u8>> {
@@ -1046,7 +1101,7 @@ pub async fn authorize(
         config.mode != "private",
         "public funding unavailable in private mode"
     );
-    let bundles = synchronize(config, identity.public_key()).await?;
+    let bundles = synchronize(config, network, identity.public_key()).await?;
     let profile = config.network_profile.as_ref().context("network profile")?;
     let (time, _) = now()?;
     let initial = serde_json::to_vec(&bundles[0].checkpoint_light_block)?;
@@ -1089,14 +1144,18 @@ pub async fn authorize(
     Ok(signed)
 }
 
-pub fn start(config: Arc<Config>, account: [u8; 32]) -> Option<tokio::task::JoinHandle<()>> {
+pub fn start(
+    config: Arc<Config>,
+    network: Option<dainet_p2p::Handle>,
+    account: [u8; 32],
+) -> Option<tokio::task::JoinHandle<()>> {
     (config.mode != "private").then(|| {
         tokio::spawn(async move {
             let mut interval = tokio::time::interval(Duration::from_secs(1));
             interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
             loop {
                 interval.tick().await;
-                if let Err(error) = synchronize(&config, account).await {
+                if let Err(error) = synchronize(&config, network.as_ref(), account).await {
                     let state = if error.to_string().contains("conflict") {
                         "conflict"
                     } else {
@@ -1115,6 +1174,65 @@ pub fn start(config: Arc<Config>, account: [u8; 32]) -> Option<tokio::task::Join
                 }
             }
         })
+    })
+}
+
+pub fn start_peer_service(
+    config: Arc<Config>,
+    local_node: String,
+    mut requests: tokio::sync::mpsc::Receiver<dainet_p2p::FinalityRequest>,
+) -> tokio::task::JoinHandle<()> {
+    tokio::spawn(async move {
+        while let Some(request) = requests.recv().await {
+            let result = async {
+                let profile = config
+                    .network_profile
+                    .as_ref()
+                    .context("network profile unavailable")?;
+                ensure!(
+                    profile.schema_version == 2 && profile.finality_peers.contains(&local_node),
+                    "local node is not a pinned finality peer"
+                );
+                let rpc = config
+                    .consensus_rpc
+                    .as_deref()
+                    .context("local consensus RPC unavailable")?;
+                let query = dainet_consensus_adapter::finality_source::Query {
+                    account: request.query.account.as_slice().try_into()?,
+                    height: request.query.height,
+                    policy: request.query.policy.as_slice().try_into()?,
+                    watches: request
+                        .query
+                        .watches
+                        .iter()
+                        .map(|watch| {
+                            Ok(dainet_consensus_adapter::finality_source::Watch {
+                                payer: watch.payer.as_slice().try_into()?,
+                                intent: watch.intent.as_slice().try_into()?,
+                            })
+                        })
+                        .collect::<Result<_>>()?,
+                };
+                dainet_consensus_adapter::finality_source::bundle(
+                    rpc,
+                    profile.checkpoint_height,
+                    &query,
+                )
+                .await
+            }
+            .await;
+            let reply = match result {
+                Ok(bundle) => dainet_p2p::finality::Reply {
+                    bundle,
+                    error: String::new(),
+                },
+                Err(_) => dainet_p2p::finality::Reply {
+                    bundle: Vec::new(),
+                    error: "finality_unavailable".into(),
+                },
+            };
+            let _ = request.reply.send(reply);
+        }
     })
 }
 
@@ -1217,6 +1335,7 @@ mod tests {
                 "http://127.0.0.1:26657".into(),
                 "http://127.0.0.1:26658".into(),
             ],
+            finality_peers: vec![],
             registry_policy: None,
         };
         let (_, observed_at_unix) = now().unwrap();

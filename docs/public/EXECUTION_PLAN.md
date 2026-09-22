@@ -39,7 +39,7 @@ This is a public-testnet candidate source boundary. It does not by itself accept
    change. Its local process evidence never substitutes for independent operators.
 3. Keep main green under workspace build/test/clippy, source-credential, license
    and campaign-validator syntax gates. Migration safety must not be weakened.
-4. Freeze one candidate package and public network profile for P14. Record exact source commit, package SHA-256, profile fingerprint, application genesis, registry policy, bootstrap/relay/finality-source set and runtime/model IDs.
+4. Freeze one candidate package and public network profile for P14. Record exact source commit, package SHA-256, profile fingerprint, application genesis, registry policy, bootstrap/relay/finality-peer set and runtime/model IDs.
 5. Use `P14_P15_TESTNET_RUNBOOK.md` to recruit and enroll genuinely independent operators. Do not infer independence from IP addresses, host count, node IDs or key count. Operator enrollment and every daily record must remain bound to the frozen release/profile/genesis values.
 6. Execute the P07/P08/P14 Internet scenarios on residential NAT and public/VPS hosts: direct TCP/QUIC, relay, DCUtR, DNS bootstrap, bootstrap/relay loss, restart/recovery, GUI onboarding, resource controls and hostile ingress.
 7. Run governed provider -> review -> optional challenge -> adjudication -> finalized settlement using independent operators for the relevant roles. Preserve failed scenarios and rerun fixes; no copied local outputs count as independent work.

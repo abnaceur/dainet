@@ -26,6 +26,7 @@ fn public_config() -> Config {
             "https://finality-a.example/v1".into(),
             "https://finality-b.example/v1".into(),
         ],
+        finality_peers: vec![],
         registry_policy: None,
     };
     let fingerprint = profile.fingerprint().expect("fingerprint");
@@ -157,15 +158,31 @@ fn permissionless_profile_requires_empty_contributor_allowlist() {
 }
 
 #[test]
-fn production_requires_distinct_mode_explicit_enable_and_authenticated_sources() {
+fn production_requires_distinct_mode_explicit_enable_and_peer_finality() {
     let mut config = public_config();
     config.mode = "production".into();
     let profile = config.network_profile.as_mut().expect("profile");
+    let first = Identity::generate();
+    let second = Identity::generate();
+    profile.schema_version = 2;
     profile.kind = "production".into();
+    profile.finality_sources.clear();
+    profile.finality_peers = vec![first.node_id(), second.node_id()];
+    profile.bootstrap = profile
+        .finality_peers
+        .iter()
+        .enumerate()
+        .map(|(index, node)| {
+            let peer = node_peer(node).expect("finality peer id");
+            format!("/ip4/203.0.113.{}/tcp/30333/p2p/{peer}", index + 20)
+        })
+        .collect();
+    let production_bootstrap = profile.bootstrap.clone();
     config.trusted_profile_fingerprint = Some(profile.fingerprint().expect("fingerprint"));
     let network = config.network.as_mut().expect("network");
     network.mode = NetworkMode::Production;
     network.allowlist.clear();
+    network.bootstrap = production_bootstrap;
 
     assert!(config.validate().is_err());
     config.production_enabled = true;
@@ -177,7 +194,9 @@ fn production_requires_distinct_mode_explicit_enable_and_authenticated_sources()
 
     let mut insecure = config;
     let profile = insecure.network_profile.as_mut().expect("profile");
-    profile.finality_sources[0] = "http://127.0.0.1:26657".into();
-    insecure.trusted_profile_fingerprint = Some(profile.fingerprint().unwrap_err().to_string());
+    profile
+        .finality_sources
+        .push("https://central.example".into());
+    insecure.trusted_profile_fingerprint = Some("00".repeat(32));
     assert!(insecure.validate().is_err());
 }

@@ -31,6 +31,10 @@ pub struct NetworkProfile {
     /// These are never bootstrap peers and never supply a trust root.
     #[serde(default)]
     pub finality_sources: Vec<String>,
+    /// Validator/query node identities contacted through `/dainet/finality/1`.
+    /// Schema 2 profiles use these authenticated peers and forbid web sources.
+    #[serde(default)]
+    pub finality_peers: Vec<String>,
     /// Exact model-registry policy ID expected by this signed/pinned profile.
     /// None is valid only for a public network that does not configure a registry.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -39,7 +43,7 @@ pub struct NetworkProfile {
 
 impl NetworkProfile {
     pub fn validate(&self) -> Result<()> {
-        if self.schema_version != 1 {
+        if !matches!(self.schema_version, 1 | 2) {
             bail!("unsupported public network profile schema");
         }
         if !matches!(
@@ -81,7 +85,6 @@ impl NetworkProfile {
         if self.bootstrap.is_empty()
             || self.bootstrap.len() > MAX_ENDPOINTS
             || self.relays.len() > MAX_RELAYS
-            || !(MIN_FINALITY_SOURCES..=MAX_FINALITY_SOURCES).contains(&self.finality_sources.len())
         {
             bail!("public profile endpoint bounds");
         }
@@ -89,12 +92,54 @@ impl NetworkProfile {
             if endpoint.is_empty() || endpoint.len() > 512 || !endpoint.starts_with('/') {
                 bail!("invalid public profile endpoint");
             }
+            dainet_p2p::address_peer(endpoint)?;
         }
-        let mut unique_sources = std::collections::BTreeSet::new();
-        for endpoint in &self.finality_sources {
-            validate_finality_source(endpoint, self.kind == "production")?;
-            if !unique_sources.insert(endpoint) {
-                bail!("duplicate finality source");
+        match self.schema_version {
+            1 => {
+                if self.kind == "production" || !self.finality_peers.is_empty() {
+                    bail!("production requires peer-only public profile schema 2");
+                }
+                if !(MIN_FINALITY_SOURCES..=MAX_FINALITY_SOURCES)
+                    .contains(&self.finality_sources.len())
+                {
+                    bail!("public profile finality-source bounds");
+                }
+                let mut unique_sources = std::collections::BTreeSet::new();
+                for endpoint in &self.finality_sources {
+                    validate_finality_source(endpoint)?;
+                    if !unique_sources.insert(endpoint) {
+                        bail!("duplicate finality source");
+                    }
+                }
+            }
+            2 => {
+                if !self.finality_sources.is_empty()
+                    || !(MIN_FINALITY_SOURCES..=MAX_FINALITY_SOURCES)
+                        .contains(&self.finality_peers.len())
+                {
+                    bail!("peer-only public profile finality-peer bounds");
+                }
+                let mut peers = std::collections::BTreeSet::new();
+                for node in &self.finality_peers {
+                    dainet_p2p::node_peer(node)?;
+                    if !peers.insert(node) {
+                        bail!("duplicate finality peer");
+                    }
+                }
+            }
+            _ => unreachable!(),
+        }
+        if self.schema_version == 2 {
+            let reachable = self.finality_peers.iter().all(|peer| {
+                let Ok(expected) = dainet_p2p::node_peer(peer) else {
+                    return false;
+                };
+                self.bootstrap.iter().any(|address| {
+                    dainet_p2p::address_peer(address).is_ok_and(|actual| actual == expected)
+                })
+            });
+            if !reachable {
+                bail!("finality peers must have pinned bootstrap addresses");
             }
         }
         Ok(())
@@ -116,7 +161,7 @@ impl NetworkProfile {
     }
 }
 
-fn validate_finality_source(value: &str, production: bool) -> Result<()> {
+fn validate_finality_source(value: &str) -> Result<()> {
     if value.is_empty()
         || value.len() > 512
         || !value.is_ascii()
@@ -128,10 +173,9 @@ fn validate_finality_source(value: &str, production: bool) -> Result<()> {
     let authenticated = value
         .strip_prefix("https://")
         .is_some_and(|authority| !authority.is_empty() && !authority.starts_with('/'));
-    let loopback_test = !production
-        && value.strip_prefix("http://").is_some_and(|authority| {
-            authority.starts_with("127.0.0.1:") || authority.starts_with("[::1]:")
-        });
+    let loopback_test = value.strip_prefix("http://").is_some_and(|authority| {
+        authority.starts_with("127.0.0.1:") || authority.starts_with("[::1]:")
+    });
     if !authenticated && !loopback_test {
         bail!("finality source requires HTTPS (loopback HTTP is test-only)");
     }
@@ -154,6 +198,8 @@ mod tests {
     use super::*;
 
     fn profile() -> NetworkProfile {
+        let bootstrap =
+            dainet_p2p::node_peer(&dainet_identity::Identity::generate().node_id()).unwrap();
         NetworkProfile {
             schema_version: 1,
             kind: "invited-testnet".into(),
@@ -167,12 +213,13 @@ mod tests {
             reservation_genesis: "33".repeat(32),
             work_policy: "44".repeat(32),
             protocol: "/dainet/identify/6".into(),
-            bootstrap: vec!["/ip4/203.0.113.10/tcp/30333/p2p/example".into()],
+            bootstrap: vec![format!("/ip4/203.0.113.10/tcp/30333/p2p/{bootstrap}")],
             relays: vec![],
             finality_sources: vec![
                 "https://finality-a.example/v1".into(),
                 "https://finality-b.example/v1".into(),
             ],
+            finality_peers: vec![],
             registry_policy: None,
         }
     }
@@ -229,6 +276,33 @@ mod tests {
         assert!(p.validate().is_err());
         p = profile();
         p.maximum_header_age_seconds = 31;
+        assert!(p.validate().is_err());
+    }
+
+    #[test]
+    fn schema_two_uses_distinct_peer_identities_and_forbids_urls() {
+        let first = dainet_identity::Identity::generate();
+        let second = dainet_identity::Identity::generate();
+        let mut p = profile();
+        p.schema_version = 2;
+        p.kind = "permissionless-testnet".into();
+        p.finality_sources.clear();
+        p.finality_peers = vec![first.node_id(), second.node_id()];
+        p.bootstrap = p
+            .finality_peers
+            .iter()
+            .map(|node| {
+                let peer = dainet_p2p::node_peer(node).unwrap();
+                format!("/ip4/203.0.113.10/tcp/30333/p2p/{peer}")
+            })
+            .collect();
+        p.validate().unwrap();
+        p.kind = "production".into();
+        p.validate().unwrap();
+        p.finality_sources.push("https://central.example".into());
+        assert!(p.validate().is_err());
+        p.finality_sources.clear();
+        p.finality_peers[1] = p.finality_peers[0].clone();
         assert!(p.validate().is_err());
     }
 }

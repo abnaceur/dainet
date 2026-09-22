@@ -1,8 +1,25 @@
 # Public production implementation status
 
-Updated: 2026-09-21. Objective: public production network plus Linux desktop app. **Not production-ready.** The accepted private M0–M10 POC is preserved.
+Updated: 2026-09-22. Objective: public production network plus Linux desktop app. **Not production-ready.** The accepted private M0–M10 POC is preserved.
 
 ## Current public-V1 candidate work
+
+The post-public1 source increment implements P045/P046's peer-only production
+finality path. Profile schema 2 rejects every HTTP(S) finality source, pins two to
+eight distinct Ed25519 query identities, and requires a bootstrap multiaddress for
+each. `/dainet/finality/1` is a separate Noise-authenticated libp2p
+request/response protocol with bounded canonical Protobuf frames, deadlines,
+queues, workers and shared peer rate limits. Pinned validator peers build bounded
+bundles from numeric-loopback CometBFT RPC; clients retain two-witness agreement,
+durable light-client verification and application-proof validation. The focused
+profile tests and a real two-node authenticated request/response test pass
+locally. `scripts/check.sh` also passes in full: locked workspace build/tests,
+strict all-target Clippy, controlled multi-process decisions, version commands
+and the identity/discovery TCP+QUIC/store/runtime/management smoke gates. These
+are local development checks, not hosted CI or external evidence. Package and
+installed-upgrade checks remain pending for this increment. The
+frozen public1 candidate predates P046 and is superseded for peer-only production.
+No public profile/genesis or deployed peer was invented.
 
 Main was repaired at source commit `4a9442f`: the duplicate
 `dainet-public-application` dependency was removed, the existing bounded
@@ -11,9 +28,9 @@ without suppressions. In the pinned Rust 1.85.1 container,
 `cargo fmt --all -- --check`, workspace build/test, strict all-target Clippy and
 `scripts/check.sh` pass. This is local source evidence, not hosted CI evidence.
 
-The next increment adds a dormant `production` profile/configuration/P2P mode.
+The earlier increment added a dormant `production` profile/configuration/P2P mode.
 It requires an explicit `production_enabled` switch, cannot masquerade as either
-testnet mode, and binds two to eight distinct HTTPS finality/query sources into
+testnet mode, and bound two to eight distinct HTTPS finality/query sources into
 the pinned profile fingerprint. Private behavior is unchanged and no balance is
 migrated. Focused API/P2P tests, workspace tests and strict Clippy pass locally.
 Daemon-operated finality retrieval now uses the pinned checkpoint, bounded
@@ -22,7 +39,8 @@ application-proof checks and atomic owner-only snapshots. Management exposes
 finalized/stale/unavailable/conflict without treating the snapshot as spendable.
 At source commit `0b169b5`, the full locked workspace tests, build, strict
 all-target Clippy and `scripts/check.sh` pass in the pinned Rust 1.85.1 container.
-This is local development evidence only.
+This is historical local development evidence only; P046 supersedes its
+production transport while retaining schema 1 for non-production compatibility.
 The validator-side `dainet-finality-source` now keeps CometBFT/ABCI loopback-only,
 serves bounded light blocks and retained application proofs, and is packaged as
 an optional operator tool. Profiles additionally pin reservation genesis and work

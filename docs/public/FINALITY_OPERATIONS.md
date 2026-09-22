@@ -1,7 +1,7 @@
 # Finality operations
 
 The network profile pins chain/application identity, checkpoint, protocol,
-registry policy and two to eight finality/query sources. Sources never establish
+registry policy and two to eight finality/query peer identities. Peers never establish
 the trust root. The daemon must compare independently obtained signed headers,
 advance the durable verifier, verify application proofs against the finalized
 root and atomically replace the owner-only snapshot.
@@ -16,23 +16,25 @@ Operational states are `finalized`, `pending`, `stale`, `unavailable` and
 `conflict`. Stale/unavailable/conflicting state blocks new public authorization;
 cached UI state is display-only. A conflict latch is retained across restart and
 requires the reviewed recovery procedure—never delete it or choose the newest
-source. Keep source TLS identities, timeouts and response limits monitored.
+source. Keep peer identities, connectivity, timeouts and response limits monitored.
 
-## Query-source process
+## Query-peer process
 
-Each independently administered query operator runs `dainet-finality-source`
-beside its own fully validating CometBFT/application instance. It binds only a
-numeric loopback address and reads only loopback CometBFT RPC. For example:
+Each independently administered query operator runs `dainetd` beside its own
+fully validating CometBFT/application instance. The schema-2 profile lists that
+daemon's Ed25519 node ID in `finality_peers` and includes a matching reachable
+bootstrap multiaddress. The daemon exposes `/dainet/finality/1` only through its
+ordinary authenticated libp2p listeners and reads CometBFT only through the
+numeric-loopback `consensus_rpc` configuration.
 
-```text
-/usr/lib/dainet/operator/dainet-finality-source \
-  127.0.0.1:8124 127.0.0.1:26657 CHECKPOINT_HEIGHT
-```
-
-Publish only `/finality/v1/` through a reviewed HTTPS reverse proxy with a valid
-certificate, request/body limits, connection deadlines and no redirects. Do not
-proxy arbitrary paths to CometBFT. ABCI, CometBFT RPC and the loopback source
-listener remain firewalled from the Internet.
+Do not publish CometBFT RPC or ABCI. The peer protocol has separate 16 KiB query
+and 1 MiB bundle limits, fixed request deadlines, at most eight concurrent
+outbound queries, at most four bundle workers and the shared bounded per-peer
+rate table. Upstream failures produce only a stable unavailable result; internal
+RPC details are not sent to remote peers. The packaged `dainet-finality-source`
+HTTP helper is retained only for schema-1 non-production compatibility and local
+diagnostics. It is not part of a production topology and needs no public reverse
+proxy.
 
 The daemon requests one explicit successor height at a time. A response contains
 the profile-pinned checkpoint light block, the requested light block, and the
@@ -54,8 +56,8 @@ the matching reservation proof. A timeout is retained as `pending` because the
 transaction may have reached consensus. Reconcile it by transaction hash rather
 than constructing a new intent at the already reserved sequence.
 
-After a query-source restart, retained historical application proofs may not yet
-cover a lagging daemon. The source still returns the requested signed light block
+After a query-peer restart, retained historical application proofs may not yet
+cover a lagging daemon. The peer still returns the requested signed light block
 without proofs, allowing adjacent durable catch-up while the daemon reports
 unavailable and rejects authorization. Normal finalized state resumes only when
 valid account, assignment and policy proofs are available again.

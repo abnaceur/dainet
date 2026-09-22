@@ -62,6 +62,27 @@ Store RPC 50 returns a signed eligibility/complete-custody lease for a configure
 
 Local `replication_health` returns bounded JSON for configured roots. Metrics aggregate target/live copies, repair bytes and successful challenges. See REPLICATION.md for consistency, reward and privacy limits.
 
+## Peer finality request/response v1
+
+Production network-profile schema 2 uses `/dainet/finality/1` over the existing
+libp2p Noise-authenticated connection. The canonical Protobuf query contains one
+32-byte account, a height greater than one, one 32-byte governed-policy ID and at
+most 64 payer/intent watches, each exactly 32 bytes. Query frames are at most
+16 KiB. Replies contain either one JSON proof bundle of at most 1 MiB or a bounded
+error code; the Protobuf frame has 1 KiB of fixed overhead allowance. The swarm
+permits at most eight outbound requests and four inbound bundle workers, uses an
+eight-second stream/request deadline and the existing bounded per-peer rate table.
+
+The profile pins two to eight Ed25519 finality node identities and a matching
+bootstrap multiaddress for each. Transport identity selects the expected peer but
+does not authenticate consensus state. The client requires two responses with the
+same candidate header, then applies the pinned checkpoint, validator signatures,
+adjacent-header verification, freshness rules and application-proof validation.
+Malformed, unavailable, insufficient or disagreeing replies fail closed. A
+serving node must itself be in the pinned finality-peer set and constructs bundles
+only through its configured numeric-loopback CometBFT RPC. Production profiles
+forbid URL sources; schema-1 URL retrieval is non-production compatibility only.
+
 ## Bounded owner-only local chunk import
 
 Optional store operation 18 imports one manifest-declared chunk from an absolute

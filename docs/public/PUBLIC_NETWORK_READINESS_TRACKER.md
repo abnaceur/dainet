@@ -4,6 +4,13 @@ This file maps the production contract's remaining public-network gates to imple
 
 ## Active work
 
+- P046 now replaces mandatory production HTTPS finality sources with the
+  Noise-authenticated `/dainet/finality/1` peer protocol. Schema-2 production
+  profiles pin two to eight query identities plus matching bootstrap addresses;
+  two-witness consensus/proof verification remains authoritative. Focused
+  two-node transport checks and the full local baseline pass. The frozen public1
+  package predates this rule and is superseded for peer-only production; a new
+  local upgrade candidate is being built. This does not close any external gate.
 - Dormant production-profile/finality, proof-bound desktop funding, daemon-owned
   provider execution/evidence drain and settlement-worker review/adjudication are
   implemented locally as of 2026-09-21. The controlled multi-process decision

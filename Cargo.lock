@@ -671,6 +671,7 @@ dependencies = [
  "blake3",
  "dainet-accounting",
  "dainet-api",
+ "dainet-consensus-adapter",
  "dainet-finality-verifier",
  "dainet-identity",
  "dainet-p2p",

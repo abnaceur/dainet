@@ -1,6 +1,6 @@
-//! Loopback query service for an independently administered validator/query host.
-//! TLS and public authentication terminate at the reviewed reverse proxy; this
-//! process never exposes CometBFT RPC or ABCI directly.
+//! Legacy loopback query service for schema-1 non-production profiles and local
+//! diagnostics. Production schema 2 uses `/dainet/finality/1` directly between
+//! authenticated peers. This process never exposes CometBFT RPC or ABCI directly.
 use anyhow::{bail, ensure, Context, Result};
 use axum::{
     extract::{Path, Query, State},

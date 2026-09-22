@@ -338,29 +338,32 @@ only after confirming no import is running. No automated broad deletion occurs.
 Remote peers cannot invoke this operation or create these staging files. Preserve
 the failed desktop17 installed test and verify the fix with PrivateTmp enabled.
 
-### Public finality-source ingress (2026-09-17)
+### Public finality peer ingress (updated 2026-09-22)
 
-Finality/query endpoints are untrusted data sources, not trust-root discovery.
-The profile pins chain, genesis, checkpoint, freshness policy and source list.
-The daemon rejects redirects, oversized or slow responses, noncanonical/invalid
-light blocks, wrong checkpoints, proof/root/context mismatches and candidate
-header disagreement. At least two configured sources must agree, while durable
+Finality/query peers are untrusted data sources, not trust-root discovery.
+Production profile schema 2 pins chain, genesis, checkpoint, freshness policy and
+two to eight distinct Ed25519 peer identities; URL sources are forbidden. Each
+query identity must also match a bootstrap address in the fingerprinted profile.
+The daemon uses the Noise-authenticated `/dainet/finality/1` protocol and rejects
+oversized, slow or noncanonical frames, invalid light blocks, wrong checkpoints,
+proof/root/context mismatches and candidate-header disagreement. At least two
+configured peers must agree, while durable
 verification preserves the existing witness and clock-floor checks across
 restart. Snapshots and status files are atomically replaced, owner-only and
 no-follow when consumed. Source unavailability or disagreement fails closed as
 `unavailable` or `conflict`; stale snapshots are not spend authority. A common
-upstream controlling multiple configured URLs remains an operational-independence
-risk and must be addressed by deployment evidence, not inferred from endpoint
-count.
+operator controlling multiple configured identities remains an
+operational-independence risk and must be addressed by deployment evidence, not
+inferred from identity count.
 
-The validator-side finality source binds loopback and cannot be used as a public
-CometBFT proxy. Its upstream RPC endpoint must also be numeric loopback. It bounds
-deadlines, bytes, validator count and pagination, validates assembled light-block
-shape, and returns only the narrow account-proof route. TLS authentication,
-source-level request throttling and public exposure limits are the reverse proxy's
-responsibility. Compromise can withhold or corrupt responses but cannot replace a
-pinned checkpoint or produce accepted finality without valid consensus signatures;
-correlated source administration remains an external deployment risk.
+The validator-side bundle builder reaches only numeric-loopback CometBFT RPC. A
+node responds only when its own identity is a profile-pinned finality peer. The
+peer layer bounds queries to 16 KiB and proof bundles to 1 MiB, caps concurrent
+streams/workers and applies per-peer rate limits; upstream error details are not
+returned. Compromise can withhold or corrupt responses but cannot replace a pinned
+checkpoint or produce accepted finality without valid consensus signatures.
+Schema-1 HTTPS retrieval and the loopback HTTP helper remain non-production
+compatibility surfaces and retain their earlier redirect/TLS exposure risks.
 
 Public funding authorization does not read the management snapshot. It obtains
 fresh witnessed finality and authenticates the payer account, governed assignment

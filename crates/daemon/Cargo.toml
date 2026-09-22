@@ -38,6 +38,7 @@ tendermint = "=0.40.4"
 dainet-finality-verifier = { path = "../finality-verifier" }
 dainet-reference-execution = { path = "../reference-execution" }
 dainet-public-application = { path = "../public-application" }
+dainet-consensus-adapter = { path = "../consensus-adapter" }
 dainet-settlement = { path = "../settlement" }
 
 dainet-registry = { path = "../registry" }

@@ -446,3 +446,30 @@ release-custody, observation, deployment, or end-user acceptance evidence.
 The same harness may select an explicit operator directory solely to verify the
 exact binaries extracted from a candidate package; regular files with executable
 mode are required. This does not turn package extraction into host installation.
+
+## ADR 0037 — Authenticated peer finality transport for production
+
+Supersede ADR 0023/0026 only for production finality transport. Production
+profiles use schema 2, forbid HTTP(S) finality sources, and pin two to eight
+distinct Ed25519 node identities. Every pinned finality identity must also have
+an explicit bootstrap multiaddress in the same fingerprinted profile, so initial
+proof retrieval does not depend on an undisclosed service or eventual discovery.
+Schema-1 URL profiles remain a non-production compatibility format and cannot be
+enabled as production.
+
+Carry finality queries over the authenticated libp2p Noise session using the
+separate `/dainet/finality/1` request/response protocol. Keep its 16 KiB query and
+1 MiB proof-bundle limits separate from the 64 KiB store protocol, with eight
+outbound requests, four inbound workers, shared per-peer rate limiting and fixed
+deadlines. A pinned query peer supplies bytes, not authority: the daemon still
+requires at least two matching headers and verifies the consensus chain and all
+application proofs against the profile-pinned checkpoint and genesis. Query
+failure, disagreement, malformed frames and insufficient witnesses fail closed.
+
+A node serves the protocol only when its own identity is a pinned finality peer
+and it has loopback-only CometBFT RPC configured. The peer-facing response does
+not expose upstream errors. The old loopback HTTP helper remains available for
+non-production compatibility and diagnostics, but a production client neither
+configures nor calls it. This change supplies source capability only; it is not
+evidence of independent operators, Internet reachability, validator quorum,
+security review, observation, release signing or deployment.

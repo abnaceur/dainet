@@ -93,6 +93,7 @@ async fn run() -> Result<()> {
         })
         .transpose()?;
     let (execution_tx, execution_rx) = tokio::sync::mpsc::channel(16);
+    let (finality_tx, finality_rx) = tokio::sync::mpsc::channel(8);
     let (network, mut network_task) = if let Some(settings) = config.network.clone() {
         let network_identity =
             dainet_identity::Identity::load(&config.data_dir.join("identity.key"))?;
@@ -119,6 +120,7 @@ async fn run() -> Result<()> {
                 store: store.clone(),
                 registry: registry.clone(),
                 execution: execution_tx,
+                finality: finality_tx,
             },
         )?;
         (Some(handle), Some(task))
@@ -132,7 +134,16 @@ async fn run() -> Result<()> {
         dainet_identity::Identity::load(&config.data_dir.join("identity.key"))?,
         network.clone(),
     )?;
-    let finality_task = finality::start(engine.config.clone(), engine.identity.public_key());
+    let finality_task = finality::start(
+        engine.config.clone(),
+        engine.network.clone(),
+        engine.identity.public_key(),
+    );
+    let finality_service_task = finality::start_peer_service(
+        engine.config.clone(),
+        engine.identity.node_id(),
+        finality_rx,
+    );
     let market_task = market::start(engine.clone(), execution_rx);
     let settlement_task = settlement_worker::start(engine.clone());
     let repair_task = replication::start(engine.clone());
@@ -189,7 +200,7 @@ async fn run() -> Result<()> {
                             match decoded {
                                 Ok(funding) if operation.data.len()<=dainet_settlement::reference_funding::MAX_FUNDING_BYTES && funding.encode_to_vec()==operation.data => {
                                     let intent=funding.intent.clone();
-                                    match finality::authorize(&engine.config,&engine.identity,funding).await {
+                                    match finality::authorize(&engine.config,engine.network.as_ref(),&engine.identity,funding).await {
                                         Ok(signed)=>{
                                             let operation=dainet_settlement::reference_funding::Operation{action:Some(dainet_settlement::reference_funding::operation::Action::Fund(signed))};
                                             match finality::submit_operation(&engine.config,&intent,operation).await {
@@ -280,6 +291,7 @@ async fn run() -> Result<()> {
     if let Some(task) = finality_task {
         task.abort();
     }
+    finality_service_task.abort();
     if let Some(task) = settlement_task {
         task.abort();
     }

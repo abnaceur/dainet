@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "kind": "permissionless-testnet",
   "network_id": "dainet-public-testnet1",
   "genesis_hash": "1111111111111111111111111111111111111111111111111111111111111111",
@@ -18,9 +18,9 @@
   "relays": [
     "/dns4/relay-a.example.invalid/tcp/30334/p2p/REPLACE_WITH_PEER_ID"
   ],
-  "finality_sources": [
-    "https://finality-a.example.invalid/v1",
-    "https://finality-b.example.invalid/v1"
+  "finality_peers": [
+    "ed25519:1111111111111111111111111111111111111111111111111111111111111111",
+    "ed25519:2222222222222222222222222222222222222222222222222222222222222222"
   ],
   "registry_policy": "blake3:3333333333333333333333333333333333333333333333333333333333333333"
 }

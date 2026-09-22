@@ -681,3 +681,27 @@ directly, and a live independent validator quorum for finality. Those are peer
 availability requirements, not central services. A profile cannot be generated
 honestly until the actual operator-owned peer identities, addresses and genesis
 policy are supplied.
+
+## P046 — Production finality is a peer protocol
+
+Supersede P040's HTTPS production-source requirement. Public profile schema 2
+contains no finality URLs. It pins two to eight distinct validator/query node
+identities, and each identity must match a bootstrap multiaddress pinned by the
+same profile fingerprint. Production rejects schema 1 and rejects any URL source.
+The query role is therefore reached through ordinary DAINet peer connections,
+not a reverse proxy, project endpoint or mandatory central service.
+
+Use a dedicated Noise-authenticated `/dainet/finality/1` request/response stream
+with independent request, response, time, concurrency and rate bounds. Validators
+assemble the response only from their numeric-loopback CometBFT RPC. Clients keep
+the existing two-witness header agreement, durable light-client verification and
+application-proof checks, so the transport identity is not a trust root. A peer
+that withholds, corrupts or equivocates causes an unavailable/conflict state and
+cannot create accepted finality without the validator signatures and matching
+proofs.
+
+The packaged HTTP finality helper remains a legacy non-production/operator
+diagnostic tool. Its presence does not make it a production dependency. This
+decision changes repository-controlled architecture; actual independent peers,
+public addresses, genesis parameters, signing custody, deployment and acceptance
+remain external P07–P18 evidence.
