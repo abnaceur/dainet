@@ -51,6 +51,17 @@ the local Polkit administrator prompt for the verified public5 offline upgrade
 was not completed; no partial host installation occurred and its configuration
 hash remained unchanged.
 
+The same post-restart audit also found an independent pre-existing longevity
+blocker: every founder validator's durable light-client journal has retained its
+maximum 4,096 adjacent headers and stops at proof-header height 4,438 with
+`trust journal capacity; preserve history`. Consensus and authenticated peer
+transport continue, but the last finalized application snapshot is stale and
+funding/settlement correctly fail closed. No journal was deleted, truncated or
+reset. A reviewed bounded compaction/checkpoint-continuation design and migration
+is required before this network can support unattended operation; merely raising
+the limit would defer rather than fix the problem. This blocks production
+readiness even though it is separate from the VPN/NAT connectivity increment.
+
 ### Founder-operated peer seed deployed locally — 2026-09-22
 
 A one-host founder seed is running in four Docker containers beside the
