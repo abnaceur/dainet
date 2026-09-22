@@ -24,3 +24,16 @@ private validator, governance, node and profile-signing material. Back it up as
 sensitive data. `deployment-report.json` records exact roles, addresses, hashes,
 and the acceptance limitations. Use `docker compose` with `FOUNDER_STATE`,
 `FOUNDER_UID`, and `FOUNDER_GID` from that report for later lifecycle operations.
+
+After a clean candidate package is built and signed, create the allowlisted,
+secret-free peer onboarding artifact with:
+
+```sh
+python3 scripts/bundle-founder-onboarding.py \
+  --package dist/dainet_VERSION_amd64.deb
+```
+
+The command verifies the profile signature, profile/report pin, clean package
+source, and package checksum before writing a deterministic archive. Publishing
+that archive does not make the advertised ingress reachable or turn founder key
+custody into production custody; those checks remain external.
