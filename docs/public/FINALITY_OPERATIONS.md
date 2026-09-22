@@ -6,6 +6,12 @@ the trust root. The daemon must compare independently obtained signed headers,
 advance the durable verifier, verify application proofs against the finalized
 root and atomically replace the owner-only snapshot.
 
+Each source is operated beside an independent validating peer. It is not a central
+ledger API: clients require matching signed consensus data and verify the header
+chain and application proofs locally. No single source can authorize balances,
+funding or work, and loss of the sources makes fresh authorization unavailable
+rather than transferring authority to another service.
+
 Operational states are `finalized`, `pending`, `stale`, `unavailable` and
 `conflict`. Stale/unavailable/conflicting state blocks new public authorization;
 cached UI state is display-only. A conflict latch is retained across restart and

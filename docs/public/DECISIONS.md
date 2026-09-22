@@ -658,3 +658,26 @@ For candidate inspection, the harness can be pointed at a single explicit
 extracted operator directory and requires executable regular files. That verifies
 the package bytes used for aggregation and transaction construction, not systemd
 installation or public-network operation.
+
+## P045 — Peer-operated production topology with no mandatory central service
+
+Production must not depend on a project-operated backend, coordinator, account
+service, scheduler, registry API, payment service, telemetry collector or update
+service. Bootstrap, relay, validator and finality-query functions are roles assumed
+by independently operated DAINet peers. They do not gain authority merely by being
+reachable or listed as routing hints. Existing peers continue after bootstrap loss;
+relay use is a bounded connectivity fallback; clients verify consensus headers and
+application proofs locally rather than trusting a query peer.
+
+Monitoring is local to each operator. Sanitized aggregate evidence may be shared
+for an explicitly bounded observation campaign, but participation and protocol
+operation cannot require a central metrics endpoint. Cloud hosting is optional;
+ordinary operator-controlled residential or public-reachable machines are valid
+when they meet the role's availability and security requirements.
+
+An open Internet P2P network still needs at least one known reachable peer for
+initial discovery, reachable relay peers for NAT cases that cannot connect
+directly, and a live independent validator quorum for finality. Those are peer
+availability requirements, not central services. A profile cannot be generated
+honestly until the actual operator-owned peer identities, addresses and genesis
+policy are supplied.

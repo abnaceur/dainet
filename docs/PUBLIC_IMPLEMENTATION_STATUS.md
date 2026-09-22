@@ -259,7 +259,23 @@ sponsor/newcomer policy activation and external multi-operator validation remain
 unfinished.
 Controlled tests do not accept public gates.
 
-External dependencies: real public infrastructure and verified profile, at least three independently administered bootstrap operators and two relay operators, independent validators/contributors across residential networks, independent reviewers, and the P15 30-day/20-host/three-region observation. Actual local NVIDIA GTX 1650 Ti hardware (4 GiB, driver 595.84) is now detected, so isolated GPU validation is locally actionable; the broader supported hardware matrix remains external. No deployed public endpoints or operator-independence evidence exists in this checkout. Parallel agents hit a service usage limit after leaving their source changes; root integration continues.
+Owner clarification on 2026-09-22 requires a peer-operated production topology
+with no mandatory project server or central service. P045 records the boundary:
+bootstrap, relay, validator and finality-query functions are independent peer
+roles, while monitoring is operator-local. A public network still needs actual
+reachable peer identities/addresses and a live independent validator quorum;
+none were invented from the development checkout.
+
+External dependencies: a real independently operated peer set and verified profile,
+including at least three bootstrap peers, two relay peers, independent
+validators/contributors across residential networks, independent reviewers, and
+the P15 30-day/20-host/three-region observation. These peers need not use a
+project server or cloud provider. Actual local NVIDIA GTX 1650 Ti hardware (4 GiB,
+driver 595.84) is now detected, so isolated GPU validation is locally actionable;
+the broader supported hardware matrix remains external. No deployed public peer
+endpoints or operator-independence evidence exists in this checkout. Parallel
+agents hit a service usage limit after leaving their source changes; root
+integration continues.
 
 Desktop15 is bundled with its development signature, notices and evidence at
 `dist/dainet-linux-amd64-0.2.0-desktop15-candidate.tar.gz`, SHA-256

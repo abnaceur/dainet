@@ -40,6 +40,12 @@ The governed rules-v3 reference settlement path includes finite funding, finaliz
 
 The model registry policy is pinned by the public network profile. Registry, contributor, validator, reviewer/adjudicator and settlement roles remain separate.
 
+The production topology has no mandatory project-operated or centralized service.
+Bootstrap, relay, validator and finality-query functions are independently operated
+peer roles; monitoring is operator-local and only sanitized campaign evidence is
+optionally aggregated. Public reachability and a live validator quorum remain
+availability requirements, not central authority.
+
 These capabilities are candidates for the required public testnets. They are not evidence that the production contract has been satisfied.
 
 ## Gate-closing rules
