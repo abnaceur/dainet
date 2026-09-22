@@ -508,3 +508,23 @@ journal so a new client can advance from the signed checkpoint without relying
 on a validator's in-memory retention window. A future profile/checkpoint rotation
 requires an explicitly authenticated descendant-migration protocol; replacing a
 configured fingerprint and deleting or resetting trust state is forbidden.
+
+## ADR 0039 — Preserve signed ingress identity when VPN forwarding is insufficient
+
+Do not rewrite the immutable founder profile, reset durable trust, or claim
+public reachability merely because a VPN client displays a forwarded port. The
+2026-09-22 Astrill check retained the owner-required always-on WireGuard tunnel,
+confirmed egress through the profile-pinned `5.42.206.34`, enabled the single
+shared-IP forwarded port `51173`, reconnected, bound a temporary listener, and
+then observed zero reachable ports in an external full-range TCP scan. The
+temporary listener was removed after the check.
+
+Keep the founder seed and installed node running locally and leave the public
+ingress gates pending. Astrill documents forwarding through OpenVPN, but the
+installed Linux client offers OpenWeb, StealthVPN and WireGuard, and the owner
+requires the current VPN connection not be disabled. A future protocol change
+therefore requires an explicitly authorized maintenance window and fresh
+external evidence. If it changes the public address or usable port, create a
+reviewed descendant profile/network migration rather than mutating the signed
+profile in place. A forwarding-capable dedicated/private address or a separately
+reachable peer-to-peer relay/bootstrap is the preferred no-central-service path.

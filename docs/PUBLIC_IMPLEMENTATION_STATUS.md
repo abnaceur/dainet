@@ -42,6 +42,24 @@ production key custody, the observation window and P14–P18 acceptance are stil
 pending. The same-host deployment must therefore be described as a founder seed
 or production-mode candidate, never an accepted production network.
 
+An Astrill ingress check on 2026-09-22 kept the owner's required always-on VPN
+connected. WireGuard egress and both split-default routes were active, and an
+independent DNS reflector reported the profile-pinned IPv4 `5.42.206.34`.
+Astrill manual port forwarding was enabled and assigned shared-IP port `51173`;
+after the required reconnect, a temporary TCP listener was bound on that port.
+A full external TCP scan of all 65,535 ports nevertheless reported no open or
+filtered ports. The temporary listener was then removed. The four DAInet peer
+listeners on `30401`–`30404` therefore remain externally unverified/unreachable
+through this tunnel. Astrill's published forwarding procedure requires its
+OpenVPN mode, while the installed Linux client exposes OpenWeb, StealthVPN and
+WireGuard; changing away from the active tunnel would disconnect the owner's
+required connection and was not authorized. No profile address, fingerprint,
+trust state or firewall rule was changed. Closing public ingress still requires
+a forwarding-capable dedicated/private address, a separately reachable public
+relay/bootstrap, or an explicitly authorized maintenance window to validate a
+different Astrill protocol. This is local operational evidence, not P07/P14
+acceptance.
+
 Provisioning is reproducible through `scripts/provision-founder-network.py` and
 `deploy/founder-network/`; private keys and mutable state stay in an ignored
 mode-0700 directory. `scripts/apply-founder-profile.py` verifies the detached
