@@ -81,6 +81,36 @@ fn now() -> Result<(Time, u64)> {
     ))
 }
 
+fn finalized_snapshot_is_fresh(config: &Config, observed_at_unix: u64) -> bool {
+    let Some(profile) = config.network_profile.as_ref() else {
+        return false;
+    };
+    let Ok(Some(bytes)) = read_private(&config.data_dir.join("public-finality.json"), MAX_RESPONSE)
+    else {
+        return false;
+    };
+    let Ok(snapshot) = serde_json::from_slice::<serde_json::Value>(&bytes) else {
+        return false;
+    };
+    snapshot
+        .get("schema_version")
+        .and_then(|value| value.as_u64())
+        == Some(1)
+        && snapshot.get("status").and_then(|value| value.as_str()) == Some("finalized")
+        && snapshot
+            .get("profile_fingerprint")
+            .and_then(|value| value.as_str())
+            == config.trusted_profile_fingerprint.as_deref()
+        && snapshot
+            .get("observed_at_unix")
+            .and_then(|value| value.as_u64())
+            .is_some_and(|snapshot_time| {
+                snapshot_time <= observed_at_unix.saturating_add(5)
+                    && observed_at_unix.saturating_sub(snapshot_time)
+                        <= profile.maximum_header_age_seconds
+            })
+}
+
 async fn fetch(
     client: &reqwest::Client,
     source: &str,
@@ -1164,6 +1194,9 @@ pub fn start(
                     let observed_at_unix = SystemTime::now()
                         .duration_since(UNIX_EPOCH)
                         .map_or(0, |value| value.as_secs());
+                    if finalized_snapshot_is_fresh(&config, observed_at_unix) {
+                        continue;
+                    }
                     let _ = persist(
                         &config.data_dir.join("public-finality-status.json"),
                         &serde_json::json!({

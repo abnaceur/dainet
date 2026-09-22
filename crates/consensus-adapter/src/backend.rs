@@ -35,6 +35,15 @@ impl Backend {
             _ => None,
         }
     }
+    pub fn reference_state_at(
+        &self,
+        height: u64,
+    ) -> Result<dainet_public_application::reference::Application> {
+        match self {
+            Self::Reference(journal) => journal.state_at(height),
+            _ => anyhow::bail!("reference application required"),
+        }
+    }
     pub fn root(&self) -> Vec<u8> {
         match self {
             Self::Governance(j) => j.state().state_root(),

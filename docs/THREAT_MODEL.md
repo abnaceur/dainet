@@ -487,3 +487,38 @@ unavailable public account and disable funding rather than falling back to cache
 or private credits. It does not exercise a successful signature, public finality,
 provider execution or external availability. The separate installed funded
 reference run is controlled loopback evidence and cannot fill those gaps.
+
+## Founder seed deployment boundary
+
+The optional founder deployment places four validators and four DAINet peers on
+one host. Process isolation limits accidental file access, but host, Docker
+daemon, kernel, operator or backup compromise reaches the entire validator
+quorum, all finality responders and the locally stored profile-signing key. It
+therefore provides availability redundancy only against an individual process
+failure, not Byzantine independence, governance separation or signing custody.
+Clients still verify signed headers and application proofs, but a compromised
+greater-than-two-thirds founder quorum can finalize invalid application state.
+
+The generated public IPv4 multiaddresses are commitments, not reachability
+proof. NAT, VPN routing or firewall configuration may make them unreachable;
+operators must test from an unrelated Internet host before publishing them as
+reachable. CometBFT RPC is loopback-only. Exposed CometBFT P2P and DAInet ports
+remain subject to connection exhaustion and host-network contention, bounded by
+their protocol limits but sharing one machine. Monitoring is local and creates
+no protocol dependency; loss of that monitoring cannot authorize fallback state.
+
+Genesis allocations are explicit new-network credits and never import private
+balances. Reviewer identities are the four running peers, while distinct founder
+adjudicator identities are initially offline; contested work can therefore
+remain unresolved until those roles are independently enrolled and online. This
+availability limitation is preferable to allowing one identity to occupy both
+committees or weakening the required committee separation.
+
+A validator restart retains only recent states in memory, but public onboarding
+may begin from an older signed checkpoint. The proof adapter therefore replays
+the append-only application journal to reconstruct a requested committed state
+and verifies every stored root. Peer rate/concurrency limits bound simultaneous
+requests, though old sequential catch-up can consume material validator CPU and
+must be monitored. A changed profile fingerprint is not an automatic recovery
+mechanism: durable clients reject it until a reviewed descendant-migration
+protocol exists.

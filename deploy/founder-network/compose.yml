@@ -1,0 +1,69 @@
+name: dainet-founder
+services:
+  validator-1:
+    build:
+      context: ../..
+      dockerfile: deploy/founder-network/Dockerfile
+    image: dainet-founder-node:local
+    command: ["1"]
+    network_mode: host
+    user: "${FOUNDER_UID}:${FOUNDER_GID}"
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=32m"]
+    volumes: ["${FOUNDER_STATE}:/state"]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "dainet", "--config", "/state/node-1/dainet.toml", "node", "status", "--json"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+  validator-2:
+    image: dainet-founder-node:local
+    command: ["2"]
+    network_mode: host
+    user: "${FOUNDER_UID}:${FOUNDER_GID}"
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=32m"]
+    volumes: ["${FOUNDER_STATE}:/state"]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "dainet", "--config", "/state/node-2/dainet.toml", "node", "status", "--json"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+  validator-3:
+    image: dainet-founder-node:local
+    command: ["3"]
+    network_mode: host
+    user: "${FOUNDER_UID}:${FOUNDER_GID}"
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=32m"]
+    volumes: ["${FOUNDER_STATE}:/state"]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "dainet", "--config", "/state/node-3/dainet.toml", "node", "status", "--json"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+  validator-4:
+    image: dainet-founder-node:local
+    command: ["4"]
+    network_mode: host
+    user: "${FOUNDER_UID}:${FOUNDER_GID}"
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=32m"]
+    volumes: ["${FOUNDER_STATE}:/state"]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "dainet", "--config", "/state/node-4/dainet.toml", "node", "status", "--json"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

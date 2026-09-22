@@ -650,6 +650,7 @@ dependencies = [
  "dainet-governance",
  "dainet-identity",
  "dainet-public-application",
+ "dainet-registry",
  "dainet-settlement",
  "futures",
  "hex",

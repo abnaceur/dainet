@@ -705,3 +705,28 @@ diagnostic tool. Its presence does not make it a production dependency. This
 decision changes repository-controlled architecture; actual independent peers,
 public addresses, genesis parameters, signing custody, deployment and acceptance
 remain external P07–P18 evidence.
+
+## P047 — Founder-operated peer seed is a candidate, not independent deployment
+
+The repository may provision an initial four-validator Docker seed on one host
+so new peers have concrete bootstrap, relay and peer-finality identities. Use the
+current governed reference application rules, finite explicit allocations, an
+activated work-policy approval, a three-of-four registry quorum and a trusted
+checkpoint created only after activation. Four DAINet peers are bootstraps and
+finality sources; the first two enable Circuit Relay v2. No web finality or
+mandatory monitoring service is introduced.
+
+All generated secrets live outside Git in a private create-new state directory.
+The profile fingerprint is detached-signed by an exported founder profile key,
+but that locally stored key is not production custody. The deployment ledger
+must identify the four peers as one operator/fault domain and mark public ingress
+unverified until tested externally. This seed can support engineering and early
+joining; it cannot satisfy independent-operator, security-review, observation,
+release-custody, Internet-reachability or production-acceptance gates.
+
+The first signed profile remains immutable. Restarted validators reconstruct
+older application proof states from their append-only journals, rather than
+making onboarding depend on a 64-block memory cache. Existing clients must not
+silently accept a newly generated profile fingerprint or reset durable light
+client state. Authenticated descendant checkpoint/profile rotation remains a
+separate protocol requirement.

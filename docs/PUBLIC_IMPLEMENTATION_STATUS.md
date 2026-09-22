@@ -4,6 +4,52 @@ Updated: 2026-09-22. Objective: public production network plus Linux desktop app
 
 ## Current public-V1 candidate work
 
+### Founder-operated peer seed deployed locally — 2026-09-22
+
+A one-host founder seed is running in four Docker containers beside the
+installed host node. It has no required HTTP or hosted coordinator: the
+installed node is connected directly to all four peers over authenticated
+libp2p, finality queries use `/dainet/finality/1`, and CometBFT RPC remains on
+numeric loopback addresses. All four validators were observed at height 879,
+with `catching_up=false`; the four containers were healthy and the installed
+service had zero restarts. This is live local operational evidence, not hosted CI
+or independent/public reachability evidence.
+
+The active immutable schema-2 profile fingerprint is
+`5ad719a3c73793766ea3e2a07bd267068e7a45c8d646821a394f53a9beb84761`.
+Its detached Ed25519 OpenPGP signature verifies under founder key
+`7E600AE57A0CC30C7427BC0B27FDD5C653C7F8F0`. The key remains in same-host
+founder custody and is not a P16 production signing authority. The profile pins
+chain `dainet-5b68c33d2b51607e910b5b5bd92006c37baca6a7`, application genesis
+`5b68c33d2b51607e910b5b5bd92006c37baca6a79c57db241b8bd4d73f5ed75f`,
+checkpoint height 343 and checkpoint
+`c75bfdd7d6867d3f97a984166b00b636e0a80c283b2ce75539fcdb983f675d42`.
+The activated work-policy commitment is
+`92065100643e1289cb35df994e04a8e63f1c9c87e9536111d1c6d1aa4b11d769`
+and the three-of-four registry policy is
+`blake3:6c9255a85cccee0f4f07bda7b132737144c569a865405db3f51ae094414eb8cb`.
+The local account's profile-bound finalized snapshot reported 1,000,000
+available units, an enabled policy, and a fresh age of zero seconds. The display
+snapshot remains deliberately non-spend-authoritative; the funding boundary
+must obtain its own fresh proof.
+
+The signed profile contains four bootstrap/finality peer identities and two
+relay addresses at the declared public IPv4 address, plus LAN bootstrap variants.
+All four identities are distinct but share one machine and operator. The public
+address is only an ingress commitment: reachability from an unrelated Internet
+host, firewall/NAT/VPN forwarding, independent operators, security review,
+production key custody, the observation window and P14–P18 acceptance are still
+pending. The same-host deployment must therefore be described as a founder seed
+or production-mode candidate, never an accepted production network.
+
+Provisioning is reproducible through `scripts/provision-founder-network.py` and
+`deploy/founder-network/`; private keys and mutable state stay in an ignored
+mode-0700 directory. `scripts/apply-founder-profile.py` verifies the detached
+signature and the profile pin, rewrites configs atomically, and never resets the
+durable verifier. Historical application states are reconstructed from the
+append-only journal so a new client can advance from the immutable checkpoint
+after validator restart.
+
 The post-public1 source increment implements P045/P046's peer-only production
 finality path. Profile schema 2 rejects every HTTP(S) finality source, pins two to
 eight distinct Ed25519 query identities, and requires a bootstrap multiaddress for
@@ -19,7 +65,8 @@ and the identity/discovery TCP+QUIC/store/runtime/management smoke gates. These
 are local development checks, not hosted CI or external evidence. Package and
 installed-upgrade evidence for this increment is recorded below. The
 frozen public1 candidate predates P046 and is superseded for peer-only production.
-No public profile/genesis or deployed peer was invented.
+At the time of the public2 check no public profile/genesis or deployed peer had
+been created; the founder seed above is the later, explicitly bounded deployment.
 
 Clean source commit `5e5c3009fae8becaa1b5163b8eaa32c90d2aa023` produced the
 unsigned local candidate `dist/dainet_0.2.0~public2_amd64.deb`, SHA-256
@@ -37,6 +84,15 @@ terminated; the daemon was left active. The node database changed only across
 the expected stop/start audit boundary. This is one local in-place candidate
 upgrade, not a clean-host matrix, production signature, public-network test or
 external acceptance evidence.
+
+The installed host was subsequently upgraded to locally signed development
+package `0.2.0~public3`, SHA-256
+`508c43f6dcbb999f15b6019d4b9d72bf9ba782cc01fb8803d844019b72896d5a`,
+before joining the founder seed. Its signature uses the same founder key noted
+above, not separated production release custody. The package build records a
+dirty source tree and is operational development evidence only; it is not the
+clean release candidate. A clean successor is required after the founder-seed
+source and documentation freeze.
 
 Main was repaired at source commit `4a9442f`: the duplicate
 `dainet-public-application` dependency was removed, the existing bounded

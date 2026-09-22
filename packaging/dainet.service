@@ -1,5 +1,5 @@
 [Unit]
-Description=DAInet experimental private node
+Description=DAInet peer node
 After=local-fs.target
 
 [Service]

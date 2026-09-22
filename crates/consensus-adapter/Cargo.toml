@@ -24,10 +24,11 @@ tokio.workspace = true
 dainet-api = { path = "../api" }
 dainet-finality-verifier = { path = "../finality-verifier" }
 dainet-governance = { path = "../governance" }
+dainet-identity = { path = "../identity" }
 dainet-public-application = { path = "../public-application" }
+dainet-registry = { path = "../registry" }
+dainet-settlement = { path = "../settlement" }
 tendermint-proto = { version = "=0.40.4", default-features = false }
 
 [dev-dependencies]
-dainet-settlement = { path = "../settlement" }
-dainet-identity = { path = "../identity" }
 dainet-finality-verifier = { path = "../finality-verifier" }

@@ -384,12 +384,39 @@ fn reference_backend_case(version: u32) {
         assert!(
             matches!(historical.value,Some(response::Value::Query(r)) if r.code == 0 && r.height == 8)
         );
+        for height in 10..=74 {
+            app.handle(Request {
+                value: Some(request::Value::FinalizeBlock(RequestFinalizeBlock {
+                    height,
+                    hash: vec![height as u8; 32].into(),
+                    ..Default::default()
+                })),
+            })
+            .unwrap();
+            commit(&mut app);
+        }
     }
     let committed = app.root();
     drop(app);
     let mut app = Adapter::open_reference(&path, &genesis, 1_048_576).unwrap();
     assert_eq!(app.root(), committed);
-    assert_eq!(app.state().height(), 9);
+    let committed_height = if version == 2 { 74 } else { 9 };
+    assert_eq!(app.state().height(), committed_height);
+    if version == 2 {
+        let historical = app
+            .handle(Request {
+                value: Some(request::Value::Query(RequestQuery {
+                    prove: true,
+                    path: "/dainet/reference/assignment/v1".into(),
+                    data: vec![2; 32].into(),
+                    height: 8,
+                })),
+            })
+            .unwrap();
+        assert!(
+            matches!(historical.value,Some(response::Value::Query(r)) if r.code == 0 && r.height == 8)
+        );
+    }
     let reply = app
         .handle(Request {
             value: Some(request::Value::Query(RequestQuery {
@@ -419,7 +446,7 @@ fn reference_backend_case(version: u32) {
         let policy = dainet_public_application::reference::proof::verify_policy(
             &reply.value,
             &initial.genesis_id().try_into().unwrap(),
-            9,
+            committed_height,
             &committed.clone().try_into().unwrap(),
             &[2; 32],
         )

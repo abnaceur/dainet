@@ -99,7 +99,7 @@ def main():
         else:subprocess.run(command,check=True)
         subprocess.run(['systemctl','is-active','--quiet','dainet.service'],check=True)
         subprocess.run(['runuser','-u','dainet','--','dainet','node','status','--json'],check=True)
-    print('Private mode installed. GPU access is disabled; kernel drivers were not changed.')
+    print('DAInet installed; the validated existing network configuration was preserved. GPU access is disabled; kernel drivers were not changed.')
     print('NVIDIA device observed:',any(Path('/dev').glob('nvidia[0-9]*')),'DRM device observed:',Path('/dev/dri').exists())
 
 if __name__=='__main__':

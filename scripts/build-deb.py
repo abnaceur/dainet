@@ -44,6 +44,7 @@ with tempfile.TemporaryDirectory(prefix='dainet-deb-') as temp:
             'dainet-reference-finalized-state',
             'dainet-finality-source',
             'dainet-profile-generate',
+            'dainet-public-bootstrap',
         ]
         for binary in operator_binaries:
             source=root/'target/x86_64-unknown-linux-musl/release'/binary

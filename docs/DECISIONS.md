@@ -473,3 +473,38 @@ non-production compatibility and diagnostics, but a production client neither
 configures nor calls it. This change supplies source capability only; it is not
 evidence of independent operators, Internet reachability, validator quorum,
 security review, observation, release signing or deployment.
+
+## ADR 0038 — Reproducible founder seed without false operator independence
+
+Provide a one-shot Docker deployment for the first peer-only network: four
+equal-power CometBFT validators, four bootstrap/finality peers and two relay
+peers. Four validators are required by the governed application's minimum
+committee and strict greater-than-two-thirds verifier. Consensus RPC remains on
+distinct numeric loopback ports; public proof queries use only authenticated
+libp2p. The generated schema-2 profile binds a real application genesis, an
+activated work policy, a post-activation checkpoint and a three-of-four registry
+policy. The local installed identity receives an explicit finite genesis
+allocation; private balances are not migrated.
+
+Keep validator, governance, transport, adjudicator and founder profile-signing
+keys in a private ignored deployment directory. Provisioning is create-new and
+refuses existing state or occupied ports. The profile fingerprint receives a
+detached signature by a generated founder key, whose public half is exported.
+This establishes artifact integrity for an initial seed, not production signing
+custody: same-host key storage has no separation of duties and cannot close P16.
+
+The four containers intentionally count as one operator, one host and one fault
+domain. Their public addresses are declared only as ingress targets and remain
+unverified until firewall/NAT/VPN forwarding is tested from an independent
+Internet host. Record those limitations in the generated deployment report and
+leave P07 and P14–P18 pending. Independent operators replace or join the founder
+set through the governed process; local multiplicity must never be reported as
+independence or sustained production evidence.
+
+Keep the initial signed profile immutable. A new checkpoint changes its
+fingerprint and existing durable verifiers correctly reject an automatic reset.
+Historical application proofs are reconstructed from the append-only validator
+journal so a new client can advance from the signed checkpoint without relying
+on a validator's in-memory retention window. A future profile/checkpoint rotation
+requires an explicitly authenticated descendant-migration protocol; replacing a
+configured fingerprint and deleting or resetting trust state is forbidden.

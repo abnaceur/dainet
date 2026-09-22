@@ -134,10 +134,29 @@ async fn light_block(app: &App, height: u64) -> Result<Value> {
         .pointer("/node_info/id")
         .and_then(Value::as_str)
         .context("missing node id")?;
+    let validator_set = |set: &Value| -> Result<Value> {
+        let validators = set
+            .get("validators")
+            .and_then(Value::as_array)
+            .context("missing validators")?;
+        let total = validators.iter().try_fold(0_u64, |sum, validator| {
+            let power = validator
+                .get("voting_power")
+                .and_then(Value::as_str)
+                .context("missing validator power")?
+                .parse::<u64>()?;
+            sum.checked_add(power).context("voting power overflow")
+        })?;
+        Ok(json!({
+            "validators": validators,
+            "proposer": null,
+            "total_voting_power": total.to_string()
+        }))
+    };
     let block = json!({
         "signed_header":commit.get("signed_header").context("missing signed header")?,
-        "validators":{"validators":validators.get("validators").context("missing validators")?,"proposer":null},
-        "next_validators":{"validators":next_validators.get("validators").context("missing next validators")?,"proposer":null},
+        "validator_set":validator_set(&validators)?,
+        "next_validator_set":validator_set(&next_validators)?,
         "provider":provider
     });
     decode_light_block_json(&serde_json::to_vec(&block)?)?;

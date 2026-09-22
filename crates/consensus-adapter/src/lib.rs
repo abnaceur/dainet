@@ -73,8 +73,10 @@ impl Adapter {
             "dainet-{}",
             hex::encode(&journal.state().genesis_id()[..20])
         );
-        let mut reference_history = BTreeMap::new();
-        reference_history.insert(journal.state().height(), journal.state().clone());
+        let reference_history = journal
+            .recent_states()
+            .map(|(height, state)| (*height, state.clone()))
+            .collect();
         Ok(Self {
             journal: Backend::Reference(journal),
             genesis: genesis.to_vec(),
@@ -320,10 +322,22 @@ impl Adapter {
                         } else {
                             u64::try_from(q.height).context("invalid proof height")?
                         };
-                        let app = self
-                            .reference_history
-                            .get(&requested)
-                            .context("reference proof height unavailable")?;
+                        let app = match self.reference_history.get(&requested) {
+                            Some(app) => app.clone(),
+                            None => {
+                                let app = self.journal.reference_state_at(requested)?;
+                                self.reference_history.insert(requested, app.clone());
+                                while self.reference_history.len() > 64 {
+                                    let oldest = *self
+                                        .reference_history
+                                        .first_key_value()
+                                        .context("reference history")?
+                                        .0;
+                                    self.reference_history.remove(&oldest);
+                                }
+                                app
+                            }
+                        };
                         ensure!(
                             q.prove && q.data.len() == 32,
                             "only retained committed reference proofs supported"

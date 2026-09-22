@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 EXPECTED_TOOLS = {
     "dainet-finality-source",
     "dainet-profile-generate",
+    "dainet-public-bootstrap",
     "dainet-reference-adjudicate",
     "dainet-reference-adjudicate-aggregate",
     "dainet-reference-adjudicate-transaction",

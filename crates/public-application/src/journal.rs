@@ -4,6 +4,7 @@ use crate::{Application, Outcome, MAX_BLOCK_BYTES, MAX_GENESIS_BYTES};
 use anyhow::{ensure, Context, Result};
 use rusqlite::{params, Connection, OpenFlags, OptionalExtension, TransactionBehavior};
 use std::{
+    collections::BTreeMap,
     fs,
     os::unix::fs::{MetadataExt, OpenOptionsExt},
     path::Path,
@@ -97,6 +98,7 @@ pub type ReferenceReservationJournal =
 pub struct ReplayJournal<S: ReplayState> {
     db: Connection,
     state: S,
+    recent_states: BTreeMap<u64, S>,
     max_payload_bytes: u64,
     payload_bytes: u64,
 }
@@ -178,6 +180,8 @@ impl<S: ReplayState> ReplayJournal<S> {
         )?;
         ensure!(stored == genesis, "journal genesis mismatch");
         let mut payload_bytes = 0_u64;
+        let mut recent_states = BTreeMap::new();
+        recent_states.insert(state.height(), state.clone());
         {
             let mut query = tx.prepare("SELECT height,payload,root,total_bytes,length(payload),length(root) FROM blocks ORDER BY height LIMIT ?1")?;
             let mut rows = query.query([MAX_BLOCKS + 1])?;
@@ -206,6 +210,14 @@ impl<S: ReplayState> ReplayJournal<S> {
                     state.height() == height && state.state_root() == root,
                     "combined application replay commitment mismatch"
                 );
+                recent_states.insert(state.height(), state.clone());
+                while recent_states.len() > 64 {
+                    let oldest = *recent_states
+                        .first_key_value()
+                        .context("recent application history")?
+                        .0;
+                    recent_states.remove(&oldest);
+                }
             }
         }
         tx.commit()?;
@@ -214,12 +226,59 @@ impl<S: ReplayState> ReplayJournal<S> {
         Ok(Self {
             db,
             state,
+            recent_states,
             max_payload_bytes,
             payload_bytes,
         })
     }
     pub fn state(&self) -> &S {
         &self.state
+    }
+
+    pub fn recent_states(&self) -> impl Iterator<Item = (&u64, &S)> {
+        self.recent_states.iter()
+    }
+
+    /// Reconstruct a committed historical state from the append-only journal.
+    /// This is intentionally read-only and verifies every retained root. Public
+    /// proof serving still applies its own transport/rate/deadline bounds.
+    pub fn state_at(&self, requested: u64) -> Result<S> {
+        ensure!(
+            requested <= self.state.height(),
+            "future application height"
+        );
+        if let Some(state) = self.recent_states.get(&requested) {
+            return Ok(state.clone());
+        }
+        let genesis: Vec<u8> = self.db.query_row(
+            "SELECT payload FROM genesis WHERE id=1 AND length(payload)<=?1",
+            [S::MAX_GENESIS_BYTES as u64],
+            |row| row.get(0),
+        )?;
+        let mut state = S::from_genesis(&genesis)?;
+        let mut query = self.db.prepare(
+            "SELECT height,payload,root FROM blocks WHERE height<=?1 ORDER BY height LIMIT ?2",
+        )?;
+        let mut rows = query.query(params![requested, MAX_BLOCKS + 1])?;
+        while let Some(row) = rows.next()? {
+            let height: u64 = row.get(0)?;
+            let payload: Vec<u8> = row.get(1)?;
+            let root: Vec<u8> = row.get(2)?;
+            ensure!(
+                payload.len() <= S::MAX_BLOCK_BYTES && root.len() == 32,
+                "historical journal record bounds"
+            );
+            state.apply_ordered_block(&payload)?;
+            ensure!(
+                state.height() == height && state.state_root() == root,
+                "historical application replay mismatch"
+            );
+        }
+        ensure!(
+            state.height() == requested,
+            "historical application state missing"
+        );
+        Ok(state)
     }
 
     /// Atomically persist an ordered input and its resulting root. Rejected
@@ -260,6 +319,16 @@ impl<S: ReplayState> ReplayJournal<S> {
         )?;
         tx.commit()?;
         self.state = next;
+        self.recent_states
+            .insert(self.state.height(), self.state.clone());
+        while self.recent_states.len() > 64 {
+            let oldest = *self
+                .recent_states
+                .first_key_value()
+                .context("recent application history")?
+                .0;
+            self.recent_states.remove(&oldest);
+        }
         self.payload_bytes = total_bytes;
         Ok(events)
     }

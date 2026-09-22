@@ -4,13 +4,24 @@ This file maps the production contract's remaining public-network gates to imple
 
 ## Active work
 
+- A same-host founder seed now runs four distinct validator/bootstrap/finality
+  identities, two relay roles and the installed local peer using the signed
+  schema-2 profile documented in `PUBLIC_IMPLEMENTATION_STATUS.md`. Consensus is
+  advancing and the local peer has fresh authenticated connections to all four
+  Docker peers. This supplies a practical joining base and exercises the
+  peer-only topology, but counts as one operator, host and failure domain.
+  Declared public multiaddresses have not been tested from an unrelated Internet
+  host, and the local founder signing key is not separated production custody.
+  Consequently P07 and P14–P18 remain open.
+
 - P046 now replaces mandatory production HTTPS finality sources with the
   Noise-authenticated `/dainet/finality/1` peer protocol. Schema-2 production
   profiles pin two to eight query identities plus matching bootstrap addresses;
   two-witness consensus/proof verification remains authoritative. Focused
-  two-node transport checks and the full local baseline pass. The frozen public1
-  package predates this rule and is superseded for peer-only production; a new
-  local upgrade candidate is being built. This does not close any external gate.
+  two-node transport checks and the earlier full local baseline pass. The frozen
+  public1 package predates this rule and is superseded for peer-only production;
+  public2 and public3 are local development/upgrade candidates. This does not
+  close any external gate.
 - Dormant production-profile/finality, proof-bound desktop funding, daemon-owned
   provider execution/evidence drain and settlement-worker review/adjudication are
   implemented locally as of 2026-09-21. The controlled multi-process decision
