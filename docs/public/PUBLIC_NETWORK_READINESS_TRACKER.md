@@ -53,7 +53,7 @@ Old PR #13/#14 references are historical merged work, not active branches.
 
 ## Current source boundary
 
-The source now contains both invited and permissionless public transport paths. Public modes use the pinned network profile, authenticated Noise/QUIC identities, bounded TCP/QUIC connections, DNS bootstrap, Circuit Relay v2 and DCUtR. Permissionless contributors do not use an operator-maintained contributor allowlist; storage/compute requests remain gated by fresh signed capability records and bounded queues/rate tables.
+The source now contains both invited and permissionless public transport paths. Public modes use the pinned network profile, authenticated Noise/QUIC identities, bounded TCP/QUIC connections, DNS bootstrap, automatic UPnP mapping, AutoNAT, Circuit Relay v2 reservation recovery and DCUtR. Confirmed direct and active relay addresses are published through short-lived signed capabilities, allowing ordinary peers to retain identity while their VPN/interface address changes. Permissionless contributors do not use an operator-maintained contributor allowlist; storage/compute requests remain gated by fresh signed capability records and bounded queues/rate tables.
 
 The governed rules-v3 reference settlement path includes finite funding, finalized provider starts, provider result publication, funded reviewer starts, independent recomputation, accept/reject reviewer votes, quorum review certificates, bounded signed challenges, funded adjudicator starts, independent phase-2 recomputation, quorum adjudication certificates, delayed payout/refund, conflicts, replay protection and conservation. Public operator tooling builds canonical review/challenge/adjudication transactions, submits transactions only to a loopback CometBFT RPC endpoint, distinguishes untrusted inclusion from finality, and reads spendable/final settlement status only through the durable light-client and authenticated application proofs.
 
@@ -69,7 +69,7 @@ These capabilities are candidates for the required public testnets. They are not
 
 ## Gate-closing rules
 
-P07/P08 require working real-Internet direct, NAT, relay and hostile-ingress evidence. Source support for Relay/DCUtR/DNS does not substitute for residential NAT tests, bootstrap/relay loss and recovery, malformed/slow/flood traffic, DHT spam and execution-abuse evidence.
+P07/P08 require working real-Internet direct, NAT, relay and hostile-ingress evidence. Source support for UPnP/AutoNAT/Relay/DCUtR/DNS does not substitute for residential NAT tests, bootstrap/relay loss and recovery, malformed/slow/flood traffic, DHT spam and execution-abuse evidence.
 
 P09-P13 require adversarial public evidence in addition to source behavior: Sybil/identity-farming and collusion exercises, model proposal/revocation propagation, multi-operator churn/custody, partition-safe settlement, reviewer/adjudicator independence, validator rotation/removal and governed upgrades.
 

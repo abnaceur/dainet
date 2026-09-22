@@ -31,7 +31,7 @@ DAInet extensions are `device`, `mode` and `max_budget`. Defaults are CPU, local
 
 For streaming, set `stream=true`. Responses use SSE deltas, a finish reason and `[DONE]`; failures emit an explicit error and never concatenate incompatible retries. Nonstreaming responses collect the same verified execution stream. HTTP validation/admission/resource failures return an error object with a DAInet code. Processing peers see prompt/activation data; transport encryption does not provide confidentiality against them.
 
-The Unix control protocol is version 9 with owner-only socket access. It is the privileged local management surface; wire fields, size limits and private peer protocols are documented in PROTOCOL.md. CLI commands are the supported operator interface for managing it.
+The Unix control protocol is version 10 with owner-only socket access. It is the privileged local management surface; wire fields, size limits and private peer protocols are documented in PROTOCOL.md. CLI commands are the supported operator interface for managing it. `dainet network status --json` reports AutoNAT reachability, confirmed external and relay addresses, UPnP/relay state, and whether each peer connection is direct, relayed, or mixed.
 
 The authenticated management snapshot reports `settlement_inbox`,
 `settlement_vote_attempts`, and `settlement_votes`. An attempt without a completed

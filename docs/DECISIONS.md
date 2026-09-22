@@ -528,3 +528,26 @@ external evidence. If it changes the public address or usable port, create a
 reviewed descendant profile/network migration rather than mutating the signed
 profile in place. A forwarding-capable dedicated/private address or a separately
 reachable peer-to-peer relay/bootstrap is the preferred no-central-service path.
+
+## ADR 0040 — Automatic direct-path discovery with peer relay fallback
+
+Make public-mode connectivity adaptive without binding a node identity to its
+current IP address. On startup the node listens on configured TCP/QUIC sockets,
+attempts bounded UPnP router mappings, uses AutoNAT to learn externally confirmed
+addresses, reserves circuits on the profile's peer-operated relays and enables
+DCUtR direct upgrades. Recreate a lost relay listener on the existing bounded
+five-second maintenance tick. Publish at most four signed, 60-second capability
+addresses, reserving room for both confirmed direct and active relay paths.
+
+Expose AutoNAT, UPnP and relay state and each connection's direct/relay path in
+local control protocol v10. These fields are operational observations, not trust
+roots. Keep private mode free of UPnP and public relay behavior. Preserve the
+Ed25519-derived PeerId, profile fingerprint, settlement identity and durable
+trust across VPN, interface and public-address changes.
+
+This design removes manual port-forwarding as a requirement when UPnP, hole
+punching or a peer relay succeeds; it cannot manufacture reachability when all
+three are unavailable. A new node still needs one reachable bootstrap or relay,
+as a trackerless BitTorrent client needs an initial DHT contact. Bootstrap and
+relay peers remain replaceable transport infrastructure and gain no scheduling,
+registry, governance, finality or accounting authority.

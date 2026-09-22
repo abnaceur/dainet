@@ -1,0 +1,49 @@
+syntax = "proto3";
+package dainet.control.v10;
+import "store-v1.proto";
+import "runtime-v1.proto";
+
+// Version 10 adds observable, automatic public-connectivity state. The
+// authenticated P2P protocols and durable signed objects are unchanged.
+message ControlRequest {
+  uint32 version = 1;
+  string command = 2;
+  dainet.store.v1.Request store = 3;
+  dainet.runtime.v1.Request runtime = 4;
+}
+
+message PeerStatus {
+  string peer_id = 1;
+  string node_id = 2;
+  bool connected = 3;
+  bool signed_record_fresh = 4;
+  uint64 latency_ms = 5;
+  bool banned = 6;
+  uint64 record_sequence = 7;
+  repeated string model_roots = 8;
+  bool compute = 9;
+  string path = 10;
+}
+
+message Snapshot {
+  string peer_id = 1;
+  repeated string listeners = 2;
+  repeated PeerStatus peers = 3;
+  string reachability = 4;
+  repeated string external_addresses = 5;
+  repeated string relay_addresses = 6;
+  string upnp = 7;
+  string relay = 8;
+}
+
+message ControlResponse {
+  uint32 version = 1;
+  bool healthy = 2;
+  string software_version = 3;
+  string maturity = 4;
+  bool sharing = 5;
+  uint64 uptime_seconds = 6;
+  string error = 7;
+  Snapshot network = 8;
+  dainet.store.v1.Response store = 9;
+}

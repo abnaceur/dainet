@@ -58,6 +58,16 @@ Credit objects and their nonce/sequence claims are inserted atomically. Work seq
 
 Local control version 9; private Kademlia/identify version 6 and capability keys `/dainet/cap/v6/`. Upgrade the private network together. Existing manifest roots, identity keys and signed M9 objects are preserved. Credits Object adds optional custody field 3, exclusive with work/grant.
 
+Local control version 10 adds public-connectivity observations to the network
+snapshot: AutoNAT reachability, confirmed external addresses, active relay
+listeners, UPnP state, relay reservation state, and each peer's direct/relay
+path. See `proto/control-v10.proto`. Signed capability schema and peer protocol
+versions remain unchanged; capability publication now prefers confirmed direct
+addresses plus active Circuit Relay addresses over interface-local listeners.
+Public nodes attempt bounded UPnP mappings, AutoNAT confirmation, relay
+reservation recovery, and DCUtR direct upgrades automatically. Private mode
+does not activate UPnP or public relays.
+
 Store RPC 50 returns a signed eligibility/complete-custody lease for a configured admitted root. RPC 51 accepts a signed independent-validator challenge and returns a signed range answer. RPC 52 ingests a verified custody evidence object. Their path/peer/offset fields must be empty/zero, aside from the outgoing local routing peer. Existing transport size, authentication, rate, concurrency and deadline bounds apply. Custody messages are defined in `proto/credits-v1.proto`; envelope kinds 9–12 are lease, challenge, answer and witness acknowledgment. Lease lifetime is at most 3600 seconds, sample at most 256 bytes, and one root/node/hour identifies the reward. Acknowledgment uses the work Ack structure with custody ID and signed-answer commitment.
 
 Local `replication_health` returns bounded JSON for configured roots. Metrics aggregate target/live copies, repair bytes and successful challenges. See REPLICATION.md for consistency, reward and privacy limits.

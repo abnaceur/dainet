@@ -1,5 +1,16 @@
 # Changelog
 
+## Public V1 candidate — automatic NAT and relay connectivity
+
+Public nodes now attempt UPnP mappings, validate observed addresses with
+AutoNAT, retain bounded Circuit Relay v2 fallback, retry lost relay
+reservations, and use DCUtR for direct upgrades. Signed short-lived capability
+records prefer confirmed direct and active relay addresses, so an ordinary node
+can move between VPN and direct connectivity without changing its identity.
+Local control version 10 reports reachability, UPnP/relay state and direct versus
+relayed peer paths. This is source capability, not real-Internet P07/P14/P17
+acceptance; initial bootstrap or relay reachability is still required.
+
 ## 0.1.0~m10 — accepted controlled POC
 
 Adds autonomous opted-in model custody repair, capped demand targets and storage rewards, short leases, signed sample challenges, persistence reputation and replica health metrics. Includes M9 funded provisional accounting and conflict retention. Local control moves to version 9; private discovery moves to version 6. Upgrade participating private nodes together. Existing identity keys, model roots and M9 signed receipts are preserved. No destructive data migration or public-network exposure is enabled. Final acceptance evidence is tracked in IMPLEMENTATION_STATUS.md.

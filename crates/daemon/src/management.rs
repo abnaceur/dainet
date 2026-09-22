@@ -340,8 +340,8 @@ pub fn snapshot(engine: &Engine, uptime: u64) -> Result<Vec<u8>> {
         "balance":balance,
         "network":engine.network.as_ref().map(|n| {
             let network=n.snapshot();
-            json!({"listeners":network.listeners,"peers":network.peers.into_iter().map(|p|
-                json!({"peer_id":p.peer_id,"node_id":p.node_id,"connected":p.connected,"fresh":p.signed_record_fresh,"latency_ms":p.latency_ms,"banned":p.banned,"compute":p.compute})
+            json!({"listeners":network.listeners,"reachability":network.reachability,"external_addresses":network.external_addresses,"relay_addresses":network.relay_addresses,"upnp":network.upnp,"relay":network.relay,"peers":network.peers.into_iter().map(|p|
+                json!({"peer_id":p.peer_id,"node_id":p.node_id,"connected":p.connected,"path":p.path,"fresh":p.signed_record_fresh,"latency_ms":p.latency_ms,"banned":p.banned,"compute":p.compute})
             ).collect::<Vec<_>>()})
         }),
     });

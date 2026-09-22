@@ -23,6 +23,36 @@ boundaries in the historical sections below no longer describe the current
 candidate. Current public-testnet/production capabilities remain opt-in and
 profile-pinned; their newer threat boundaries are recorded later in this file.
 
+## Automatic NAT and relay setup boundary — 2026-09-22
+
+Public modes now attempt UPnP mappings for the already configured bounded TCP
+and QUIC listeners. Private mode never activates UPnP. A successful mapping can
+expose the authenticated libp2p ingress to the Internet, so Noise identity,
+permissionless capability freshness, connection limits, request rate limits,
+bounded frames/queues and local service authorization remain mandatory; UPnP
+does not expose the Unix control socket, runtime broker, CometBFT RPC or ABCI.
+Compromised consumer routers can lie about mappings or redirect traffic, and a
+VPN can create asymmetric routing. A mapped address is therefore a routing hint,
+not identity, authority, independent reachability evidence or permission to
+execute work.
+
+AutoNAT confirms observed direct addresses where independent connected peers
+can probe them. Circuit Relay v2 supplies an authenticated fallback and DCUtR
+attempts a direct upgrade; lost reservations are retried on a bounded interval.
+Capability records prefer at most two confirmed direct and two active relay
+addresses, remain signed and expire after 60 seconds. Peers still authenticate
+the expected Ed25519-derived PeerId, so an address change cannot change network
+or settlement identity. Relay operators can observe endpoints and traffic
+volume, withhold service or exhaust their bounded allocation, but cannot forge
+peer messages, finality, balances or governance. Multiple relays and bootstrap
+peers remain necessary against outage/eclipsing.
+
+No NAT technique guarantees connectivity when a VPN or firewall blocks inbound
+traffic, the router lacks mapping support, symmetric NAT prevents hole punching,
+and no reachable relay exists. Like trackerless BitTorrent, a fresh node still
+needs at least one reachable initial DHT/bootstrap or relay peer. This source
+change is not external NAT/relay evidence and does not close P07, P14 or P17.
+
 | Threat | Required mitigation / future acceptance evidence | Milestone |
 | --- | --- | --- |
 | Compromised update infrastructure | Verified signatures, checksums, pinned dependencies, SBOM, least-privilege package lifecycle | M1 and release |

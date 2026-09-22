@@ -16,7 +16,7 @@ use tokio::{
     net::UnixStream,
 };
 
-pub const CONTROL_VERSION: u32 = 9;
+pub const CONTROL_VERSION: u32 = 10;
 pub const MAX_FRAME: usize = 65536;
 pub const TIMEOUT: Duration = Duration::from_secs(3);
 

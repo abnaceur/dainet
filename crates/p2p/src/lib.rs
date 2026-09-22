@@ -13,8 +13,10 @@ use libp2p::{
     },
     multiaddr::Protocol,
     noise, ping, relay, request_response,
-    swarm::{behaviour::toggle::Toggle, dial_opts::DialOpts, NetworkBehaviour, SwarmEvent},
-    tcp, yamux, Multiaddr, PeerId, StreamProtocol, Transport,
+    swarm::{
+        behaviour::toggle::Toggle, dial_opts::DialOpts, ConnectionId, NetworkBehaviour, SwarmEvent,
+    },
+    tcp, upnp, yamux, Multiaddr, PeerId, StreamProtocol, Transport,
 };
 use prost::Message;
 use serde::{Deserialize, Serialize};
@@ -234,6 +236,76 @@ fn relay_config() -> relay::Config {
     }
 }
 
+fn is_relay_address(address: &Multiaddr) -> bool {
+    address.iter().any(|part| part == Protocol::P2pCircuit)
+}
+
+/// Select bounded addresses for signed capability publication. Confirmed direct
+/// addresses and active relay reservations take precedence over interface-local
+/// listeners. Keeping room for both paths lets peers race a direct dial while
+/// retaining a relay fallback after a VPN or NAT change.
+fn advertised_addresses(
+    mode: NetworkMode,
+    external: Vec<Multiaddr>,
+    listeners: Vec<Multiaddr>,
+) -> Vec<String> {
+    let mut direct = Vec::new();
+    let mut relayed = Vec::new();
+    let mut local = Vec::new();
+    let mut seen = HashSet::new();
+    for address in external.into_iter().chain(listeners) {
+        if network_address(mode, &address, false).is_err() {
+            continue;
+        }
+        let text = address.to_string();
+        if !seen.insert(text.clone()) {
+            continue;
+        }
+        if is_relay_address(&address) {
+            relayed.push(text);
+        } else if address.iter().next().is_some_and(|part| {
+            matches!(part, Protocol::Ip4(ip) if !ip.is_private() && !ip.is_loopback())
+                || matches!(part, Protocol::Ip6(ip) if !ip.is_loopback() && (ip.segments()[0] & 0xfe00) != 0xfc00)
+        }) {
+            direct.push(text);
+        } else {
+            local.push(text);
+        }
+    }
+    direct.sort();
+    relayed.sort();
+    local.sort();
+
+    let mut selected = Vec::with_capacity(4);
+    selected.extend(direct.iter().take(2).cloned());
+    selected.extend(relayed.iter().take(2).cloned());
+    for address in direct
+        .into_iter()
+        .skip(2)
+        .chain(relayed.into_iter().skip(2))
+        .chain(local)
+    {
+        if selected.len() == 4 {
+            break;
+        }
+        selected.push(address);
+    }
+    selected
+}
+
+fn peer_path(connections: Option<&HashMap<ConnectionId, bool>>) -> &'static str {
+    let Some(connections) = connections else {
+        return "disconnected";
+    };
+    let relayed = connections.values().filter(|relayed| **relayed).count();
+    match (connections.len().saturating_sub(relayed), relayed) {
+        (0, 0) => "disconnected",
+        (0, _) => "relay",
+        (_, 0) => "direct",
+        _ => "mixed",
+    }
+}
+
 pub fn node_peer(node: &str) -> Result<PeerId> {
     let raw = hex::decode(
         node.strip_prefix("ed25519:")
@@ -257,6 +329,9 @@ pub fn address_peer(address: &str) -> Result<PeerId> {
 pub struct PeerStatus {
     #[prost(bool, tag = "9")]
     pub compute: bool,
+    /// `direct`, `relay`, `mixed`, or `disconnected`.
+    #[prost(string, tag = "10")]
+    pub path: String,
     #[prost(string, tag = "1")]
     pub peer_id: String,
     #[prost(string, tag = "2")]
@@ -282,6 +357,21 @@ pub struct Snapshot {
     pub listeners: Vec<String>,
     #[prost(message, repeated, tag = "3")]
     pub peers: Vec<PeerStatus>,
+    /// AutoNAT's current assessment: `unknown`, `private`, or `public`.
+    #[prost(string, tag = "4")]
+    pub reachability: String,
+    /// Confirmed direct addresses learned through AutoNAT or UPnP.
+    #[prost(string, repeated, tag = "5")]
+    pub external_addresses: Vec<String>,
+    /// Active Circuit Relay listener addresses.
+    #[prost(string, repeated, tag = "6")]
+    pub relay_addresses: Vec<String>,
+    /// `disabled`, `searching`, `mapped`, `unavailable`, `non-routable`, or `expired`.
+    #[prost(string, tag = "7")]
+    pub upnp: String,
+    /// `not-configured`, `connecting`, or `reserved`.
+    #[prost(string, tag = "8")]
+    pub relay: String,
 }
 #[derive(Clone, PartialEq, Message)]
 struct Capability {
@@ -310,6 +400,7 @@ struct Behaviour {
     relay_client: Toggle<relay::client::Behaviour>,
     relay_server: Toggle<relay::Behaviour>,
     dcutr: Toggle<dcutr::Behaviour>,
+    upnp: Toggle<upnp::tokio::Behaviour>,
 }
 enum Command {
     Transfer(
@@ -550,6 +641,9 @@ async fn run(
             serve_relay.then(|| relay::Behaviour::new(local, relay_config())),
         ),
         dcutr: Toggle::from(public.then(|| dcutr::Behaviour::new(local))),
+        // Public networking is already an explicit opt-in. UPnP is limited to
+        // those modes and maps only the configured bounded libp2p listeners.
+        upnp: Toggle::from(public.then(upnp::tokio::Behaviour::default)),
     };
     let tcp = tcp::tokio::Transport::new(tcp::Config::default().nodelay(true));
     let tcp = relay_transport
@@ -612,6 +706,8 @@ async fn run(
             let _ = swarm.dial(DialOpts::peer_id(peer).addresses(vec![address]).build());
         }
     }
+    let mut relay_targets = Vec::new();
+    let mut relay_listeners = HashMap::new();
     for configured in &relays {
         let address: Multiaddr = configured.parse()?;
         if address
@@ -622,8 +718,10 @@ async fn run(
             continue;
         }
         let circuit = address.clone().with(Protocol::P2pCircuit);
-        let _ = swarm.dial(address);
-        swarm.listen_on(circuit)?;
+        let _ = swarm.dial(address.clone());
+        let listener = swarm.listen_on(circuit.clone())?;
+        relay_listeners.insert(listener, relay_targets.len());
+        relay_targets.push((address, circuit));
     }
     let mut fresh: HashMap<PeerId, Fresh> = HashMap::new();
     let mut latency: HashMap<PeerId, u64> = HashMap::new();
@@ -649,6 +747,9 @@ async fn run(
         finality::Reply,
     )> = tokio::task::JoinSet::new();
     let mut rates: HashMap<PeerId, (Instant, u32)> = HashMap::new();
+    let mut reachability = "unknown".to_string();
+    let mut upnp_status = if public { "searching" } else { "disabled" }.to_string();
+    let mut connections: HashMap<PeerId, HashMap<ConnectionId, bool>> = HashMap::new();
     let mut tick = tokio::time::interval(Duration::from_secs(5));
     tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     loop {
@@ -721,8 +822,18 @@ async fn run(
                     for address in &addresses {swarm.behaviour_mut().kad.add_address(&peer,address.clone());}
                     let _=swarm.dial(DialOpts::peer_id(peer).addresses(addresses).build());
                 }
+                // A relay reservation listener closes when its connection or
+                // reservation is lost. Recreate only missing listeners on the
+                // bounded tick so VPN/Wi-Fi changes recover without a restart.
+                let active_relays:HashSet<_>=relay_listeners.values().copied().collect();
+                for (index,(address,circuit)) in relay_targets.iter().enumerate() {
+                    if active_relays.contains(&index) {continue;}
+                    let _=swarm.dial(address.clone());
+                    if let Ok(listener)=swarm.listen_on(circuit.clone()) {relay_listeners.insert(listener,index);}
+                }
                 if swarm.listeners().next().is_some() {
-                    let payload=Capability {node_id:identity.node_id(),peer_id:local.to_string(),addresses:swarm.listeners().filter(|a|network_address(settings.mode,a,false).is_ok()).take(4).map(ToString::to_string).collect(),sharing:settings.serve_compute,model_roots:if settings.serve_storage { store.lock().map_err(|_|anyhow::anyhow!("store lock"))?.list()? } else {vec![]}}.encode_to_vec();
+                    let addresses=advertised_addresses(settings.mode,swarm.external_addresses().cloned().collect(),swarm.listeners().cloned().collect());
+                    let payload=Capability {node_id:identity.node_id(),peer_id:local.to_string(),addresses,sharing:settings.serve_compute,model_roots:if settings.serve_storage { store.lock().map_err(|_|anyhow::anyhow!("store lock"))?.list()? } else {vec![]}}.encode_to_vec();
                     let sequence=journal.next_sequence(1)?;
                     let value=dainet_protocol::sign(&identity,1,sequence,time,time+60,payload)?;
                     let record=kad::Record {key:record_key(&local),value,publisher:Some(local),expires:Some(Instant::now()+Duration::from_secs(60))};
@@ -734,6 +845,24 @@ async fn run(
                 }
             },
             event=swarm.select_next_some()=>match event {
+                SwarmEvent::ConnectionEstablished {peer_id,connection_id,endpoint,..}=>{
+                    connections.entry(peer_id).or_default().insert(connection_id,endpoint.is_relayed());
+                }
+                SwarmEvent::ConnectionClosed {peer_id,connection_id,..}=>{
+                    if let Some(paths)=connections.get_mut(&peer_id) {
+                        paths.remove(&connection_id);
+                        if paths.is_empty() {connections.remove(&peer_id);}
+                    }
+                }
+                SwarmEvent::ListenerClosed {listener_id,..}=>{
+                    relay_listeners.remove(&listener_id);
+                }
+                SwarmEvent::Behaviour(BehaviourEvent::Autonat(autonat::Event::StatusChanged {new,..}))=>{
+                    reachability=match new {autonat::NatStatus::Public(_)=>"public",autonat::NatStatus::Private=>"private",autonat::NatStatus::Unknown=>"unknown"}.into();
+                }
+                SwarmEvent::Behaviour(BehaviourEvent::Upnp(event))=>{
+                    upnp_status=match event {upnp::Event::NewExternalAddr(_)=>"mapped",upnp::Event::ExpiredExternalAddr(_)=>"expired",upnp::Event::GatewayNotFound=>"unavailable",upnp::Event::NonRoutableGateway=>"non-routable"}.into();
+                }
                 SwarmEvent::Behaviour(BehaviourEvent::Transfer(request_response::Event::Message {peer,message,..}))=>match message {
                     request_response::Message::Request {request,channel,..}=>{
                         let rate_table_full=!rates.contains_key(&peer) && rates.len()>=256;
@@ -828,6 +957,7 @@ async fn run(
             .iter()
             .filter(|(peer, _)| **peer != local)
             .map(|(peer, node)| PeerStatus {
+                path: peer_path(connections.get(peer)).into(),
                 peer_id: peer.to_string(),
                 node_id: node.clone(),
                 compute: fresh
@@ -846,10 +976,34 @@ async fn run(
             })
             .collect();
         peers.sort_by(|a, b| a.peer_id.cmp(&b.peer_id));
+        let external_addresses: Vec<_> = swarm
+            .external_addresses()
+            .filter(|address| network_address(settings.mode, address, false).is_ok())
+            .take(4)
+            .map(ToString::to_string)
+            .collect();
+        let relay_addresses: Vec<_> = swarm
+            .listeners()
+            .filter(|address| is_relay_address(address))
+            .take(4)
+            .map(ToString::to_string)
+            .collect();
+        let relay = if relay_targets.is_empty() {
+            "not-configured"
+        } else if relay_addresses.is_empty() {
+            "connecting"
+        } else {
+            "reserved"
+        };
         state.send_replace(Snapshot {
             peer_id: local.to_string(),
             listeners: swarm.listeners().take(4).map(ToString::to_string).collect(),
             peers,
+            reachability: reachability.clone(),
+            external_addresses,
+            relay_addresses,
+            upnp: upnp_status.clone(),
+            relay: relay.into(),
         });
     }
     Ok(())
@@ -963,6 +1117,41 @@ mod tests {
         assert_eq!(config.max_circuits_per_peer, 2);
         assert_eq!(config.max_circuit_duration, Duration::from_secs(60));
         assert_eq!(config.max_circuit_bytes, 64 * 1024);
+    }
+
+    #[test]
+    fn capability_addresses_keep_direct_and_relay_fallbacks() {
+        let relay_peer = node_peer(&Identity::generate().node_id()).unwrap();
+        let direct_tcp: Multiaddr = "/ip4/8.8.8.8/tcp/30333".parse().unwrap();
+        let direct_quic: Multiaddr = "/ip4/8.8.4.4/udp/30333/quic-v1".parse().unwrap();
+        let relay: Multiaddr = format!("/ip4/203.0.113.10/tcp/30333/p2p/{relay_peer}/p2p-circuit")
+            .parse()
+            .unwrap();
+        let local: Multiaddr = "/ip4/192.168.1.20/tcp/30333".parse().unwrap();
+        let wildcard: Multiaddr = "/ip4/0.0.0.0/tcp/30333".parse().unwrap();
+        let selected = advertised_addresses(
+            NetworkMode::Production,
+            vec![direct_tcp.clone(), direct_quic.clone(), direct_tcp],
+            vec![wildcard, local.clone(), relay.clone()],
+        );
+        assert_eq!(selected.len(), 4);
+        assert!(selected.contains(&direct_quic.to_string()));
+        assert!(selected.contains(&relay.to_string()));
+        assert!(selected.contains(&local.to_string()));
+        assert!(!selected.iter().any(|address| address.contains("0.0.0.0")));
+    }
+
+    #[test]
+    fn connection_path_reports_direct_relay_and_upgrade_states() {
+        assert_eq!(peer_path(None), "disconnected");
+        let first = ConnectionId::new_unchecked(1);
+        let second = ConnectionId::new_unchecked(2);
+        let mut paths = HashMap::from([(first, true)]);
+        assert_eq!(peer_path(Some(&paths)), "relay");
+        paths.insert(second, false);
+        assert_eq!(peer_path(Some(&paths)), "mixed");
+        paths.remove(&first);
+        assert_eq!(peer_path(Some(&paths)), "direct");
     }
 
     #[test]

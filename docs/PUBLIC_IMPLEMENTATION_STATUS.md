@@ -4,6 +4,31 @@ Updated: 2026-09-22. Objective: public production network plus Linux desktop app
 
 ## Current public-V1 candidate work
 
+### Automatic direct-path and relay fallback source increment — 2026-09-22
+
+Public-mode nodes now attempt automatic UPnP port mappings, retain AutoNAT
+reachability classification, use DCUtR hole punching, and keep bounded circuit
+relay reservations as the fallback when direct ingress is unavailable. Failed
+static relay listeners are retried on a bounded maintenance interval. Signed
+short-lived capability records prefer confirmed external addresses and active
+relay addresses rather than publishing wildcard listeners; management control
+schema 10 reports reachability, external and relay addresses, UPnP state, relay
+state, and whether each peer path is direct, relayed, mixed, or disconnected.
+Private-mode behavior remains unchanged.
+
+The full local `scripts/check.sh` gate passed with incremental compilation and
+debug symbols disabled to fit the development host: locked workspace build and
+tests, strict all-target Clippy, controlled multi-process decisions, version
+commands, and identity/discovery TCP+QUIC/store/runtime/management smoke gates.
+The focused P2P suite has eight passing tests, including address selection and
+connection-path state. These are local source-development checks only. No
+unrelated Internet host has yet demonstrated UPnP mapping, NAT traversal, relay
+reservation, VPN-to-non-VPN continuity, or fresh-node bootstrap against this
+increment. P07, P14, P17, independent operators, production custody, security
+review, and the observation period remain pending. At least one profile-pinned
+bootstrap or relay must be reachable for a completely fresh node to enter the
+DHT; those peers are participant roles, not a centralized authority.
+
 ### Founder-operated peer seed deployed locally — 2026-09-22
 
 A one-host founder seed is running in four Docker containers beside the
