@@ -29,6 +29,28 @@ review, and the observation period remain pending. At least one profile-pinned
 bootstrap or relay must be reachable for a completely fresh node to enter the
 DHT; those peers are participant roles, not a centralized authority.
 
+Clean source commit `35dfc6fc323823565fc7f7ec66d5ed85f03d200b`
+produced static Rust 1.85.1 MUSL binaries and candidate package
+`dist/dainet_0.2.0~public5_amd64.deb`, SHA-256
+`a23426c4f32001dd3b93206e58b16761ec19a7bbb55ec666f07c0ce681ccccf6`.
+Its build metadata reports `dirty: false`; the extracted desktop/operator
+package passed permission checks, Python byte-compilation, exact binary checks,
+and the controlled multi-process accept/reject/adjudication workflow. The
+checksum has a verified signature from same-host founder key
+`7E600AE57A0CC30C7427BC0B27FDD5C653C7F8F0`, not P16 production custody.
+
+The four founder containers were rebuilt from those exact binaries and safely
+recreated without changing the active Astrill tunnel. All four became healthy,
+reconnected over authenticated direct paths with fresh signed records, and
+converged at CometBFT height 13036 with `catching_up=false`. In this same-host
+environment every peer reported AutoNAT `unknown`, UPnP `unavailable`, no active
+relay address and relay state `connecting`; therefore this is negative local
+environment evidence, not successful NAT traversal or public reachability. The
+host package remains `0.2.0~public4`, active with zero service restarts, because
+the local Polkit administrator prompt for the verified public5 offline upgrade
+was not completed; no partial host installation occurred and its configuration
+hash remained unchanged.
+
 ### Founder-operated peer seed deployed locally — 2026-09-22
 
 A one-host founder seed is running in four Docker containers beside the
