@@ -51,6 +51,24 @@ independent operators or public Internet peers and do not close P07 or P14–P18
 security review, observation, production custody, public reachability, or the
 existing finality-journal longevity blocker.
 
+A follow-up desktop usability correction auto-connects the node manager at
+launch and gives inference its own selectable status line and active spinner.
+Pre-submit failures such as an empty prompt, an unavailable model, another
+operation in progress, or a community credit ceiling below the requested token
+ceiling are now reported on that page instead of only in the window footer.
+The retained live three-peer node passed an actual GTK auto-connect and visible
+budget-validation check without creating a job, and the focused inference
+accessibility/resource suite passed against an actual daemon. The exact desktop
+transport then completed a three-token SmolLM2 community request in 17.9 seconds
+with output `I'm ready` and an acknowledged three-unit receipt. A subsequent
+live GTK community request visibly advanced through the active spinner and
+elapsed-time states, completed with output `I'm`, and produced an acknowledged
+two-unit receipt. The broader
+`tests/desktop-smoke.py` source check was not run on this host because `Xvfb` is
+not installed; its new focused assertion remains pending that environment. This
+local desktop convenience and same-host test transport are engineering setup,
+not public-network or independent-operator evidence.
+
 ### Automatic direct-path and relay fallback source increment — 2026-09-22
 
 Public-mode nodes now attempt automatic UPnP port mappings, retain AutoNAT

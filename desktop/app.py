@@ -52,6 +52,11 @@ class Window(Gtk.ApplicationWindow):
         self.connect('delete-event',self.request_close)
         if self.preferences.warning:self.status.set_text(self.preferences.warning)
         self.show_all()
+        self.inference_progress.hide()
+        GLib.idle_add(self.connect_on_launch)
+    def connect_on_launch(self):
+        if not self.closed and not self.busy:self.refresh()
+        return False
     def credits_page(self):
         box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=10)
         self.credit_status=Gtk.Label(label='Connect to inspect your node’s credit history.',xalign=0);self.credit_status.set_line_wrap(True);box.pack_start(self.credit_status,False,False,0)
@@ -389,36 +394,48 @@ class Window(Gtk.ApplicationWindow):
         prompt_label=Gtk.Label.new_with_mnemonic('_Prompt');prompt_label.set_xalign(0);prompt_label.set_mnemonic_widget(self.prompt);box.pack_start(prompt_label,False,False,0)
         prompt_scroll=Gtk.ScrolledWindow();prompt_scroll.set_min_content_height(100);prompt_scroll.add(self.prompt);box.pack_start(prompt_scroll,False,True,0)
         controls=Gtk.Box(spacing=12);self.generate_button=Gtk.Button.new_with_mnemonic('_Run model');self.generate_button.connect('clicked',self.generate);controls.pack_start(self.generate_button,False,False,0)
-        self.cancel_button=Gtk.Button.new_with_mnemonic('Cancel re_quest');self.cancel_button.set_sensitive(False);self.cancel_button.connect('clicked',lambda _:self.cancel_inference());controls.pack_start(self.cancel_button,False,False,0);box.pack_start(controls,False,False,0)
+        self.cancel_button=Gtk.Button.new_with_mnemonic('Cancel re_quest');self.cancel_button.set_sensitive(False);self.cancel_button.connect('clicked',lambda _:self.cancel_inference());controls.pack_start(self.cancel_button,False,False,0)
+        self.inference_progress=Gtk.Spinner();self.inference_progress.set_no_show_all(True);controls.pack_start(self.inference_progress,False,False,0);box.pack_start(controls,False,False,0)
+        self.inference_status=Gtk.Label(label='Ready. Connect to load the available models.',xalign=0);self.inference_status.set_line_wrap(True);self.inference_status.set_selectable(True);self.inference_status.get_accessible().set_name('Inference status');box.pack_start(self.inference_status,False,False,0)
         self.answer=Gtk.TextView(editable=False,cursor_visible=False);self.answer.set_wrap_mode(Gtk.WrapMode.WORD_CHAR);self.answer.set_accepts_tab(False);self.answer.get_accessible().set_name('Model response')
         scroll=Gtk.ScrolledWindow();scroll.add(self.answer);box.pack_start(scroll,True,True,0)
         return box
+    def set_inference_status(self,text,running=False):
+        self.inference_status.set_text(text);self.status.set_text(text)
+        if running:self.inference_progress.show();self.inference_progress.start()
+        else:self.inference_progress.stop();self.inference_progress.hide()
     def generate(self,_):
-        if self.generating or self.busy:return
+        if self.generating:self.set_inference_status('A model request is already running. Cancel it before starting another.',True);return
+        if self.busy:self.set_inference_status('Wait for the current node refresh or settings operation to finish.');return
         root=self.model_choice.get_active_id()
-        if not root:self.status.set_text('Connect to a node with a stored, locally authorized or admitted model first.');return
+        if not root:self.set_inference_status('No model is available yet. Click Connect to node and wait for the model list to load.');return
         buffer=self.prompt.get_buffer();prompt=buffer.get_text(buffer.get_start_iter(),buffer.get_end_iter(),True)
-        if not prompt.strip():self.status.set_text('Enter a prompt.');return
+        if not prompt.strip():self.set_inference_status('Enter a prompt before running the model.');self.prompt.grab_focus();return
         request={'root':root,'prompt':prompt,'mode':self.mode_choice.get_active_id(),'max_tokens':self.tokens.get_value_as_int(),'budget':self.budget.get_value_as_int()}
         if request['mode']!='local':
+            if request['mode']=='community' and request['budget']<request['max_tokens']:
+                self.set_inference_status(f"Maximum credits must be at least the {request['max_tokens']}-token output limit for community execution.");self.budget.grab_focus();return
             dialog=Gtk.MessageDialog(transient_for=self,modal=True,message_type=Gtk.MessageType.QUESTION,buttons=Gtk.ButtonsType.OK_CANCEL,text='Allow this request to use community providers?')
             dialog.set_default_response(Gtk.ResponseType.CANCEL)
             dialog.format_secondary_text(f"Maximum total: {request['budget']} private provisional credits\nMode: {request['mode']}\nOutput limit: {request['max_tokens']} tokens\nModel: {root}\n\nThe daemon checks admission, available credit and the request budget. The private POC uses signed completion receipts; these do not provide trustless verification or public finality. Providers can see the data they process. Automatic mode may choose a remote provider. Cancelling starts no request.")
             response=dialog.run();dialog.destroy()
-            if response!=Gtk.ResponseType.OK:self.status.set_text('Request cancelled before submission. No credits reserved.');return
+            if response!=Gtk.ResponseType.OK:self.set_inference_status('Request cancelled before submission. No credits reserved.');return
         self.inference_client=Client(self.client.config,self.client.cli);client=self.inference_client;self.generating=True;self.generate_button.set_sensitive(False);self.cancel_button.set_sensitive(True);self.answer.get_buffer().set_text('')
-        self.status.set_text('Requesting model execution…')
+        self.set_inference_status('Submitting the model request…',True)
         def receive(value):
             if self.closed:return False
             kind=value['event']
             if kind=='text':
-                buffer=self.answer.get_buffer();buffer.insert(buffer.get_end_iter(),value['text'])
-            elif kind=='progress':self.status.set_text(f"Executing — {value['elapsed_seconds']} seconds elapsed")
-            elif kind=='failed':self.status.set_text(value['message'])
-            elif kind=='completed':self.status.set_text('Request completed')
+                buffer=self.answer.get_buffer();buffer.insert(buffer.get_end_iter(),value['text']);self.set_inference_status('Receiving model output…',True)
+            elif kind=='started':self.set_inference_status('Request submitted. Waiting for model execution…',True)
+            elif kind=='progress':self.set_inference_status(f"Model is working — {value['elapsed_seconds']} seconds elapsed",True)
+            elif kind=='failed':self.set_inference_status('Request failed: '+value['message'])
+            elif kind=='completed':self.set_inference_status('Request completed.')
             return False
         def done():
-            if not self.closed:self.generating=False;self.generate_button.set_sensitive(True);self.cancel_button.set_sensitive(False)
+            if not self.closed:
+                self.generating=False;self.generate_button.set_sensitive(True);self.cancel_button.set_sensitive(False)
+                self.inference_progress.stop();self.inference_progress.hide()
             return False
         def work():
             try:
@@ -428,7 +445,7 @@ class Window(Gtk.ApplicationWindow):
         threading.Thread(target=work,daemon=True).start()
     def cancel_inference(self):
         if self.inference_client:threading.Thread(target=self.inference_client.close,daemon=True).start()
-        self.status.set_text('Cancelling request…')
+        self.set_inference_status('Cancelling request…',True)
     def task(self, work, done, failed=None):
         if self.busy:return
         self.busy=True;self.status.set_text('Working…');self.connect_button.set_sensitive(False);self.apply_button.set_sensitive(False);self.pause_button.set_sensitive(False)
@@ -476,6 +493,7 @@ class Window(Gtk.ApplicationWindow):
         for root in value['models']:self.model_choice.append(root,root)
         if selected in value['models']:self.model_choice.set_active_id(selected)
         elif value['models']:self.model_choice.set_active(0)
+        if value['models'] and not self.generating:self.inference_status.set_text('Ready. Choose execution settings, enter a prompt, and run the model.')
         selected=self.stored_model_choice.get_active_id();self.stored_model_choice.remove_all()
         for root in value['models']:self.stored_model_choice.append(root,root)
         if selected in value['models']:self.stored_model_choice.set_active_id(selected)

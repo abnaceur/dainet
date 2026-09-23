@@ -134,8 +134,12 @@ try:
             # incompatible stored model. Inspect the actual daemon journal.
             jobs_before=client.call('snapshot')['jobs']
             window.prompt.get_buffer().set_text('Do not submit this prompt')
+            window.mode_choice.set_active_id('community');window.tokens.set_value(5);window.budget.set_value(4)
+            window.generate_button.clicked()
+            assert not window.generating and 'Maximum credits must be at least' in window.inference_status.get_text()
+            assert client.call('snapshot')['jobs']==jobs_before
             for mode in ('community','auto'):
-                window.mode_choice.set_active_id(mode);window.budget.set_value(5)
+                window.mode_choice.set_active_id(mode);window.tokens.set_value(5);window.budget.set_value(5)
                 GLib.timeout_add(25,respond,Gtk.ResponseType.CANCEL)
                 window.generate_button.clicked();wait(lambda:not window.generating)
                 assert window.inference_client is None

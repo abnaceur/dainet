@@ -73,7 +73,7 @@ try:
             if args.inference_accessibility:
                 window.stack.set_visible_child_name('inference')
                 while Gtk.events_pending():Gtk.main_iteration_do(False)
-                for widget,title in [(window.model_choice,'Model'),(window.mode_choice,'Execution mode'),(window.budget,'Maximum credits'),(window.tokens,'Output tokens'),(window.prompt,'Prompt'),(window.answer,'Model response')]:
+                for widget,title in [(window.model_choice,'Model'),(window.mode_choice,'Execution mode'),(window.budget,'Maximum credits'),(window.tokens,'Output tokens'),(window.prompt,'Prompt'),(window.inference_status,'Inference status'),(window.answer,'Model response')]:
                     assert widget.get_accessible().get_name()==title
                 assert not window.prompt.get_accepts_tab() and not window.answer.get_accepts_tab()
                 window.prompt.grab_focus();assert window.get_focus()==window.prompt
