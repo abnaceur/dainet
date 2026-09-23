@@ -152,6 +152,26 @@ independence. Existing signature/expiry/replay checks still precede persistence.
 The private TCP/QUIC and four-host failure/repair/accounting gates passed; they do
 not establish permissionless Internet security or Byzantine settlement.
 
+## Pinned trained-model network admission
+
+The trained model has a distinct network validation-suite identifier; the
+local-owner catalog identifier cannot produce an approval. Validators execute a
+fixed prompt through the isolated pinned adapter and sign only an exact expected
+token sequence including EOS. Altered weights, tokenizer, config, architecture,
+runtime version, stage declaration, memory claim, device, output, or evidence
+string fail closed. Validation remains CPU- and memory-expensive by design and is
+bounded by the configured one-job limit, runtime deadline, process cgroup, and
+existing peer/request limits. Operators must budget this work and can decline to
+enable validation.
+
+Two approvals still mean two configured signing identities, not necessarily two
+independent people or machines. The controlled three-peer test uses two VMs on
+one physical host and therefore provides no Sybil, collusion, host-compromise, or
+operator-independence assurance. SmolLM2 remains whole-model-only: a provider
+must retain every verified execution artifact. Partial storage and cross-peer
+execution are valid only for manifests authored with reviewed pipeline stages;
+arbitrary byte splitting of a whole model is neither executable nor claimed.
+
 ## Desktop job and peer action review
 
 Reviewed local actions bind the exact job or peer ID before displaying the

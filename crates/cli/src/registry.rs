@@ -88,10 +88,9 @@ pub async fn run(config: &Config, action: &str, root: &str, peers: &str) -> Resu
                 }) {
                     bail!("sync the signed proposal before validation");
                 }
-                if smoke(config, &model).await.is_ok() {
-                    (2, "tiny-gpt2-greedy-v1:3,3,3,3")
-                } else {
-                    (3, "validation-failed-v1")
+                match smoke(config, &model).await {
+                    Ok(evidence) => (2, evidence),
+                    Err(_) => (3, "validation-failed-v1"),
                 }
             }
             "revoke" => {
@@ -117,7 +116,10 @@ pub async fn run(config: &Config, action: &str, root: &str, peers: &str) -> Resu
     println!("{}", String::from_utf8(reply.data)?);
     Ok(())
 }
-async fn smoke(config: &Config, model: &Manifest) -> Result<()> {
+async fn smoke(config: &Config, model: &Manifest) -> Result<&'static str> {
+    if model.runtime == "smollm2-135m-instruct-v1" {
+        return smollm2_smoke(config, model).await;
+    }
     if model.architecture != "gpt2"
         || !matches!(
             model.runtime.as_str(),
@@ -168,12 +170,74 @@ async fn smoke(config: &Config, model: &Manifest) -> Result<()> {
                 if model.runtime == "gpt2-pipeline-v1" {
                     stage_smoke(config, model).await?;
                 }
-                return Ok(());
+                return Ok(dainet_registry::GPT2_VALIDATION_EVIDENCE);
             }
             _ => bail!("reference runtime rejected"),
         }
     }
     bail!("missing validation completion")
+}
+
+async fn smollm2_smoke(config: &Config, model: &Manifest) -> Result<&'static str> {
+    const EXPECTED: &[u32] = &[504, 3575, 282, 4649, 314, 7042, 30, 2];
+    if model.architecture != "llama"
+        || model.runtime_version != "1"
+        || model.validation_suite != "smollm2-pinned-greedy-v1"
+        || model.quantization != "bfloat16"
+        || model.minimum_ram != 2 * 1024 * 1024 * 1024
+        || model.minimum_ram > config.resources.ram_bytes
+    {
+        bail!("unsupported trained validation suite or memory claim");
+    }
+    // This also enforces the fixed architecture, artifact list, sizes and
+    // whole-model-only declaration before the isolated adapter performs its
+    // independent publisher SHA-256 checks.
+    dainet_store::manifest::execution_artifacts(model, 0)?;
+    dainet_store::verify_artifacts(&config.cache_dir, model)?;
+    let mut stream = tokio::net::UnixStream::connect(&config.socket_path).await?;
+    dainet_api::write_message(
+        &mut stream,
+        &dainet_api::ControlRequest {
+            version: dainet_api::CONTROL_VERSION,
+            command: "infer".into(),
+            store: None,
+            runtime: Some(dainet_protocol::runtime::Request {
+                version: 1,
+                model_root: model.id()?,
+                prompt: "What is the capital of France?".into(),
+                max_tokens: 32,
+                memory_bytes: model.minimum_ram,
+                device: "cpu".into(),
+                purpose: 1,
+                ..Default::default()
+            }),
+        },
+    )
+    .await?;
+    let mut tokens = vec![];
+    for _ in 0..=EXPECTED.len() {
+        let event: dainet_protocol::runtime::Event = dainet_api::read_message_timeout(
+            &mut stream,
+            std::time::Duration::from_secs(config.resources.max_seconds as u64 + 5),
+        )
+        .await?;
+        match event.kind {
+            1 => {
+                tokens.push(event.token_id);
+                if !EXPECTED.starts_with(&tokens) {
+                    bail!("trained reference token mismatch");
+                }
+            }
+            2 => {
+                if tokens != EXPECTED {
+                    bail!("trained reference completion mismatch");
+                }
+                return Ok(dainet_registry::SMOLLM2_VALIDATION_EVIDENCE);
+            }
+            _ => bail!("trained reference runtime rejected"),
+        }
+    }
+    bail!("missing trained validation completion")
 }
 
 async fn stage_smoke(config: &Config, model: &Manifest) -> Result<()> {

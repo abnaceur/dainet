@@ -1,8 +1,55 @@
 # Public production implementation status
 
-Updated: 2026-09-22. Objective: public production network plus Linux desktop app. **Not production-ready.** The accepted private M0–M10 POC is preserved.
+Updated: 2026-09-23. Objective: public production network plus Linux desktop app. **Not production-ready.** The accepted private M0–M10 POC is preserved.
 
 ## Current public-V1 candidate work
+
+### Controlled physical-host plus two-VM resource-sharing gate — 2026-09-23
+
+A new repeatable harness uses the physical Linux host as one DAInet peer and two
+separate KVM-backed Ubuntu VMs as compute peers. It installs the checksum-signed
+node package and hash-locked offline Python runtime in each clean VM, creates
+three distinct node identities, applies an explicit private allowlist and
+two-validator registry quorum, and connects the guests through local QEMU port
+forwarding without changing the installed public node or Astrill VPN.
+
+The retained run at `.build/three-peer-host-vms/20260923-100554/evidence.json`
+passed authenticated three-peer discovery. Both VM validators transferred and
+independently executed the new exact SmolLM2 network-validation suite. VM1 then
+requested community execution specifically from VM2; the real pinned 135M model
+returned `Clear, sunny,` and produced an acknowledged signed work receipt. A
+separate admitted reference pipeline was reduced to stage 1 on VM1 and stage 2
+on VM2; hybrid local/remote execution returned `world world`, proving partial
+model storage and execution only for a manifest with explicit stage boundaries.
+SmolLM2 itself remains whole-model-only and was not represented as arbitrarily
+sharded.
+
+The successful peers remain running for local inspection as Docker-hosted QEMU
+processes `dainet-three-peer-20260923-100554-vm1` and `...-vm2`, plus the
+unprivileged host daemon recorded in the evidence file. VM package
+`0.2.0~public5vm2` was signed by the same-host founder development key and is not
+a production release signature. Its build was made from the working tree atop
+`60932c0`, so it is controlled development evidence rather than a clean release
+artifact. The system-installed host package remains `0.2.0~public4`; the test
+host peer uses the newly built static binaries and isolated `.build` state.
+
+The first subsequent baseline attempt exhausted the development filesystem while
+creating fresh debug metadata. The isolated host test daemon stopped on SQLite's
+`database is full` error; both VM peers stayed online. Four disposable failed-run
+overlays created during this task were deleted, restoring about 12 GiB. The same
+retained host identity/state was restarted as the user unit
+`dainet-three-peer-host.service`, became healthy with zero restarts, and
+reconnected to both signed compute peers. No installed service, validator
+journal, successful VM disk, identity, or accepted evidence was deleted or reset.
+
+The full local `scripts/check.sh` baseline passed after the controlled VM run:
+locked workspace build and tests, strict all-target Clippy, controlled
+multi-process decision workflow, version commands, and the identity, discovery,
+store, runtime, trained-model rejection and management integration gates. Python
+compilation and diff whitespace checks also passed. These same-host VMs are not
+independent operators or public Internet peers and do not close P07 or P14–P18,
+security review, observation, production custody, public reachability, or the
+existing finality-journal longevity blocker.
 
 ### Automatic direct-path and relay fallback source increment — 2026-09-22
 

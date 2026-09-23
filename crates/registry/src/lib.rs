@@ -14,6 +14,9 @@ use std::{
 };
 const DOMAIN: &[u8] = b"dainet/model-registry/1\0";
 pub const MAX_RECORD: usize = 2048;
+pub const GPT2_VALIDATION_EVIDENCE: &str = "tiny-gpt2-greedy-v1:3,3,3,3";
+pub const SMOLLM2_VALIDATION_EVIDENCE: &str =
+    "smollm2-pinned-greedy-v1:504,3575,282,4649,314,7042,30,2";
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Policy {
@@ -185,7 +188,12 @@ pub fn verify(bytes: &[u8], policy: &Policy, now: u64) -> Result<Body> {
     {
         bail!("registry role not eligible; proposer cannot validate itself");
     }
-    if body.kind == 2 && body.evidence != "tiny-gpt2-greedy-v1:3,3,3,3" {
+    if body.kind == 2
+        && !matches!(
+            body.evidence.as_str(),
+            GPT2_VALIDATION_EVIDENCE | SMOLLM2_VALIDATION_EVIDENCE
+        )
+    {
         bail!("unsupported validation evidence");
     }
     let key: [u8; 32] = body.issuer.as_slice().try_into()?;
@@ -531,6 +539,21 @@ mod tests {
         let mut different = policy.clone();
         different.network = "other".into();
         assert!(verify(&records[0], &different, 1000).is_err());
+    }
+    #[test]
+    fn trained_model_evidence_is_exact_and_bounded() {
+        let (_, a, _, policy, m) = setup();
+        assert!(sign(&a, &policy, &m, 2, 1, 1000, SMOLLM2_VALIDATION_EVIDENCE).is_ok());
+        assert!(sign(
+            &a,
+            &policy,
+            &m,
+            2,
+            1,
+            1000,
+            "smollm2-pinned-greedy-v1:504,3575,282,4649,314,7042,30"
+        )
+        .is_err());
     }
     #[test]
     fn equivocation_remains_disputed_after_later_vote() {

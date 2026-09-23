@@ -551,3 +551,26 @@ three are unavailable. A new node still needs one reachable bootstrap or relay,
 as a trackerless BitTorrent client needs an initial DHT contact. Bootstrap and
 relay peers remain replaceable transport infrastructure and gain no scheduling,
 registry, governance, finality or accounting authority.
+
+## ADR 0041 — Distinct deterministic admission for the pinned trained model
+
+Do not treat local catalog activation of SmolLM2-135M-Instruct as network
+admission. A network candidate must declare the separate
+`smollm2-pinned-greedy-v1` validation suite and obtain the existing independent
+registry quorum. Each validator verifies the signed content-addressed manifest,
+the fixed Llama architecture/whole-model declaration, exact artifact list and
+sizes, available 2 GiB memory allowance, and the worker's independently pinned
+publisher SHA-256 hashes. It then performs bounded CPU greedy inference for the
+fixed prompt `What is the capital of France?` and approves only the exact token
+sequence `504,3575,282,4649,314,7042,30,2`, including EOS. The signed registry
+evidence names that suite and exact sequence; all other approval evidence remains
+invalid.
+
+Keep the original `local-owner-smollm2-v1` manifest local-only so installing or
+downloading the catalog model cannot silently opt it into community execution.
+The suite does not enable GPU or SmolLM sharding. Whole-model community execution
+requires one provider to hold all fixed artifacts. Cross-peer partial execution
+continues to require an explicitly authored and independently admitted pipeline
+model with fixed stage boundaries. Controlled host/VM validation is engineering
+evidence only; it does not establish validator independence, production signing
+custody, public reachability, security review, or production acceptance.
