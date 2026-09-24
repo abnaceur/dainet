@@ -19,13 +19,26 @@
     const selected=models.find((model)=>model.id===els.model.value);
     els.detail.textContent=selected ? `${selected.name || "Stored model"} · ${selected.architecture || "unknown architecture"} · ${(selected.strategies || []).join(" + ") || "execution policy unavailable"}${selected.test_fixture ? " · protocol test fixture" : ""}` : "";
   }
+  function renderAssistant(bubble, text) {
+    bubble.replaceChildren();
+    for(const segment of globalThis.DAInetResponse.segments(text)){
+      if(segment.kind==="text"){const prose=document.createElement("div");prose.className="response-text";prose.textContent=segment.text;bubble.append(prose);continue;}
+      const block=document.createElement("section");block.className="code-block";
+      const header=document.createElement("div");header.className="code-header";
+      const label=document.createElement("span");label.textContent=segment.language || "code";
+      const copy=document.createElement("button");copy.type="button";copy.className="copy-code";copy.textContent="Copy";copy.setAttribute("aria-label",`Copy ${segment.language || "code"} snippet`);
+      copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(segment.text);copy.textContent="Copied";setTimeout(()=>{copy.textContent="Copy";},1500);}catch(_){setStatus("Browser denied clipboard access. Select the code to copy it.",true);}});
+      const pre=document.createElement("pre"),content=document.createElement("code");content.textContent=segment.text;pre.append(content);header.append(label,copy);block.append(header,pre);bubble.append(block);
+    }
+  }
   function addMessage(role, text="") {
     els.empty.hidden=true;
     const item=document.createElement("article"); item.className=`message ${role}`;
     const avatar=document.createElement("div"); avatar.className="avatar"; avatar.textContent=role==="user"?"YOU":"AI";
     const content=document.createElement("div");
     const meta=document.createElement("div"); meta.className="message-meta"; meta.textContent=role==="user"?"You":"DAInet model";
-    const bubble=document.createElement("div"); bubble.className="bubble"; bubble.textContent=text;
+    const bubble=document.createElement("div"); bubble.className="bubble";bubble.responseText=text;
+    if(role==="assistant")renderAssistant(bubble,text);else bubble.textContent=text;
     content.append(meta,bubble); item.append(avatar,content); els.conversation.append(item); item.scrollIntoView({behavior:"smooth",block:"end"});
     return bubble;
   }
@@ -65,7 +78,7 @@
       if(!line.startsWith("data:"))continue;
       const raw=line.slice(5).trim(); if(!raw || raw==="[DONE]")continue;
       const data=JSON.parse(raw); if(data.error)throw new Error(data.error.message || data.error.code || "Inference failed");
-      const text=data.choices?.[0]?.delta?.content || ""; if(text){bubble.classList.remove("typing");bubble.textContent+=text;bubble.parentElement.parentElement.scrollIntoView({behavior:"smooth",block:"end"});}
+      const text=data.choices?.[0]?.delta?.content || ""; if(text){bubble.classList.remove("typing");bubble.responseText+=text;renderAssistant(bubble,bubble.responseText);bubble.parentElement.parentElement.scrollIntoView({behavior:"smooth",block:"end"});}
     }
   }
   async function run(event) {
@@ -80,7 +93,7 @@
       const reader=response.body.getReader(),decoder=new TextDecoder();let pending="";
       while(true){const {done,value}=await reader.read();pending+=decoder.decode(value || new Uint8Array(),{stream:!done});let boundary;while((boundary=pending.indexOf("\n\n"))>=0){const block=pending.slice(0,boundary);pending=pending.slice(boundary+2);parseEvent(block,bubble);}if(done)break;}
       bubble.classList.remove("typing");setStatus(`Completed in ${Math.max(1,Math.round((Date.now()-startedAt)/1000))} seconds.`);
-    }catch(error){bubble.classList.remove("typing");if(!bubble.textContent)bubble.textContent=error.name==="AbortError"?"Request cancelled.":"No response was produced.";setStatus(error.name==="AbortError"?"Request cancelled.":(error.message || "Inference failed."),error.name!=="AbortError");}
+    }catch(error){bubble.classList.remove("typing");if(!bubble.responseText){bubble.responseText=error.name==="AbortError"?"Request cancelled.":"No response was produced.";renderAssistant(bubble,bubble.responseText);}setStatus(error.name==="AbortError"?"Request cancelled.":(error.message || "Inference failed."),error.name!=="AbortError");}
     finally{stopTicker();controller=null;setRunning(false);els.prompt.focus();}
   }
 

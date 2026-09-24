@@ -46,6 +46,13 @@ submit bounded jobs until the daemon token is rotated. This candidate does not
 claim isolation from the user's browser profile. Never expose or proxy the
 loopback gateway.
 
+Fenced-code presentation is intentionally a small structural parser rather than
+a Markdown or HTML execution path. The page creates fixed DOM elements and
+assigns both prose and code through `textContent`; incomplete fences are treated
+as display-only code through end of response. Generated HTML, event attributes
+and script tags therefore remain inert text. Clipboard access occurs only after
+an explicit Copy action and copies exactly the displayed code.
+
 Automatic/community execution receives an explicit pre-submit review of mode,
 token limit, maximum provisional charge and provider prompt visibility. The
 daemon, not the UI, enforces model admission, budgets and balance. Cancellation

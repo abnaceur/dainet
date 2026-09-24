@@ -11,6 +11,13 @@ analytics, external fonts, scripts, CDN, or hosted runtime. The browser talks
 only to the node's authenticated loopback gateway; inference remains local or
 peer-to-peer.
 
+Assistant responses render complete and still-streaming Markdown fences as
+scrollable code blocks with a language label and Copy control. A response that
+reaches its token limit before writing the closing fence still displays the
+received code. This intentionally is not a general Markdown/HTML renderer:
+generated prose and code are inserted only as text, so model-produced markup or
+scripts cannot execute in the page.
+
 The packaged default enables that gateway on `127.0.0.1:8123`. Upgrades preserve
 the operator's existing conffile, so older installations must add a loopback
 `[gateway]` section before this button can open the page. Do not proxy or forward

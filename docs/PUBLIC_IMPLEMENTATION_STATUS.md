@@ -4,6 +4,26 @@ Updated: 2026-09-24. Objective: public production network plus Linux desktop app
 
 ## Current public-V1 candidate work
 
+### Web AI fenced-code display correction — 2026-09-24
+
+A live community request confirmed that code deltas reached the authenticated
+stream, but the browser view had only a plain-text append path. The 32-token test
+ceiling also commonly stopped a response before its closing Markdown fence. The
+Web AI renderer now recognizes complete and still-open fenced code blocks while
+streaming, labels their declared language, keeps long lines scrollable and adds
+a Copy control. It is deliberately not a general Markdown/HTML interpreter:
+all model output remains assigned through DOM `textContent`, including content
+that resembles script markup.
+
+The focused JavaScript regression covers ordinary prose, complete Python,
+truncated Rust and inert script-like code. JavaScript syntax, Python syntax,
+Rust formatting and diff whitespace pass locally. The full `scripts/check.sh`
+baseline also passes, including locked workspace tests, strict lint, the
+controlled multi-process decision workflow, peer discovery/storage/runtime
+checks, and the authenticated loopback Web AI gate. Packaging and installed-node
+verification for this post-public6 source increment are recorded separately when
+completed; this fix does not change or accept any external public-network gate.
+
 ### Local Web AI and installable public-testing release work — 2026-09-24
 
 The source candidate adds a responsive browser Use AI workspace served directly
