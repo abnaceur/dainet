@@ -620,3 +620,25 @@ requests, though old sequential catch-up can consume material validator CPU and
 must be monitored. A changed profile fingerprint is not an automatic recovery
 mechanism: durable clients reject it until a reviewed descendant-migration
 protocol exists.
+
+## Public checkpoint exhaustion and Internet-peer enrollment
+
+Bounded verifier history is a fail-closed resource limit, not a profile-rotation
+trigger. Once a client reaches its 4,096-header journal capacity, or lets its
+trusted head expire, a newly signed checkpoint is not sufficient proof that the
+new checkpoint descends from that client's retained head. An operator controlling
+the profile key and validator quorum could otherwise erase a conflicting branch
+by presenting a replacement profile. The application therefore retains the old
+database and rejects a changed pin. The founder apply helper now rejects a
+different profile fingerprint before touching node configuration.
+
+For the controlled Internet proof, a new candidate genesis pre-enrolls the known
+public peer's identity, finite balance and reachable multiaddress. The server is
+administered by the founder and is not an independent witness, validator or
+operator. Root SSH, the host profile key, the four co-located validators and the
+remote node remain one administrative fault domain. Compromise can disrupt the
+network and the founder quorum can finalize bad state; this deployment supplies
+connectivity evidence only. The remote node's resource limits, runtime isolation,
+authenticated libp2p identity, signed profile pin and local firewall remain
+required. No profile replacement, verifier deletion or VPN disablement is an
+accepted recovery path.

@@ -224,10 +224,66 @@ def main():
     parser.add_argument("--state-dir", type=Path, default=ROOT / ".dainet-founder")
     parser.add_argument("--advertise-ip", required=True, help="public IPv4 placed in the signed profile")
     parser.add_argument("--lan-ip", required=True, help="LAN IPv4 used by co-located nodes")
+    parser.add_argument(
+        "--network-id",
+        default="dainet-founder-production-v1",
+        help="lowercase network label bound into the signed profile",
+    )
+    parser.add_argument(
+        "--external-bootstrap",
+        action="append",
+        default=[],
+        metavar="MULTIADDR",
+        help="pre-enrolled public bootstrap/relay address (repeatable, maximum four)",
+    )
+    parser.add_argument(
+        "--allocation",
+        action="append",
+        default=[],
+        metavar="ED25519_NODE_ID=UNITS",
+        help="additional finite genesis allocation (repeatable)",
+    )
+    parser.add_argument(
+        "--local-data-dir",
+        default="/var/lib/dainet",
+        help="installed-node state directory (must be /var/lib/dainet or one direct child)",
+    )
     parser.add_argument("--switch-local", action="store_true", help="back up and switch the installed host node to this profile")
     args = parser.parse_args()
     public_ip = str(ipaddress.IPv4Address(args.advertise_ip))
     lan_ip = str(ipaddress.IPv4Address(args.lan_ip))
+    if not re.fullmatch(r"[a-z0-9_-]{1,64}", args.network_id):
+        raise SystemExit("invalid network id")
+    external_bootstraps = list(dict.fromkeys(args.external_bootstrap))
+    if len(external_bootstraps) != len(args.external_bootstrap) or len(external_bootstraps) > 4:
+        raise SystemExit("external bootstrap addresses must be unique and at most four")
+    for address in external_bootstraps:
+        match = re.fullmatch(r"/ip4/([^/]+)/tcp/([0-9]+)/p2p/([1-9A-HJ-NP-Za-km-z]+)", address)
+        if not match:
+            raise SystemExit(f"invalid external bootstrap multiaddress: {address}")
+        ipaddress.IPv4Address(match.group(1))
+        if not 1 <= int(match.group(2)) <= 65535:
+            raise SystemExit(f"invalid external bootstrap port: {address}")
+    extra_allocations = {}
+    for value in args.allocation:
+        account, separator, amount_text = value.partition("=")
+        if (
+            separator != "="
+            or not re.fullmatch(r"ed25519:[0-9a-f]{64}", account)
+            or not amount_text.isascii()
+            or not amount_text.isdigit()
+        ):
+            raise SystemExit(f"invalid additional allocation: {value}")
+        amount = int(amount_text)
+        if account in extra_allocations or not 1 <= amount <= 2**63 - 1:
+            raise SystemExit(f"duplicate or out-of-range additional allocation: {value}")
+        extra_allocations[account] = amount
+    local_data_dir = Path(args.local_data_dir)
+    if not local_data_dir.is_absolute() or (
+        local_data_dir != Path("/var/lib/dainet")
+        and local_data_dir.parent != Path("/var/lib/dainet")
+    ):
+        raise SystemExit("local data directory must be /var/lib/dainet or one direct child")
     state = args.state_dir.resolve()
     if state.exists():
         raise SystemExit(f"refusing existing founder state: {state}")
@@ -271,16 +327,25 @@ def main():
         adjudicators.append({"identity": identity, "key": data / "identity.key"})
 
     registry = {
-        "network": "dainet-founder-production-v1",
+        "network": args.network_id,
         "proposers": [local["node_id"]],
         "validators": sorted(item["identity"]["node_id"] for item in validators),
         "quorum": 3,
         "allow_validation": False,
     }
     commitments = {name: secrets.token_hex(32) for name in ["network", "policy", "model", "runtime", "suite"]}
-    allocations = sorted(
-        {local["node_id"], *(item["identity"]["node_id"] for item in validators), *(item["identity"]["node_id"] for item in adjudicators)}
-    )
+    allocations = {
+        account: 1000000
+        for account in {
+            local["node_id"],
+            *(item["identity"]["node_id"] for item in validators),
+            *(item["identity"]["node_id"] for item in adjudicators),
+        }
+    }
+    for account, amount in extra_allocations.items():
+        if account in allocations:
+            raise SystemExit(f"additional allocation duplicates a founder role: {account}")
+        allocations[account] = amount
     specification = {
         "schema_version": 1,
         "network_seed": commitments["network"],
@@ -309,7 +374,10 @@ def main():
             "challenge_blocks": 20,
             "maximum_lifetime_blocks": 10000,
         },
-        "allocations": [{"account": account, "amount": 1000000} for account in allocations],
+        "allocations": [
+            {"account": account, "amount": amount}
+            for account, amount in sorted(allocations.items())
+        ],
         "registry": registry,
     }
     spec_path = network_dir / "genesis-specification.json"
@@ -392,6 +460,8 @@ def main():
     peers = [item["identity"]["peer_id"] for item in validators]
     public_addresses = [f"/ip4/{public_ip}/tcp/{30400 + number}/p2p/{peers[number - 1]}" for number in range(1, 5)]
     lan_addresses = [f"/ip4/{lan_ip}/tcp/{30400 + number}/p2p/{peers[number - 1]}" for number in range(1, 5)]
+    bootstrap = public_addresses[: 4 - len(external_bootstraps)] + lan_addresses + external_bootstraps
+    relays = (external_bootstraps + public_addresses)[:2]
     profile_input = {
         "schema_version": 2,
         "kind": "production",
@@ -405,8 +475,8 @@ def main():
         "reservation_genesis": summary["reservation_genesis"],
         "work_policy": summary["work_policy"],
         "protocol": "/dainet/identify/6",
-        "bootstrap": public_addresses + lan_addresses,
-        "relays": public_addresses[:2],
+        "bootstrap": bootstrap,
+        "relays": relays,
         "finality_sources": [],
         "finality_peers": [item["identity"]["node_id"] for item in validators],
         "registry_policy": summary["registry_policy"],
@@ -434,7 +504,7 @@ def main():
     local_config = state / "local-host-production.toml"
     write_new(local_config, config_text(
         canonical_profile, fingerprint, registry,
-        "/var/lib/dainet", "/var/cache/dainet/models", "/run/dainet/control.sock", 30333,
+        str(local_data_dir), "/var/cache/dainet/models", "/run/dainet/control.sock", 30333,
     ), 0o600)
     run([CLI, "--config", local_config, "config", "validate"])
     backup = {
@@ -445,6 +515,15 @@ def main():
     }
     write_new(state / "local-host-backup.json", json.dumps(backup, indent=2) + "\n")
     if args.switch_local:
+        if local_data_dir != Path("/var/lib/dainet"):
+            host_command([
+                "/usr/bin/install", "-d", "-o", "dainet", "-g", "dainet", "-m", "0700",
+                str(local_data_dir),
+            ], capture=False)
+            host_command([
+                "/usr/bin/install", "-o", "dainet", "-g", "dainet", "-m", "0600",
+                "/var/lib/dainet/identity.key", str(local_data_dir / "identity.key"),
+            ], capture=False)
         host_command(["/usr/bin/install", "-o", "root", "-g", "root", "-m", "0644", str(local_config), "/etc/dainet/config.toml"], capture=False)
         host_command(["/usr/bin/systemctl", "restart", "dainet.service"], capture=False)
 
@@ -461,8 +540,8 @@ def main():
         "trusted_checkpoint": checkpoint,
         "local_node": local,
         "local_switched": args.switch_local,
-        "bootstrap": public_addresses + lan_addresses,
-        "relays": public_addresses[:2],
+        "bootstrap": bootstrap,
+        "relays": relays,
         "finality_peers": [item["identity"]["node_id"] for item in validators],
         "validators": [
             {

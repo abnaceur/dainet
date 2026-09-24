@@ -4,6 +4,35 @@ Updated: 2026-09-24. Objective: public production network plus Linux desktop app
 
 ## Current public-V1 candidate work
 
+### Controlled Internet peer and immutable-checkpoint correction — 2026-09-24
+
+The public9 package was checksum/signature verified and installed on the
+founder-controlled Ubuntu 24.04 server at `2.24.122.43`. Its preserved node is
+`ed25519:f5bcebe075239271531c85c84b732ef9f99a3ef65713bab09fb3f19afb46d9fd`
+with peer ID `12D3KooWSMd8wp81WbQai8jejT1vug7NvcwV1T9R93czuQaMECSY`. The isolated CPU
+runtime is active and the opt-in policy is bounded to two cores, 4 GiB RAM and
+one concurrent job. Direct authenticated sessions to the co-located validators
+were observed over the public Internet. This server remains founder-operated;
+it is not independent P07/P14 evidence.
+
+The attempted post-genesis endpoint/checkpoint replacement exposed an existing
+fail-closed boundary rather than completing finality. All five existing local
+verifier journals retain the immutable height-343 pin and end at height 4,438
+after their 4,096-header budget; the one-day trust period is expired. Freshly
+signed height-31,228 and height-31,316 profiles were therefore rejected with
+`trust pin or policy mismatch; no automatic reset`. No trust database was
+deleted or reset. The affected generated profiles are retained as failed
+operational evidence and must not be published as valid rotations.
+
+Source now prevents the founder apply helper from changing an established
+profile fingerprint. The create-new provisioner accepts up to four explicit
+public bootstrap/relay addresses, bounded finite additional genesis allocations,
+a distinct network ID and a network-specific installed-node data subdirectory.
+The next controlled deployment uses a new genesis that includes the known
+Internet peer from its first immutable signed profile. Authenticated descendant
+checkpoint migration/compaction remains unimplemented and required before any
+long-lived or accepted public network. External gates remain pending.
+
 ### Bounded longer Web AI responses — 2026-09-24
 
 The one-line response report was reproduced as configured truncation: Web AI

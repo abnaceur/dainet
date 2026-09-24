@@ -621,3 +621,31 @@ and receives no more budget than its own token cap. Community and automatic
 review discloses the maximum number of jobs, total token/credit exposure and that
 processing peers can read continuation context. Partial output remains visible
 after cancellation/failure; it is not represented as a completed answer.
+
+## ADR 0044 — Preserve stale trust and start a new candidate genesis
+
+Do not turn a signed checkpoint update into an implicit light-client reset. The
+first Internet-peer deployment exposed that the founder verifier journals had
+reached their 4,096-header bound at height 4,438 from an immutable height-343
+pin. Their one-day trust period subsequently expired. Replacing the configured
+profile with a freshly signed height-31,000 checkpoint correctly failed with
+`trust pin or policy mismatch; no automatic reset`; deleting the verifier
+database or relabeling that replacement as a rotation would discard the only
+locally retained trust chain.
+
+Preserve the old founder state as failed operational evidence and create a new,
+distinct candidate genesis for the controlled Internet proof. The initial
+genesis/profile may include a previously created public peer identity, its
+finite allocation and its reachable bootstrap/relay multiaddress. This is not a
+balance import, independent operator, production migration or acceptance event.
+It avoids a post-genesis profile mutation and lets every participant initialize
+from the same immutable signed checkpoint. A future long-lived network still
+requires an authenticated descendant migration/compaction design before the
+header bound or trust period is approached.
+
+Make the founder provisioner accept bounded, explicit extra bootstrap addresses
+and finite allocations at genesis, and allow the installed node to use a fresh
+network-specific subdirectory beneath `/var/lib/dainet` while preserving its
+identity. Make the profile application helper reject any changed fingerprint;
+it may safely reapply the same profile but cannot claim to perform the missing
+descendant migration. The VPN remains enabled and unchanged throughout.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify and apply an already signed founder profile without resetting trust."""
+"""Verify and reapply the founder network's immutable signed profile."""
 import argparse
 import importlib.util
 import json
@@ -68,6 +68,12 @@ def main():
         raise SystemExit("invalid profile fingerprint record")
     fingerprint = fields[0]
     profile = json.loads((profile_dir / "network-profile.json").read_text())
+    current = report.get("profile_fingerprint")
+    if current and fingerprint != current:
+        raise SystemExit(
+            "refusing profile/checkpoint replacement: authenticated descendant "
+            "migration is not implemented; preserve durable trust state"
+        )
     registry = report["registry"]
     for number in range(1, 5):
         text = provision.config_text(
