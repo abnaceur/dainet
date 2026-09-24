@@ -4,6 +4,29 @@ Updated: 2026-09-24. Objective: public production network plus Linux desktop app
 
 ## Current public-V1 candidate work
 
+### Local Web AI and installable public-testing release work — 2026-09-24
+
+The source candidate adds a responsive browser Use AI workspace served directly
+by the node's loopback-only gateway. It has no hosted service or third-party web
+dependency, uses the existing authenticated OpenAI-compatible streaming path,
+shows model and peer state, supports cancellation and elapsed-time feedback, and
+requires a privacy/budget confirmation before community or automatic execution.
+The GTK desktop launches it through a fixed management allowlist with independent
+loopback URL validation. New package configurations enable `127.0.0.1:8123`;
+existing conffiles remain operator-owned and are not silently replaced.
+
+The full local `scripts/check.sh` baseline passed: locked workspace build and
+tests, strict all-target Clippy, controlled decision workflow, identity,
+TCP/QUIC discovery, storage, runtime-configuration and real management/daemon
+integration. The management gate exercised the actual loopback page, restrictive
+headers, unauthenticated rejection, authenticated status and desktop launch URL.
+Python/JavaScript syntax and diff-whitespace checks passed. A 1440x960 headless
+render was inspected locally; it is a visual engineering check, not human
+accessibility or external acceptance. The clean package and extracted-package
+checks remain to be recorded with the final candidate artifact. Public network
+deployment, independent operators, production signing custody, external security
+review and observation remain pending and are not represented by this UI.
+
 ### Controlled physical-host plus two-VM resource-sharing gate — 2026-09-23
 
 A new repeatable harness uses the physical Linux host as one DAInet peer and two

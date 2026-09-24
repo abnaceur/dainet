@@ -2,7 +2,7 @@ use crate::runtime_client::Engine;
 use anyhow::{bail, Result};
 use axum::{
     extract::{DefaultBodyLimit, State},
-    http::{HeaderMap, StatusCode},
+    http::{header, HeaderMap, HeaderValue, StatusCode},
     response::{sse::Event, IntoResponse, Response, Sse},
     routing::{get, post},
     Json, Router,
@@ -20,6 +20,35 @@ use std::{
 struct App {
     engine: Engine,
     token: Arc<String>,
+}
+const UI_HTML: &str = include_str!("../../../web/index.html");
+const UI_CSS: &str = include_str!("../../../web/style.css");
+const UI_JS: &str = include_str!("../../../web/app.js");
+fn ui_asset(content_type: &'static str, body: &'static str) -> Response {
+    let mut headers = HeaderMap::new();
+    headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(content_type));
+    headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    headers.insert(
+        "x-content-type-options",
+        HeaderValue::from_static("nosniff"),
+    );
+    headers.insert("x-frame-options", HeaderValue::from_static("DENY"));
+    headers.insert("referrer-policy", HeaderValue::from_static("no-referrer"));
+    headers.insert(
+        "cross-origin-opener-policy",
+        HeaderValue::from_static("same-origin"),
+    );
+    headers.insert("content-security-policy", HeaderValue::from_static("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"));
+    (StatusCode::OK, headers, body).into_response()
+}
+async fn ui() -> Response {
+    ui_asset("text/html; charset=utf-8", UI_HTML)
+}
+async fn ui_css() -> Response {
+    ui_asset("text/css; charset=utf-8", UI_CSS)
+}
+async fn ui_js() -> Response {
+    ui_asset("text/javascript; charset=utf-8", UI_JS)
 }
 fn authorized(headers: &HeaderMap, app: &App) -> bool {
     let expected = format!("Bearer {}", app.token);
@@ -252,8 +281,43 @@ async fn models(State(app): State<App>, headers: HeaderMap) -> Response {
             .map(|g| g.local_models.clone())
             .unwrap_or_default()
     };
-    let models:Vec<_>=roots.iter().map(|root|json!({"id":root,"object":"model","owned_by":if app.engine.registry.is_some(){"controlled-quorum"}else{"local-test-policy"}})).collect();
+    let models:Vec<_>=roots.iter().map(|root| {
+        let model=app.engine.store.lock().ok().and_then(|store|store.manifest(root).ok()).and_then(|bytes|dainet_store::manifest::verify(&bytes).ok());
+        json!({"id":root,"object":"model","owned_by":if app.engine.registry.is_some(){"controlled-quorum"}else{"local-test-policy"},"name":model.as_ref().map(|v|v.name.as_str()).unwrap_or("Stored model"),"architecture":model.as_ref().map(|v|v.architecture.as_str()).unwrap_or("unknown"),"runtime":model.as_ref().map(|v|v.runtime.as_str()).unwrap_or("unknown"),"strategies":model.as_ref().map(|v|v.strategies.clone()).unwrap_or_default(),"test_fixture":model.as_ref().is_some_and(|v|v.tested_compatibility.to_ascii_lowercase().contains("untrained protocol fixture"))})
+    }).collect();
     Json(json!({"object":"list","data":models})).into_response()
+}
+async fn status(State(app): State<App>, headers: HeaderMap) -> Response {
+    if !authorized(&headers, &app) {
+        return error(StatusCode::UNAUTHORIZED, "unauthorized");
+    }
+    let network = app
+        .engine
+        .network
+        .as_ref()
+        .map(|network| network.snapshot());
+    let connected = network
+        .as_ref()
+        .map(|value| value.peers.iter().filter(|peer| peer.connected).count())
+        .unwrap_or(0);
+    let compute = network
+        .as_ref()
+        .map(|value| {
+            value
+                .peers
+                .iter()
+                .filter(|peer| peer.connected && peer.compute)
+                .count()
+        })
+        .unwrap_or(0);
+    let available = app
+        .engine
+        .ledger
+        .as_ref()
+        .and_then(|ledger| ledger.lock().ok())
+        .and_then(|ledger| ledger.balance(&app.engine.identity.node_id()).ok())
+        .map(|balance| balance.available);
+    Json(json!({"version":1,"paused":*app.engine.paused.borrow(),"sharing":app.engine.config.sharing,"connected_peers":connected,"compute_peers":compute,"available_credits":available})).into_response()
 }
 async fn metrics(State(app): State<App>, headers: HeaderMap) -> Response {
     if !authorized(&headers, &app) {
@@ -294,18 +358,27 @@ pub async fn start(engine: Engine) -> Result<Option<tokio::task::JoinHandle<Resu
     if !metadata.is_file()
         || metadata.mode() & 0o777 != 0o600
         || metadata.uid() != dainet_api::uid()
+        || metadata.nlink() != 1
         || metadata.len() != 64
     {
         bail!("invalid API token file");
     }
     let token = fs::read_to_string(token_path)?;
+    if !token.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        bail!("invalid API token file");
+    }
     let listener = tokio::net::TcpListener::bind(&config.listen).await?;
     let app = App {
         engine,
         token: Arc::new(token),
     };
     let router = Router::new()
+        .route("/", get(ui))
+        .route("/ui/", get(ui))
+        .route("/ui/style.css", get(ui_css))
+        .route("/ui/app.js", get(ui_js))
         .route("/v1/models", get(models))
+        .route("/v1/status", get(status))
         .route("/v1/chat/completions", post(chat))
         .route("/v1/completions", post(text))
         .route("/metrics", get(metrics))

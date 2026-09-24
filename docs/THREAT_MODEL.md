@@ -23,6 +23,36 @@ boundaries in the historical sections below no longer describe the current
 candidate. Current public-testnet/production capabilities remain opt-in and
 profile-pinned; their newer threat boundaries are recorded later in this file.
 
+## Local browser inference boundary — 2026-09-24
+
+The browser UI is compiled into the daemon and served only by the validated
+loopback gateway. Static assets are unauthenticated but contain no node state;
+models, status, metrics and inference retain bearer authentication. The page has
+no third-party network dependency and is served with `default-src 'none'`,
+explicit same-origin script/style/connect directives, frame denial, MIME
+sniffing denial, no-referrer and no-store headers. It inserts model and peer text
+through DOM text nodes, not HTML. The 16 KiB request, 64-connection and existing
+inference/resource/accounting limits remain authoritative.
+
+The privileged desktop helper can request only the exact configured launch URL.
+The CLI opens the token with no-follow semantics and verifies one link, owner,
+mode, length and hexadecimal encoding; the desktop independently rejects any
+non-loopback, non-HTTP or malformed URL. The token travels in a fragment, which
+is not included in the HTTP request, and JavaScript removes it before making API
+requests. It is held only in page memory. It is nevertheless the node's bearer
+credential: a malicious local browser, extension, accessibility client or
+same-user desktop compromise can observe prompts, responses and token and can
+submit bounded jobs until the daemon token is rotated. This candidate does not
+claim isolation from the user's browser profile. Never expose or proxy the
+loopback gateway.
+
+Automatic/community execution receives an explicit pre-submit review of mode,
+token limit, maximum provisional charge and provider prompt visibility. The
+daemon, not the UI, enforces model admission, budgets and balance. Cancellation
+before confirmation submits nothing; abort after submission cannot promise that
+a peer has not already performed work. Public finality, independent operators
+and confidential inference are not implied by this local interface.
+
 ## Automatic NAT and relay setup boundary — 2026-09-22
 
 Public modes now attempt UPnP mappings for the already configured bounded TCP

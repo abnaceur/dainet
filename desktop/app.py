@@ -6,11 +6,13 @@ import datetime
 import json
 import os
 import re
+import ipaddress
+import urllib.parse
 from pathlib import Path
 import threading
 import gi
 gi.require_version('Gtk','3.0')
-from gi.repository import Gtk, GLib
+from gi.repository import Gtk, GLib, Gio
 from client import Client
 from preferences import Preferences
 from operations import OperationsPage
@@ -395,12 +397,33 @@ class Window(Gtk.ApplicationWindow):
         prompt_label=Gtk.Label.new_with_mnemonic('_Prompt');prompt_label.set_xalign(0);prompt_label.set_mnemonic_widget(self.prompt);box.pack_start(prompt_label,False,False,0)
         prompt_scroll=Gtk.ScrolledWindow();prompt_scroll.set_min_content_height(100);prompt_scroll.add(self.prompt);box.pack_start(prompt_scroll,False,True,0)
         controls=Gtk.Box(spacing=12);self.generate_button=Gtk.Button.new_with_mnemonic('_Run model');self.generate_button.connect('clicked',self.generate);controls.pack_start(self.generate_button,False,False,0)
+        self.web_ai_button=Gtk.Button.new_with_mnemonic('Open _Web AI');self.web_ai_button.connect('clicked',self.open_web_ai);controls.pack_start(self.web_ai_button,False,False,0)
         self.cancel_button=Gtk.Button.new_with_mnemonic('Cancel re_quest');self.cancel_button.set_sensitive(False);self.cancel_button.connect('clicked',lambda _:self.cancel_inference());controls.pack_start(self.cancel_button,False,False,0)
         self.inference_progress=Gtk.Spinner();self.inference_progress.set_no_show_all(True);controls.pack_start(self.inference_progress,False,False,0);box.pack_start(controls,False,False,0)
         self.inference_status=Gtk.Label(label='Ready. Connect to load the available models.',xalign=0);self.inference_status.set_line_wrap(True);self.inference_status.set_selectable(True);self.inference_status.get_accessible().set_name('Inference status');box.pack_start(self.inference_status,False,False,0)
         self.answer=Gtk.TextView(editable=False,cursor_visible=False);self.answer.set_wrap_mode(Gtk.WrapMode.WORD_CHAR);self.answer.set_accepts_tab(False);self.answer.get_accessible().set_name('Model response')
         scroll=Gtk.ScrolledWindow();scroll.add(self.answer);box.pack_start(scroll,True,True,0)
         return box
+    def open_web_ai(self,_):
+        def authorized_url():
+            value=self.client.call('web-ui-url')
+            if type(value) is not dict or set(value)!={'version','url'} or value['version']!=1 or type(value['url']) is not str:
+                raise ValueError('Node returned an invalid Web AI launch response')
+            parsed=urllib.parse.urlsplit(value['url'])
+            try:address=ipaddress.ip_address(parsed.hostname or '')
+            except ValueError as error:raise ValueError('Node returned a non-loopback Web AI address') from error
+            if parsed.scheme!='http' or not address.is_loopback or parsed.username is not None or parsed.password is not None or parsed.path!='/' or parsed.query or not re.fullmatch(r'token=[0-9a-fA-F]{64}',parsed.fragment):
+                raise ValueError('Node returned an unsafe Web AI address')
+            try:
+                if not 1<=parsed.port<=65535:raise ValueError
+            except (TypeError,ValueError) as error:raise ValueError('Node returned an invalid Web AI port') from error
+            return value['url']
+        def launch(url):
+            try:
+                if not Gio.AppInfo.launch_default_for_uri(url,None):raise ValueError('No web browser is configured')
+                self.status.set_text('Web AI opened in your default browser.')
+            except (GLib.Error,ValueError) as error:self.status.set_text('Could not open Web AI: '+str(error))
+        self.task(authorized_url,launch)
     def set_inference_status(self,text,running=False):
         self.inference_status.set_text(text);self.status.set_text(text)
         if running:self.inference_progress.show();self.inference_progress.start()

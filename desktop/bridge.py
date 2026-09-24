@@ -5,7 +5,7 @@ import re
 import subprocess
 
 MAX_FRAME = 65536
-MANAGEMENT = {'snapshot', 'hardware', 'pause', 'resume', 'resource-preview', 'resource-apply', 'credits'}
+MANAGEMENT = {'snapshot', 'hardware', 'pause', 'resume', 'resource-preview', 'resource-apply', 'credits', 'web-ui-url'}
 
 def command(request):
     if type(request) is not dict or set(request) != {'version', 'id', 'operation', 'arguments'}:

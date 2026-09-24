@@ -5,3 +5,9 @@ sharing = false
 data_dir = "/var/lib/dainet"
 cache_dir = "/var/cache/dainet/models"
 socket_path = "/run/dainet/control.sock"
+
+# Local browser UI and OpenAI-compatible API. This listener is intentionally
+# loopback-only and every data/API request requires the node's 0600 token.
+[gateway]
+listen = "127.0.0.1:8123"
+local_models = []

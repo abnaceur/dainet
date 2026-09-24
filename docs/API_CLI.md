@@ -20,12 +20,27 @@ Every command accepts `--config PATH` before its group. Default config is `/etc/
 
 ## OpenAI-compatible subset
 
-Enable `[gateway]` with a loopback listen address. All endpoints require `Authorization: Bearer TOKEN`; the node generates `/var/lib/dainet/api.token` mode 0600. The HTTP body limit is 16 KiB and the connection limit is 64. Never expose the loopback API through an unauthenticated proxy.
+Enable `[gateway]` with a loopback listen address. New system installations use
+`127.0.0.1:8123` by default. All data endpoints require `Authorization: Bearer
+TOKEN`; the node generates `/var/lib/dainet/api.token` mode 0600. The HTTP body
+limit is 16 KiB and the connection limit is 64. Never publish this listener or
+put it behind an unauthenticated proxy.
 
-- `GET /v1/models`: locally selectable model roots.
+- `GET /`: dependency-free local Use AI web application. Its static assets are
+  intentionally readable on loopback; they contain no node data or credentials.
+- `GET /v1/status`: authenticated local node, peer, sharing and available-credit
+  summary used by the web application.
+- `GET /v1/models`: locally selectable model roots and display metadata.
 - `POST /v1/completions`: `model`, string `prompt`, optional `stream`, `max_tokens`, `temperature`, `top_p`.
 - `POST /v1/chat/completions`: `model`, `messages` (1–8 entries with `role` and string `content`), the same optional generation fields. Roles are system/user/assistant. The narrow adapter formats each as `role: content` joined by newlines; it is not a production chat template.
 - `GET /metrics`: authenticated Prometheus-style counters and gauges.
+
+The desktop's **Open Web AI** action obtains the configured loopback URL through
+the fixed privileged-management allowlist. The token is carried in the URL
+fragment, is not sent in the HTTP request, and is removed from the address bar
+before API access. It is kept only in page memory and is never put in local
+storage. Closing the tab ends that browser session. Treat the selected local
+browser profile and its extensions as part of the local trust boundary.
 
 DAInet extensions are `device`, `mode` and `max_budget`. Defaults are CPU, local, 32-unit budget and 16 generated tokens. Only greedy generation is supported (`temperature=0`, `top_p=1`); unsupported values/fields reject explicitly. Whole-model execution is limited to 32 tokens; the pipeline fixture has a four-token limit and 64-token context. See PIPELINE.md for stage constraints.
 

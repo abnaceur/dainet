@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Real unprivileged daemon: management revisions, pause, restart and atomic edits."""
-import concurrent.futures,copy,json,os,subprocess,tempfile,time
+import concurrent.futures,copy,json,os,socket,subprocess,tempfile,time,urllib.error,urllib.request
 from pathlib import Path
 root=Path(__file__).resolve().parent.parent
 assert os.geteuid()!=0
 with tempfile.TemporaryDirectory(prefix='dn-mgmt-') as name:
     folder=Path(name); config=folder/'config.toml'
-    config.write_text(f'schema_version=1\nmode="private"\nsharing=false\ndata_dir="{folder}/data"\ncache_dir="{folder}/cache"\nsocket_path="{folder}/run/control.sock"\n')
+    with socket.socket() as available:
+        available.bind(('127.0.0.1',0));gateway_port=available.getsockname()[1]
+    config.write_text(f'schema_version=1\nmode="private"\nsharing=false\ndata_dir="{folder}/data"\ncache_dir="{folder}/cache"\nsocket_path="{folder}/run/control.sock"\n[gateway]\nlisten="127.0.0.1:{gateway_port}"\nlocal_models=[]\n')
     cli=[str(root/'target/debug/dainet'),'--config',str(config),'management']
     daemon=None
     def call(action,body=None,ok=True):
@@ -25,6 +27,19 @@ with tempfile.TemporaryDirectory(prefix='dn-mgmt-') as name:
     try:
         daemon,snapshot=start()
         assert snapshot['public_network_ready'] is False and snapshot['balance'] is None
+        token=(folder/'data/api.token').read_text()
+        launch=call('web-ui-url')
+        assert launch=={'version':1,'url':f'http://127.0.0.1:{gateway_port}/#token={token}'}
+        def gateway(path,authenticated=False):
+            headers={'Authorization':'Bearer '+token} if authenticated else {}
+            return urllib.request.urlopen(urllib.request.Request(f'http://127.0.0.1:{gateway_port}'+path,headers=headers),timeout=3)
+        with gateway('/') as response:
+            html=response.read().decode();assert '<title>DAInet AI</title>' in html
+            assert "default-src 'none'" in response.headers['Content-Security-Policy']
+        try:gateway('/v1/status');raise AssertionError('unauthenticated web status accepted')
+        except urllib.error.HTTPError as error:assert error.code==401
+        with gateway('/v1/status',True) as response:
+            status=json.loads(response.read());assert status['version']==1 and status['connected_peers']==0
         credits=call('credits')
         assert credits['version']==1 and credits['release_stage']=='private-poc'
         assert credits['report'] is None and credits['public_account'] is None and credits['sponsored_allowance'] is None
@@ -65,5 +80,6 @@ with tempfile.TemporaryDirectory(prefix='dn-mgmt-') as name:
         print('MANAGEMENT_AUTHENTICATED_REVISION_PREVIEW_RESTART_GATE_PASS')
         print('MANAGEMENT_CONCURRENT_EDIT_AND_LOCK_PERMISSIONS_GATE_PASS')
         print('MANAGEMENT_UNCONFIGURED_CREDITS_NO_STARTER_ISSUANCE_GATE_PASS')
+        print('MANAGEMENT_LOOPBACK_WEB_UI_AUTHORIZATION_GATE_PASS')
     finally:
         if daemon and daemon.poll() is None:daemon.terminate();daemon.wait(timeout=5)

@@ -1,5 +1,28 @@
 # Linux desktop candidate
 
+## Local Web AI — public-testing candidate
+
+Use AI now includes **Open Web AI**, which opens a responsive browser workspace
+for the installed node. The page lists signed stored model metadata, displays
+live peer/compute/credit state, streams responses, shows elapsed execution time,
+supports cancellation, and reviews the privacy and maximum provisional-credit
+exposure before community or automatic execution. It has no cloud account,
+analytics, external fonts, scripts, CDN, or hosted runtime. The browser talks
+only to the node's authenticated loopback gateway; inference remains local or
+peer-to-peer.
+
+The packaged default enables that gateway on `127.0.0.1:8123`. Upgrades preserve
+the operator's existing conffile, so older installations must add a loopback
+`[gateway]` section before this button can open the page. Do not proxy or forward
+the browser/API port. Public peer ingress uses the authenticated libp2p ports and
+is unrelated to this loopback UI.
+
+The launch URL transfers the node's bearer token in a fragment and the page
+removes it immediately, never persists it, and applies a restrictive content
+security policy. A browser extension running in the chosen local profile can
+still observe page data and act with that session's node authority. Use a trusted
+browser profile and close the tab on a shared desktop.
+
 ## Public1 source candidate — controlled local verification
 
 The current source adds proof-bound public funding review/confirmation without

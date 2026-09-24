@@ -574,3 +574,29 @@ continues to require an explicitly authored and independently admitted pipeline
 model with fixed stage boundaries. Controlled host/VM validation is engineering
 evidence only; it does not establish validator independence, production signing
 custody, public reachability, security review, or production acceptance.
+
+## ADR 0042 — Serve browser inference from the authenticated loopback node
+
+Provide the richer Use AI workspace as dependency-free HTML, CSS and JavaScript
+compiled into `dainetd`, rather than introducing a hosted web service. Bind it to
+the already validated loopback gateway. Keep static assets unauthenticated and
+all node data and actions bearer-authenticated. Ship no external scripts, fonts,
+analytics or cloud account dependency. This preserves the peer-to-peer execution
+architecture: the browser is a local client, while model work remains on the
+owner's node or authenticated peers.
+
+Allow the fixed desktop management helper to return only the configured loopback
+launch URL after strict token-file checks. Carry the token in the URL fragment,
+remove it immediately, never persist it, and independently validate the URL in
+the desktop before giving it to the default browser. Use restrictive response
+headers and text-only DOM insertion. Treat the local browser profile and its
+extensions as trusted for this candidate; token isolation from a compromised
+same-user browser is not claimed.
+
+Require an explicit browser review before community or automatic execution. The
+review states processing-peer prompt visibility and the maximum provisional
+charge, but remains advisory: daemon admission, accounting and resource controls
+are authoritative. Enable the loopback gateway for new packages; upgrades retain
+existing operator conffiles. This is a public-testing source feature and does not
+close public reachability, operator-independence, signing-custody, security-review
+or observation gates.

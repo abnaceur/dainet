@@ -4,11 +4,48 @@ use dainet_api::{
     Config,
 };
 use serde_json::{json, Value};
-use std::{io::Read, path::Path};
+use std::{
+    fs,
+    io::Read,
+    os::unix::fs::{MetadataExt, OpenOptionsExt},
+    path::Path,
+};
 
 async fn operation(path: &Path, action: &str) -> Result<Value> {
     let config = Config::load(path)?;
     match action {
+        "web-ui-url" => {
+            let gateway = config
+                .gateway
+                .as_ref()
+                .context("local web gateway is not configured")?;
+            gateway.validate()?;
+            let token_path = config.data_dir.join("api.token");
+            let token_file = fs::OpenOptions::new()
+                .read(true)
+                .custom_flags(rustix::fs::OFlags::NOFOLLOW.bits() as i32)
+                .open(&token_path)
+                .context("local web gateway is not running")?;
+            let metadata = token_file.metadata()?;
+            ensure!(
+                metadata.is_file()
+                    && metadata.uid() == dainet_api::uid()
+                    && metadata.mode() & 0o777 == 0o600
+                    && metadata.nlink() == 1
+                    && metadata.len() == 64,
+                "invalid API token file"
+            );
+            let mut token = String::new();
+            token_file.take(65).read_to_string(&mut token)?;
+            ensure!(
+                token.len() == 64 && token.bytes().all(|byte| byte.is_ascii_hexdigit()),
+                "invalid API token"
+            );
+            Ok(json!({
+                "version": 1,
+                "url": format!("http://{}/#token={token}", gateway.listen)
+            }))
+        }
         "public-funding-preview" | "public-funding-submit" => {
             let mut bytes = Vec::new();
             std::io::stdin().take(40001).read_to_end(&mut bytes)?;

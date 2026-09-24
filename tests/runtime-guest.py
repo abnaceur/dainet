@@ -42,8 +42,20 @@ def request(path,data=None,auth=True):
     if auth:headers['Authorization']='Bearer '+token
     return urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8123'+path,data=raw,headers=headers),timeout=70)
 wait(lambda:request('/v1/models').status==200,'gateway healthy')
+with request('/',auth=False) as response:
+    html=response.read().decode()
+    assert '<title>DAInet AI</title>' in html and 'https://' not in html and 'http://' not in html
+    assert "default-src 'none'" in response.headers['Content-Security-Policy']
+assert request('/ui/style.css',auth=False).status==200
+assert request('/ui/app.js',auth=False).status==200
 try:request('/v1/models',auth=False);raise AssertionError('unauthenticated API accepted')
 except urllib.error.HTTPError as error:assert error.code==401
+try:request('/v1/status',auth=False);raise AssertionError('unauthenticated status accepted')
+except urllib.error.HTTPError as error:assert error.code==401
+with request('/v1/status') as response:
+    node=json.loads(response.read());assert node['version']==1 and node['paused'] is False
+launch=json.loads(output('dainet','management','web-ui-url'))
+assert launch['ok'] is True and launch['result']=={'version':1,'url':'http://127.0.0.1:8123/#token='+token}
 try:request('/v1/completions',{'model':root,'prompt':'x'*20000});raise AssertionError('oversized API accepted')
 except urllib.error.HTTPError as error:assert error.code==413
 text=output('dainet','job','submit',root,'hello world','--max-tokens','4')

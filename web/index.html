@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <title>DAInet AI</title>
+  <link rel="stylesheet" href="/ui/style.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail" aria-label="DAInet session">
+      <div class="brand"><span class="brand-mark">D</span><span>DAInet</span></div>
+      <div class="network-card">
+        <div class="eyebrow">NODE SESSION</div>
+        <div class="online"><span class="pulse"></span><span id="network-state">Connecting</span></div>
+        <dl>
+          <div><dt>Peers</dt><dd id="peer-count">—</dd></div>
+          <div><dt>Compute</dt><dd id="compute-count">—</dd></div>
+          <div><dt>Credits</dt><dd id="credit-count">—</dd></div>
+        </dl>
+      </div>
+      <button id="new-chat" class="secondary wide" type="button">New conversation</button>
+      <div class="rail-note">
+        <strong>Private by transport, not by provider.</strong>
+        <span>Community compute peers can read the prompt they process.</span>
+      </div>
+      <div class="local-only">Loopback UI · no cloud account</div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">PEER-TO-PEER AI</div>
+          <h1>Use AI</h1>
+        </div>
+        <button id="settings-toggle" class="icon-button" type="button" aria-expanded="false" aria-controls="settings">Settings</button>
+      </header>
+
+      <section id="settings" class="settings" hidden>
+        <label>Model<select id="model"></select></label>
+        <label>Execution<select id="mode"><option value="auto">Automatic</option><option value="community">Community</option><option value="local">Local</option></select></label>
+        <label>Output tokens<input id="tokens" type="number" min="1" max="32" value="16"></label>
+        <label>Maximum credits<input id="budget" type="number" min="0" max="1000000" value="16"></label>
+        <p id="model-detail" class="model-detail"></p>
+      </section>
+
+      <section id="empty-state" class="empty-state">
+        <div class="orb"><span></span></div>
+        <div class="eyebrow">READY WHEN YOU ARE</div>
+        <h2>Ask the network</h2>
+        <p>Run an admitted model on this node or an available community peer. Every paid completion produces signed accounting evidence.</p>
+        <div class="suggestions" aria-label="Prompt suggestions">
+          <button type="button" data-prompt="Explain peer-to-peer AI in one short paragraph.">Explain P2P AI</button>
+          <button type="button" data-prompt="Give me three practical ideas for testing a decentralized AI network.">Suggest test ideas</button>
+          <button type="button" data-prompt="Summarize why content-addressed models are useful.">Summarize a concept</button>
+        </div>
+      </section>
+
+      <section id="conversation" class="conversation" aria-live="polite" aria-label="Conversation"></section>
+
+      <div class="composer-wrap">
+        <div id="run-status" class="run-status" role="status">Loading node models…</div>
+        <form id="composer" class="composer">
+          <label class="sr-only" for="prompt">Message</label>
+          <textarea id="prompt" rows="1" maxlength="8192" placeholder="Message your DAInet peers…"></textarea>
+          <div class="composer-actions">
+            <span id="execution-summary">Automatic · 16 tokens</span>
+            <button id="cancel" class="cancel" type="button" hidden>Cancel</button>
+            <button id="send" class="send" type="submit" disabled aria-label="Run model">Run <span>↗</span></button>
+          </div>
+        </form>
+        <p class="footnote">Ctrl+Enter to run · Responses may be inaccurate · Community prompts are visible to participating peers</p>
+      </div>
+    </main>
+  </div>
+  <dialog id="spend-review" aria-labelledby="review-title">
+    <div class="dialog-eyebrow">BEFORE YOU SEND</div>
+    <h2 id="review-title">Review community execution</h2>
+    <p id="review-detail"></p>
+    <div class="privacy-callout"><strong>Community providers can read this prompt.</strong><br>The peer-to-peer transport protects it in transit; it does not hide it from the machine running the model.</div>
+    <div class="dialog-actions">
+      <button id="review-cancel" class="secondary" type="button">Cancel</button>
+      <button id="review-confirm" class="send" type="button">Send to network</button>
+    </div>
+  </dialog>
+  <script src="/ui/app.js" defer></script>
+</body>
+</html>
