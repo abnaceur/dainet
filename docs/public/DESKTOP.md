@@ -18,6 +18,12 @@ received code. This intentionally is not a general Markdown/HTML renderer:
 generated prose and code are inserted only as text, so model-produced markup or
 scripts cannot execute in the page.
 
+The current installable package containing this correction is
+`dist/dainet_0.2.0~public7_amd64.deb`; its review bundle is
+`dist/dainet-linux-amd64-0.2.0-public7-candidate.tar.gz`. These are signed with
+the documented development key and remain public-testing candidates, not an
+accepted production release.
+
 The packaged default enables that gateway on `127.0.0.1:8123`. Upgrades preserve
 the operator's existing conffile, so older installations must add a loopback
 `[gateway]` section before this button can open the page. Do not proxy or forward

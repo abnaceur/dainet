@@ -20,9 +20,27 @@ truncated Rust and inert script-like code. JavaScript syntax, Python syntax,
 Rust formatting and diff whitespace pass locally. The full `scripts/check.sh`
 baseline also passes, including locked workspace tests, strict lint, the
 controlled multi-process decision workflow, peer discovery/storage/runtime
-checks, and the authenticated loopback Web AI gate. Packaging and installed-node
-verification for this post-public6 source increment are recorded separately when
-completed; this fix does not change or accept any external public-network gate.
+checks, and the authenticated loopback Web AI gate.
+
+Clean source **d08bb6a** produced package **0.2.0~public7**, SHA-256
+`acbe01948b59844bda31236fd261d32019238f174cccf6a60f8e2561efd413a5`,
+and review bundle
+`dist/dainet-linux-amd64-0.2.0-public7-candidate.tar.gz`, SHA-256
+`ca9bafecb3c17f67b5641c9c20e2d12efbe3bbe4455b8e6e478b69aa55a71f28`.
+The extracted-package workflow passed. Both checksum records were signed and
+verified with founder development fingerprint
+`7E600AE57A0CC30C7427BC0B27FDD5C653C7F8F0`; this remains same-host development
+custody, not P16 production custody.
+
+Retained VM1 upgraded from public6 to the exact public7 package with its
+operator conffile, identity, model cache and peer state preserved. The packaged
+node and runtime services are active, with two connected peers, one compute peer
+and sharing enabled. The host tunnel served `response.js` byte-for-byte from the
+new daemon. A real headless-browser session then opened the authenticated Web AI
+page, ran the installed SmolLM2 model locally, and observed one `python` code
+block containing `def print_hello()` after a completed streamed response. This
+is local installed engineering evidence; the fix does not change or accept any
+external public-network gate.
 
 ### Local Web AI and installable public-testing release work — 2026-09-24
 
