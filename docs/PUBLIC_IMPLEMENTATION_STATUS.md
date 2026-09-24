@@ -20,12 +20,41 @@ tests, strict all-target Clippy, controlled decision workflow, identity,
 TCP/QUIC discovery, storage, runtime-configuration and real management/daemon
 integration. The management gate exercised the actual loopback page, restrictive
 headers, unauthenticated rejection, authenticated status and desktop launch URL.
-Python/JavaScript syntax and diff-whitespace checks passed. A 1440x960 headless
-render was inspected locally; it is a visual engineering check, not human
-accessibility or external acceptance. The clean package and extracted-package
-checks remain to be recorded with the final candidate artifact. Public network
-deployment, independent operators, production signing custody, external security
-review and observation remain pending and are not represented by this UI.
+Python/JavaScript syntax and diff-whitespace checks passed. Desktop and mobile
+headless renders were inspected locally; this is a visual engineering check, not
+human accessibility or external acceptance.
+
+Clean source **550c409** produced package **0.2.0~public6**, SHA-256
+`82467702565be63251e1359fbe938c9bfc34a9909723b01fefafd8247b958ced`.
+The extracted-package gate passed the included desktop Python payload, exact
+static binaries/operator tools and controlled multi-process decision workflow.
+The review bundle is
+`dist/dainet-linux-amd64-0.2.0-public6-candidate.tar.gz`, SHA-256
+`54b0c05ae51490b4a610b1f9fd9e67a02554a5a90463d98f0517ef5c588e38e3`.
+Package and bundle checksum records were signed and locally verified with founder
+development fingerprint `7E600AE57A0CC30C7427BC0B27FDD5C653C7F8F0`. That same-host key is not
+production custody and does not close P16.
+
+The exact package upgraded retained VM1 from `0.2.0~public5vm2`. Its node
+identity, operator config and model/cache state were preserved; the missing
+declared GTK/Polkit dependencies were installed from Ubuntu 24.04 repositories,
+and the existing conffile was explicitly retained. Because upgrades correctly do
+not replace conffiles, the loopback gateway was then added with a recoverable
+pre-edit backup. Both services returned active and the node reconnected to its
+two controlled peers. A host-local SSH loopback tunnel exposes only VM1's loopback
+web port to the retained desktop client; it is not a public ingress path or
+runtime dependency for normal installations.
+
+The installed web gateway returned the compiled page and authenticated status
+showing two connected peers, one compute peer and 32 provisional test credits.
+It streamed a real two-token SmolLM2 community request (`cbb3aca665c4abbd9ce1e4aa1e57cd55`)
+to completion with an acknowledged two-unit signed receipt. A reciprocal real
+18-token request paid VM1 and restored its available test balance to 32. A live
+1440x960 render showed the authorized online state. These are controlled local
+host/VM checks, not a supported-OS clean-install matrix, independent operator,
+Internet, production or external acceptance evidence. Public reachability,
+independent operators, production signing custody, external security review and
+observation remain pending.
 
 ### Controlled physical-host plus two-VM resource-sharing gate — 2026-09-23
 
