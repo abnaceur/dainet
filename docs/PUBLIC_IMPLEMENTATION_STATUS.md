@@ -1,6 +1,6 @@
 # Public production implementation status
 
-Updated: 2026-09-23. Objective: public production network plus Linux desktop app. **Not production-ready.** The accepted private M0–M10 POC is preserved.
+Updated: 2026-09-24. Objective: public production network plus Linux desktop app. **Not production-ready.** The accepted private M0–M10 POC is preserved.
 
 ## Current public-V1 candidate work
 
@@ -68,6 +68,20 @@ two-unit receipt. The broader
 not installed; its new focused assertion remains pending that environment. This
 local desktop convenience and same-host test transport are engineering setup,
 not public-network or independent-operator evidence.
+
+The retained lab later exposed two stored roots in hash order, causing the Use
+AI page to default to the split untrained pipeline fixture rather than SmolLM2.
+Whole-model community job `32e606112f99cb94b8152d4a281cef1c` therefore failed
+when the selected provider correctly found only its stage-2 artifact; it charged
+zero credits and left all three peers healthy. The desktop now accepts a
+validated preferred stored-model root, and the local lab launcher pins the
+admitted SmolLM2 root without removing the pipeline fixture or changing network
+identity. A live GTK check confirmed the preferred selection, and the exact
+desktop transport then completed a 17-token SmolLM2 community request in about
+50 seconds with an acknowledged 17-unit receipt. A reciprocal real workload
+restored the desktop requester to 32 available test credits. Python compilation,
+the inference accessibility/resource suite, the real peer/job operations suite,
+and diff whitespace checks passed. This remains controlled local evidence.
 
 ### Automatic direct-path and relay fallback source increment — 2026-09-22
 

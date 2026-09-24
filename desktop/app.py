@@ -17,9 +17,10 @@ from operations import OperationsPage
 from tray import Tray
 
 class Window(Gtk.ApplicationWindow):
-    def __init__(self, application, client, preferences=None):
+    def __init__(self, application, client, preferences=None, preferred_model=None):
         super().__init__(application=application,title='DAInet — Node manager')
         self.client=client;self.state=None;self.busy=False;self.closed=False;self.fields={};self.field_labels={};self.inference_client=None;self.generating=False
+        self.preferred_model=preferred_model
         self.preferences=preferences or Preferences(client.config)
         self.setup_state=None;self.setup_timer=None
         self.resources_fresh=False;self.resource_baseline={};self.hardware_state=None
@@ -492,6 +493,7 @@ class Window(Gtk.ApplicationWindow):
         selected=self.model_choice.get_active_id();self.model_choice.remove_all()
         for root in value['models']:self.model_choice.append(root,root)
         if selected in value['models']:self.model_choice.set_active_id(selected)
+        elif self.preferred_model in value['models']:self.model_choice.set_active_id(self.preferred_model)
         elif value['models']:self.model_choice.set_active(0)
         if value['models'] and not self.generating:self.inference_status.set_text('Ready. Choose execution settings, enter a prompt, and run the model.')
         selected=self.stored_model_choice.get_active_id();self.stored_model_choice.remove_all()
@@ -562,14 +564,15 @@ class Window(Gtk.ApplicationWindow):
         if self.inference_client:threading.Thread(target=self.inference_client.close,daemon=True).start()
 
 class App(Gtk.Application):
-    def __init__(self,client):super().__init__(application_id='org.dainet.NodeManager');self.client=client
+    def __init__(self,client,preferred_model=None):super().__init__(application_id='org.dainet.NodeManager');self.client=client;self.preferred_model=preferred_model
     def do_activate(self):
-        if not self.get_windows():Window(self,self.client)
+        if not self.get_windows():Window(self,self.client,preferred_model=self.preferred_model)
         else:self.get_windows()[0].present()
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--config',help='Development user-node config; omit for installed system node');parser.add_argument('--cli',default='/usr/bin/dainet');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--config',help='Development user-node config; omit for installed system node');parser.add_argument('--cli',default='/usr/bin/dainet');parser.add_argument('--preferred-model',help='Select this stored model when the node first connects');args=parser.parse_args()
     if os.geteuid()==0:parser.error('Run the app as your normal user; system management uses an authorization dialog')
     if args.config is None and args.cli!='/usr/bin/dainet':parser.error('--cli override requires --config')
-    App(Client(args.config,args.cli)).run([])
+    if args.preferred_model is not None and not re.fullmatch(r'blake3:[0-9a-f]{64}',args.preferred_model):parser.error('--preferred-model must be a BLAKE3 model root')
+    App(Client(args.config,args.cli),args.preferred_model).run([])
 if __name__=='__main__':main()
