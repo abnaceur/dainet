@@ -23,6 +23,7 @@ struct App {
 }
 const UI_HTML: &str = include_str!("../../../web/index.html");
 const UI_CSS: &str = include_str!("../../../web/style.css");
+const UI_COMPLETION_JS: &str = include_str!("../../../web/completion.js");
 const UI_RESPONSE_JS: &str = include_str!("../../../web/response.js");
 const UI_JS: &str = include_str!("../../../web/app.js");
 fn ui_asset(content_type: &'static str, body: &'static str) -> Response {
@@ -53,6 +54,9 @@ async fn ui_js() -> Response {
 }
 async fn ui_response_js() -> Response {
     ui_asset("text/javascript; charset=utf-8", UI_RESPONSE_JS)
+}
+async fn ui_completion_js() -> Response {
+    ui_asset("text/javascript; charset=utf-8", UI_COMPLETION_JS)
 }
 fn authorized(headers: &HeaderMap, app: &App) -> bool {
     let expected = format!("Bearer {}", app.token);
@@ -380,6 +384,7 @@ pub async fn start(engine: Engine) -> Result<Option<tokio::task::JoinHandle<Resu
         .route("/", get(ui))
         .route("/ui/", get(ui))
         .route("/ui/style.css", get(ui_css))
+        .route("/ui/completion.js", get(ui_completion_js))
         .route("/ui/response.js", get(ui_response_js))
         .route("/ui/app.js", get(ui_js))
         .route("/v1/models", get(models))

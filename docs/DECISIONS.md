@@ -600,3 +600,21 @@ are authoritative. Enable the loopback gateway for new packages; upgrades retain
 existing operator conffiles. This is a public-testing source feature and does not
 close public reachability, operator-independence, signing-custody, security-review
 or observation gates.
+
+## ADR 0043 — Compose longer Web AI responses from bounded jobs
+
+Keep the established 32-token per-job protocol, runtime, evidence and accounting
+limit. Do not raise it only at the browser boundary or make a longer response
+look like one peer job. Instead, let Web AI plan an explicitly bounded response
+of at most 128 tokens as one to four sequential jobs. Continue only when the
+gateway reports `finish_reason=length`; stop when the model reports its natural
+end, the user cancels, a job fails, or the reviewed total limit is exhausted.
+
+For every continuation, submit the original prompt, received response-so-far and
+a fixed instruction to continue without repetition. Render all received text as
+one response, but show continuation progress and report when the overall limit
+was reached. Each job remains capped at 32 tokens and receives no more budget
+than its own token cap. Community and automatic review discloses the maximum
+number of jobs, total token/credit exposure and that processing peers can read
+continuation context. Partial output remains visible after cancellation/failure;
+it is not represented as a completed answer.

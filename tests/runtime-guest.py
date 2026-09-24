@@ -47,6 +47,7 @@ with request('/',auth=False) as response:
     assert '<title>DAInet AI</title>' in html and 'https://' not in html and 'http://' not in html
     assert "default-src 'none'" in response.headers['Content-Security-Policy']
 assert request('/ui/style.css',auth=False).status==200
+assert request('/ui/completion.js',auth=False).status==200
 assert request('/ui/response.js',auth=False).status==200
 assert request('/ui/app.js',auth=False).status==200
 try:request('/v1/models',auth=False);raise AssertionError('unauthenticated API accepted')

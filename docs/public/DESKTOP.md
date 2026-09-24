@@ -18,6 +18,14 @@ received code. This intentionally is not a general Markdown/HTML renderer:
 generated prose and code are inserted only as text, so model-produced markup or
 scripts cannot execute in the page.
 
+Web AI defaults to a 64-token response and permits an explicit 1–128 token total.
+The validated execution and accounting limit remains 32 tokens per job. If a
+model reaches that per-job limit, the page automatically continues with the
+original prompt and response-so-far, using at most four bounded jobs. Progress
+identifies the continuation number, cancellation stops subsequent jobs, and the
+status says when the total response limit was reached. Automatic/community
+review shows the maximum job count and total charge before anything is sent.
+
 The current installable package containing this correction is
 `dist/dainet_0.2.0~public7_amd64.deb`; its review bundle is
 `dist/dainet-linux-amd64-0.2.0-public7-candidate.tar.gz`. These are signed with

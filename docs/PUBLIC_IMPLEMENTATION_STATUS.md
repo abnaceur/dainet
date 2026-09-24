@@ -4,6 +4,28 @@ Updated: 2026-09-24. Objective: public production network plus Linux desktop app
 
 ## Current public-V1 candidate work
 
+### Bounded longer Web AI responses — 2026-09-24
+
+The one-line response report was reproduced as configured truncation: Web AI
+defaulted to 16 generated tokens and each validated runtime/network job is capped
+at 32. The page now defaults to a 64-token response and permits a reviewed maximum
+of 128 without weakening that job boundary. A `length` finish automatically
+starts the next 32-token-or-smaller continuation with the original prompt and
+response-so-far; natural model completion, cancellation, failure or the total
+limit stops the chain. Progress identifies each continuation and the final status
+distinguishes natural completion from reaching the configured limit.
+
+Automatic/community review now states the number of bounded jobs, total response
+limit, total maximum charge and continuation-context disclosure. Every segment's
+submitted budget is at most its own token limit, so the chain cannot exceed the
+reviewed total. The pure JavaScript planner passes 1, 32, 33 and 128-token boundary
+checks and rejects 129; JavaScript/Python syntax, Rust formatting and diff
+whitespace pass. The full `scripts/check.sh` baseline also passes, including
+locked workspace tests, strict lint, controlled multi-process decisions, peer
+discovery/storage/runtime checks and authenticated management integration.
+Packaging and installed browser verification remain to be completed for this
+post-public7 increment. No external gate is changed or accepted.
+
 ### Web AI fenced-code display correction — 2026-09-24
 
 A live community request confirmed that code deltas reached the authenticated
