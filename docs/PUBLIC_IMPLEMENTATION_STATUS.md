@@ -11,9 +11,12 @@ defaulted to 16 generated tokens and each validated runtime/network job is cappe
 at 32. The page now defaults to a 64-token response and permits a reviewed maximum
 of 128 without weakening that job boundary. A `length` finish automatically
 starts the next 32-token-or-smaller continuation with the original prompt and
-response-so-far; natural model completion, cancellation, failure or the total
-limit stops the chain. Progress identifies each continuation and the final status
-distinguishes natural completion from reaching the configured limit.
+response-so-far as an explicit assistant prefix; natural model completion,
+cancellation, failure or the total limit stops the chain. The prefix is bound by
+a distinct continuation commitment and the authenticated provider acceptance,
+and the isolated runtime generates only the subsequent tokens. Progress identifies
+each continuation and the final status distinguishes natural completion from
+reaching the configured limit.
 
 Automatic/community review now states the number of bounded jobs, total response
 limit, total maximum charge and continuation-context disclosure. Every segment's

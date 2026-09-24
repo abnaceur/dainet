@@ -1,7 +1,7 @@
 """Strict canonical runtime-v1 Protobuf subset; no executable serialization."""
 import struct
 MAX_FRAME=65536
-REQUEST={1:'int',2:'str',3:'str',4:'str',5:'int',6:'int',7:'int',8:'int',9:'str',15:'bytes'}
+REQUEST={1:'int',2:'str',3:'str',4:'str',5:'int',6:'int',7:'int',8:'int',9:'str',15:'bytes',17:'str'}
 EVENT={1:'int',2:'str',3:'int',4:'int',5:'str',6:'str',7:'int',8:'int',9:'int',11:'bytes'}
 def varint(value):
     if not isinstance(value,int) or not 0<=value<2**64:raise ValueError('invalid integer')

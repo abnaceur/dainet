@@ -45,8 +45,10 @@ def config_fields(raw):
     fields['use_cache'] = False
     return fields
 
-def prompt_tokens(tokenizer, prompt, maximum):
-    if type(prompt) is not str or not 1 <= len(prompt.encode()) <= 4096 or type(maximum) is not int or not 1 <= maximum <= 32:
+def prompt_tokens(tokenizer, prompt, maximum, assistant_prefix=''):
+    if (type(prompt) is not str or type(assistant_prefix) is not str or
+            not 1 <= len(prompt.encode()) + len(assistant_prefix.encode()) <= 4096 or
+            type(maximum) is not int or not 1 <= maximum <= 32):
         raise ValueError('request bounds')
     # Encode user content separately and reject reserved control tokens, so text
     # cannot close the user role or inject a new role through tokenizer markers.
@@ -55,7 +57,10 @@ def prompt_tokens(tokenizer, prompt, maximum):
         raise ValueError('reserved prompt token')
     prefix = '<|im_start|>system\nYou are a helpful AI assistant named SmolLM, trained by Hugging Face<|im_end|>\n<|im_start|>user\n'
     suffix = '<|im_end|>\n<|im_start|>assistant\n'
-    tokens = tokenizer.encode(prefix, add_special_tokens=False).ids + user + tokenizer.encode(suffix, add_special_tokens=False).ids
+    continuation = tokenizer.encode(assistant_prefix, add_special_tokens=False).ids
+    if any(token < 17 for token in continuation):
+        raise ValueError('reserved continuation token')
+    tokens = tokenizer.encode(prefix, add_special_tokens=False).ids + user + tokenizer.encode(suffix, add_special_tokens=False).ids + continuation
     if len(tokens) + maximum > CONTEXT or any(token >= 49152 for token in tokens):
         raise ValueError('context bounds')
     return tokens
@@ -87,7 +92,7 @@ def execute(request, directory, wire, output):
     del state
     model.eval()
     tokenizer = Tokenizer.from_file(str(directory / 'tokenizer.json'))
-    tokens = prompt_tokens(tokenizer, request.get(4, ''), request[5])
+    tokens = prompt_tokens(tokenizer, request.get(4, ''), request[5], request.get(17, ''))
     prompt_count = len(tokens)
     generated = []
     last_text = ''

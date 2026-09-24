@@ -78,6 +78,8 @@ pub struct Offer {
 }
 #[derive(Clone, PartialEq, Message)]
 pub struct Acceptance {
+    #[prost(string, tag = "5")]
+    pub assistant_prefix: String,
     #[prost(bytes = "vec", tag = "4")]
     pub stage_input: Vec<u8>,
     #[prost(bytes = "vec", tag = "1")]

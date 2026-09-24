@@ -299,7 +299,11 @@ impl Engine {
             bail!("model_not_locally_authorized");
         }
         if request.version != 1
-            || request.prompt.len() > 4096
+            || request
+                .prompt
+                .len()
+                .saturating_add(request.assistant_prefix.len())
+                > 4096
             || !(1..=32).contains(&request.max_tokens)
         {
             bail!("invalid_inference_request");

@@ -10,6 +10,5 @@ assert.deepEqual(completion.plan(128),[32,32,32,32]);
 assert.throws(()=>completion.plan(129),RangeError);
 assert.deepEqual(completion.messages("question"),[{role:"user",content:"question"}]);
 const continued=completion.messages("question","partial answer");
-assert.deepEqual(continued.slice(0,2),[{role:"user",content:"question"},{role:"assistant",content:"partial answer"}]);
-assert.match(continued[2].content,/Do not repeat/);
+assert.deepEqual(continued,[{role:"user",content:"question"},{role:"assistant",content:"partial answer"}]);
 console.log("WEB_COMPLETION_BOUNDED_CONTINUATION_GATE_PASS");

@@ -43,7 +43,7 @@ def execute():
     import pwd
     if pwd.getpwuid(os.geteuid()).pw_name!="dainet-worker" or os.access("/var/lib/dainet/identity.key",os.R_OK):raise ValueError("runtime isolation required")
     request=wire.read(sys.stdin.buffer,wire.REQUEST)
-    if request.get(1)!=1 or not 1<=request.get(5,0)<=32 or not 1<=request.get(7,0)<=256 or len(request.get(4,'').encode())>4096:raise ValueError('request bounds')
+    if request.get(1)!=1 or not 1<=request.get(5,0)<=32 or not 1<=request.get(7,0)<=256 or len(request.get(4,'').encode())+len(request.get(17,'').encode())>4096:raise ValueError('request bounds')
     job=request.get(2,'');start=time.monotonic();directory=Path('/run/dainet-job/model')
     raw=(directory/'config.json').read_bytes()
     if len(raw)>16384:raise ValueError('config bounds')
@@ -61,6 +61,7 @@ def execute():
     if config.model_type!='gpt2' or not 1<=config.n_layer<=8 or not 1<=config.n_embd<=256 or not 1<=config.n_head<=8 or config.n_embd%config.n_head or not 2<=config.vocab_size<=65536 or not 1<=config.n_positions<=512 or config.add_cross_attention:raise ValueError('unsupported architecture bounds')
     stage=wire.decode(request[15],{1:'int',2:'bytes',3:'bytes',4:'int'}) if request.get(15) else {}
     if stage:
+        if request.get(17):raise ValueError('pipeline continuation unsupported')
         if config.n_layer!=2 or config.n_embd!=32 or config.vocab_size!=16 or config.n_positions!=128 or config.n_head!=2 or stage.get(1) not in (1,2) or request[5]!=1:raise ValueError('fixed pipeline only')
         config._attn_implementation='eager'
         from transformers.models.gpt2.modeling_gpt2 import GPT2Block
@@ -83,7 +84,7 @@ def execute():
                     state[name]=value
         model.load_state_dict(state,strict=True);model.eval()
     tokenizer=Tokenizer.from_file(str(directory/'tokenizer.json'))
-    tokens=tokenizer.encode(request.get(4,'')).ids
+    tokens=tokenizer.encode(request.get(4,'')+request.get(17,'')).ids
     if not tokens or len(tokens)+request[5]>config.n_positions or max(tokens)>=config.vocab_size:raise ValueError('context bounds')
     device=request.get(9,'cpu')
     if device not in ('cpu','cuda:0') or device!='cpu' and not torch.cuda.is_available():raise ValueError('unsupported device runtime')

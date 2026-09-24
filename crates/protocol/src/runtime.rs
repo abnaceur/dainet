@@ -1,6 +1,8 @@
 use prost::Message;
 #[derive(Clone, PartialEq, Message)]
 pub struct Request {
+    #[prost(string, tag = "17")]
+    pub assistant_prefix: String,
     #[prost(string, tag = "16")]
     pub budget_parent: String,
     #[prost(bytes = "vec", tag = "15")]
@@ -96,16 +98,25 @@ impl StageInput {
     }
 }
 pub fn input_commitment(request: &Request) -> Vec<u8> {
-    if request.stage_input.is_empty() {
+    if request.stage_input.is_empty() && request.assistant_prefix.is_empty() {
         blake3::derive_key("dainet/work-commitment/v1", request.prompt.as_bytes()).to_vec()
     } else {
         let bytes = Request {
             prompt: request.prompt.clone(),
+            assistant_prefix: request.assistant_prefix.clone(),
             stage_input: request.stage_input.clone(),
             ..Default::default()
         }
         .encode_to_vec();
-        blake3::derive_key("dainet/work-commitment/v1", &bytes).to_vec()
+        blake3::derive_key(
+            if request.assistant_prefix.is_empty() {
+                "dainet/work-commitment/v1"
+            } else {
+                "dainet/work-continuation-commitment/v1"
+            },
+            &bytes,
+        )
+        .to_vec()
     }
 }
 pub fn strategy(request: &Request) -> anyhow::Result<String> {
@@ -152,5 +163,11 @@ mod tests {
         assert_ne!(first, input_commitment(&r));
         r.max_tokens = 2;
         assert!(strategy(&r).is_err());
+        r.stage_input.clear();
+        r.assistant_prefix = "partial".into();
+        assert_ne!(
+            input_commitment(&r),
+            blake3::derive_key("dainet/work-commitment/v1", r.prompt.as_bytes())
+        );
     }
 }

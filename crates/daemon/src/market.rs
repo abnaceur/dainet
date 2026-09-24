@@ -220,9 +220,14 @@ async fn handle(
             if signed.body().issuer != session.requester
                 || accept.request != session.request
                 || accept.offer != session.offer
-                || accept.prompt.len() > 4096
+                || accept
+                    .prompt
+                    .len()
+                    .saturating_add(accept.assistant_prefix.len())
+                    > 4096
                 || dainet_protocol::runtime::input_commitment(&Runtime {
                     prompt: accept.prompt.clone(),
+                    assistant_prefix: accept.assistant_prefix.clone(),
                     stage_input: accept.stage_input.clone(),
                     ..Default::default()
                 }) != session.spec.input
@@ -254,6 +259,7 @@ async fn handle(
                     job_id: r.id.clone(),
                     model_root: session.spec.model.clone(),
                     prompt: accept.prompt,
+                    assistant_prefix: accept.assistant_prefix,
                     stage_input: accept.stage_input,
                     max_tokens: session.spec.tokens,
                     device: "cpu".into(),

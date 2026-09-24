@@ -32,7 +32,7 @@ put it behind an unauthenticated proxy.
   summary used by the web application.
 - `GET /v1/models`: locally selectable model roots and display metadata.
 - `POST /v1/completions`: `model`, string `prompt`, optional `stream`, `max_tokens`, `temperature`, `top_p`.
-- `POST /v1/chat/completions`: `model`, `messages` (1–8 entries with `role` and string `content`), the same optional generation fields. Roles are system/user/assistant. The narrow adapter formats each as `role: content` joined by newlines; it is not a production chat template.
+- `POST /v1/chat/completions`: `model`, `messages` (1–8 entries with `role` and string `content`), the same optional generation fields. Roles are system/user/assistant. The narrow adapter formats ordinary entries as `role: content` joined by newlines; it is not a production chat template. A final nonempty assistant entry is instead an explicit continuation prefix: it is bound into the job input and the runtime emits only subsequent text.
 - `GET /metrics`: authenticated Prometheus-style counters and gauges.
 
 The desktop's **Open Web AI** action obtains the configured loopback URL through
@@ -42,7 +42,7 @@ before API access. It is kept only in page memory and is never put in local
 storage. Closing the tab ends that browser session. Treat the selected local
 browser profile and its extensions as part of the local trust boundary.
 
-DAInet extensions are `device`, `mode` and `max_budget`. Defaults are CPU, local, 32-unit budget and 16 generated tokens. Only greedy generation is supported (`temperature=0`, `top_p=1`); unsupported values/fields reject explicitly. Whole-model execution is limited to 32 tokens; the pipeline fixture has a four-token limit and 64-token context. See PIPELINE.md for stage constraints.
+DAInet extensions are `device`, `mode` and `max_budget`. API defaults are CPU, local, 32-unit budget and 16 generated tokens. Only greedy generation is supported (`temperature=0`, `top_p=1`); unsupported values/fields reject explicitly. Every whole-model job is limited to 32 new tokens; Web AI can compose a separately reviewed 1–128 token response from up to four such jobs. The pipeline fixture has a four-token limit and 64-token context and does not accept assistant-prefix continuation. See PIPELINE.md for stage constraints.
 
 For streaming, set `stream=true`. Responses use SSE deltas, a finish reason and `[DONE]`; failures emit an explicit error and never concatenate incompatible retries. Nonstreaming responses collect the same verified execution stream. HTTP validation/admission/resource failures return an error object with a DAInet code. Processing peers see prompt/activation data; transport encryption does not provide confidentiality against them.
 

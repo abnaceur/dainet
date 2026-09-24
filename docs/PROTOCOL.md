@@ -34,6 +34,17 @@ Local control protocol version 4 adds optional field 4, `runtime.Request`, and c
 
 The privileged runtime broker uses the same runtime frames on its service-owned Unix socket. Only root and the node service UID may connect. It independently validates local authorization and resource policy. This interface cannot select an executable, filesystem path, shell command, or model-supplied Python code. Local authorization in M5 is an owner-maintained root allowlist; it is not decentralized model admission.
 
+Runtime request field 17 is an optional UTF-8 assistant prefix for bounded
+whole-model continuation. Prompt plus prefix remains within the 4 KiB input and
+model-context bounds; pipeline stages reject it. The worker rebuilds the fixed
+chat prefix, appends the separately encoded assistant prefix and emits only newly
+generated deltas. Nonempty prefixes use
+`derive_key("dainet/work-continuation-commitment/v1", canonical_prompt_prefix)`;
+acceptance field 5 carries the same value, so a provider cannot substitute the
+visible prior response. Empty-prefix input commitments retain their existing
+bytes and domain for compatibility. Older peers that do not support the additive
+field fail continuation binding rather than executing different input.
+
 ## M6 registry additions (accepted)
 
 Control version 5 adds registry operations to the existing bounded request envelope: operation 4 reads up to eight signed history records starting at `offset`; operation 21 ingests one signed record locally after manifest/policy verification; operation 22 returns the local admission view. Only operation 4 is exposed remotely, alongside the existing read-only artifact operations. No peer can remotely mutate another node's registry. Pages carry total and next offsets and are capped at 64 records per root; receivers verify every signed object before ingest. Runtime request fields 10 (`purpose`: 0 ordinary, 1 owner-enabled validation) and 11 (admission certificate) are broker inputs. The broker validates and strips them before invoking the fixed Python worker. See `proto/registry-v1.proto` and MODEL_ADMISSION.md.

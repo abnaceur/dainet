@@ -58,9 +58,11 @@ one to four sequential requests remain individually capped at 32 tokens, and the
 reviewed total is capped at 128. A community continuation may be processed by a
 different peer and includes the original prompt plus response-so-far, so every
 processing peer must be treated as able to read that continuation context. Each
-request receives only its segment budget; cancellation prevents later segments
-but cannot undo work already submitted. Failure leaves explicitly partial output
-visible rather than retrying without a bound or representing it as complete.
+assistant prefix is included in a distinct input-commitment domain and the signed
+provider acceptance; unsupported older peers fail binding. Each request receives
+only its segment budget; cancellation prevents later segments but cannot undo
+work already submitted. Failure leaves explicitly partial output visible rather
+than retrying without a bound or representing it as complete.
 
 Automatic/community execution receives an explicit pre-submit review of mode,
 token limit, maximum provisional charge and provider prompt visibility. The

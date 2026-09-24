@@ -19,7 +19,11 @@ struct Candidate {
 pub async fn submit(engine: Engine, request: Request) -> Result<mpsc::Receiver<Event>> {
     if *engine.paused.borrow()
         || request.purpose != 0
-        || request.prompt.len() > 4096
+        || request
+            .prompt
+            .len()
+            .saturating_add(request.assistant_prefix.len())
+            > 4096
         || !matches!(request.device.as_str(), "" | "cpu")
         || request.max_budget > 1000000
     {
@@ -285,6 +289,7 @@ async fn candidate_run(
         offer: candidate.bytes.clone(),
         prompt: request.prompt.clone(),
         stage_input: request.stage_input.clone(),
+        assistant_prefix: request.assistant_prefix.clone(),
     };
     let bytes = engine
         .jobs

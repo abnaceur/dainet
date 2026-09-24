@@ -202,7 +202,11 @@ async fn serve(stream: &mut UnixStream, config: &Config, uid: u32, gid: u32) -> 
             .job_id
             .bytes()
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-        || request.prompt.len() > 4096
+        || request
+            .prompt
+            .len()
+            .saturating_add(request.assistant_prefix.len())
+            > 4096
         || !(1..=32).contains(&request.max_tokens)
         || !(request.device.is_empty()
             || request.device == "cpu"

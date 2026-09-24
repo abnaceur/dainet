@@ -111,6 +111,8 @@ struct Text {
     device: Option<String>,
     mode: Option<String>,
     max_budget: Option<u64>,
+    #[serde(skip)]
+    assistant_prefix: String,
 }
 async fn chat(State(app): State<App>, headers: HeaderMap, Json(request): Json<Chat>) -> Response {
     if !authorized(&headers, &app) {
@@ -125,8 +127,24 @@ async fn chat(State(app): State<App>, headers: HeaderMap, Json(request): Json<Ch
     {
         return error(StatusCode::BAD_REQUEST, "unsupported_messages");
     }
-    let prompt = request
+    let final_assistant = request
         .messages
+        .last()
+        .is_some_and(|m| m.role == "assistant");
+    let mut messages = request.messages;
+    let assistant_prefix = if final_assistant {
+        messages.pop().map(|m| m.content).unwrap_or_default()
+    } else {
+        String::new()
+    };
+    if messages.is_empty()
+        || !messages.iter().any(|m| m.role == "user")
+        || (assistant_prefix.is_empty() && final_assistant)
+        || messages.iter().map(|m| m.content.len()).sum::<usize>() + assistant_prefix.len() > 4096
+    {
+        return error(StatusCode::BAD_REQUEST, "unsupported_messages");
+    }
+    let prompt = messages
         .iter()
         .map(|m| format!("{}: {}", m.role, m.content))
         .collect::<Vec<_>>()
@@ -143,6 +161,7 @@ async fn chat(State(app): State<App>, headers: HeaderMap, Json(request): Json<Ch
             device: request.device,
             mode: request.mode,
             max_budget: request.max_budget,
+            assistant_prefix,
         },
         true,
     )
@@ -175,6 +194,7 @@ async fn respond(app: App, request: Text, chat: bool) -> Response {
             device: request.device.unwrap_or_else(|| "cpu".into()),
             mode: request.mode.unwrap_or_else(|| "local".into()),
             max_budget: request.max_budget.unwrap_or(32),
+            assistant_prefix: request.assistant_prefix,
             ..Default::default()
         })
         .await

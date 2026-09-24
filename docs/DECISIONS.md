@@ -610,11 +610,14 @@ of at most 128 tokens as one to four sequential jobs. Continue only when the
 gateway reports `finish_reason=length`; stop when the model reports its natural
 end, the user cancels, a job fails, or the reviewed total limit is exhausted.
 
-For every continuation, submit the original prompt, received response-so-far and
-a fixed instruction to continue without repetition. Render all received text as
-one response, but show continuation progress and report when the overall limit
-was reached. Each job remains capped at 32 tokens and receives no more budget
-than its own token cap. Community and automatic review discloses the maximum
-number of jobs, total token/credit exposure and that processing peers can read
-continuation context. Partial output remains visible after cancellation/failure;
-it is not represented as a completed answer.
+For every continuation, submit the original prompt plus the received response as
+an explicit assistant prefix. The runtime reconstructs the same bounded chat
+prefix and generates only subsequent tokens; it does not ask the small model to
+interpret a natural-language continuation instruction. Bind that prefix into a
+distinct signed input-commitment domain and the authenticated provider acceptance.
+Render newly received text as one response, but show continuation progress and
+report when the overall limit was reached. Each job remains capped at 32 tokens
+and receives no more budget than its own token cap. Community and automatic
+review discloses the maximum number of jobs, total token/credit exposure and that
+processing peers can read continuation context. Partial output remains visible
+after cancellation/failure; it is not represented as a completed answer.

@@ -10,6 +10,7 @@ pub async fn submit(engine: Engine, request: Request) -> Result<mpsc::Receiver<E
     if *engine.paused.borrow()
         || request.purpose != 0
         || !request.stage_input.is_empty()
+        || !request.assistant_prefix.is_empty()
         || !(1..=4).contains(&request.max_tokens)
         || request.prompt.len() > 4096
         || !matches!(request.device.as_str(), "" | "cpu")
