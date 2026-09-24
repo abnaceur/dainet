@@ -4,4 +4,5 @@
 __pycache__/
 .venv/
 .dainet-founder*/
+.dainet-public*/
 *.deb

@@ -79,6 +79,17 @@ def rpc(port, method):
     return value["result"]
 
 
+def proof_available(port, path, key, state_height):
+    result = rpc(port, "abci_query?" + urllib.parse.urlencode({
+        "path": f'"{path}"',
+        "data": "0x" + key,
+        "height": state_height,
+        "prove": "true",
+    }))
+    response = result.get("response", {})
+    return int(response.get("code", 1)) == 0 and bool(response.get("value"))
+
+
 def height(port=26701):
     return int(rpc(port, "status")["sync_info"]["latest_block_height"])
 
@@ -452,8 +463,23 @@ def main():
         lambda: json.loads(run([BOOTSTRAP, "status", genesis_path, validators[0]["node"] / "application.sqlite3"]))["work_policy_enabled"],
         "work-policy activation", 180,
     )
-    current = wait(lambda: height() >= 12 and height(), "checkpoint height", 90)
-    checkpoint_height = current - 1
+    def checkpoint_ready():
+        current = height()
+        if current < 12:
+            return False
+        required = [
+            ("/dainet/reference/policy/v1", summary["work_policy"]),
+            ("/dainet/reference/assignment/v1", summary["work_policy"]),
+            *(
+                ("/dainet/reference/account/v1", allocation["account"].removeprefix("ed25519:"))
+                for allocation in specification["allocations"]
+            ),
+        ]
+        return current if all(
+            proof_available(26701, path, key, current) for path, key in required
+        ) else False
+
+    checkpoint_height = wait(checkpoint_ready, "post-activation proof checkpoint", 90)
     commit = rpc(26701, f"commit?height={checkpoint_height}")
     checkpoint = commit["signed_header"]["commit"]["block_id"]["hash"].lower()
 

@@ -649,3 +649,11 @@ network-specific subdirectory beneath `/var/lib/dainet` while preserving its
 identity. Make the profile application helper reject any changed fingerprint;
 it may safely reapply the same profile but cannot claim to perform the missing
 descendant migration. The VPN remains enabled and unchanged throughout.
+
+The first create-new attempt also remains abandoned: it signed height 22 while
+the newly activated policy first had an inclusion proof at state height 23.
+Having an account proof at the checkpoint is insufficient. Before signing any
+new seed, the provisioner must now obtain non-empty committed inclusion proofs
+for the activated work policy, governed assignment and every finite genesis
+account at the exact checkpoint height. A failure cannot be repaired by swapping
+the profile after clients have initialized.

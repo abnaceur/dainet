@@ -33,6 +33,13 @@ Internet peer from its first immutable signed profile. Authenticated descendant
 checkpoint migration/compaction remains unimplemented and required before any
 long-lived or accepted public network. External gates remain pending.
 
+The first create-new `dainet-public-poc1` seed is also retained only as failed
+evidence. Its height-22 checkpoint preceded the first available activated-policy
+proof at state height 23, so the Internet peer failed closed with `application
+encoding size`. The provisioner now refuses to sign until the policy, assignment
+and every allocated account return non-empty committed proofs at the exact
+checkpoint. No POC1 verifier state is reused by the replacement seed.
+
 ### Bounded longer Web AI responses — 2026-09-24
 
 The one-line response report was reproduced as configured truncation: Web AI
