@@ -26,8 +26,32 @@ checks and rejects 129; JavaScript/Python syntax, Rust formatting and diff
 whitespace pass. The full `scripts/check.sh` baseline also passes, including
 locked workspace tests, strict lint, controlled multi-process decisions, peer
 discovery/storage/runtime checks and authenticated management integration.
-Packaging and installed browser verification remain to be completed for this
-post-public7 increment. No external gate is changed or accepted.
+
+An intermediate clean **0.2.0~public8** candidate proved that the browser crossed
+the first 32-token boundary, but its natural-language continuation instruction
+made SmolLM repeat the opening segment. It was superseded rather than presented
+as the completed fix. Clean source **9e61da6** replaces that heuristic with the
+bound causal prefix and produced **0.2.0~public9**, SHA-256
+`03166893c8df07abc605e16e6ae479d5c3f9258666ea429b39c2c02dbc323e4d`.
+The public9 review bundle is
+`dist/dainet-linux-amd64-0.2.0-public9-candidate.tar.gz`, SHA-256
+`d2fac630dfc517f30f8d2a025c34ae101e1ac4dc36a066d4d2087c7d1e96f996`.
+The extracted-package workflow passed, and package/bundle checksum signatures
+verified with the same-host founder development fingerprint
+`7E600AE57A0CC30C7427BC0B27FDD5C653C7F8F0`; this is not production custody.
+
+Both retained VM peers now run the exact public9 package with their identities,
+configs and model state preserved. VM2 initially stopped configuration on missing
+declared desktop dependencies; Ubuntu repositories supplied them and an explicit
+`--force-confold` configuration retained its operator file. Both node/runtime
+service pairs are active, and VM1 reports two connected peers, one compute peer
+and sharing enabled. A real authenticated headless-browser request generated 64
+tokens across two local bounded jobs. It observed continuation 2/2, extended the
+answer from 158 to 334 characters without repeating the opening, and accurately
+reported the 64-token total limit. CPU execution took 257 seconds because this
+reference runtime reloads and recomputes context without a KV cache; progress and
+cancellation remained active. This is installed local engineering evidence, not
+independent/public acceptance. No external gate is changed or accepted.
 
 ### Web AI fenced-code display correction — 2026-09-24
 

@@ -26,9 +26,9 @@ identifies the continuation number, cancellation stops subsequent jobs, and the
 status says when the total response limit was reached. Automatic/community
 review shows the maximum job count and total charge before anything is sent.
 
-The current installable package containing this correction is
-`dist/dainet_0.2.0~public7_amd64.deb`; its review bundle is
-`dist/dainet-linux-amd64-0.2.0-public7-candidate.tar.gz`. These are signed with
+The current installable package containing these corrections is
+`dist/dainet_0.2.0~public9_amd64.deb`; its review bundle is
+`dist/dainet-linux-amd64-0.2.0-public9-candidate.tar.gz`. These are signed with
 the documented development key and remain public-testing candidates, not an
 accepted production release.
 
