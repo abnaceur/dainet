@@ -240,6 +240,9 @@ def main():
         default="dainet-founder-production-v1",
         help="lowercase network label bound into the signed profile",
     )
+    parser.add_argument("--model-root", help="optional exact 32-byte governed model commitment")
+    parser.add_argument("--runtime-root", help="optional exact 32-byte governed runtime commitment")
+    parser.add_argument("--suite-root", help="optional exact 32-byte governed suite commitment")
     parser.add_argument(
         "--external-bootstrap",
         action="append",
@@ -265,6 +268,11 @@ def main():
     lan_ip = str(ipaddress.IPv4Address(args.lan_ip))
     if not re.fullmatch(r"[a-z0-9_-]{1,64}", args.network_id):
         raise SystemExit("invalid network id")
+    governed_roots = [args.model_root, args.runtime_root, args.suite_root]
+    if any(governed_roots) and not all(governed_roots):
+        raise SystemExit("model, runtime and suite roots must be supplied together")
+    if any(root is not None and not re.fullmatch(r"[0-9a-f]{64}", root) for root in governed_roots):
+        raise SystemExit("governed roots must be lowercase 32-byte hex commitments")
     external_bootstraps = list(dict.fromkeys(args.external_bootstrap))
     if len(external_bootstraps) != len(args.external_bootstrap) or len(external_bootstraps) > 4:
         raise SystemExit("external bootstrap addresses must be unique and at most four")
@@ -298,6 +306,9 @@ def main():
     state = args.state_dir.resolve()
     if state.exists():
         raise SystemExit(f"refusing existing founder state: {state}")
+    longest_socket = state / "adjudicator-4/run/dainet.sock"
+    if len(os.fsencode(longest_socket)) > 100:
+        raise SystemExit(f"founder state path is too long for Unix sockets: {state}")
     for binary in [ENGINE, CLI, BOOTSTRAP, PROFILE, TARGET / "dainetd", TARGET / "dainet-consensus-adapter"]:
         if not binary.is_file():
             raise SystemExit(f"missing required built binary: {binary}")
@@ -345,6 +356,12 @@ def main():
         "allow_validation": False,
     }
     commitments = {name: secrets.token_hex(32) for name in ["network", "policy", "model", "runtime", "suite"]}
+    if all(governed_roots):
+        commitments.update({
+            "model": args.model_root,
+            "runtime": args.runtime_root,
+            "suite": args.suite_root,
+        })
     allocations = {
         account: 1000000
         for account in {

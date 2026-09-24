@@ -657,3 +657,22 @@ new seed, the provisioner must now obtain non-empty committed inclusion proofs
 for the activated work policy, governed assignment and every finite genesis
 account at the exact checkpoint height. A failure cannot be repaired by swapping
 the profile after clients have initialized.
+
+## ADR 0045 — Bind the reference workload before signing genesis
+
+A peer that advertises CPU capacity is not yet an executable public workload.
+The governed assignment commits to one exact model, runtime and verification
+suite, and the execution boundary rejects any different bytes. Random placeholder
+commitments are acceptable only for settlement/protocol exercises; they cannot
+support the requested reference inference test. The create-new provisioner may
+therefore accept all three reviewed 32-byte roots together, never a partial set,
+and binds them into genesis before policy activation and checkpoint signing.
+
+For this controlled test the roots are the existing content-addressed
+SmolLM2-135M-Instruct manifest plus the compiled reference CPU runtime and suite.
+Every provider must still hold the verified model and approved isolated runtime,
+opt in to bounded resources and pass funded finality admission. Pre-enrolling a
+founder-controlled provider and copying model bytes does not establish public
+catalog admission, independent validation, honest computation or P10/P12
+acceptance. The earlier transport/finality-only POC2 seed remains valid evidence
+for those narrower properties but is not relabeled as an AI workload network.
