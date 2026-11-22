@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.999
+In Use AI, select SmolLM2 135M Instruct and choose Local.
+
+00:00:04.000 --> 00:00:07.999
+Enter “What is the capital of France?”
+
+00:00:08.000 --> 00:00:10.999
+Select Run model to submit the prompt.
+
+00:00:11.000 --> 00:00:17.000
+The local model replies, “The capital of France is Paris.”

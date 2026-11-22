@@ -1,10 +1,15 @@
-import { landBands } from "./land.js";
+import { landBands } from "../portfolio-v1/land.js";
 
 // An illustrative atlas. The points and routes are artwork, independent of live peer data.
 const canvas = document.querySelector(".scope canvas");
 const ctx = canvas.getContext("2d");
 const rad = Math.PI / 180;
 let longitude = 8;
+let seconds = 0;
+const landColors = Array.from(
+  { length: 32 },
+  (_, i) => `rgba(179,219,175,${0.46 + (0.49 * i) / 31})`,
+);
 const tilt = 23 * rad;
 const surface = [];
 function location(lat, lon) {
@@ -75,9 +80,14 @@ function draw() {
   const scale = Math.min(devicePixelRatio || 1, 2);
   const w = box.width,
     h = box.height;
-  canvas.width = Math.round(w * scale);
-  canvas.height = Math.round(h * scale);
-  ctx.scale(scale, scale);
+  const width = Math.round(w * scale);
+  const height = Math.round(h * scale);
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.clearRect(0, 0, w, h);
   const r = Math.min(w * 0.35, h * 0.414),
     cx = w * 0.5,
     cy = h * 0.505;
@@ -154,16 +164,35 @@ function draw() {
     const [x, y, z] = project(point);
     if (z <= 0) continue;
     const size = dot * (0.42 + 0.58 * z);
-    ctx.fillStyle = "rgba(179,219,175," + (0.46 + 0.49 * z) + ")";
+    ctx.fillStyle = landColors[Math.min(31, Math.floor(32 * z))];
     ctx.fillRect(x - size, y - size, size * 2, size * 2);
   }
   circle(cx, cy, r, "#9ebaa15c");
-  for (const line of routes)
+  for (const [index, line] of routes.entries()) {
     path(line, "#ff9d69", Math.max(1, r * 0.006), true);
-  for (const p of hubs) {
-    const [x, y, z] = project(p);
+    const phase = (seconds / 3.6 + index * 0.37) % 1;
+    const offset = phase * (line.length - 1);
+    const segment = Math.floor(offset);
+    const fraction = offset - segment;
+    const point = line[segment].map(
+      (value, axis) => value + (line[segment + 1][axis] - value) * fraction,
+    );
+    const [x, y, z] = project(point);
+    if (z >= 0 || Math.hypot(x - cx, y - cy) >= r) {
+      circle(x, y, Math.max(2, r * 0.014), "#ffae6b55", true);
+      circle(x, y, Math.max(1.4, r * 0.008), "#fff2cd", true);
+    }
+  }
+  for (const [index, hub] of hubs.entries()) {
+    const [x, y, z] = project(hub);
     if (z <= 0) continue;
-    circle(x, y, r * 0.031, "#ffa46c80");
+    const pulse = (seconds / 2.8 + index * 0.31) % 1;
+    circle(
+      x,
+      y,
+      r * (0.018 + 0.048 * pulse),
+      `rgba(255,166,108,${0.85 * (1 - pulse)})`,
+    );
     circle(x, y, Math.max(2.3, r * 0.015), "#ffb17a", true);
   }
   for (const [x, y] of [
@@ -185,8 +214,46 @@ function draw() {
 if (ctx) {
   draw();
   document.querySelector(".still").hidden = true;
-  document.querySelector(".drag").hidden = false;
   new ResizeObserver(draw).observe(canvas.parentElement);
+  const motionButton = document.getElementById("globe-motion");
+  const preference = matchMedia("(prefers-reduced-motion: reduce)");
+  let playing = !preference.matches;
+  let visible = false;
+  let start;
+  let frame = 0;
+  let previous;
+  function animate(now) {
+    frame = requestAnimationFrame(animate);
+    if (previous === undefined) previous = now;
+    const elapsed = now - previous;
+    if (elapsed < 1000 / 24) return;
+    previous = now;
+    const delta = Math.min(elapsed, 150) / 1000;
+    longitude = (longitude + delta * 5) % 360;
+    seconds += delta;
+    draw();
+  }
+  function updatePlayback() {
+    cancelAnimationFrame(frame);
+    previous = undefined;
+    motionButton.textContent = playing ? "Pause animation" : "Play animation";
+    if (playing && visible && !document.hidden && !start)
+      frame = requestAnimationFrame(animate);
+  }
+  motionButton.hidden = false;
+  motionButton.addEventListener("click", () => {
+    playing = !playing;
+    updatePlayback();
+  });
+  preference.addEventListener("change", () => {
+    playing = !preference.matches;
+    updatePlayback();
+  });
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    updatePlayback();
+  }).observe(canvas);
+  document.addEventListener("visibilitychange", updatePlayback);
   canvas.tabIndex = 0;
   canvas.setAttribute(
     "aria-label",
@@ -198,9 +265,9 @@ if (ctx) {
     longitude += event.key === "ArrowLeft" ? -10 : 10;
     draw();
   });
-  let start;
   canvas.addEventListener("pointerdown", (event) => {
     start = { x: event.clientX, angle: longitude };
+    updatePlayback();
     canvas.setPointerCapture(event.pointerId);
   });
   let scheduled = false;
@@ -217,5 +284,6 @@ if (ctx) {
   });
   canvas.addEventListener("lostpointercapture", () => {
     start = undefined;
+    updatePlayback();
   });
 }

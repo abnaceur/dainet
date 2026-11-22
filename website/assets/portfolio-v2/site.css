@@ -1,6 +1,6 @@
 @font-face {
   font-family: Geist;
-  src: url(geist.woff2) format("woff2");
+  src: url(../portfolio-v1/geist.woff2) format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
@@ -665,5 +665,81 @@ footer .wrap > a:last-child {
   footer .wrap > span {
     order: 1;
     width: 100%;
+  }
+}
+
+.motion-control {
+  align-self: center;
+  font: inherit;
+  letter-spacing: inherit;
+  color: #dde8dd;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #53665a;
+  border-radius: 4px;
+  background: transparent;
+}
+.motion-control:hover {
+  background: #26372b;
+}
+.demo {
+  background: #edf2eb;
+  padding-block: clamp(3rem, 6vw, 6rem);
+  border-top: 1px solid var(--line);
+}
+.demo-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+.demo-copy h2 {
+  margin: 1rem 0;
+}
+.demo-copy p:not(.kicker),
+.demo details p {
+  color: #405748;
+}
+.demo details p {
+  margin-top: 0.6rem;
+}
+.demo-copy details {
+  margin-top: 1.3rem;
+}
+.demo-copy ol {
+  padding-left: 1.4rem;
+}
+.demo-copy li {
+  margin: 0.65rem 0;
+}
+.demo-player video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #101915;
+  border-radius: 8px;
+}
+.demo-player figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.8rem;
+  font-size: 0.9rem;
+}
+.demo-player figcaption a {
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  .demo-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 420px) {
+  nav {
+    gap: 0.85rem;
+    justify-content: space-between;
+  }
+  nav a {
+    font-size: 0.86rem;
   }
 }
