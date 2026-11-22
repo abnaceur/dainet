@@ -404,6 +404,7 @@ async fn fetch(
 #[allow(clippy::too_many_arguments)]
 async fn fetch_peer(
     network: &dainet_p2p::Handle,
+    profile: &NetworkProfile,
     node: &str,
     account: [u8; 32],
     height: u64,
@@ -438,7 +439,7 @@ async fn fetch_peer(
         reply.bundle.len() <= MAX_RESPONSE,
         "finality response exceeds bound"
     );
-    let bundle: Bundle = serde_json::from_slice(&reply.bundle)?;
+    let mut bundle: Bundle = serde_json::from_slice(&reply.bundle)?;
     ensure!(
         (if catalog.is_some() {
             bundle.schema_version == 5 && !bundle.catalog_proof.is_empty()
@@ -457,6 +458,41 @@ async fn fetch_peer(
                 .contains(&bundle.light_blocks.len())
             && bundle.views.len() <= 64,
         "unsupported finality bundle"
+    );
+    let supplied = decode_light_block_json(&serde_json::to_vec(&bundle.checkpoint_light_block)?)?;
+    let pin = checkpoint(profile)?;
+    let anchor = if supplied.height().value() == pin.height {
+        supplied
+    } else {
+        // The witness can keep its original profile while new members pin a
+        // newer block. Fetch exactly the block this owner approved from the
+        // same witness. The ordinary quorum and state proof checks still apply.
+        let query = dainet_p2p::finality::Query {
+            account: account.to_vec(),
+            policy: policy.to_vec(),
+            height: pin.height,
+            maximum_headers: 1,
+            headers_only: true,
+            ..Default::default()
+        };
+        let reply = network.finality(peer, query).await?;
+        let headers: crate::trust_recovery::HeaderBundle = serde_json::from_slice(&reply.bundle)?;
+        ensure!(
+            headers.schema_version == 4 && headers.light_blocks.len() == 1,
+            "expected one checkpoint light block"
+        );
+        bundle.checkpoint_light_block = headers
+            .light_blocks
+            .into_iter()
+            .next()
+            .context("missing checkpoint")?;
+        decode_light_block_json(&serde_json::to_vec(&bundle.checkpoint_light_block)?)?
+    };
+    ensure!(
+        anchor.height().value() == pin.height
+            && anchor.signed_header.header.chain_id == pin.chain_id
+            && anchor.signed_header.header.hash() == pin.block_hash,
+        "witness did not supply the approved checkpoint"
     );
     Ok(bundle)
 }
@@ -506,6 +542,7 @@ async fn fetch_remote_bundles(
             requests.push(async move {
                 let result = fetch_peer(
                     network,
+                    profile,
                     peer,
                     account,
                     requested,

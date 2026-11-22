@@ -22,7 +22,7 @@ for source gaps, candidate packages and exact validation evidence.
 
 ## Open testnet
 
-The open-testnet client joins a network using the same public profile for every participant. A new node can join after the profile is published. Download instructions are included in the client archive. Operators can generate a current profile using the [open network setup guide](docs/public/OPERATOR_GENESIS.md).
+Download the Linux client and join file from the [public open-testnet download page](https://dainet.187-53-128-171.sslip.io/). The same public profile works for every participant. A new node can join after the profile is published. Download instructions are included in the client archive. Operators can generate a current profile using the [open network setup guide](docs/public/OPERATOR_GENESIS.md).
 
 ## Linux quick start
 

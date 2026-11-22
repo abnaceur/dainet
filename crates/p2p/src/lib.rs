@@ -889,6 +889,9 @@ async fn run(
             _=tick.tick()=>{
                 let time=now()?;
                 fresh.retain(|_,record|record.expiry>time);
+                // A timed-out or cancelled caller no longer needs a reply. Free
+                // its slot even if the underlying stream has not closed yet.
+                finality_queries.retain(|_, reply| !reply.is_closed());
                 dialed.retain(|_,last|last.elapsed()<Duration::from_secs(60));
                 latency.retain(|peer,_| (invited(settings.mode) && allowed.contains_key(peer)) || fresh.contains_key(peer));
                 rates.retain(|_,(started,_)| started.elapsed()<Duration::from_secs(60));

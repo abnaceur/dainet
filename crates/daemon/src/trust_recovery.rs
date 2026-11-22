@@ -60,9 +60,9 @@ pub(crate) fn progress_json(p: &RecoveryProgress) -> Value {
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct HeaderBundle {
-    schema_version: u32,
-    light_blocks: Vec<Value>,
+pub(crate) struct HeaderBundle {
+    pub(crate) schema_version: u32,
+    pub(crate) light_blocks: Vec<Value>,
 }
 async fn fetch(engine: &Engine, height: u64, count: u32) -> Result<(Vec<Vec<u8>>, Vec<Vec<u8>>)> {
     ensure!(

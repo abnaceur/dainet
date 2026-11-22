@@ -75,6 +75,7 @@ pub(super) async fn selected(
         }
         let Ok(mut page) = fetch_peer(
             network,
+            profile,
             peer,
             account,
             height,
@@ -237,6 +238,7 @@ pub(super) async fn refresh(
                         let peer = peers[(page_number + attempt) % peers.len()];
                         if let Ok(page) = fetch_peer(
                             network,
+                            profile,
                             peer,
                             account,
                             head.height,
@@ -487,6 +489,7 @@ pub(super) async fn broker_pages(
         for attempt in 0..peers.len().min(3) {
             if let Ok(page) = fetch_peer(
                 network,
+                profile,
                 peers[(page_number + attempt) % peers.len()],
                 account,
                 height,

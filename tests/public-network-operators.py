@@ -148,6 +148,17 @@ def exercise(work, stack, kind):
             '--rpc-port',str(rpc[i]),'--output',output)
         start(BIN/'dainetd','--config',output)
     if kind == 'permissionless-testnet':
+        # Validators keep serving their original checkpoint. New participants
+        # must verify a later published checkpoint against their own pin.
+        fixture.wait(lambda: min(map(fixture.height, rpc)) >= height + 2, 'renewal checkpoint')
+        height = min(map(fixture.height, rpc))
+        hashes = {fixture.rpc(port, f'commit?height={height}')['signed_header']['commit']['block_id']['hash'].lower() for port in rpc}
+        assert len(hashes) == 1
+        bundle = work/'renewed-profile'
+        run(sys.executable, TOOL, 'profile', '--bootstrap', OPERATOR/'dainet-public-bootstrap',
+            '--generator', OPERATOR/'dainet-profile-generate', '--network', shared, '--rpc-port', str(rpc[0]),
+            '--height', str(height), '--checkpoint', hashes.pop(), '--trust-seconds', '86400', '--output', bundle)
+        pin = (bundle/'network-profile.fingerprint').read_text().split()[0]
         # Generate the joiner's identity after genesis, governance activation and profile publication.
         config, newcomer = isolated_identity(work/'newcomer')
         assert newcomer not in json.dumps(spec)
@@ -180,14 +191,15 @@ def exercise(work, stack, kind):
     start(BIN/'dainetd','--config',config)
     def funded():
         account=call('credits')['public_account']
-        return account.get('status') == 'finalized' and account['available'] == 1000
+        return account.get('status') == 'finalized' and account['available'] == (0 if kind == 'permissionless-testnet' else 1000)
     if kind == 'permissionless-testnet':
         fixture.wait(lambda: call('snapshot'), 'newcomer control socket')
         def connected():
             state = json.loads(run(BIN/'dainet', '--config', config, 'network', 'status', '--json'))
             return any(peer['connected'] and peer['signed_record_fresh'] for peer in state['peers'])
         fixture.wait(connected, 'authenticated peer connection for a previously unknown node', 60)
-        print('Open testnet passed: a new identity created after profile publication joined without an invitation.')
+        fixture.wait(funded, 'peer-verified zero balance under renewed checkpoint', 70)
+        print('Open testnet passed: a previously unknown identity joined and verified its zero balance using a renewed checkpoint.')
         return
     fixture.wait(funded, 'fresh peer-verified genesis allocation', 60)
     print(f'Local {kind} operator enrollment, governance activation, first join and finalized balance passed.')

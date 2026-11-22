@@ -2406,3 +2406,5 @@ Desktop update-key enrollment requires an explicit installer option and uses the
 ## 2026-11-22 — Open testnet release
 
 The default network profile for a new testnet admits previously unknown peer identities. Validator governance and node-owner resource consent retain their separate authorization. The public client download and the expiring network checkpoint can be distributed separately.
+
+The first publicly hosted preview uses four validators under one operator. Checkpoint publication compares all four local consensus commits. A joining client whose witness uses an older checkpoint requests exactly one historical light block from that witness. It verifies the height, chain ID and hash against the owner-approved profile and still requires ordinary quorum verification. The public release signer delegates only checkpoint publication to the server key.
