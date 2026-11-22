@@ -922,7 +922,15 @@ async fn run(
                     let value=if epoch_capabilities {dainet_protocol::sign_capability(&identity,sequence,time,payload)?} else {dainet_protocol::sign(&identity,1,sequence,time,time+60,payload)?};
                     let record=kad::Record {key:record_key(&local,epoch_capabilities),value,publisher:Some(local),expires:Some(Instant::now()+Duration::from_secs(60))};
                     if queries.len()<64 { if let Ok(query)=swarm.behaviour_mut().kad.put_record(record,kad::Quorum::One) { queries.insert(query); } }
-                    for peer in allowed.keys().filter(|p|**p!=local && !bans.contains(p)) {
+                    // An open network has no roster to poll. Bootstrap peers may already
+                    // be connected when Kademlia first reports a routing update.
+                    // Rotate the batch so silent peers cannot occupy all lookup slots.
+                    let offset = (time / 5 * 8) as usize % connections.len().max(1);
+                    let connected_to_refresh = connections.keys().cycle().skip(offset).take(connections.len()).filter(|peer| {
+                        permissionless(settings.mode)
+                            && fresh.get(peer).is_none_or(|record| record.expiry <= time + 15)
+                    }).take(8);
+                    for peer in allowed.keys().chain(connected_to_refresh).filter(|p|**p!=local && !bans.contains(p)) {
                         if queries.len()>=64 { break; }
                         queries.insert(swarm.behaviour_mut().kad.get_record(record_key(peer,epoch_capabilities)));
                     }

@@ -2402,3 +2402,7 @@ already-authenticated closed reservation; it adds no authority to daemon input.
 Each validator keeps its CometBFT and DAInet identities on its own host. Genesis assembly consumes public enrollments and the reviewed specification. Profile generation checks the independently pinned Tendermint header hash and authenticates the active policy, assignment and registry at the height committed by that header. The invited-node roster is part of the profile fingerprint. Joining requires explicit local approval of that fingerprint and keeps resource sharing disabled.
 
 Desktop update-key enrollment requires an explicit installer option and uses the exact public keyring that verified the package. A conflicting installed keyring requires separate administrator action.
+
+## 2026-11-22 — Open testnet release
+
+The default network profile for a new testnet admits previously unknown peer identities. Validator governance and node-owner resource consent retain their separate authorization. The public client download and the expiring network checkpoint can be distributed separately.

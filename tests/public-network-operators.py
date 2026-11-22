@@ -132,7 +132,7 @@ def exercise(work, stack, kind):
     checkpoint = hashes.pop()
     bundle = work/'profile'
     run(sys.executable, TOOL, 'profile', '--bootstrap', OPERATOR/'dainet-public-bootstrap', '--generator', OPERATOR/'dainet-profile-generate', '--network', shared,
-        '--kind', kind, '--rpc-port', str(rpc[0]), *(['--invite', requester] if kind == 'invited-testnet' else []), '--height', str(height), '--checkpoint', checkpoint,
+        *(['--kind', kind] if kind != 'permissionless-testnet' else []), '--rpc-port', str(rpc[0]), *(['--invite', requester] if kind == 'invited-testnet' else []), '--height', str(height), '--checkpoint', checkpoint,
         '--trust-seconds','86400','--output',bundle)
     header = fixture.rpc(rpc[0], f'commit?height={height}')['signed_header']['header']
     header['app_hash'] = '00' * 32
@@ -147,6 +147,12 @@ def exercise(work, stack, kind):
             '--bundle', bundle/'desktop-join.json','--pin',pin,'--private-config',configs[i],
             '--rpc-port',str(rpc[i]),'--output',output)
         start(BIN/'dainetd','--config',output)
+    if kind == 'permissionless-testnet':
+        # Generate the joiner's identity after genesis, governance activation and profile publication.
+        config, newcomer = isolated_identity(work/'newcomer')
+        assert newcomer not in json.dumps(spec)
+        public = json.loads((bundle/'desktop-join.json').read_bytes())['profile']
+        assert public['kind'] == kind and not public.get('invited_nodes')
     # Use the same preview/apply API as GTK. Run the private daemon in a user home.
     daemon = subprocess.Popen([BIN/'dainetd','--config',config], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                               env=dict(os.environ,TOKIO_WORKER_THREADS='2'))
@@ -175,13 +181,21 @@ def exercise(work, stack, kind):
     def funded():
         account=call('credits')['public_account']
         return account.get('status') == 'finalized' and account['available'] == 1000
+    if kind == 'permissionless-testnet':
+        fixture.wait(lambda: call('snapshot'), 'newcomer control socket')
+        def connected():
+            state = json.loads(run(BIN/'dainet', '--config', config, 'network', 'status', '--json'))
+            return any(peer['connected'] and peer['signed_record_fresh'] for peer in state['peers'])
+        fixture.wait(connected, 'authenticated peer connection for a previously unknown node', 60)
+        print('Open testnet passed: a new identity created after profile publication joined without an invitation.')
+        return
     fixture.wait(funded, 'fresh peer-verified genesis allocation', 60)
     print(f'Local {kind} operator enrollment, governance activation, first join and finalized balance passed.')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--kind', choices=['invited-testnet', 'permissionless-testnet', 'production'], default='invited-testnet')
+    parser.add_argument('--kind', choices=['invited-testnet', 'permissionless-testnet', 'production'], default='permissionless-testnet')
     parser.add_argument('--extracted-package', type=Path, help='Exercise the actual desktop/operator package binaries and ceremony tool')
     args = parser.parse_args()
     if args.extracted_package:

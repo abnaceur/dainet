@@ -247,7 +247,8 @@ def main():
     a.add_argument('records', nargs='+', type=Path)
     f = sub.add_parser('profile', help='Pin the checkpoint verified by participating operators after activation')
     f.add_argument('--network', type=Path, required=True, help='Reviewed assemble output')
-    f.add_argument('--kind', choices=['invited-testnet','permissionless-testnet','production'], required=True)
+    f.add_argument('--kind', choices=['permissionless-testnet', 'invited-testnet', 'production'],
+                   default='permissionless-testnet', help='Network membership (default: permissionless-testnet)')
     f.add_argument('--height', type=int, required=True)
     f.add_argument('--rpc-port', type=int, default=26657, help='Operator-local CometBFT RPC')
     f.add_argument('--checkpoint', required=True, help='Independently verified CometBFT block hash')

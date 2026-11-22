@@ -42,12 +42,12 @@ Use `dainet-public-bootstrap propose` and `vote` from the corresponding local jo
 
 ## Publish and join
 
-Create the public profile for the intended network. Run this on an operator host with its local consensus RPC available. The utility recomputes the pinned header hash and verifies the initial assignment, its enabled approval and the registry against the committed application root. Supply --signer with the full fingerprint of the existing release authority to produce a detached profile signature. An invited profile binds its participant roster into the fingerprint. Include every invited contributor, proposer, reviewer and adjudicator beyond the enrolled validator peers using repeated `--invite NODE_ID`. Permissionless and production profiles use open contributor membership. Create separate deployments with their own genesis and trust state when changing networks.
+Create the public profile for the intended network. Run this on an operator host with its local consensus RPC available. The utility recomputes the pinned header hash and verifies the initial assignment, its enabled approval and the registry against the committed application root. Supply --signer with the full fingerprint of the existing release authority to produce a detached profile signature. The default profile is a permissionless testnet. Publish the same join bundle and fingerprint for every contributor. A new node can connect without prior enrollment, a credit allocation, or an invitation. Validator enrollment is a separate operator step. Create separate deployments with their own genesis and trust state when changing networks.
 
 ```sh
-public-network.py profile --network network --kind invited-testnet \
+public-network.py profile --network network \
   --height "$FINALIZED_HEIGHT" --checkpoint "$VERIFIED_BLOCK_HASH" \
-  --trust-seconds "$TRUST_PERIOD_SECONDS" --invite "$CONTRIBUTOR_NODE_ID" --output profile
+  --trust-seconds "$TRUST_PERIOD_SECONDS" --signer "$RELEASE_FINGERPRINT" --output profile
 ```
 
 Each enrolled validator generates its own daemon settings. Use the independently compared profile fingerprint, the enrollment for this machine, and the initial private configuration from enrollment. The generated file binds the fixed advertised peer port and the local consensus RPC. Run the daemon with the new configuration as the same node owner. Review it before starting the service. Enable serving, pricing and resources separately on participating nodes.

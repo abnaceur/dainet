@@ -13,6 +13,7 @@ import tempfile
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--version',required=True)
 parser.add_argument('--keyring',type=Path,required=True,help='Public development verification keyring; never a private key directory')
+parser.add_argument('--open-testnet', action='store_true', help='Bundle the permissionless-testnet client and its joining instructions')
 args=parser.parse_args()
 if not re.fullmatch(r'[0-9][0-9.]*~(?:desktop|public)[0-9]+',args.version):parser.error('Expected a desktop or public candidate package version')
 root=Path(__file__).resolve().parent.parent;dist=root/'dist'
@@ -21,6 +22,8 @@ metadata=json.loads(Path(str(package)+'.build.json').read_text())
 if not metadata.get('desktop_candidate') or metadata.get('dirty'):raise SystemExit('Require a clean-source desktop candidate package')
 public_candidate='~public' in args.version
 if public_candidate and not metadata.get('public_operator_tools'):raise SystemExit('Require public operator tools in a public candidate')
+if args.open_testnet and not public_candidate:
+    parser.error('--open-testnet requires a public candidate')
 payload=subprocess.check_output(['dpkg-deb','--contents',str(package)],text=True)
 has_setup='runtime-setup-helper.py' in payload
 has_catalog='catalog-install-helper.py' in payload
@@ -40,15 +43,25 @@ output=dist/name;archive=dist/(name+'.tar.gz')
 if output.exists() or archive.exists():raise SystemExit('Candidate bundle already exists; use a new version rather than overwriting it')
 with tempfile.TemporaryDirectory(prefix='.desktop-bundle-',dir=dist) as directory:
     stage=Path(directory)/name;stage.mkdir()
-    for suffix in ['', '.sha256', '.sha256.asc', '.cdx.json', '.build.json']:
+    suffixes = ['', '.sha256', '.sha256.asc', '.cdx.json']
+    if not args.open_testnet:
+        suffixes.append('.build.json')
+    for suffix in suffixes:
         shutil.copyfile(str(package)+suffix,stage/(package.name+suffix))
     shutil.copyfile(dist/'install.py',stage/'install.py')
     shutil.copyfile(keyring,stage/'development-release.gpg')
     shutil.copyfile(root/'LICENSE',stage/'LICENSE')
     # Preserve relative documentation/evidence links, including runtime setup.
-    shutil.copytree(root/'docs',stage/'docs')
+    if args.open_testnet:
+        shutil.copyfile(root/'docs/public/OPERATOR_GENESIS.md', stage/'OPERATOR_GENESIS.md')
+    else:
+        shutil.copytree(root/'docs',stage/'docs')
     shutil.copyfile(dist/'THIRD_PARTY_NOTICES.txt',stage/'THIRD_PARTY_NOTICES.txt')
-    (stage/'INSTALL.txt').write_text(f'''DAInet Linux {'public-testing' if public_candidate else 'desktop'} candidate {args.version}
+    if args.open_testnet:
+        guide = (root/'docs/public/OPEN_TESTNET_CLIENT.md').read_text()
+        (stage/'INSTALL.txt').write_text(guide.replace('{package}', package.name).replace('{version}', args.version))
+    else:
+        (stage/'INSTALL.txt').write_text(f'''DAInet Linux {'public-testing' if public_candidate else 'desktop'} candidate {args.version}
 
 This is an installable development candidate, not accepted production.
 Supported hosts: Ubuntu 22.04/24.04 or Debian 12, amd64, systemd.

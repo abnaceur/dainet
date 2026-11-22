@@ -20,6 +20,10 @@ lifecycle and launch gates remain unaccepted. See the
 [strict launch requirements](docs/public/PUBLIC_LAUNCH_REQUIREMENTS.md) and status
 for source gaps, candidate packages and exact validation evidence.
 
+## Open testnet
+
+The open-testnet client joins a network using the same public profile for every participant. A new node can join after the profile is published. Download instructions are included in the client archive. Operators can generate a current profile using the [open network setup guide](docs/public/OPERATOR_GENESIS.md).
+
 ## Linux quick start
 
 Supported: Ubuntu 22.04/24.04 and Debian 12, x86_64, systemd. From a prepared release directory, review `install.py` and install the exact package with a separately trusted keyring:
