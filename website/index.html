@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101915" />
+    <meta
+      name="description"
+      content="Meet DAInet, an open peer network for independently owned machines. Download the Linux client and join the public testnet."
+    />
+    <title>DAInet — AI, peer to peer</title>
+    <link rel="icon" href="/assets/portfolio-v1/mark.png" type="image/png" />
+    <link
+      rel="preload"
+      href="/assets/portfolio-v1/geist.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/assets/portfolio-v1/site.css" />
+    <script type="module" src="/assets/portfolio-v1/globe.js"></script>
+    <script src="/assets/portfolio-v1/join.js" defer></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap mast">
+        <a class="brand" href="#top" aria-label="DAInet home"
+          ><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span
+          >DAInet</a
+        >
+        <nav aria-label="Main navigation">
+          <a href="#network">Network</a><a href="#downloads">Downloads</a
+          ><a href="#join">Join guide</a>
+        </nav>
+        <a class="header-action" href="#downloads"
+          ><span class="download-icon" aria-hidden="true"></span>Get the
+          client</a
+        >
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="kicker light">
+              <span class="signal" aria-hidden="true"></span>Open public testnet
+            </p>
+            <h1>AI, peer<br />to peer<span>.</span></h1>
+            <p class="intro">
+              DAInet connects independently owned machines for distributed AI.
+              Run a Linux node, discover peers, and decide what your machine
+              shares.
+            </p>
+            <div class="actions">
+              <a class="button primary" href="#join">Join the network</a
+              ><a class="text-link" href="#network">Explore DAInet</a>
+            </div>
+          </div>
+          <figure class="visual">
+            <div class="scope">
+              <img
+                src="/assets/portfolio-v1/globe.png"
+                alt=""
+                class="still"
+              /><canvas
+                role="img"
+                aria-label="Illustration of peer connections on a globe"
+              ></canvas>
+            </div>
+            <figcaption>
+              <span class="legend"><i></i>Illustrative peer connections</span
+              ><span class="drag" hidden>Drag to rotate</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section id="network" class="overview">
+        <div class="wrap">
+          <p class="kicker"><span class="rule"></span>The network</p>
+          <div class="section-intro">
+            <h2>What happens <br />when you join?</h2>
+            <p>
+              Each installation starts in private mode. Joining the testnet
+              connects your node to other participants and lets it check the
+              state they agree on.
+            </p>
+          </div>
+          <div class="features">
+            <article>
+              <span class="feature-icon peers" aria-hidden="true">⌘</span>
+              <h3>Bring your own node</h3>
+              <p>
+                Create a fresh identity on your Linux machine. Everyone joins
+                with the same public network file, without an invitation or a
+                funded account.
+              </p>
+            </article>
+            <article>
+              <span class="feature-icon tune" aria-hidden="true">☷</span>
+              <h3>Choose what to share</h3>
+              <p>
+                Compute and storage sharing start switched off. You can connect
+                to peers first and review your resource settings in the desktop
+                client.
+              </p>
+            </article>
+            <article>
+              <span class="feature-icon check" aria-hidden="true">✓</span>
+              <h3>Verify network state</h3>
+              <p>
+                Your client checks signed checkpoints and finalized balances.
+                Today, one operator hosts all four validators. Paid inference is
+                outside this preview.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="downloads" class="release">
+        <div class="wrap split">
+          <div>
+            <p class="kicker"><span class="rule"></span>Downloads</p>
+            <h2>Get the <br />Linux client.</h2>
+            <p class="section-desc">
+              The signed preview bundle includes the desktop app, node software,
+              and installer.
+            </p>
+          </div>
+          <div class="release-card">
+            <div class="file-top">
+              <span class="package-icon" aria-hidden="true">.gz</span
+              ><span class="file-version">Public40 / candidate</span>
+            </div>
+            <h3>DAInet for Linux</h3>
+            <p>
+              Ubuntu 22.04, Ubuntu 24.04, or Debian 12<br />x86-64 with systemd
+            </p>
+            <a
+              class="button primary"
+              href="/dainet-linux-amd64-0.2.0-public40-candidate.tar.gz"
+              download
+              ><span class="download-icon" aria-hidden="true"></span>Download
+              Linux bundle</a
+            >
+            <details>
+              <summary>Verify the release</summary>
+              <div class="details-content">
+                <p>
+                  Compare the archive digest and signing key fingerprint through
+                  a trusted channel before installation.
+                </p>
+                <dl>
+                  <dt>Archive SHA-256</dt>
+                  <dd>
+                    ac8f4a02fbbdaa0718ff492860d4e15ca7ada4557f045245902b851428b1203e
+                  </dd>
+                  <dt>Release key fingerprint</dt>
+                  <dd>CF7A 873E BECC DAFD 70B3 D09C C0A7 28F1 C267 C595</dd>
+                </dl>
+                <div class="verify-links">
+                  <a
+                    href="/dainet-linux-amd64-0.2.0-public40-candidate.tar.gz.sha256"
+                    download
+                    >Checksum</a
+                  ><a
+                    href="/dainet-linux-amd64-0.2.0-public40-candidate.tar.gz.sha256.asc"
+                    download
+                    >Signature</a
+                  ><a href="/preview-public.gpg" download>Public key</a>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section id="join" class="join">
+        <div class="wrap split">
+          <div>
+            <p class="kicker"><span class="rule"></span>Join guide</p>
+            <h2>Connect your <br />first node.</h2>
+            <p class="section-desc">
+              Use the Linux bundle and the operator’s public join file to
+              connect to <code>dainet-open-testnet-1</code>.
+            </p>
+          </div>
+          <ol class="steps">
+            <li>
+              <h3>Install the client</h3>
+              <p>
+                Download the <a href="#downloads">Linux bundle</a>, verify it,
+                then extract it and follow the
+                <a href="/install.txt">installation guide</a>. Launch
+                <code>dainet-desktop</code> as your usual user.
+              </p>
+            </li>
+            <li>
+              <h3>Get the network profile</h3>
+              <p>
+                Save the join file and verify its fingerprint through an
+                independently authenticated channel.
+              </p>
+              <div id="profile" hidden>
+                <div class="pin-heading">
+                  <span id="checkpoint"></span
+                  ><button type="button" id="copy" hidden>
+                    Copy fingerprint
+                  </button>
+                </div>
+                <code id="pin"></code
+                ><a
+                  class="profile-download"
+                  id="join-download"
+                  download="desktop-join.json"
+                  >Download join file</a
+                ><span class="sr-only" role="status" id="copy-status"></span>
+              </div>
+              <a class="profile-page" href="/network/current/"
+                >Open the operator’s join file and fingerprint</a
+              >
+            </li>
+            <li>
+              <h3>Connect to peers</h3>
+              <p>
+                In Settings, choose
+                <strong>Join a peer network candidate…</strong> and select the
+                file. Enter the fingerprint, confirm
+                <code>permissionless-testnet</code>, then restart your node and
+                open <strong>Peers</strong>.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <a class="brand" href="#top" aria-label="DAInet home"
+          ><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span
+          >DAInet</a
+        ><span>Decentralized AI Network</span><a href="#top">Back to top</a>
+      </div>
+    </footer>
+  </body>
+</html>
