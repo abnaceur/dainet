@@ -1,0 +1,29 @@
+    Checking dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+    Checking dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+    Checking dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+    Checking dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+    Checking dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+    Checking dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+    Checking dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+    Checking dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Checking dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+error: items after a test module
+   --> crates/daemon/src/finality/catalog.rs:380:1
+    |
+380 |   mod tests {
+    |   ^^^^^^^^^
+...
+490 | / pub(super) async fn broker_pages(
+491 | |     profile: &dainet_api::public_profile::NetworkProfile,
+492 | |     network: &dainet_p2p::Handle,
+493 | |     account: [u8; 32],
+494 | |     update: &mut dainet_protocol::runtime::RegistryUpdate,
+495 | | ) -> Result<()> {
+    | |_______________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_test_module
+    = note: `-D clippy::items-after-test-module` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::items_after_test_module)]`
+    = help: move the items to before the test module was defined
+
+error: could not compile `dainet-daemon` (bin "dainetd" test) due to 1 previous error

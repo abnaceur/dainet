@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "stage": "unsigned-source-review-candidate",
+  "production_accepted": false,
+  "package": "dainet_0.2.0~public25+source20261106_amd64.deb",
+  "package_sha256": "1b38dece469ee22a5badf1405aa40215e0e7e20be86e954f199c2785d21bc63f",
+  "build_metadata": "dainet_0.2.0~public25+source20261106_amd64.deb.build.json",
+  "build_metadata_sha256": "e0c8d9db92cb01aa62af2df94e3cdf5b5893b065d69a0090bf2a7ce9f6a603e0",
+  "source_archive": "dainet-source-0.2.0~public25+source20261106-candidate.tar.gz",
+  "source_archive_sha256": "408792c47704e0396ae24d22e519ae8487630a090f0bd43556147b349a7769ec",
+  "source_files": 988,
+  "source_tree_sha256": "41e0d1d49447eeec2d6fed6520a034c3b0c8638984184adbecfd55d16a6935b5",
+  "source_commit": "ca97d008931ba77a8fb786a81d8dcd47f5b64336",
+  "dirty": true,
+  "limitations": "See docs/public/PUBLIC_LAUNCH_REQUIREMENTS.md in the source archive. No production signing, installation or deployment acceptance is implied."
+}

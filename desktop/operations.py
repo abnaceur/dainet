@@ -14,7 +14,7 @@ class OperationsPage(Gtk.Box):
         self.locked = False
         description = (
             'Recent jobs on this node, including work started outside this window. '
-            'Cancellation does not erase completed work or its receipts.'
+            'Cancellation does not erase completed work or its receipts. Older uncharged local jobs enter signed archives; 256 recent completed local jobs remain available.'
             if kind == 'jobs' else
             'Peers known to this node. Banning disconnects a peer and blocks local '
             'reconnection; it can interrupt jobs and transfers. This is a local decision.'

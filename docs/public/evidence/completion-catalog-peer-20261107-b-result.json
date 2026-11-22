@@ -1,0 +1,61 @@
+{
+  "scope": "same-host loopback daemons and four actual validators; generated storage bytes and synthetic registry votes; not ML or independent evidence",
+  "passed": false,
+  "binary_sha256": {
+    "dainet": "c4b860c37e62c683652c192c1af8d65e9165ace94832e437189b565a2222d225",
+    "dainetd": "a1ee4d590f13c2217cdab8e1f6c264faf41949a2384db03ffc13a87e1d94d101",
+    "dainet-consensus-adapter": "9c3525e593d3afe351897bc2e367520e53afb21dcfa808b6d51a68a0a91a65a8",
+    "dainet-public-bootstrap": "09144fcf90fef8e446ed023534722221a11b68882965e5527fec646a282b7563"
+  },
+  "catalog_slot": {
+    "policy": "4664150644d82f95813572677287e25ba473c7c21b94d25d1d6701b6574a1b68",
+    "assignment": "443d0829e33ca4261c965e5f8956aa25a9bdc5ae7640ba2436558a7bab428751",
+    "default_policy": "94580bc6ba867ad60fdbc9248909c61ce1d9f633d2e5ab63e3459b86bc9577e3"
+  },
+  "catalog": {
+    "models": [
+      {
+        "assignment": "443d0829e33ca4261c965e5f8956aa25a9bdc5ae7640ba2436558a7bab428751",
+        "finalized_height": 50,
+        "profile_fingerprint": "26d11503a16d662e26eb101cdb56a390b2988c18dc6734e7e583b30ddb939b64",
+        "providers": [
+          "12D3KooWA3tyZMnXd3spK737GYbwudpy2BMQVGLrH67rFji8c1kY",
+          "12D3KooWAkpUXphod5szfaxTtGVfRFTx2DW6ZpyRN19W8zv4XU11",
+          "12D3KooWBMMDVFWKTUHvLGfDTYyx2LmWx2mLyF6adEDmGVN4VeRs",
+          "12D3KooWBmkTiYfeE75XRZ2g8mWddxJCr4fU41iiVusiuCQsRF5T",
+          "12D3KooWCh822nM45x4i6od2ig9bZ4VEDwYXXS5bhNg3QZRhnbcX",
+          "12D3KooWCpJrUdDp8siX2eAv2q7KNp5RvmUeJtmKdttmzMJiez2i",
+          "12D3KooWFKrugMsbptZABweBP7NFGZh1fvC1Y7yBecS8A13gzi2y",
+          "12D3KooWFQmPAmzeLdzzPmWF3m4MKAnu5Uc3MgkZJ9aEwag3npKf"
+        ],
+        "root": "blake3:499a698a570e21d1fe0af3e69d180de7eb7872f29e73cbd17d7170d5cdd66f46",
+        "runtime_commitment": "86b35ac7264cd07f0d73e5f85497085b90844b45285b09b66155c26f6230f805",
+        "service": "transfer",
+        "suite_commitment": "6ca8fa207f4aa2eaf717e146d379b9d8a5e1e98bf1009f9c8ada554d03b7f3ae",
+        "version": 1
+      },
+      {
+        "assignment": "0c8b67ac55c8df3c4d31f6f9297336eaabb28c676f111ae7dd69f6680a643a40",
+        "finalized_height": 50,
+        "profile_fingerprint": "26d11503a16d662e26eb101cdb56a390b2988c18dc6734e7e583b30ddb939b64",
+        "providers": [
+          "12D3KooWA3tyZMnXd3spK737GYbwudpy2BMQVGLrH67rFji8c1kY",
+          "12D3KooWAkpUXphod5szfaxTtGVfRFTx2DW6ZpyRN19W8zv4XU11",
+          "12D3KooWBMMDVFWKTUHvLGfDTYyx2LmWx2mLyF6adEDmGVN4VeRs",
+          "12D3KooWBmkTiYfeE75XRZ2g8mWddxJCr4fU41iiVusiuCQsRF5T",
+          "12D3KooWCh822nM45x4i6od2ig9bZ4VEDwYXXS5bhNg3QZRhnbcX",
+          "12D3KooWCpJrUdDp8siX2eAv2q7KNp5RvmUeJtmKdttmzMJiez2i",
+          "12D3KooWFKrugMsbptZABweBP7NFGZh1fvC1Y7yBecS8A13gzi2y",
+          "12D3KooWFQmPAmzeLdzzPmWF3m4MKAnu5Uc3MgkZJ9aEwag3npKf"
+        ],
+        "root": "blake3:499a698a570e21d1fe0af3e69d180de7eb7872f29e73cbd17d7170d5cdd66f46",
+        "runtime_commitment": "65ca94b1a8e5e2e083c6882cfff09baccd7a95d8229af97daf14f02cf3921cb4",
+        "service": "custody",
+        "suite_commitment": "42baf8f0711ed7e6103bd132ae150ae7c8195166603e1d2031e6b8dd02597c82",
+        "version": 1
+      }
+    ],
+    "version": 1
+  },
+  "error": "python3 failed:  Traceback (most recent call last):\n  File \"/home/abn/decentralized-ai-network/tests/public-transfer-desktop.py\", line 70, in <module>\n    wait(lambda:not window.busy and not window.generating and 'Saved outcome.' in window.inference_status.get_text())\n  File \"/home/abn/decentralized-ai-network/tests/public-transfer-desktop.py\", line 23, in wait\n    time.sleep(.02)\nKeyboardInterrupt\n"
+}

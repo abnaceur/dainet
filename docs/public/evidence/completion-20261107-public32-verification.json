@@ -1,0 +1,14 @@
+{
+  "scope": "local candidate build, workspace baseline and extracted operator verification; not installed/public acceptance",
+  "checks": {
+    "completion-20261107-public32-baseline.log": "41967f8de30269c9194aeb08de95080fa379e73b61e5d373fb5253ee17d15133",
+    "completion-20261107-public32-static.log": "234be71c68d727ec5f346156a51708c4a0fe3112e99ba0c08c9e8e8ab5e8407d",
+    "completion-20261107-public32-extracted.log": "0a9438d8dd4756d128d72a260150f0544aeb39f099111d547b37d107f74d0882",
+    "completion-20261107-public32-package.log": "0bc9c2859de69ae6e5b5ddee68110a928bf3a6acf3b473457982f3269204f7c0"
+  },
+  "full_baseline_passed": true,
+  "static_build_passed": true,
+  "extracted_package_passed": true,
+  "installed_paid_validation": "not run",
+  "later_source": "ADR 0096 account totals begins after the public32 freeze and is not included"
+}

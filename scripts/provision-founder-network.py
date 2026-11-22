@@ -15,6 +15,8 @@ import time
 import urllib.parse
 import urllib.request
 
+from public_node_config import config_text
+
 ROOT = Path(__file__).resolve().parents[1]
 COMPOSE = ROOT / "deploy/founder-network/compose.yml"
 ENGINE = ROOT / ".build/tools/cometbft-v0.38.25"
@@ -155,64 +157,6 @@ def local_identity():
     ]))
 
 
-def toml_array(values):
-    return "[" + ", ".join(json.dumps(value) for value in values) + "]"
-
-
-def config_text(profile, fingerprint, registry, data_dir, cache_dir, socket_path, port, rpc_port=None):
-    lines = [
-        "schema_version = 1",
-        'mode = "production"',
-        "production_enabled = true",
-        "sharing = false",
-        "storage_quota = 1073741824",
-        f"data_dir = {json.dumps(data_dir)}",
-        f"cache_dir = {json.dumps(cache_dir)}",
-        f"socket_path = {json.dumps(socket_path)}",
-        f"trusted_profile_fingerprint = {json.dumps(fingerprint)}",
-    ]
-    if rpc_port:
-        lines.append(f'consensus_rpc = "127.0.0.1:{rpc_port}"')
-    lines.extend([
-        "",
-        "[network]",
-        'mode = "production"',
-        "serve_storage = false",
-        "serve_compute = false",
-        f'listen = ["/ip4/0.0.0.0/tcp/{port}"]',
-        f"bootstrap = {toml_array(profile['bootstrap'])}",
-        "allowlist = []",
-        "",
-        "[network_profile]",
-        f"schema_version = {profile['schema_version']}",
-        f"kind = {json.dumps(profile['kind'])}",
-        f"network_id = {json.dumps(profile['network_id'])}",
-        f"genesis_hash = {json.dumps(profile['genesis_hash'])}",
-        f"chain_id = {json.dumps(profile['chain_id'])}",
-        f"checkpoint_height = {profile['checkpoint_height']}",
-        f"trusted_checkpoint = {json.dumps(profile['trusted_checkpoint'])}",
-        f"trust_period_seconds = {profile['trust_period_seconds']}",
-        f"maximum_header_age_seconds = {profile['maximum_header_age_seconds']}",
-        f"reservation_genesis = {json.dumps(profile['reservation_genesis'])}",
-        f"work_policy = {json.dumps(profile['work_policy'])}",
-        f"protocol = {json.dumps(profile['protocol'])}",
-        f"bootstrap = {toml_array(profile['bootstrap'])}",
-        f"relays = {toml_array(profile['relays'])}",
-        "finality_sources = []",
-        f"finality_peers = {toml_array(profile['finality_peers'])}",
-        f"registry_policy = {json.dumps(profile['registry_policy'])}",
-        "",
-        "[registry]",
-        f"network = {json.dumps(registry['network'])}",
-        f"proposers = {toml_array(registry['proposers'])}",
-        f"validators = {toml_array(registry['validators'])}",
-        f"quorum = {registry['quorum']}",
-        f"allow_validation = {str(registry['allow_validation']).lower()}",
-        "",
-    ])
-    return "\n".join(lines)
-
-
 def generate_signing_key(state, fingerprint_file):
     home = state / "profile-signing-gnupg"
     home.mkdir(mode=0o700)
@@ -240,9 +184,9 @@ def main():
         default="dainet-founder-production-v1",
         help="lowercase network label bound into the signed profile",
     )
-    parser.add_argument("--model-root", help="optional exact 32-byte governed model commitment")
-    parser.add_argument("--runtime-root", help="optional exact 32-byte governed runtime commitment")
-    parser.add_argument("--suite-root", help="optional exact 32-byte governed suite commitment")
+    parser.add_argument("--model-root", required=True, help="exact 32-byte governed model commitment")
+    parser.add_argument("--runtime-root", required=True, help="exact 32-byte governed runtime commitment")
+    parser.add_argument("--suite-root", required=True, help="exact 32-byte governed suite commitment")
     parser.add_argument(
         "--external-bootstrap",
         action="append",
@@ -355,13 +299,8 @@ def main():
         "quorum": 3,
         "allow_validation": False,
     }
-    commitments = {name: secrets.token_hex(32) for name in ["network", "policy", "model", "runtime", "suite"]}
-    if all(governed_roots):
-        commitments.update({
-            "model": args.model_root,
-            "runtime": args.runtime_root,
-            "suite": args.suite_root,
-        })
+    commitments = {"network": secrets.token_hex(32), "policy": secrets.token_hex(32),
+                   "model": args.model_root, "runtime": args.runtime_root, "suite": args.suite_root}
     allocations = {
         account: 1000000
         for account in {
@@ -375,7 +314,7 @@ def main():
             raise SystemExit(f"additional allocation duplicates a founder role: {account}")
         allocations[account] = amount
     specification = {
-        "schema_version": 1,
+        "schema_version": 8,
         "network_seed": commitments["network"],
         "governance": {
             "review_blocks": 3,
@@ -487,13 +426,14 @@ def main():
         required = [
             ("/dainet/reference/policy/v1", summary["work_policy"]),
             ("/dainet/reference/assignment/v1", summary["work_policy"]),
+            ("/dainet/reference/current-registry/v1", summary["work_policy"]),
             *(
                 ("/dainet/reference/account/v1", allocation["account"].removeprefix("ed25519:"))
                 for allocation in specification["allocations"]
             ),
         ]
         return current if all(
-            proof_available(26701, path, key, current) for path, key in required
+            proof_available(26701, path, key, current - 1) for path, key in required
         ) else False
 
     checkpoint_height = wait(checkpoint_ready, "post-activation proof checkpoint", 90)
@@ -506,7 +446,7 @@ def main():
     bootstrap = public_addresses[: 4 - len(external_bootstraps)] + lan_addresses + external_bootstraps
     relays = (external_bootstraps + public_addresses)[:2]
     profile_input = {
-        "schema_version": 2,
+        "schema_version": summary["profile_schema_version"],
         "kind": "production",
         "network_id": registry["network"],
         "genesis_hash": summary["genesis_hash"],
@@ -517,7 +457,7 @@ def main():
         "maximum_header_age_seconds": 15,
         "reservation_genesis": summary["reservation_genesis"],
         "work_policy": summary["work_policy"],
-        "protocol": "/dainet/identify/6",
+        "protocol": summary["protocol"],
         "bootstrap": bootstrap,
         "relays": relays,
         "finality_sources": [],
@@ -573,6 +513,7 @@ def main():
     report = {
         "status": "founder-operated-production-candidate",
         "created_unix": int(time.time()),
+        "current_profile_directory": "network",
         "source_commit": run(["git", "rev-parse", "HEAD"]),
         "source_dirty": bool(run(["git", "status", "--porcelain"])),
         "profile_fingerprint": fingerprint,

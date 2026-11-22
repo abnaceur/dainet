@@ -2,6 +2,9 @@
 set -eu
 case "$1" in
 configure)
+    # Reproducible packages share timestamps: timestamp/size bytecode caches
+    # can otherwise execute old code after a same-size security update.
+    /usr/bin/python3 -I -B /usr/lib/dainet/refresh-bytecode.py
     if ! getent passwd dainet >/dev/null; then
         adduser --system --group --home /var/lib/dainet --no-create-home --shell /usr/sbin/nologin dainet
     fi

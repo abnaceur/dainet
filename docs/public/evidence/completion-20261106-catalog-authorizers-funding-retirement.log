@@ -1,0 +1,9 @@
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `test` profile [unoptimized] target(s) in 5.28s
+     Running tests/reference.rs (target/debug/deps/reference-fb28522e93a3eec6)
+
+running 1 test
+test catalog_rules_preserve_fresh_funding_sequence_exclusion_and_terminal_archives ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 12.79s
+

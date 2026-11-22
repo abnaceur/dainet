@@ -1,0 +1,13 @@
+{
+  "scope": "local bootstrap/profile generation; no network join or deployment",
+  "application_version": 8,
+  "reservation_rules": 7,
+  "profile_schema_version": 7,
+  "protocol": "/dainet/identify/7",
+  "genesis_identical_to_rules7_fixture": true,
+  "genesis_sha256": "062f413d5098fea12d8bd7df21e89b58c8434ef6754b6b1a444419299508203e",
+  "new_profile_fingerprint": "45d47c63eb0391160d05bd552fdccea0371991fd15cc5c4fcb50f739202dd5d7",
+  "success": true,
+  "previous_profile_fingerprint": "c0109255590636bc4b3db7746a6bcfbf05311a5983653115276ffe32de56071e",
+  "explicitly_distinct_profile_pin": true
+}

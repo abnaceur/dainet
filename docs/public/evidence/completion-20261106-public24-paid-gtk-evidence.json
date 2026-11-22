@@ -1,0 +1,9 @@
+{
+  "scope": "local public24 installed GTK paid-work increment; no external acceptance",
+  "package_sha256": "f51ece8e7388c448926928f6fa963debb9f327998644597982c1433c8a966687",
+  "files": {
+    "completion-20261106-public24-extracted-local.log": "4f398ad11e930806626132df5abc2dc6d1bff54f123db848bd241b2b329ca730",
+    "completion-20261106-public24-paid-gtk-local.log": "bcea9c5e6af9478227cbb64a02cd4f87f3a6fb82572ca067f7e58f68b500d1dc",
+    "completion-20261106-public24-paid-gtk-result.json": "71174aa38701e05854639eda96174be3682d0eb3306a3fd1406374a5b93e3c62"
+  }
+}

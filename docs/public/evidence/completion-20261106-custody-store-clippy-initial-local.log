@@ -1,0 +1,24 @@
+    Checking dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+    Checking dainet-identity v0.1.0-dev (/home/abn/decentralized-ai-network/crates/identity)
+    Checking dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+error: items after a test module
+   --> crates/store/src/chunk_leases.rs:11:1
+    |
+11  | mod tests {
+    | ^^^^^^^^^
+...
+120 | pub(crate) fn check(db: &Connection) -> Result<()> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+127 | fn initialize(db: &Connection) -> Result<()> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+139 | impl Store {
+    | ^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_test_module
+    = note: `-D clippy::items-after-test-module` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::items_after_test_module)]`
+    = help: move the items to before the test module was defined
+
+error: could not compile `dainet-store` (lib test) due to 1 previous error

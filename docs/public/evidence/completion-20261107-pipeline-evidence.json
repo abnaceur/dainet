@@ -1,0 +1,141 @@
+{
+  "scope": "candidate pipeline source integration: synthetic protocol/application authorization and one-use signing, durable parent budgeting/migration, real private-node GTK prices; no executed paid ML or independent public acceptance",
+  "checks": [
+    {
+      "file": "completion-20261107-pipeline-scope-initial.log",
+      "sha256": "7591fc987114e3cc90a389f687a30d898ce0d65294435791b266211100ca79bf",
+      "status": "failed: module declaration preceded crate documentation; corrected"
+    },
+    {
+      "file": "completion-20261107-pipeline-scope.log",
+      "sha256": "696093de09ce20e019a8e9ac4011e84728da8b98f9ce2832733e12b7f74833e2",
+      "status": "passed: two scope/accounting tests"
+    },
+    {
+      "file": "completion-20261107-pipeline-protocol.log",
+      "sha256": "c4d57ccd6cff60cd9661630f9b8f4a5409123b199804a0d1c1564c02a3cb6bfd",
+      "status": "passed: two transcript/broker-envelope tests"
+    },
+    {
+      "file": "completion-20261107-pipeline-quotes.log",
+      "sha256": "1e720cf09a077ee2efa497f2946dc7a4dbfa4585d64201f991c2fecd7d08ddf4",
+      "status": "passed: all six service quote tests"
+    },
+    {
+      "file": "completion-20261107-pipeline-check-initial.log",
+      "sha256": "66e238d3d04f973aca55171e12430211b2718bf6458d48f9ce267763b1646c97",
+      "status": "failed: existing validation Specification literal needed new optional field; corrected"
+    },
+    {
+      "file": "completion-20261107-pipeline-broker.log",
+      "sha256": "f4f3ccf5d7878c67429a00583114487bcc13a8cf459de0e3c4a5726728a59ad1",
+      "status": "passed synthetic original-proof/admission check; initial unused import warning later corrected"
+    },
+    {
+      "file": "completion-20261107-pipeline-runtime-check.log",
+      "sha256": "c63fb19362120098446d30d1145b604418dd811cfc9dd8efcd5c83ea32298dd1",
+      "status": "passed workspace all-target compilation"
+    },
+    {
+      "file": "completion-20261107-pipeline-runtime-clippy.log",
+      "sha256": "2eeeebced5da37eeafdb79eb6163661d3f519b68d6c3882444f902ae28e6792b",
+      "status": "passed strict workspace lint of initial local broker integration"
+    },
+    {
+      "file": "completion-20261107-pipeline-prices.log",
+      "sha256": "8e58b66c345ad6be005c22f63e0c01194c575552c8d1bd4bb0886ccc4f1e8c9a",
+      "status": "passed separate opt-in/revision pricing check"
+    },
+    {
+      "file": "completion-20261107-pipeline-result-signing.log",
+      "sha256": "4310a878921f841dc917c0590a9fdba6a6882d1e3e240b2b9135f5aa10715725",
+      "status": "passed original application scope and result one-use/idempotence check"
+    },
+    {
+      "file": "completion-20261107-pipeline-parent-journal.log",
+      "sha256": "5e33636f262675181371195d98ae46c4e957f7861501da4c573f8b6a50f07e53",
+      "status": "passed three focused parent allocation/dependency/migration checks"
+    },
+    {
+      "file": "completion-20261107-pipeline-peer-check-initial.log",
+      "sha256": "fc5175d9e98a1c69f91553985d7f0935b3062f2e623894d9c0722cd5965d2e2d",
+      "status": "passed compilation before peer route wiring; dead-code warnings retained"
+    },
+    {
+      "file": "completion-20261107-pipeline-peer-check.log",
+      "sha256": "5c238425df248a93b5b0e82ff7bd906f6003d1de602fcd5b2f4dbbfa375d97f6",
+      "status": "failed initial close-settlement call argument type; corrected"
+    },
+    {
+      "file": "completion-20261107-pipeline-controller-check.log",
+      "sha256": "9c8c019092accafa3557e0243045361f93eea83c94092a131a71716e9ef779b3",
+      "status": "passed workspace all-target compilation after controller integration"
+    },
+    {
+      "file": "completion-20261107-pipeline-integrated-clippy.log",
+      "sha256": "ff8ffead4a527ad7291e279a0b25f8e33a63fafa098574eb34c2db8cc9374d8d",
+      "status": "passed strict workspace lint before later discriminator/successor-chain and harness additions"
+    },
+    {
+      "file": "completion-20261107-pipeline-protocol-journal-initial.log",
+      "sha256": "bd12cd4fe68aa425686d02103d7a7cdd6310f1e33e578d60bbfeeddbff4809ac",
+      "status": "25 protocol tests passed; two legacy migration checks failed; corrected"
+    },
+    {
+      "file": "completion-20261107-pipeline-journal-rerun.log",
+      "sha256": "e75a3e0bbc7a6f25d25d385972381f4ddde05a066635015f986ed3ed51d1949c",
+      "status": "all 23 scheduler tests passed after correction"
+    },
+    {
+      "file": "completion-20261107-pipeline-integrated-admission.log",
+      "sha256": "f61d7d384361265ba4595579eb22b6e0236c8ad930631b46dc5923afcd443589",
+      "status": "all 16 daemon admission tests passed, including typed pipeline start/result checks; synthetic headers and declaration-only model"
+    },
+    {
+      "file": "completion-20261107-pipeline-desktop-prices.log",
+      "sha256": "eb39c78733d115104180442bd02dfa3701c0fdd4cc6a04e294e9337adf4fd402",
+      "status": "passed real private-node GTK default-Cancel/save/restart/disable; no paid model run"
+    },
+    {
+      "file": "completion-20261107-pipeline-native-build.log",
+      "sha256": "04bd7ecf50f289ce933a39fec2cc1992bee390e97d2b9c386c033f95103c4c2a",
+      "status": "passed native daemon/CLI build used for GTK pricing; before later discriminator correction"
+    },
+    {
+      "file": "completion-20261107-public34-baseline-initial.log",
+      "sha256": "e3eef585adaa364be0f92e6f363434daa52f80c439dfeb268083e80aec145790",
+      "status": "failed: one custody test expected schema 7 rather than additive schema 8; assertion corrected; complete rerun in progress"
+    },
+    {
+      "file": "completion-20261107-public35-baseline-low-debug.log",
+      "sha256": "a66ae0eec8284a84c6b5c720b303633ba627b631b8d1f8502ba0e4ded99734e6",
+      "status": "passed full scripts/check.sh baseline with reduced debug symbols/incremental disabled for disk capacity"
+    },
+    {
+      "file": "completion-20261107-public35-clippy.log",
+      "sha256": "a6c2ddfdd0951943dbe814027d7b848a89407d293377a9c5361b765eae0a4164",
+      "status": "passed strict workspace clippy"
+    },
+    {
+      "file": "completion-20261107-public35-static.log",
+      "sha256": "9b0c3f2a0c84b6e5e8b7269182295d7cc6863ed8ce53088f647c23cb3638f1c3",
+      "status": "passed locked offline musl workspace binary/example build"
+    },
+    {
+      "file": "completion-20261107-public35-source-hygiene.log",
+      "sha256": "9ded162fc378b9dee8809cffedc122798299e39458594459555dc0a81f2b5c06",
+      "status": "passed tracked and untracked source credential pattern scan; not exhaustive"
+    }
+  ],
+  "strict_workspace_lint": "passed full scripts/check.sh strict clippy gate on current source",
+  "candidate": "Public35 unsigned source candidate; final package/source freeze is being regenerated",
+  "full_baseline": "passed scripts/check.sh with CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 due filesystem capacity",
+  "not_run": [
+    "actual installed paid pipeline/hybrid/GTK model execution",
+    "private provisional credit-history retention across unlimited lifetime",
+    "independent Internet operators",
+    "production signing/review/deployment acceptance",
+    "P07-P18 external acceptance"
+  ],
+  "optimized_build": "passed locked offline x86_64-unknown-linux-musl workspace binaries/examples"
+}

@@ -1,0 +1,55 @@
+{
+  "scope": "unsigned Public35 source candidate; verification results are local engineering evidence only",
+  "production_accepted": false,
+  "baseline": {
+    "command": "scripts/check.sh",
+    "status": "passed",
+    "profile": "CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0",
+    "limitation": "debug symbols/incremental compilation omitted after default-profile test-binary linking exceeded available disk; test behavior unchanged"
+  },
+  "checks": [
+    {
+      "file": "completion-20261107-public35-baseline-low-debug.log",
+      "sha256": "a66ae0eec8284a84c6b5c720b303633ba627b631b8d1f8502ba0e4ded99734e6",
+      "status": "complete scripts/check.sh passed; debug symbols and incremental compilation disabled only for disk capacity"
+    },
+    {
+      "file": "completion-20261107-public35-clippy.log",
+      "sha256": "a6c2ddfdd0951943dbe814027d7b848a89407d293377a9c5361b765eae0a4164",
+      "status": "strict workspace clippy passed"
+    },
+    {
+      "file": "completion-20261107-public35-static.log",
+      "sha256": "9b0c3f2a0c84b6e5e8b7269182295d7cc6863ed8ce53088f647c23cb3638f1c3",
+      "status": "locked offline x86_64 musl workspace binary/example build passed"
+    },
+    {
+      "file": "completion-20261107-public35-extracted.log",
+      "sha256": "2df673b6d868cabab0bcf4fb85d146a24f1517bf4a096b3e931c04a8b8fc6e8c",
+      "status": "extracted Public35 operator workflow passed; final package metadata is being regenerated"
+    },
+    {
+      "file": "completion-20261107-public35-source-hygiene.log",
+      "sha256": "9ded162fc378b9dee8809cffedc122798299e39458594459555dc0a81f2b5c06",
+      "status": "credential pattern scan passed across tracked and untracked source; not exhaustive"
+    },
+    {
+      "file": "completion-20261107-pipeline-desktop-prices.log",
+      "sha256": "eb39c78733d115104180442bd02dfa3701c0fdd4cc6a04e294e9337adf4fd402",
+      "status": "real private-node GTK default-Cancel/save/restart/disable check passed; no paid model execution"
+    },
+    {
+      "file": "completion-20261107-pipeline-integrated-admission.log",
+      "sha256": "f61d7d384361265ba4595579eb22b6e0236c8ad930631b46dc5923afcd443589",
+      "status": "16 synthetic signed-header/admission tests passed; not executed ML"
+    }
+  ],
+  "remaining_not_run": [
+    "actual installed paid pipeline/hybrid/GTK model execution",
+    "private provisional credit-history retention across unlimited lifetime",
+    "independent Internet operators",
+    "production signing/review/deployment acceptance",
+    "P07-P18 external acceptance"
+  ],
+  "candidate": "unsigned source-review candidate; production_accepted is false; use the separate freeze manifest for exact artifact hashes"
+}

@@ -1,4 +1,4 @@
-use anyhow::{bail, Result};
+use anyhow::{bail, Context, Result};
 use dainet_api::Config;
 use dainet_protocol::runtime::{Event, Request};
 use prost::Message;
@@ -14,6 +14,7 @@ use tokio::{
     net::UnixStream,
     sync::{mpsc, watch, Semaphore},
 };
+mod capacity;
 #[derive(Default)]
 pub struct Metrics {
     pub completed: AtomicU64,
@@ -23,6 +24,8 @@ pub struct Metrics {
 #[derive(Clone)]
 pub struct Engine {
     pub repair: Arc<Mutex<crate::replication::State>>,
+    pub transfers: Arc<Mutex<std::collections::HashMap<Vec<u8>, crate::public_transfer::Session>>>,
+    pub custody: Arc<Mutex<std::collections::HashMap<Vec<u8>, crate::public_custody::Session>>>,
     pub reputation: Arc<Mutex<dainet_reputation::Reputation>>,
     pub ledger: Option<Arc<Mutex<dainet_accounting::credits::Ledger>>>,
     pub credit_seen: Arc<Mutex<std::collections::HashSet<Vec<u8>>>>,
@@ -49,7 +52,9 @@ impl Engine {
     ) -> Result<Self> {
         let (paused, _) = watch::channel(false);
         let mut jobs = dainet_scheduler::Journal::open(&config.data_dir.join("jobs.sqlite3"))?;
+        jobs.configure_local_history(&identity, dainet_scheduler::now()?)?;
         jobs.recover()?;
+        jobs.archive_local_jobs(&identity, dainet_scheduler::now()?)?;
         let reputation = Arc::new(Mutex::new(dainet_reputation::Reputation::open(
             &config.data_dir.join("reputation.sqlite3"),
         )?));
@@ -67,6 +72,8 @@ impl Engine {
             .transpose()?;
         Ok(Self {
             repair: Arc::new(Mutex::new(crate::replication::State::default())),
+            transfers: Arc::new(Mutex::new(std::collections::HashMap::new())),
+            custody: Arc::new(Mutex::new(std::collections::HashMap::new())),
             reputation,
             ledger,
             credit_seen: Arc::new(Mutex::new(std::collections::HashSet::new())),
@@ -142,6 +149,62 @@ impl Engine {
             map.remove(id);
         }
     }
+    /// Advisory only: local submission still checks admission and acquires the
+    /// runtime lease. Losing capacity after this check never authorizes spending.
+    pub fn local_available(&self, root: &str) -> bool {
+        let check = || -> Result<bool> {
+            if *self.paused.borrow()
+                || !self.config.resources.enabled
+                || self.capacity.available_permits() == 0
+                || !std::path::Path::new("/run/dainet-runtime/broker.sock").exists()
+            {
+                return Ok(false);
+            }
+            let model = dainet_store::manifest::verify(
+                &self
+                    .store
+                    .lock()
+                    .map_err(|_| anyhow::anyhow!("store lock"))?
+                    .manifest(root)?,
+            )?;
+            let hardware = dainet_resource_agent::detect()?;
+            if self.config.resources.pause_on_battery && hardware.on_battery {
+                return Ok(false);
+            }
+            self.config.resources.reserve(
+                hardware.available_ram_bytes,
+                0,
+                0,
+                model.minimum_ram.max(64 * 1024 * 1024),
+                dainet_scheduler::now()?,
+            )?;
+            let admitted = if let Some(registry) = &self.registry {
+                registry
+                    .lock()
+                    .map_err(|_| anyhow::anyhow!("registry lock"))?
+                    .status(&model, dainet_scheduler::now()?)?
+                    .state
+                    == "admitted"
+            } else {
+                self.config
+                    .gateway
+                    .as_ref()
+                    .is_some_and(|g| g.local_models.iter().any(|id| id == root))
+            };
+            if !admitted {
+                return Ok(false);
+            }
+            if model.runtime == "smollm2-135m-instruct-cuda-v1"
+                && (self.config.resources.gpu_uuids.is_empty()
+                    || !std::path::Path::new("/opt/dainet/runtime/cuda-venv/bin/python3").is_file())
+            {
+                return Ok(false);
+            }
+            dainet_store::verify_execution(&self.config.cache_dir, &model, 0)?;
+            Ok(true)
+        };
+        check().unwrap_or(false)
+    }
     pub async fn submit(&self, mut request: Request) -> Result<mpsc::Receiver<Event>> {
         if request.job_id.is_empty() {
             request.job_id = dainet_scheduler::id();
@@ -189,6 +252,7 @@ impl Engine {
                 .jobs
                 .lock()
                 .map_err(|_| anyhow::anyhow!("job journal lock"))?;
+            jobs.archive_local_jobs(&self.identity, dainet_scheduler::now()?)?;
             jobs.create(&spec, "local")?;
             for state in ["ADVERTISED", "OFFERED", "RESERVED"] {
                 jobs.set(&spec.job, state)?;
@@ -250,12 +314,155 @@ impl Engine {
         });
         Ok(receiver)
     }
-    pub async fn local(&self, mut request: Request) -> Result<mpsc::Receiver<Event>> {
+    pub(crate) fn content_capacity(&self) -> Result<tokio::sync::OwnedSemaphorePermit> {
+        self.capacity
+            .clone()
+            .try_acquire_owned()
+            .map_err(|_| anyhow::anyhow!("node work capacity busy"))
+    }
+    pub(crate) async fn wait_content_capacity(&self) -> Result<tokio::sync::OwnedSemaphorePermit> {
+        capacity::wait(
+            self.capacity.clone(),
+            self.paused.subscribe(),
+            Duration::from_secs(30),
+        )
+        .await
+    }
+    pub async fn local(&self, request: Request) -> Result<mpsc::Receiver<Event>> {
         if *self.paused.borrow() || !self.config.resources.enabled {
             bail!("runtime_paused_or_disabled");
         }
-        request.certificate.clear();
-        if let Some(registry) = &self.registry {
+        let permit = self
+            .capacity
+            .clone()
+            .try_acquire_owned()
+            .map_err(|_| anyhow::anyhow!("runtime_busy"))?;
+        self.local_with_capacity(request, permit).await
+    }
+    pub(crate) async fn local_with_capacity(
+        &self,
+        mut request: Request,
+        permit: tokio::sync::OwnedSemaphorePermit,
+    ) -> Result<mpsc::Receiver<Event>> {
+        if *self.paused.borrow() || !self.config.resources.enabled {
+            bail!("runtime_paused_or_disabled");
+        }
+        let mut funded_lock = None;
+        if matches!(
+            request.purpose,
+            4 | dainet_protocol::validation::BROKER_PURPOSE
+                | dainet_protocol::pipeline::BROKER_PURPOSE
+        ) {
+            let validation = if request.purpose == dainet_protocol::validation::BROKER_PURPOSE {
+                if !self
+                    .config
+                    .registry
+                    .as_ref()
+                    .is_some_and(|p| p.allow_validation)
+                {
+                    bail!("funded validation not enabled by owner");
+                }
+                Some(dainet_protocol::validation::BrokerRequest::parse(
+                    &request,
+                    &dainet_reference_execution::runtime_root(),
+                )?)
+            } else {
+                None
+            };
+            let pipeline = if request.purpose == dainet_protocol::pipeline::BROKER_PURPOSE {
+                if self.config.public_pipeline_pricing.is_none() {
+                    bail!("funded pipeline not enabled by owner");
+                }
+                Some(dainet_protocol::pipeline::BrokerRequest::parse(
+                    &request,
+                    &dainet_reference_execution::runtime_root(),
+                )?)
+            } else {
+                None
+            };
+            let preparation_deadline = tokio::time::Instant::now() + Duration::from_secs(45);
+            let mut prepared = tokio::time::timeout(
+                Duration::from_secs(45),
+                crate::finality::prepare_funded_runtime(
+                    &self.config,
+                    self.network.as_ref(),
+                    self.identity.public_key(),
+                    &request,
+                ),
+            )
+            .await
+            .context("funded runtime preparation timeout")??;
+            if let Some(mut envelope) = validation {
+                envelope.funding = Some(prepared.evidence);
+                request.certificate = envelope.encode_to_vec();
+            } else {
+                let model = dainet_store::manifest::verify(
+                    &self
+                        .store
+                        .lock()
+                        .map_err(|_| anyhow::anyhow!("store lock"))?
+                        .manifest(&request.model_root)?,
+                )?;
+                prepared.evidence.model_certificate = tokio::time::timeout_at(
+                    preparation_deadline,
+                    crate::funded_registry::recover(self, &model, &prepared.registry),
+                )
+                .await
+                .context("funded certificate preparation timeout")??;
+                if let Some(mut envelope) = pipeline {
+                    envelope.funding = Some(prepared.evidence);
+                    request.certificate = envelope.encode_to_vec();
+                } else {
+                    request.certificate = prepared.evidence.encode_to_vec();
+                }
+            }
+            funded_lock = Some(prepared.broker_lock);
+        } else {
+            request.certificate.clear();
+            if let Some(registry) = &self.registry {
+                let model = dainet_store::manifest::verify(
+                    &self
+                        .store
+                        .lock()
+                        .map_err(|_| anyhow::anyhow!("store lock"))?
+                        .manifest(&request.model_root)?,
+                )?;
+                let registry = registry
+                    .lock()
+                    .map_err(|_| anyhow::anyhow!("registry lock"))?;
+                let (policy, records) = registry.records_with_policy(&request.model_root)?;
+                if request.purpose == 1 {
+                    if !policy.allow_validation
+                        || !policy.validators.contains(&self.node_id)
+                        || model.proposer
+                            == hex::decode(self.node_id.trim_start_matches("ed25519:"))?
+                    {
+                        bail!("validation role not enabled or proposer self-validation");
+                    }
+                } else if request.purpose == 0 {
+                    request.certificate = dainet_registry::Bundle { records }.encode_to_vec();
+                    dainet_registry::admitted_certificate(
+                        &policy,
+                        &model,
+                        &request.certificate,
+                        std::time::SystemTime::now()
+                            .duration_since(std::time::UNIX_EPOCH)?
+                            .as_secs(),
+                    )?;
+                } else {
+                    bail!("unsupported runtime purpose");
+                }
+            } else if request.purpose != 0
+                || !self
+                    .config
+                    .gateway
+                    .as_ref()
+                    .is_some_and(|g| g.local_models.contains(&request.model_root))
+            {
+                bail!("model_not_locally_authorized");
+            }
+        }
+        if request.device.is_empty() && request.purpose == 0 {
             let model = dainet_store::manifest::verify(
                 &self
                     .store
@@ -263,40 +470,16 @@ impl Engine {
                     .map_err(|_| anyhow::anyhow!("store lock"))?
                     .manifest(&request.model_root)?,
             )?;
-            let registry = registry
-                .lock()
-                .map_err(|_| anyhow::anyhow!("registry lock"))?;
-            if request.purpose == 1 {
-                if !registry.policy.allow_validation
-                    || !registry.policy.validators.contains(&self.node_id)
-                    || model.proposer == hex::decode(self.node_id.trim_start_matches("ed25519:"))?
-                {
-                    bail!("validation role not enabled or proposer self-validation");
-                }
-            } else if request.purpose == 0 {
-                request.certificate = dainet_registry::Bundle {
-                    records: registry.records(&request.model_root)?,
-                }
-                .encode_to_vec();
-                dainet_registry::admitted_certificate(
-                    &registry.policy,
-                    &model,
-                    &request.certificate,
-                    std::time::SystemTime::now()
-                        .duration_since(std::time::UNIX_EPOCH)?
-                        .as_secs(),
-                )?;
-            } else {
-                bail!("unsupported runtime purpose");
+            if model.runtime == "smollm2-135m-instruct-cuda-v1" {
+                request.device = self
+                    .config
+                    .resources
+                    .gpu_devices
+                    .first()
+                    .filter(|device| self.config.resources.gpu_uuids.contains_key(*device))
+                    .context("allocate a GPU before running this CUDA model")?
+                    .clone();
             }
-        } else if request.purpose != 0
-            || !self
-                .config
-                .gateway
-                .as_ref()
-                .is_some_and(|g| g.local_models.contains(&request.model_root))
-        {
-            bail!("model_not_locally_authorized");
         }
         if request.version != 1
             || request
@@ -311,11 +494,6 @@ impl Engine {
         if request.job_id.is_empty() {
             request.job_id = hex::encode(rand::random::<[u8; 16]>());
         }
-        let permit = self
-            .capacity
-            .clone()
-            .try_acquire_owned()
-            .map_err(|_| anyhow::anyhow!("runtime_busy"))?;
         let mut stream = tokio::time::timeout(
             Duration::from_secs(3),
             UnixStream::connect("/run/dainet-runtime/broker.sock"),
@@ -352,6 +530,9 @@ impl Engine {
             let result=tokio::time::timeout(Duration::from_secs(deadline),async {
                 loop {
                     let event:Event=tokio::select! { _=cancelled.wait_for(|v|*v)=>bail!("job_cancelled"), _=paused.wait_for(|value|*value)=>bail!("runtime_paused"), _=sender.closed()=>bail!("request_cancelled"), value=crate::runtime_broker::read(&mut stream)=>value? };
+                    // A first broker frame means admission happened or failed;
+                    // ordinary updates can no longer race this proof handoff.
+                    drop(funded_lock.take());
                     let kind=event.kind;sender.send(event).await.map_err(|_|anyhow::anyhow!("request_cancelled"))?;
                     if kind==2 {return Ok(());}
                     if kind==3 {bail!("runtime_failed");}

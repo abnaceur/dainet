@@ -1,0 +1,12 @@
+TRANSFER_CONSENSUS_AND_PEERS_READY
+Traceback (most recent call last):
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 300, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 140, in main
+    partial=wait(lambda:(h if 0<h['verified_chunks']<h['total_chunks'] else None) if (h:=local_health()) else None,'first bounded repaired chunk')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 31, in wait
+    raise AssertionError(f'timeout {label}: {error}')
+AssertionError: timeout first bounded repaired chunk: dainet failed:  dainet: No such file or directory (os error 2)
+

@@ -1,0 +1,13 @@
+{
+  "scope": "local source/security/loopback transport checks; no external acceptance",
+  "files": {
+    "completion-20261106-capability-epoch-archives-local.log": "1b4148f0cdb11eeb9bd70ed32d262cf430bd3320b60a57f9d459480bc03e08a1",
+    "completion-20261106-capability-epoch-baseline-local.log": "e27cfec1cf7b259e154263202fc08183cb1b3862cf87059dd56a2b0319abe7b1",
+    "completion-20261106-capability-epoch-bootstrap-result.json": "7976b4e88fb4c8b81de3b2530e9e70c6ca4d4b9147a01729b0e628226cc8a035",
+    "completion-20261106-capability-epoch-clippy-local.log": "2157550b8c8dd6261c558adbc101dc60f42842879d065d5450b08384c748e418",
+    "completion-20261106-capability-epoch-focused-local.log": "a1a381237ecae90d973b4750b44a0ced3e20da7dce5197adf06d29f0a11718a2",
+    "completion-20261106-capability-epoch-loader-failure-local.log": "d9ba4ff586c5478b6185579082d222b363a956c6175159c296e91df58e002682",
+    "completion-20261106-capability-epoch-musl-local.log": "9bc2813dd7f70dddab8db3ae527398af83f825702b17bbdfa10fc7187c568aca",
+    "completion-20261106-capability-epoch-transport-local.log": "34b18fdea2cd12f92d5b411529d791193b851cd85d6ebcf371f16608421aadbd"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "scope": "candidate source and controlled local evidence only",
+  "repository_head": "ca97d008931ba77a8fb786a81d8dcd47f5b64336",
+  "files_sha256": {
+    "crates/finality-verifier/src/reference_runtime.rs": "d882d7fed4163f05c3b1b58e6206fbaf46f216bac39fee9ecf94a01899f4b0c5",
+    "crates/finality-verifier/src/lib.rs": "a062fe98aa1c36054dfd72808cc8caf37662e0df8401206eccfddf4a3b4d3ed7",
+    "crates/finality-verifier/tests/reference.rs": "362484354e18396df75c8f71ff416c577235f858cd32aaf2156b2f19f156b4d6",
+    "crates/finality-verifier/examples/verify-reference-fixture.rs": "07424416c02404dbcf3f7c0a61e0c42c442e3f301859d3c692097114d753a8a1",
+    "crates/public-application/src/reference/proof.rs": "dc673a9744bcf202297d3e0778b48b2a49d16592c4c9aefc10098bed1a6e4ce8",
+    "crates/consensus-adapter/src/lib.rs": "754395d32f62968548352973220fcdae4b1fa71be624e03419729c08e5c33a0d",
+    "crates/consensus-adapter/src/finality_source.rs": "1231ca055944d968a33096ee915a60924dadce1911c1ef43f6b13dfa02dc3126",
+    "crates/daemon/src/finality.rs": "8ddb1522fb61e39024f16bc3faad59485a1db08a92dfa7a07195d9e80160fb5f",
+    "crates/daemon/src/finality_admission_tests.rs": "b4c3726f08afc7578003792c1758edbe4d172f4ec8ad9859b80240d2478f1f53",
+    "tests/reference-engine.py": "61c556708956cec8da33cd1ad3b6a6ae6ced9134b7d368f4b378dba053266cf3"
+  },
+  "checks": {
+    "cargo test --locked --offline -p dainet-finality-verifier --test reference": "10 passed",
+    "cargo test --locked --offline -p dainet-daemon -p dainet-public-application -p dainet-consensus-adapter": "passed",
+    "cargo clippy --workspace --all-targets --locked --offline -- -D warnings": "passed",
+    "python3 tests/reference-engine.py --registry --evidence-dir .build/funded-runtime-engine-20261030": "passed exit 0",
+    "format / diff hygiene / Python compilation": "passed"
+  },
+  "not_run": [
+    "full baseline (previous increment baseline predates these changes)",
+    "installed runtime/desktop/package lifecycle",
+    "actual ML under rotated authority",
+    "external P07-P18 acceptance"
+  ]
+}

@@ -1,0 +1,21 @@
+TRANSFER_CONSENSUS_AND_PEERS_READY
+Traceback (most recent call last):
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 360, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 202, in main
+    gui=js('/usr/bin/python3',ROOT/'tests/public-transfer-desktop.py',state/'node-0/config.toml',fixture['root'],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 17, in js
+    def js(*args,**kw):return json.loads(run(*args,**kw))
+                                         ^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 15, in run
+    if p.returncode:raise RuntimeError(f'{Path(args[0]).name} failed: {p.stdout[-2000:]} {p.stderr[-1000:]}')
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: python3 failed:  Traceback (most recent call last):
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-desktop.py", line 70, in <module>
+    wait(lambda:not window.busy and not window.generating and 'Saved outcome.' in window.inference_status.get_text())
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-desktop.py", line 23, in wait
+    time.sleep(.02)
+KeyboardInterrupt
+

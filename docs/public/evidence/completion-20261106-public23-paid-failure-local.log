@@ -1,0 +1,27 @@
+Private run state: /home/abn/decentralized-ai-network/.build/completion-20261106-public23-paid; consensus scratch: /tmp/dp-5f3e10a73c
+Traceback (most recent call last):
+  File "/home/abn/decentralized-ai-network/scripts/test-public-paid-vms.py", line 462, in <module>
+    main()
+  File "/home/abn/decentralized-ai-network/scripts/test-public-paid-vms.py", line 241, in main
+    parallel(install, guests)
+  File "/home/abn/decentralized-ai-network/scripts/test-public-paid-vms.py", line 62, in parallel
+    return list(pool.map(function, values))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.12/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/scripts/test-public-paid-vms.py", line 190, in install
+    assert 'mode = \"private\"' in base_config and 'network_profile' not in base_config
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

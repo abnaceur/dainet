@@ -1,0 +1,29 @@
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+error[E0753]: expected outer doc comment
+ --> crates/settlement/src/lib.rs:2:1
+  |
+2 | //! Bounded draft settlement application; ordered input is not public finality.
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: inner doc comments like this (starting with `//!` or `/*!`) can only appear before items
+help: you might have meant to write a regular comment
+  |
+2 - //! Bounded draft settlement application; ordered input is not public finality.
+2 + // Bounded draft settlement application; ordered input is not public finality.
+  |
+
+error[E0753]: expected outer doc comment
+ --> crates/settlement/src/lib.rs:3:1
+  |
+3 | //! No private balances, minting, transfers, daemon authority or consensus adapter.
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 | pub mod account_totals;
+  | ----------------------- the inner doc comment doesn't annotate this module
+  |
+help: to annotate the module, change the doc comment from inner to outer style
+  |
+3 | /// No private balances, minting, transfers, daemon authority or consensus adapter.
+  |   ~
+
+For more information about this error, try `rustc --explain E0753`.
+error: could not compile `dainet-settlement` (lib) due to 2 previous errors

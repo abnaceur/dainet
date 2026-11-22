@@ -1,0 +1,32 @@
+    Checking dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Checking dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+    Checking dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+    Checking dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+    Checking dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+error[E0373]: async block may outlive the current function, but it borrows `key`, which is owned by the current function
+   --> crates/consensus-adapter/src/finality_source.rs:408:24
+    |
+408 |             .map(|key| async {
+    |                        ^^^^^ may outlive borrowed value `key`
+...
+428 |                     json!({"policy":hex::encode(key), "assignment_proof":assignment,
+    |                                                 --- `key` is borrowed here
+    |
+note: async block is returned here
+   --> crates/consensus-adapter/src/finality_source.rs:408:24
+    |
+408 |               .map(|key| async {
+    |  ________________________^
+409 | |                 let assignment = application_proof(
+410 | |                     &source,
+411 | |                     "/dainet/reference/assignment/v1",
+...   |
+431 | |             })
+    | |_____________^
+help: to force the async block to take ownership of `key` (and any other referenced variables), use the `move` keyword
+    |
+408 |             .map(|key| async move {
+    |                              ++++
+
+For more information about this error, try `rustc --explain E0373`.
+error: could not compile `dainet-consensus-adapter` (lib) due to 1 previous error

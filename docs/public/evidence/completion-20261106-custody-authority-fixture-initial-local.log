@@ -1,0 +1,24 @@
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `test` profile [unoptimized] target(s) in 2.51s
+     Running tests/reference.rs (target/debug/deps/reference-b8c19ed3108f1903)
+
+running 2 tests
+
+thread 'custody::custody_one_use_provider_offer_and_actual_timed_review' panicked at crates/finality-verifier/tests/reference/custody.rs:173:10:
+called `Result::unwrap()` on an `Err` value: reference freshness bound
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test custody::custody_one_use_provider_offer_and_actual_timed_review ... FAILED
+
+thread 'custody::custody_expiry_and_retained_revocation_prevent_renewal' panicked at crates/finality-verifier/tests/reference/custody.rs:515:10:
+called `Result::unwrap()` on an `Err` value: registry record bounds or policy
+test custody::custody_expiry_and_retained_revocation_prevent_renewal ... FAILED
+
+failures:
+
+failures:
+    custody::custody_expiry_and_retained_revocation_prevent_renewal
+    custody::custody_one_use_provider_offer_and_actual_timed_review
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.70s
+
+error: test failed, to rerun pass `-p dainet-finality-verifier --test reference`

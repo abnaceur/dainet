@@ -19,3 +19,4 @@ rustix.workspace = true
 rand.workspace = true
 ed25519-dalek.workspace = true
 dainet-identity = { path = "../identity" }
+dainet-settlement = { path = "../settlement" }

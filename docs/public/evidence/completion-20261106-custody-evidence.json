@@ -1,0 +1,245 @@
+{
+  "scope": "Local generated content, synthetic registry admission and distinct same-host keys. Real four-CometBFT/12-daemon custody campaign h passes three actual timed observations spanning 33\u201339 seconds for a 30-second lease, 2,100,030 byte-seconds, charge 5/refund 5 of 10 reserved under maximum 40, and identical payer restart. One of four witnesses failed a transport deadline; three sufficed for the actual quorum. Failed campaigns a\u2013g remain retained. Actual source GTK campaign also passes default Cancel with unchanged balance/history, explicit funding, all four timed observations, charge 5/refund 5, result display/history and payer restart. Witness crash recovery b passes: killed after immutable observation but before staged vote, identical admission before quorum, saved observation/vote drain, charge 5/refund 5 and exact admission preserved in a locally signed terminal archive verified with the expected node public key. Restart a settled but failed an incorrect live-row assertion after legitimate terminal retirement; it remains a failed harness result. Full local scripts/check.sh baseline passes build, format, workspace tests, strict lint, controlled decisions, versions and local integration. Three focused custody authority tests and 26 daemon tests pass; full baseline lint covers the final sample scheduling source. No installed custody, physical independence, Internet or production acceptance. All custody source follows frozen public26. The pinned offline container static musl workspace binary build passes; new unsigned public27 packaging follows.",
+  "logs": [
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-settlement-tests-local.log",
+      "sha256": "2e5115a17790f88770079d53b16d28b922ad002eac81662e97c3f5e1589150d3"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-store-tests-local.log",
+      "sha256": "aa15bbd4f24fc1a72406391e5c34cfeb7523a3adc8320727b2e453fad50428d2"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-store-clippy-initial-local.log",
+      "sha256": "096b506bf06d5f68700dcc6e9b0342d4ab060d353c08ba7ca1d8ce51f7e402a9"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-store-clippy-local.log",
+      "sha256": "e17fff6123781ed7616a69e96a9c84510e8af14ae3a2a006257d9ca602a3c53b"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-authority-check-local.log",
+      "sha256": "5c914ced1d7a7294d11a57121b268155fba1dd1a80a6c19c2033179a41c0bd68"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-authority-compile-initial-local.log",
+      "sha256": "6c5b50d5d24879808b8fbd28f76022d4a55e74c8553a222ea66f9d018cae158c"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-authority-fixture-initial-local.log",
+      "sha256": "344645988a1283d2beee479ef8300feb5e04b47584fdbfc3432097dca35c34f3"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-authority-focused-local.log",
+      "sha256": "925dbfbc55c0f902b284643b43535b39ed3bb583409fca8e8a42c0f48b6ed444"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-authority-reference-local.log",
+      "sha256": "b3a0a52d4d0aded5fb00ce1a360813935d52d830901228b086da354262161996"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-authority-clippy-local.log",
+      "sha256": "4726be8c25ebf342eaf5275aaf4329b72001f23802c1a37664160ea8c03779b3"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-history-durable-local.log",
+      "sha256": "5a9e25d1cb648a24a7d492c266c75f561a25d061ff64f364676a7baa8939fd74"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-history-adjudication-local.log",
+      "sha256": "0f03001ce58f883bf7688586ba81f63a861ddbf28665344b3af54a580f6268c0"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-history-settlement-local.log",
+      "sha256": "f052b578c75e82c83541ddb7f5fc23c0458a0efcb2dd81ee1daf9225f4e27768"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-history-scheduler-local.log",
+      "sha256": "29d57f82f4b515d6d333824f1562fbcd15439e1074e035a47293b92b562c2de1"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-history-wire-local.log",
+      "sha256": "e758c902ad2c6ea9df71f1491450203255bd2f9b780f50b2b4bc95147d83d2af"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-history-clippy-local.log",
+      "sha256": "95410a399108e93279e658f56e19ab5b04ff5d459d6e15bdf5a77dc974656510"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-quotes-protocol-local.log",
+      "sha256": "86e6ac4564586575a4a3c3aa0c8f4b14a10a29b96835dd747e120329300172c8"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-prices-management-local.log",
+      "sha256": "2bb59cb56a2383019cd8c99ccc9688958b90d19696b9046419ce23ba017d78c7"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-prices-gtk-local.log",
+      "sha256": "a5b5fc4023b7240e78372ba3e3a5251ac8ca985289cc00e819b68a3b006bba48"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-prices-build-local.log",
+      "sha256": "2c3e03db0fb2465457b325b948d40ae26dba5f4a61319a79489f3db762d144c3"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-execution-initial-check-local.log",
+      "sha256": "c5a7b7e94d79d72f4f22ccb5ba1c42c7f5b99e9b6529620ca3d0adf9952967e6"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-execution-initial-clippy-local.log",
+      "sha256": "656eb60cb59f81cb9c4ba83d715cdabb6c2b32ed3f83315b32c1de73a8dba7f9"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-live-d-custody-integration-local.log",
+      "sha256": "1a7c7283aa1df86d49e78cef5f16ab3b4ac8e374089b6467a108acfcdc48f33f"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-live-c-custody-integration-local.log",
+      "sha256": "1a7c7283aa1df86d49e78cef5f16ab3b4ac8e374089b6467a108acfcdc48f33f"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-handler-pool-build-custody-integration-local.log",
+      "sha256": "bf6e5011d9e0494ab48879fc44f27eb39b0836292ebf6f4968764f1a1a91e317"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-preparation-build-custody-integration-local.log",
+      "sha256": "cca8dce3b258d21170575feb1e8ee961d749a40bcf947b936e0ce17a3b529dbc"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-integrated-clippy-custody-integration-local.log",
+      "sha256": "d5f1da6059ee5bf1677326d5a353e0bc95569f4a13c37d224243f9f4b1f12562"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-clippy-custody-integration-local.log",
+      "sha256": "656eb60cb59f81cb9c4ba83d715cdabb6c2b32ed3f83315b32c1de73a8dba7f9"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-finish-retry-build-custody-integration-local.log",
+      "sha256": "52510c3a8c5fb954ebaae71f602b931a2c5728227683f5cf8f98c43f98939283"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-handler-pool-clippy-custody-integration-local.log",
+      "sha256": "7423f412fbd4830d6b3335868278f88a05902cca8062296063f9d57b6882ffb2"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-live-b-custody-integration-local.log",
+      "sha256": "1a7c7283aa1df86d49e78cef5f16ab3b4ac8e374089b6467a108acfcdc48f33f"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-live-a-custody-integration-local.log",
+      "sha256": "56d812f7bd784eff858c00de408693e3050139f833a2a391baf60774bd8c8973"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-authority-regression-custody-integration-local.log",
+      "sha256": "e0b6ee04806de8d53a3219120fd9a921a49f9a51412f1b42631f91df52c262d5"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-quote-skew-build-custody-integration-local.log",
+      "sha256": "d73239da59c78a01fece8c4700b0d1be75d5cbab35c2af366a515138d37c1f6f"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-live-f-custody-integration-local.log",
+      "sha256": "1a7c7283aa1df86d49e78cef5f16ab3b4ac8e374089b6467a108acfcdc48f33f"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-offer-retry-build-custody-integration-local.log",
+      "sha256": "a6f9e972c733bb942fd433e1c45f6924bb631251cce09ff0e9808bf863a0d48b"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-native-build-custody-integration-local.log",
+      "sha256": "eb1001e255d07c5b93ac69bd5f1a55f7952d17f97adb73741db4af1375f9ee6b"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-live-e-custody-integration-local.log",
+      "sha256": "1a7c7283aa1df86d49e78cef5f16ab3b4ac8e374089b6467a108acfcdc48f33f"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-sample-queue-build-custody-integration-local.log",
+      "sha256": "9195d96081e77909074b11f7acb3e1593fe2506cb1f07b7d6da8e23679346b95"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-check-custody-integration-local.log",
+      "sha256": "c5a7b7e94d79d72f4f22ccb5ba1c42c7f5b99e9b6529620ca3d0adf9952967e6"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-live-a-failed-result.json",
+      "sha256": "f8198882740a1775b80074ed6c71a3e9f3dffa1a86873e020b9b65c743d5718e"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-live-b-failed-result.json",
+      "sha256": "20adc7b0ffb55fb4418966a013c7b273f3451a9cc57d0ac71bc12b04fdbd52ae"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-live-c-failed-result.json",
+      "sha256": "4d68e52d7f4c1d22e2ad986dc308ada4b173ed747ff9edd5ef41dee8621d7059"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-live-d-failed-result.json",
+      "sha256": "875c773be8f6c6c80809ce3027ef20510f7463fbf561461670e05d59f7c08fde"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-live-e-failed-result.json",
+      "sha256": "f63c9c7fc0cac544cbb76792bf5322844fa92c237b111c8336ee2dd8625d69de"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-live-f-failed-result.json",
+      "sha256": "180eed3f6097db2b6ecb7c110cea1537f5dc47ee7c1e3438af033f56e1230a9d"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-live-local.log",
+      "sha256": "58bc10e2fc1b9541141d75f7e9b030fa54cd3eb6d668abb18797c3b4e0aca580"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-live-result.json",
+      "sha256": "65b937e7f28b94af6cc41283155a3e34ab1689e76ec5a1f1fa31e86a4de8a30c"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-live-g-failed-local.log",
+      "sha256": "490ddf6098dd97bb77a3f7c7cc8f735ed988bd26af0a96b3276cc5d900567a6d"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-live-g-failed-result.json",
+      "sha256": "17c78aa49a2e711001e258df7ec35e4fa8b5193fc2252eb1d89cdae9cbc5aa8f"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-daemon-regression-local.log",
+      "sha256": "f2405bb9f6975e45cf2d020aba061e02c034077777b426444665b3c0378d19a8"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-sample-scheduling-build-local.log",
+      "sha256": "b7c42b722901553256cf0ff1d7ab1d6cb2fb00b3dee3ba3a1669adadee8f3022"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-gtk-local.log",
+      "sha256": "58bc10e2fc1b9541141d75f7e9b030fa54cd3eb6d668abb18797c3b4e0aca580"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-gtk-result.json",
+      "sha256": "ba9554d9735ffe9866ecf4051a9b923593d791ff10299eb1e56f827c8bf3f4a4"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-restart-a-local.log",
+      "sha256": "669ea2b9a06a3ccec9678332709fa3a2c8f8f7837d5d00df875da57f76d6e264"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-restart-a-result.json",
+      "sha256": "93e0b13b0a8faaebe0cce6466675c66c72777399eb9446f9c717e2ebaba43d8c"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-restart-b-local.log",
+      "sha256": "58bc10e2fc1b9541141d75f7e9b030fa54cd3eb6d668abb18797c3b4e0aca580"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-restart-b-result.json",
+      "sha256": "cc88fb1c01fd07de2c9462f24093039638bf36ffcea1365e95c4eca8ea4e89cd"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-baseline-local.log",
+      "sha256": "792b1a1d5c8abf18e43ea73091d7fbef6cabfa5b6eb984addd499103b57ee5d5"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-custody-static-build-local.log",
+      "sha256": "b4a970ec363eba450dd7a8a923fe20fbd0955ca1a50bd742ed916e9a7e8fd946"
+    }
+  ]
+}

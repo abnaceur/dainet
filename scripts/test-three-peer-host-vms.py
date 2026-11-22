@@ -98,6 +98,19 @@ def verify_inputs(package_version):
         raise RuntimeError("/dev/kvm is unavailable")
 
 
+GUEST_RAM_MIB = 4096
+GUEST_LIMIT_MIB = GUEST_RAM_MIB + 512
+
+
+def check_guest_capacity(count):
+    available_kib = next(int(line.split()[1]) for line in Path('/proc/meminfo').read_text().splitlines()
+                         if line.startswith('MemAvailable:'))
+    # Include QEMU overhead and leave room for validators, the controller and desktop.
+    required_mib = count * GUEST_LIMIT_MIB + 4096
+    if available_kib // 1024 < required_mib:
+        raise RuntimeError(f'{count} new guests require {required_mib} MiB available; host has {available_kib // 1024} MiB')
+
+
 class Guest:
     def __init__(self, state, index, ssh_port, peer_port, run_id):
         self.index = index
@@ -154,6 +167,8 @@ class Guest:
             "-d",
             "--name",
             self.container,
+            "--memory", f"{GUEST_LIMIT_MIB}m",
+            "--memory-swap", f"{GUEST_LIMIT_MIB}m",
             "--network",
             "host",
             "--device",
@@ -172,7 +187,7 @@ class Guest:
             "-cpu",
             "host",
             "-m",
-            "4096",
+            str(GUEST_RAM_MIB),
             "-smp",
             "2",
             "-nographic",
@@ -421,6 +436,7 @@ def main():
         help="leave the tested host daemon and VM containers running",
     )
     args = parser.parse_args()
+    check_guest_capacity(2)
     verify_inputs(args.package_version)
 
     run_id = time.strftime("%Y%m%d-%H%M%S")

@@ -65,13 +65,14 @@ def download(directory, name, expected, progress):
     # The directory is exclusive to this user, and a flock serializes tools.
     os.replace(temporary, path)
 
-def import_spec():
+def import_spec(profile="cpu"):
+    if profile not in ("cpu","cuda"):raise ValueError("unsupported model runtime profile")
     return {'version': 1, 'name': catalog.REPOSITORY, 'model_version': catalog.REVISION,
         'source': f'https://huggingface.co/{catalog.REPOSITORY}/tree/{catalog.REVISION}',
         'author': 'HuggingFaceTB', 'license': 'Apache-2.0', 'architecture': 'llama',
-        'task': 'text-generation', 'quantization': 'bfloat16', 'runtime': catalog.RUNTIME,
+        'task': 'text-generation', 'quantization': 'bfloat16', 'runtime': catalog.RUNTIME if profile=='cpu' else 'smollm2-135m-instruct-cuda-v1',
         'runtime_version': '1', 'strategies': ['whole'], 'minimum_ram': catalog.MINIMUM_RAM,
-        'minimum_vram': 0, 'tested_compatibility': 'bounded CPU float32 execution; 512-token context; GPU unsupported',
+        'minimum_vram': 0 if profile=='cpu' else 2*1024**3, 'tested_compatibility': 'bounded CPU float32 execution; 512-token context; GPU unsupported' if profile=='cpu' else 'bounded CUDA 12.8 float32/eager adapter; NVIDIA compute capability >=7.5; 512-token context; whole-device allocation required',
         'validation_suite': 'local-owner-smollm2-v1', 'chunk_size': 4 * 1024**2,
         'weight_format': 'safetensors', 'artifacts': [{'path': name} for name in catalog.ARTIFACTS]}
 

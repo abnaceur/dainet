@@ -1,0 +1,103 @@
+{
+  "scope": "same-host loopback daemons and four actual validators; generated storage bytes and synthetic registry votes; not ML or independent evidence",
+  "passed": false,
+  "binary_sha256": {
+    "dainet": "e7155585c5244c0ca6fb5eb51250488f44416f37630d6b522ad506f18ce96de2",
+    "dainetd": "266380c325dd731f3a9113a30540c7e73cb486ac658300e3cb1126248fb66743",
+    "dainet-consensus-adapter": "f7a4f6b90cf7b925a01cbdb039182d52b15c6121dad9e746496ab2cbae353100",
+    "dainet-public-bootstrap": "655cc3e587a4b0f91444f67aaa68bf71218c3fd8a2570d1f817127499d11e4f3"
+  },
+  "quote": {
+    "available": 1000,
+    "byte_seconds": 2100030,
+    "chunks": [
+      {
+        "bytes": 4465,
+        "hash": "blake3:5d70d2a20e55eadf2f6e5070dd80e4ca8225b5e90fb3e034a8a7163b23d99cc3"
+      },
+      {
+        "bytes": 32768,
+        "hash": "blake3:7c74868beed063fc5d6fe487366bbd0cc739112f29a242291375042e77269dc4"
+      },
+      {
+        "bytes": 32768,
+        "hash": "blake3:e8dd54c2d9cd1edc06f2f9d1b3e7fdf51ddb777ee3e82597fde6766dae655c56"
+      }
+    ],
+    "content_bytes": 70001,
+    "execution_mode": "community",
+    "final_deadline": 596,
+    "intent": "06651f9566bb83e531eb2dc7121710cad1a07d6c471a4f40f1a219923ec3f70d",
+    "job": "d855bef8aa6bce803f5caf8703051885a68812fbe9757fdc9c661f951f89af81",
+    "lease_seconds": 30,
+    "lines": [
+      {
+        "maximum_charge": 2,
+        "maximum_units": 2100030,
+        "payee": "2b85f2ab4b94d8a2c6c35329ae2c5dc614728c1e53e9ed8f24a26ad0928da071",
+        "role": 1
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "435835be68cf2d0e9dd8eacc77f5ab3dd63e6ef88860677c8060b48bdf967367",
+        "role": 2
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "45297efd57ff412cec20fa5eee117b980cc32332284c72bced9f65eeebc41e95",
+        "role": 2
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "dd5f20fc62a20c534a17762435c10313834a4866b7e00034569704f83809f380",
+        "role": 2
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "fdd9180a6fb6b3f0f58b33ccca7d287ea55287368444185d548080d5517d22fc",
+        "role": 2
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "0dbdfba3e348a1d8c6b08d779d6ce048bbf864aa363c35332c65f153914c0772",
+        "role": 3
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "122fdd2600cf75e9e8c6cf6ffaf065cb3f60f665859d0f0a9083268130ddf4c7",
+        "role": 3
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "310d60792337bbdb4648fcd795a6d8cb92819440d8f36cf3933f8562a5b6689f",
+        "role": 3
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "989ef1fd6d85deed9ea95c449b73b6e70ee77e7c78c6f9435015ac6027d50ee7",
+        "role": 3
+      }
+    ],
+    "maximum_debit": 40,
+    "privacy": "Providers and assigned witnesses learn the content identities. Sampling does not prove continuous possession, independent operators or resistance to outsourced responses.",
+    "provider": "2b85f2ab4b94d8a2c6c35329ae2c5dc614728c1e53e9ed8f24a26ad0928da071",
+    "provider_deadline": 214,
+    "quotes_expire_at": 1793969666,
+    "reserved": 10,
+    "response_seconds": 15,
+    "review_deadline": 400,
+    "root": "blake3:eedffbd8733c37dac9716099cfde9a728b9aa2802503ff203dc5ae45446a1685",
+    "units": "byte_seconds",
+    "verification": "Three timed full-chunk samples over the lease, verified by the assigned funded quorum, with challenge and historical adjudication.",
+    "version": 1,
+    "work_class": "custody"
+  }
+}

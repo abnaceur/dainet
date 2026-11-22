@@ -1,0 +1,37 @@
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+    Finished `test` profile [unoptimized] target(s) in 3.52s
+     Running tests/reference_decisions.rs (target/debug/deps/reference_decisions-c61caecd4c7630c3)
+
+running 10 tests
+test legacy_rules_reject_funded_decision_semantics ... ok
+test accepted_reference_work_pays_only_quorum_roles_and_refunds_unused_budget ... ok
+test scoped_retirement_preserves_earned_balances_and_terminal_audit ... ok
+test library_aggregator_requires_independent_funded_matching_fragments ... ok
+test scoped_retirement_preserves_sequences_balances_and_rejects_old_authorizations ... ok
+test challenged_acceptance_waits_for_independent_adjudication_and_can_be_rejected ... ok
+test rotated_assignments_keep_original_review_quorum_challenge_window_and_adjudication ... ok
+test rules_six_equivalent_adjudication_does_not_change_payouts_or_hide_real_conflicts ... ok
+test equivalent_review_quorums_are_idempotent_only_under_explicit_rules_six ... ok
+test scoped_rules_cross_lifetime_hold_capacity_and_preserve_exact_restart ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.33s
+
+     Running tests/reference_funding.rs (target/debug/deps/reference_funding-fda156adf5385ac4)
+
+running 13 tests
+test unsigned_decision_preview_validates_terms_without_granting_signature_authority ... ok
+test assignment_and_payer_signature_bind_every_term ... ok
+test expiration_requires_ordered_progress_and_retains_work_replay_tombstones ... ok
+test atomic_reservation_prevents_concurrent_spending_and_mints_no_newcomer_balance ... ok
+test payer_authorizes_all_compute_review_and_recovery_shares ... ok
+test control_signatures_genesis_roles_and_old_rules_fail_closed ... ok
+test arithmetic_and_decision_units_are_bounded ... ok
+test allocation_history_is_bound_and_ordered_replay_is_deterministic ... ok
+test conflicting_result_stops_new_reviews_without_replacing_original ... ok
+test deadline_window_preserves_review_challenge_and_resolution_time ... ok
+test role_collisions_unassigned_workers_and_duplicate_work_fail ... ok
+test ordered_roles_require_provider_start_and_result_then_deduplicate ... ok
+test cancellation_order_preserves_only_existing_started_opportunities ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+

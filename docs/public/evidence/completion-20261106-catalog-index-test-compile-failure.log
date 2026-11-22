@@ -1,0 +1,215 @@
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+error[E0277]: the trait bound `[u8]: TryFrom<&[u8]>` is not satisfied
+   --> crates/public-application/tests/support/catalog.rs:144:36
+    |
+144 |     let network = app.genesis_id().try_into().unwrap();
+    |                                    ^^^^^^^^ the trait `From<&[u8]>` is not implemented for `[u8]`
+    |
+    = help: the following other types implement trait `From<T>`:
+              `&[u32; 4]` implements `From<&ppv_lite86::x86_64::vec128_storage>`
+              `[T; 1000]` implements `From<generic_array::GenericArray<T, typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UTerm, typenum::bit::B1>, typenum::bit::B1>, typenum::bit::B1>, typenum::bit::B1>, typenum::bit::B1>, typenum::bit::B0>, typenum::bit::B1>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>>>`
+              `[T; 100]` implements `From<generic_array::GenericArray<T, typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UTerm, typenum::bit::B1>, typenum::bit::B1>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B1>, typenum::bit::B0>, typenum::bit::B0>>>`
+              `[T; 1024]` implements `From<generic_array::GenericArray<T, typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UTerm, typenum::bit::B1>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>>>`
+              `[T; 10]` implements `From<(T, T, T, T, T, T, T, T, T, T)>`
+              `[T; 10]` implements `From<generic_array::GenericArray<T, typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UTerm, typenum::bit::B1>, typenum::bit::B0>, typenum::bit::B1>, typenum::bit::B0>>>`
+              `[T; 11]` implements `From<(T, T, T, T, T, T, T, T, T, T, T)>`
+              `[T; 11]` implements `From<generic_array::GenericArray<T, typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UTerm, typenum::bit::B1>, typenum::bit::B0>, typenum::bit::B1>, typenum::bit::B1>>>`
+            and 112 others
+    = note: required for `&[u8]` to implement `Into<[u8]>`
+    = note: required for `[u8]` to implement `TryFrom<&[u8]>`
+    = note: required for `&[u8]` to implement `TryInto<[u8]>`
+
+error[E0277]: the size for values of type `[u8]` cannot be known at compilation time
+   --> crates/public-application/tests/support/catalog.rs:144:9
+    |
+144 |     let network = app.genesis_id().try_into().unwrap();
+    |         ^^^^^^^ doesn't have a size known at compile-time
+    |
+    = help: the trait `Sized` is not implemented for `[u8]`
+    = note: all local variables must have a statically known size
+    = help: unsized locals are gated as an unstable feature
+
+error[E0277]: the size for values of type `[u8]` cannot be known at compilation time
+   --> crates/public-application/tests/support/catalog.rs:144:47
+    |
+144 |     let network = app.genesis_id().try_into().unwrap();
+    |                                               ^^^^^^ doesn't have a size known at compile-time
+    |
+    = help: the trait `Sized` is not implemented for `[u8]`
+note: required by a bound in `Result::<T, E>::unwrap`
+   --> /rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/core/src/result.rs:1103:5
+help: consider removing this method call, as the receiver has type `&[u8]` and `&[u8]: Sized` trivially holds
+    |
+144 -     let network = app.genesis_id().try_into().unwrap();
+144 +     let network = app.genesis_id().unwrap();
+    |
+
+error[E0277]: the size for values of type `[u8]` cannot be known at compilation time
+   --> crates/public-application/tests/support/catalog.rs:144:36
+    |
+144 |     let network = app.genesis_id().try_into().unwrap();
+    |                                    ^^^^^^^^ doesn't have a size known at compile-time
+    |
+    = help: the trait `Sized` is not implemented for `[u8]`
+    = note: required for `&[u8]` to implement `TryInto<[u8]>`
+help: consider removing this method call, as the receiver has type `RecordedApplication` and `RecordedApplication: Sized` trivially holds
+    |
+144 -     let network = app.genesis_id().try_into().unwrap();
+144 +     let network = app.try_into().unwrap();
+    |
+
+error[E0308]: mismatched types
+   --> crates/public-application/tests/support/catalog.rs:147:66
+    |
+147 |         reference::proof::verify_catalog_for_rules(&index_proof, &network, app.height(), &root, 8)
+    |         ------------------------------------------               ^^^^^^^^ expected `&[u8; 32]`, found `&[u8]`
+    |         |
+    |         arguments to this function are incorrect
+    |
+    = note: expected reference `&[u8; 32]`
+               found reference `&[u8]`
+note: function defined here
+   --> /home/abn/decentralized-ai-network/crates/public-application/src/reference/proof.rs:408:8
+    |
+408 | pub fn verify_catalog_for_rules(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/public-application/tests/support/catalog.rs:154:9
+    |
+152 |     assert!(reference::proof::verify_catalog_for_rules(
+    |             ------------------------------------------ arguments to this function are incorrect
+153 |         &index_proof,
+154 |         &network,
+    |         ^^^^^^^^ expected `&[u8; 32]`, found `&[u8]`
+    |
+    = note: expected reference `&[u8; 32]`
+               found reference `&[u8]`
+note: function defined here
+   --> /home/abn/decentralized-ai-network/crates/public-application/src/reference/proof.rs:408:8
+    |
+408 | pub fn verify_catalog_for_rules(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/public-application/tests/support/catalog.rs:165:9
+    |
+163 |     assert!(reference::proof::verify_catalog_for_rules(
+    |             ------------------------------------------ arguments to this function are incorrect
+164 |         &corrupt_index,
+165 |         &network,
+    |         ^^^^^^^^ expected `&[u8; 32]`, found `&[u8]`
+    |
+    = note: expected reference `&[u8; 32]`
+               found reference `&[u8]`
+note: function defined here
+   --> /home/abn/decentralized-ai-network/crates/public-application/src/reference/proof.rs:408:8
+    |
+408 | pub fn verify_catalog_for_rules(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/public-application/tests/support/catalog.rs:175:13
+    |
+173 |         reference::proof::verify_assignment_for_rules(
+    |         --------------------------------------------- arguments to this function are incorrect
+174 |             &current,
+175 |             &network,
+    |             ^^^^^^^^ expected `&[u8; 32]`, found `&[u8]`
+    |
+    = note: expected reference `&[u8; 32]`
+               found reference `&[u8]`
+note: function defined here
+   --> /home/abn/decentralized-ai-network/crates/public-application/src/reference/proof.rs:345:8
+    |
+345 | pub fn verify_assignment_for_rules(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/public-application/tests/support/catalog.rs:186:9
+    |
+184 |     assert!(reference::proof::verify_assignment_for_rules(
+    |             --------------------------------------------- arguments to this function are incorrect
+185 |         &current,
+186 |         &network,
+    |         ^^^^^^^^ expected `&[u8; 32]`, found `&[u8]`
+    |
+    = note: expected reference `&[u8; 32]`
+               found reference `&[u8]`
+note: function defined here
+   --> /home/abn/decentralized-ai-network/crates/public-application/src/reference/proof.rs:345:8
+    |
+345 | pub fn verify_assignment_for_rules(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/public-application/tests/support/catalog.rs:195:9
+    |
+193 |     assert!(reference::proof::verify_assignment_for_rules(
+    |             --------------------------------------------- arguments to this function are incorrect
+194 |         &current,
+195 |         &network,
+    |         ^^^^^^^^ expected `&[u8; 32]`, found `&[u8]`
+    |
+    = note: expected reference `&[u8; 32]`
+               found reference `&[u8]`
+note: function defined here
+   --> /home/abn/decentralized-ai-network/crates/public-application/src/reference/proof.rs:345:8
+    |
+345 | pub fn verify_assignment_for_rules(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/public-application/tests/support/catalog.rs:206:13
+    |
+204 |         reference::proof::verify_funded_assignment_for_rules(
+    |         ---------------------------------------------------- arguments to this function are incorrect
+205 |             &historical,
+206 |             &network,
+    |             ^^^^^^^^ expected `&[u8; 32]`, found `&[u8]`
+    |
+    = note: expected reference `&[u8; 32]`
+               found reference `&[u8]`
+note: function defined here
+   --> /home/abn/decentralized-ai-network/crates/public-application/src/reference/proof.rs:362:8
+    |
+362 | pub fn verify_funded_assignment_for_rules(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/public-application/tests/support/catalog.rs:217:9
+    |
+215 |     assert!(reference::proof::verify_assignment_for_rules(
+    |             --------------------------------------------- arguments to this function are incorrect
+216 |         &historical,
+217 |         &network,
+    |         ^^^^^^^^ expected `&[u8; 32]`, found `&[u8]`
+    |
+    = note: expected reference `&[u8; 32]`
+               found reference `&[u8]`
+note: function defined here
+   --> /home/abn/decentralized-ai-network/crates/public-application/src/reference/proof.rs:345:8
+    |
+345 | pub fn verify_assignment_for_rules(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/public-application/tests/support/catalog.rs:253:9
+    |
+251 |     reference::proof::verify_absence_for_rules(
+    |     ------------------------------------------ arguments to this function are incorrect
+252 |         &absent,
+253 |         &network,
+    |         ^^^^^^^^ expected `&[u8; 32]`, found `&[u8]`
+    |
+    = note: expected reference `&[u8; 32]`
+               found reference `&[u8]`
+note: function defined here
+   --> /home/abn/decentralized-ai-network/crates/public-application/src/reference/proof/absence.rs:59:8
+    |
+59  | pub fn verify_absence_for_rules(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `dainet-public-application` (test "reference_v4_decisions") due to 13 previous errors

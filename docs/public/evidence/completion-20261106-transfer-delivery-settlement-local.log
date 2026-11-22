@@ -1,0 +1,11 @@
+   Compiling dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+    Finished `test` profile [unoptimized] target(s) in 1.52s
+     Running unittests src/lib.rs (target/debug/deps/dainet_store-47774ad7aace39ea)
+
+running 3 tests
+test funded_transfer::tests::corruption_replay_truncation_and_changed_authority_never_acknowledge ... ok
+test funded_transfer::tests::exact_streamed_delivery_and_recipient_receipt_bind_funded_scope ... ok
+test funded_transfer::tests::streamed_receipt_settles_once_from_finite_hold_and_survives_checkpoint ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.16s
+

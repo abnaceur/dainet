@@ -1,0 +1,45 @@
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+   Compiling dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+   Compiling dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+    Finished `test` profile [unoptimized] target(s) in 10.31s
+     Running unittests src/lib.rs (target/debug/deps/dainet_public_application-e711e4aa5c57e7d5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/application.rs (target/debug/deps/application-2f8814b923e655d0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+     Running tests/reference_reservations.rs (target/debug/deps/reference_reservations-55416b5f7cef2e9f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/reference_v4_decisions.rs (target/debug/deps/reference_v4_decisions-9881a48690df117c)
+
+running 1 test
+test totals_application_routes_funded_starts_and_results_after_policy_retirement ... FAILED
+
+failures:
+
+---- totals_application_routes_funded_starts_and_results_after_policy_retirement stdout ----
+
+thread 'totals_application_routes_funded_starts_and_results_after_policy_retirement' panicked at crates/public-application/tests/reference_v4_decisions.rs:722:5:
+assertion `left == right` failed
+  left: 1
+ right: 2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    totals_application_routes_funded_starts_and_results_after_policy_retirement
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 1.93s
+
+error: test failed, to rerun pass `-p dainet-public-application --test reference_v4_decisions`

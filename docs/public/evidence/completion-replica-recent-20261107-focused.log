@@ -1,0 +1,24 @@
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+error[E0599]: no function or associated item named `default` found for struct `dainet_api::Config` in the current scope
+   --> crates/daemon/src/finality/recent.rs:49:34
+    |
+49  |         let mut config = Config::default();
+    |                                  ^^^^^^^ function or associated item not found in `Config`
+    |
+note: if you're trying to build a new `dainet_api::Config` consider using one of the following associated functions:
+      dainet_api::Config::system
+      dainet_api::Config::user
+      dainet_api::Config::load
+   --> /home/abn/decentralized-ai-network/crates/api/src/lib.rs:248:5
+    |
+248 |     pub fn system() -> Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^
+...
+272 |     pub fn user() -> Result<Self> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+437 |     pub fn load(path: &Path) -> Result<Self> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `dainet-daemon` (bin "dainetd" test) due to 1 previous error

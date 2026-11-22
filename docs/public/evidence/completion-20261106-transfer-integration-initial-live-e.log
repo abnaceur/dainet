@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 144, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 103, in main
+    wait(lambda:management(0,'credits').get('public_account',{}).get('status')=='finalized','payer finality')
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 31, in wait
+    raise AssertionError(f'timeout {label}: {error}')
+AssertionError: timeout payer finality: dainet failed: dainet: management operation failed
+

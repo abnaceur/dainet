@@ -1,0 +1,5 @@
+    Checking dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Checking dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Checking dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+    Checking dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+    Finished `dev` profile [unoptimized] target(s) in 17.94s

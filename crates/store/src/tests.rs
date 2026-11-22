@@ -242,3 +242,34 @@ fn local_chunk_import_is_bounded_private_resumable_and_verified_before_publicati
     assert!(limited.import_local_chunk(&hash, &source, 0).is_err());
     assert!(limited.inventory(&root).unwrap().is_empty());
 }
+
+#[test]
+fn verified_range_snapshot_rejects_replacement_and_in_place_corruption() {
+    let dir = Directory::new();
+    let (signed, bytes) = fixture();
+    let model = manifest::verify(&signed).unwrap();
+    let chunk = &model.chunks()[0];
+    let mut store = Store::open(&dir.0, 100000).unwrap();
+    store.add_manifest(&signed).unwrap();
+    store.append(&chunk.hash, 0, &bytes[..4096]).unwrap();
+    assert_eq!(store.range(&chunk.hash, 0).unwrap(), bytes[..4096]);
+    assert_eq!(store.range(&chunk.hash, 1000).unwrap(), bytes[1000..4096]);
+    let path = store.path("chunks", &chunk.hash).unwrap();
+    // Same-size corruption must invalidate a warm cache and retain quarantine.
+    fs::write(&path, vec![0; 4096]).unwrap();
+    assert!(store.range(&chunk.hash, 0).is_err());
+    assert!(!path.exists());
+    store.append(&chunk.hash, 0, &bytes[..4096]).unwrap();
+    assert_eq!(store.range(&chunk.hash, 0).unwrap(), bytes[..4096]);
+    let replacement = dir.0.join("replacement");
+    fs::write(&replacement, vec![1; 4096]).unwrap();
+    fs::rename(&replacement, &path).unwrap();
+    assert!(store.range(&chunk.hash, 0).is_err());
+    assert!(!path.exists());
+    store.append(&chunk.hash, 0, &bytes[..4096]).unwrap();
+    assert!(store.range(&chunk.hash, 4096).is_err());
+    fs::remove_file(&path).unwrap();
+    fs::write(&replacement, &bytes[..4096]).unwrap();
+    std::os::unix::fs::symlink(&replacement, &path).unwrap();
+    assert!(store.range(&chunk.hash, 0).is_err());
+}

@@ -1,4 +1,8 @@
+mod chunk_leases;
+pub mod funded_custody;
+pub mod funded_transfer;
 pub mod manifest;
+mod range_cache;
 pub mod rpc;
 use anyhow::{bail, Context, Result};
 use manifest::Chunk;
@@ -15,6 +19,7 @@ pub struct Store {
     root: PathBuf,
     db: Connection,
     quota: u64,
+    ranges: std::cell::RefCell<range_cache::Cache>,
 }
 impl Store {
     pub fn open(root: &Path, quota: u64) -> Result<Self> {
@@ -72,7 +77,7 @@ impl Store {
                 | rusqlite::OpenFlags::SQLITE_OPEN_NOFOLLOW,
         )?;
         let version: u32 = db.query_row("PRAGMA user_version", [], |r| r.get(0))?;
-        if version > 1 {
+        if version > 2 {
             bail!("unsupported store database schema");
         }
         db.busy_timeout(std::time::Duration::from_secs(2))?;
@@ -84,11 +89,18 @@ impl Store {
         CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY,event TEXT NOT NULL,object TEXT NOT NULL);
         CREATE INDEX IF NOT EXISTS refs_hash ON refs(hash);
         CREATE TRIGGER IF NOT EXISTS bounded_events AFTER INSERT ON events BEGIN DELETE FROM events WHERE id<=NEW.id-4096; END;
-        PRAGMA user_version=1;")?;
+        ")?;
+        if version == 0 {
+            db.pragma_update(None, "user_version", 1)?;
+        }
+        if version == 2 {
+            chunk_leases::check(&db)?;
+        }
         let value = Self {
             root: root.into(),
             db,
             quota,
+            ranges: Default::default(),
         };
         // An interrupted atomic publication is safely reverified on the next access.
         // Unknown files are never inventory and are charged by usage() as well.
@@ -382,6 +394,16 @@ impl Store {
         }
         Ok(size)
     }
+    /// Bounded metadata hint for advisory offers only. Does not authenticate
+    /// bytes; execution and delivery must still use verified range/content paths.
+    pub fn chunk_present(&self, hash: &str) -> Result<bool> {
+        let size = self.expected(hash)?;
+        let path = self.path("chunks", hash)?;
+        if !path.try_exists()? {
+            return Ok(false);
+        }
+        Ok(Self::file(&path)?.metadata()?.len() == size)
+    }
     pub fn valid_chunk(&self, hash: &str) -> Result<bool> {
         let size = self.expected(hash)?;
         let path = self.path("chunks", hash)?;
@@ -402,18 +424,17 @@ impl Store {
         Ok(valid)
     }
     pub fn range(&self, hash: &str, offset: u64) -> Result<Vec<u8>> {
-        if !self.valid_chunk(hash)? {
-            bail!("verified chunk unavailable");
-        }
         let size = self.expected(hash)?;
         if offset >= size {
             bail!("invalid range offset");
         }
-        let mut f = Self::file(&self.path("chunks", hash)?)?;
-        f.seek(SeekFrom::Start(offset))?;
-        let mut bytes = vec![0; (size - offset).min(RANGE as u64) as usize];
-        f.read_exact(&mut bytes)?;
-        Ok(bytes)
+        let file = Self::file(&self.path("chunks", hash)?)?;
+        let result = self.ranges.borrow_mut().read(file, hash, size, offset);
+        if result.is_err() {
+            // Preserve existing corruption quarantine/accounting behavior.
+            self.valid_chunk(hash)?;
+        }
+        result
     }
     pub fn inventory(&self, root: &str) -> Result<Vec<Chunk>> {
         let model = manifest::verify(&self.manifest(root)?)?;
@@ -462,27 +483,42 @@ impl Store {
         Ok(())
     }
     pub fn gc(&mut self, now: u64) -> Result<Vec<String>> {
-        self.db
-            .execute("DELETE FROM leases WHERE expires<=?", [now])?;
-        let mut q=self.db.prepare("SELECT hash FROM objects WHERE hash NOT IN(SELECT refs.hash FROM refs JOIN models USING(root) WHERE models.pinned=1 OR EXISTS(SELECT 1 FROM leases WHERE leases.root=models.root AND expires>?)) LIMIT 16384")?;
+        let root = self.root.clone();
+        // Serialize candidate selection/file removal with lease creation. A
+        // concurrent lease cannot promise content already selected for deletion.
+        let tx = self
+            .db
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        tx.execute("DELETE FROM leases WHERE expires<=?", [now])?;
+        let scoped = chunk_leases::enabled(&tx)?;
+        if scoped {
+            tx.execute("DELETE FROM chunk_leases WHERE expires<=?1", [now])?;
+        }
+        let predicate = if scoped {
+            " AND hash NOT IN (SELECT hash FROM chunk_lease_members JOIN chunk_leases ON lease=id WHERE expires>?1)"
+        } else {
+            ""
+        };
+        let sql = format!("SELECT hash FROM objects WHERE hash NOT IN(SELECT refs.hash FROM refs JOIN models USING(root) WHERE models.pinned=1 OR EXISTS(SELECT 1 FROM leases WHERE leases.root=models.root AND expires>?1)){predicate} LIMIT 16384");
+        let mut q = tx.prepare(&sql)?;
         let candidates: Vec<String> = q
             .query_map([now], |r| r.get(0))?
             .collect::<rusqlite::Result<_>>()?;
         drop(q);
         for id in &candidates {
             for area in ["chunks", "partial"] {
-                let path = self.path(area, id)?;
+                manifest::validate_hash(id)?;
+                let path = root.join(area).join(&id[7..]);
                 match fs::remove_file(path) {
                     Ok(()) => {}
                     Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
                     Err(e) => return Err(e.into()),
                 }
             }
-            let tx = self.db.transaction()?;
             tx.execute("DELETE FROM objects WHERE hash=?", [id])?;
             tx.execute("INSERT INTO events(event,object) VALUES('gc',?)", [id])?;
-            tx.commit()?;
         }
+        tx.commit()?;
         Ok(candidates)
     }
 }

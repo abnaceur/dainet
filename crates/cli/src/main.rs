@@ -1,7 +1,10 @@
 mod credits;
 mod management;
 mod models;
+mod public_models;
 mod registry;
+mod trust_recovery;
+mod work_archive;
 use anyhow::{bail, Context, Result};
 use dainet_api::Config;
 use std::{env, path::PathBuf};
@@ -31,8 +34,22 @@ async fn run() -> Result<()> {
                 .as_slice(),
             ["model", "import" | "propose" | "validate" | "revoke"]
                 | ["identity", "show"]
-                | ["node", "diagnostics"]
-                | ["public", "fund" | "complete" | "execute"]
+                | [
+                    "node",
+                    "diagnostics"
+                        | "history-export"
+                        | "capabilities-export"
+                        | "custody-plans-export"
+                ]
+                | [
+                    "public",
+                    "fund"
+                        | "complete"
+                        | "execute"
+                        | "dispatch"
+                        | "work-archive-export"
+                        | "settlement-archive-export"
+                ]
         )
     {
         use std::os::unix::fs::MetadataExt;
@@ -62,9 +79,20 @@ async fn run() -> Result<()> {
     }
     match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         ["--version" | "-V" | "version"] => println!("dainet {} (experimental M10)", env!("CARGO_PKG_VERSION")),
-        [] | ["--help" | "-h"] => println!("Usage: dainet [--config PATH] COMMAND\n  model import|fetch|list|inspect|health|pin|unpin|gc  Verified storage\n  init --user       Create private configuration at PATH (never overwrites)\n  peer list|inspect|ban|unban  Private peer controls\n  network status [--json]  Discovery state\n  identity show [--json]  Show public node identity\n  node diagnostics PATH  Create a redacted archive\n  node pause|resume  Control execution\n  resource show|hardware|set  Resource policy\n  credits balance|receipts|reconcile|export|import  Provisional evidence\n  public fund UNSIGNED.pb RECEIPT.json  Authorize and submit public funding\n  public execute PAYER INTENT PROMPT.txt MAX_TOKENS RECEIPT.json  Run the governed provider lifecycle\n  public complete RESULT_TX.pb EVIDENCE.pb RECEIPT.json  Submit result and stage automatic evidence publication\n  public send PEER OP ARTIFACT.pb  Deliver an authorized settlement artifact\n  reputation show [NODE]  Evidence dimensions and thresholds\n  job submit ROOT PROMPT [--mode local|community|auto|pipeline|hybrid] [--budget N] [--max-tokens N] [--device cpu|cuda:N]\n  config validate   Validate configuration without starting daemon\n  node status [--json]  Query daemon health\n  daemon start|stop|status  Show systemd service commands\n  --version\nExperimental M10: private networking and local reference inference are opt-in."),
+        [] | ["--help" | "-h"] => println!("Usage: dainet [--config PATH] COMMAND\n  model import|register|fetch|list|inspect|health|pin|unpin|gc  Verified storage\n  init --user       Create private configuration at PATH (never overwrites)\n  peer list|inspect|ban|unban  Private peer controls\n  network status [--json]  Discovery state\n  identity show [--json]  Show public node identity\n  node diagnostics PATH  Create a redacted archive\n  node custody-plans-export NEW_OUTPUT  Export signed finite custody consent history\n  node custody-plans-verify ARCHIVE EXPECTED_KEY_HEX  Verify custody consent archive\n  node pipeline-history-export NEW_OUTPUT  Export signed expired pipeline consent history\n  node pipeline-history-verify ARCHIVE EXPECTED_KEY_HEX  Verify pipeline consent archive\n  node history-export NEW_OUTPUT  Export signed uncharged local activity\n  node history-verify ARCHIVE EXPECTED_KEY_HEX  Verify local activity archive\n  node pause|resume  Control execution\n  resource show|hardware|set  Resource policy\n  credits balance|receipts|reconcile|export|import  Provisional evidence\n  public settlement-archive-export NEW_OUTPUT  Export scheduler history\n  public settlement-archive-verify ARCHIVE EXPECTED_KEY_HEX  Verify local scheduler audit\n  public work-archive-export CHECKPOINT.json NEW_OUTPUT  Export local signed work history\n  public work-archive-verify ARCHIVE EXPECTED_KEY_HEX  Verify against configured original pin\n  public fund UNSIGNED.pb RECEIPT.json  Authorize and submit public funding\n  public execute PAYER INTENT PROMPT.txt MAX_TOKENS RECEIPT.json  Run the governed provider lifecycle\n  public dispatch PAYER INTENT PROMPT.txt MAX_TOKENS ACK.json  Send a finalized funded job directly to its provider\n  public complete RESULT_TX.pb EVIDENCE.pb RECEIPT.json  Submit result and stage automatic evidence publication\n  public send PEER OP ARTIFACT.pb  Deliver an authorized settlement artifact\n  reputation show [NODE]  Evidence dimensions and thresholds\n  job submit ROOT PROMPT [--mode local|community|auto|pipeline|hybrid] [--budget N] [--max-tokens N] [--device cpu|cuda:N]\n  config validate   Validate configuration without starting daemon\n  node status [--json]  Query daemon health\n  node capabilities-export NEW_FILE  Export signed aggregate discovery history\n  node capabilities-verify FILE OWNER_KEY_HEX  Verify discovery history\n  daemon start|stop|status  Show systemd service commands\n  --version\nExperimental M10: private networking and local reference inference are opt-in."),
+        ["node", "custody-plans-export", output] => work_archive::replicas(&Config::load(&config)?, "export", "", output)?,
+        ["node", "custody-plans-verify", input, key] => work_archive::replicas(&Config::load(&config)?, "verify", input, key)?,
+        ["node", "pipeline-history-export", output] => work_archive::pipeline(&Config::load(&config)?, "export", "", output)?,
+        ["node", "pipeline-history-verify", input, key] => work_archive::pipeline(&Config::load(&config)?, "verify", input, key)?,
+        ["node", "capabilities-export", output] => work_archive::capabilities(&Config::load(&config)?, "capabilities-export", "", output)?,
+        ["node", "capabilities-verify", input, key] => work_archive::capabilities(&Config::load(&config)?, "capabilities-verify", input, key)?,
+        ["node", "history-export", output] => work_archive::local(&Config::load(&config)?, "history-export", "", output)?,
+        ["node", "history-verify", input, key] => work_archive::local(&Config::load(&config)?, "history-verify", input, key)?,
+        ["public", "settlement-archive-export", output] => work_archive::run(&Config::load(&config)?, "settlement-archive-export", "", output)?,
+        ["public", action @ ("work-archive-export" | "work-archive-verify" | "settlement-archive-verify"), input, output] => work_archive::run(&Config::load(&config)?, action, input, output)?,
         ["public","fund",input,output]=>public_fund(&Config::load(&config)?,std::path::Path::new(input),std::path::Path::new(output)).await?,
         ["public","execute",payer,intent,prompt,tokens,output]=>public_execute(&Config::load(&config)?,payer,intent,std::path::Path::new(prompt),tokens,std::path::Path::new(output)).await?,
+        ["public","dispatch",payer,intent,prompt,tokens,output]=>public_dispatch(&Config::load(&config)?,payer,intent,std::path::Path::new(prompt),tokens,std::path::Path::new(output)).await?,
         ["public","complete",result,evidence,output]=>public_complete(&Config::load(&config)?,std::path::Path::new(result),std::path::Path::new(evidence),std::path::Path::new(output)).await?,
         ["public","send",peer,operation,input]=>public_send(&Config::load(&config)?,peer,operation,std::path::Path::new(input)).await?,
         ["management", action]=>management::run(&config, action).await?,
@@ -208,7 +236,7 @@ async fn public_fund(
         .open(output)?;
     file.write_all(&reply.data)?;
     file.sync_all()?;
-    println!("Public funding authorized and submitted; inclusion receipt written (not finality).");
+    println!("Public funding authorized and submitted; mempool acknowledgement written (not inclusion or finality).");
     Ok(())
 }
 
@@ -278,6 +306,47 @@ async fn public_execute(
     tokens: &str,
     output: &std::path::Path,
 ) -> Result<()> {
+    public_execution_request(
+        config,
+        "public_provider_execute",
+        payer,
+        intent,
+        prompt,
+        tokens,
+        output,
+    )
+    .await
+}
+
+async fn public_dispatch(
+    config: &Config,
+    payer: &str,
+    intent: &str,
+    prompt: &std::path::Path,
+    tokens: &str,
+    output: &std::path::Path,
+) -> Result<()> {
+    public_execution_request(
+        config,
+        "public_provider_dispatch",
+        payer,
+        intent,
+        prompt,
+        tokens,
+        output,
+    )
+    .await
+}
+
+async fn public_execution_request(
+    config: &Config,
+    command: &str,
+    payer: &str,
+    intent: &str,
+    prompt: &std::path::Path,
+    tokens: &str,
+    output: &std::path::Path,
+) -> Result<()> {
     use prost::Message;
     use std::{io::Write, os::unix::fs::OpenOptionsExt, time::Duration};
     let payer = hex::decode(payer).context("invalid payer")?;
@@ -300,7 +369,7 @@ async fn public_execute(
     .encode_to_vec();
     let reply = dainet_api::local_store_request_timeout(
         config,
-        "public_provider_execute",
+        command,
         dainet_store::rpc::Request {
             data,
             ..Default::default()
@@ -315,7 +384,11 @@ async fn public_execute(
         .open(output)?;
     file.write_all(&reply.data)?;
     file.sync_all()?;
-    println!("Governed provider result submitted; evidence publication will follow finality.");
+    if command == "public_provider_dispatch" {
+        println!("Funded peer dispatch acknowledged; execution and payment still require verified finality.");
+    } else {
+        println!("Governed provider result submitted; evidence publication will follow finality.");
+    }
     Ok(())
 }
 
@@ -389,7 +462,7 @@ async fn infer(config: &Config, root: &str, prompt: &str, options: &[&str]) -> R
         model_root: root.into(),
         prompt: prompt.into(),
         max_tokens: 16,
-        device: "cpu".into(),
+        device: String::new(),
         mode: "local".into(),
         max_budget: 32,
         ..Default::default()

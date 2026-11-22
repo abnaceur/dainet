@@ -187,6 +187,10 @@ pub fn verify_account(
 ) -> Result<AccountState> {
     let leaf = verified_leaf(bytes, genesis, height, root, 1, key)?;
     let account: AccountState = crate::decode(&leaf.value, 128)?;
+    ensure!(
+        account.totals.is_none(),
+        "legacy application account totals"
+    );
     ensure!(account.key == key, "account key mismatch");
     Ok(account)
 }

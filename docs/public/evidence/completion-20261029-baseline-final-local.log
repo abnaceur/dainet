@@ -1,0 +1,215 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.51s
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.64s
+     Running unittests src/lib.rs (target/debug/deps/dainet_accounting-1fc14131e84e68b2)
+
+running 5 tests
+test tests::journal_is_append_only ... ok
+test replay_tests::replay_nonce_sequence_and_restart_are_transactional ... ok
+test custody::tests::custody_signatures_timing_binding_and_reward_deduplication ... ok
+test credits::tests::missing_evidence_converges_and_conflicts_freeze_without_overwrite ... ok
+test credits::tests::account_report_uses_full_history_and_excludes_conflicts_without_writing ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.12s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_api-ae708d44e8ab3f4d)
+
+running 13 tests
+test consensus::tests::base64_encoder_matches_rfc4648_vectors ... ok
+test consensus::tests::consensus_endpoint_must_be_numeric_loopback ... ok
+test consensus::tests::response_parser_rejects_chunked_or_non_success ... ok
+test consensus::tests::submission_receipt_binds_hash_rejection_and_is_not_finality ... ok
+test tests::public_testnet_requires_matching_network_mode ... ok
+test tests::replication_targets_remain_bounded_and_policy_requires_storage ... ok
+test management::tests::edit_rejects_stale_invalid_and_authority_fields ... ok
+test management::tests::local_onboarding_preserves_authority_and_requires_owner_limits ... ok
+test public_profile::tests::fingerprint_is_stable_and_binds_profile_fields ... ok
+test public_profile::tests::schema_two_uses_distinct_peer_identities_and_forbids_urls ... ok
+test management::tests::contribution_opt_in_requires_existing_authority_and_preserves_it ... ok
+test public_profile::tests::profile_rejects_unreviewed_shapes ... ok
+test tests::strict_config_rejects_unsafe_or_unsupported_values ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/dainet-profile-generate.rs (target/debug/deps/dainet_profile_generate-58536a6b899c963f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/public_profile_config.rs (target/debug/deps/public_profile_config-a24a5fedb1fe09e5)
+
+running 8 tests
+test private_mode_rejects_public_profile_fields ... ok
+test pinned_public_testnet_config_accepts_exact_profile ... ok
+test permissionless_profile_requires_empty_contributor_allowlist ... ok
+test consensus_submission_requires_public_mode_and_numeric_loopback ... ok
+test public_testnet_rejects_bootstrap_or_profile_tampering ... ok
+test production_requires_distinct_mode_explicit_enable_and_peer_finality ... ok
+test public_registry_is_bound_to_the_pinned_profile ... ok
+test first_join_is_peer_only_pinned_atomic_and_preserves_local_identity_paths ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/main.rs (target/debug/deps/dainet-6c8d77cfa379820f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_consensus_adapter-7c0e9b59a38088ff)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/dainet_consensus_adapter-895e19a84c6af5a4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/dainet-finality-source.rs (target/debug/deps/dainet_finality_source-57edd7c0aefd3b2c)
+
+running 1 test
+test tests::reservation_watch_binds_distinct_payer_and_intent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/dainet-public-bootstrap.rs (target/debug/deps/dainet_public_bootstrap-9b38782a8488e949)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adapter.rs (target/debug/deps/adapter-a3c4788b27d2ab1c)
+
+running 6 tests
+test bounded_socket_framing_rejects_before_payload_allocation ... ok
+test unsupported_proofs_versions_and_invalid_proposals_fail_closed ... ok
+test proof_queries_expose_committed_state_only_and_reject_unsupported_requests ... ok
+test staged_finalization_commit_restart_and_conflict ... ok
+test governed_reference_backend_requires_explicit_genesis_and_commits_policy_durably ... ok
+test reference_v2_queries_return_verifiable_committed_policy ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.81s
+
+     Running unittests src/main.rs (target/debug/deps/dainetd-d76b8d91db4e47dc)
+
+running 6 tests
+test settlement_worker::tests::provider_evidence_deduplicates_exact_retries_and_rejects_equivocation ... ok
+test public_requester::tests::requester_releases_only_exact_finalized_accepted_transcript ... ok
+test settlement_worker::tests::artifact_egress_separates_roles_and_participants ... ok
+test finality::admission_tests::watch_updates_preserve_concurrent_edits_and_the_full_64_entry_bound ... ok
+test finality::admission_tests::first_contact_requires_inclusion_and_exact_funded_participation_before_watching ... ok
+test finality::tests::funding_preview_uses_exact_reservation_and_profile_genesis ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.47s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_finality_verifier-b0f87210396b5021)
+
+running 1 test
+test work::tests::used_expired_wrong_job_provider_quote_and_budget_fail_closed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/dainet-reference-finalized-state.rs (target/debug/deps/dainet_reference_finalized_state-fa32ddeca3670e43)
+
+running 1 test
+test tests::fixed_commitments_are_strictly_parsed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reference.rs (target/debug/deps/reference-629427fd8e2ced63)
+
+running 5 tests
+test absence_authenticates_zero_accounts_and_rejects_omitted_or_mixed_neighbors ... ok
+test durable_reference_snapshot_binds_finality_freshness_and_clock_floor ... ok
+test durable_reference_controls_require_explicit_rules_and_fresh_headers ... ok
+test fresh_funding_signing_reserves_sequence_and_rejects_cached_or_conflicting_spend ... ok
+test expired_unfunded_authorization_retires_only_with_fresh_absence_and_survives_restart ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.60s
+
+     Running tests/verification.rs (target/debug/deps/verification-5ed07ac8d46b3011)
+
+running 13 tests
+test decoding_is_bounded_and_commit_height_and_shape_are_checked ... ok
+test no_implicit_trust_from_provider_and_no_expired_or_future_checkpoint ... ok
+test authenticates_state_only_at_following_header_and_advances_committee ... ok
+test duplicate_missing_and_corrupt_votes_do_not_form_a_quorum ... ok
+test exactly_two_thirds_is_insufficient ... ok
+test stale_trust_future_headers_and_clock_rollback_fail_closed ... ok
+test authorization_clock_floor_survives_restart_and_rejects_older_queries ... ok
+test validator_substitution_address_forgery_and_power_changes_reject ... ok
+test durable_restart_stale_writer_expiry_and_pin_substitution_fail_closed ... ok
+test valid_conflicting_witnesses_latch_across_restart_but_invalid_bytes_do_not ... ok
+test additive_work_schema_preserves_existing_v1_checkpoint_history ... ok
+test tampered_root_foreign_chain_skipped_replayed_and_broken_links_reject_atomically ... ok
+test sealed_descendant_restarts_beyond_original_trust_window_and_header_capacity has been running for over 60 seconds
+test sealed_descendant_restarts_beyond_original_trust_window_and_header_capacity ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 338.26s
+
+     Running tests/work.rs (target/debug/deps/work-e9aeeda2ba59b7df)
+
+running 3 tests
+test prepared_signing_authenticates_scope_reserves_sequence_and_preserves_retransmission ... FAILED
+test funded_job_requires_successor_and_is_consumed_across_concurrent_clients_and_restart ... FAILED
+test local_nonce_preparation_is_durable_exact_retryable_until_consumed_and_not_transferable ... FAILED
+
+failures:
+
+---- prepared_signing_authenticates_scope_reserves_sequence_and_preserves_retransmission stdout ----
+
+thread 'prepared_signing_authenticates_scope_reserves_sequence_and_preserves_retransmission' panicked at crates/finality-verifier/tests/work.rs:493:81:
+called `Result::unwrap()` on an `Err` value: table funding_replacements already exists in CREATE TABLE funding_replacements(payer BLOB NOT NULL CHECK(length(payer)=32), sequence INTEGER NOT NULL CHECK(sequence>0), intent BLOB NOT NULL UNIQUE CHECK(length(intent)=32), payload BLOB NOT NULL CHECK(length(payload)<=16384), PRIMARY KEY(payer,sequence,intent));
+                CREATE TABLE retired_funding(intent BLOB PRIMARY KEY CHECK(length(intent)=32), funding BLOB NOT NULL CHECK(length(funding)<=16384), evidence BLOB NOT NULL CHECK(length(evidence)<=131072));
+                CREATE VIEW funding_authorizations AS SELECT payer,sequence,intent,payload FROM signed_funding UNION ALL SELECT payer,sequence,intent,payload FROM funding_replacements;
+                CREATE TRIGGER replacements_no_update BEFORE UPDATE ON funding_replacements BEGIN SELECT RAISE(ABORT,'signed funding'); END;
+                CREATE TRIGGER replacements_no_delete BEFORE DELETE ON funding_replacements BEGIN SELECT RAISE(ABORT,'signed funding'); END;
+                CREATE TRIGGER retired_funding_no_update BEFORE UPDATE ON retired_funding BEGIN SELECT RAISE(ABORT,'retired funding evidence'); END;
+                CREATE TRIGGER retired_funding_no_delete BEFORE DELETE ON retired_funding BEGIN SELECT RAISE(ABORT,'retired funding evidence'); END; at offset 13
+
+Caused by:
+    Error code 1: SQL error or missing database
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- funded_job_requires_successor_and_is_consumed_across_concurrent_clients_and_restart stdout ----
+
+thread 'funded_job_requires_successor_and_is_consumed_across_concurrent_clients_and_restart' panicked at crates/finality-verifier/tests/work.rs:238:89:
+called `Result::unwrap()` on an `Err` value: table funding_replacements already exists in CREATE TABLE funding_replacements(payer BLOB NOT NULL CHECK(length(payer)=32), sequence INTEGER NOT NULL CHECK(sequence>0), intent BLOB NOT NULL UNIQUE CHECK(length(intent)=32), payload BLOB NOT NULL CHECK(length(payload)<=16384), PRIMARY KEY(payer,sequence,intent));
+                CREATE TABLE retired_funding(intent BLOB PRIMARY KEY CHECK(length(intent)=32), funding BLOB NOT NULL CHECK(length(funding)<=16384), evidence BLOB NOT NULL CHECK(length(evidence)<=131072));
+                CREATE VIEW funding_authorizations AS SELECT payer,sequence,intent,payload FROM signed_funding UNION ALL SELECT payer,sequence,intent,payload FROM funding_replacements;
+                CREATE TRIGGER replacements_no_update BEFORE UPDATE ON funding_replacements BEGIN SELECT RAISE(ABORT,'signed funding'); END;
+                CREATE TRIGGER replacements_no_delete BEFORE DELETE ON funding_replacements BEGIN SELECT RAISE(ABORT,'signed funding'); END;
+                CREATE TRIGGER retired_funding_no_update BEFORE UPDATE ON retired_funding BEGIN SELECT RAISE(ABORT,'retired funding evidence'); END;
+                CREATE TRIGGER retired_funding_no_delete BEFORE DELETE ON retired_funding BEGIN SELECT RAISE(ABORT,'retired funding evidence'); END; at offset 13
+
+Caused by:
+    Error code 1: SQL error or missing database
+
+---- local_nonce_preparation_is_durable_exact_retryable_until_consumed_and_not_transferable stdout ----
+
+thread 'local_nonce_preparation_is_durable_exact_retryable_until_consumed_and_not_transferable' panicked at crates/finality-verifier/tests/work.rs:337:89:
+called `Result::unwrap()` on an `Err` value: table funding_replacements already exists in CREATE TABLE funding_replacements(payer BLOB NOT NULL CHECK(length(payer)=32), sequence INTEGER NOT NULL CHECK(sequence>0), intent BLOB NOT NULL UNIQUE CHECK(length(intent)=32), payload BLOB NOT NULL CHECK(length(payload)<=16384), PRIMARY KEY(payer,sequence,intent));
+                CREATE TABLE retired_funding(intent BLOB PRIMARY KEY CHECK(length(intent)=32), funding BLOB NOT NULL CHECK(length(funding)<=16384), evidence BLOB NOT NULL CHECK(length(evidence)<=131072));
+                CREATE VIEW funding_authorizations AS SELECT payer,sequence,intent,payload FROM signed_funding UNION ALL SELECT payer,sequence,intent,payload FROM funding_replacements;
+                CREATE TRIGGER replacements_no_update BEFORE UPDATE ON funding_replacements BEGIN SELECT RAISE(ABORT,'signed funding'); END;
+                CREATE TRIGGER replacements_no_delete BEFORE DELETE ON funding_replacements BEGIN SELECT RAISE(ABORT,'signed funding'); END;
+                CREATE TRIGGER retired_funding_no_update BEFORE UPDATE ON retired_funding BEGIN SELECT RAISE(ABORT,'retired funding evidence'); END;
+                CREATE TRIGGER retired_funding_no_delete BEFORE DELETE ON retired_funding BEGIN SELECT RAISE(ABORT,'retired funding evidence'); END; at offset 13
+
+Caused by:
+    Error code 1: SQL error or missing database
+
+
+failures:
+    funded_job_requires_successor_and_is_consumed_across_concurrent_clients_and_restart
+    local_nonce_preparation_is_durable_exact_retryable_until_consumed_and_not_transferable
+    prepared_signing_authenticates_scope_reserves_sequence_and_preserves_retransmission
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+error: test failed, to rerun pass `-p dainet-finality-verifier --test work`

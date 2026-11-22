@@ -1,0 +1,35 @@
+    Blocking waiting for file lock on build directory
+   Compiling dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.98s
+     Running tests/reference.rs (target/debug/deps/reference-1d40c8e0a8337bbb)
+
+running 9 tests
+test absence_authenticates_zero_accounts_and_rejects_omitted_or_mixed_neighbors ... ok
+test governed_registry_funded_observation_keeps_freshness_clock_and_stale_writer_guards ... FAILED
+test durable_reference_snapshot_binds_finality_freshness_and_clock_floor ... ok
+test durable_reference_controls_require_explicit_rules_and_fresh_headers ... ok
+test rotated_funded_snapshot_requires_history_and_preserves_durable_finality_checks ... ok
+test fresh_funding_signing_reserves_sequence_and_rejects_cached_or_conflicting_spend ... ok
+test registry_current_proof_gates_funding_and_preserves_original_cancellation_authority ... ok
+test current_assignment_funding_and_historical_cancellation_share_durable_sequence_exclusion ... ok
+test expired_unfunded_authorization_retires_only_with_fresh_absence_and_survives_restart ... ok
+
+failures:
+
+---- governed_registry_funded_observation_keeps_freshness_clock_and_stale_writer_guards stdout ----
+
+thread 'governed_registry_funded_observation_keeps_freshness_clock_and_stale_writer_guards' panicked at crates/finality-verifier/tests/reference.rs:519:5:
+assertion `left == right` failed
+  left: false
+ right: true
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    governed_registry_funded_observation_keeps_freshness_clock_and_stale_writer_guards
+
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.01s
+
+error: test failed, to rerun pass `-p dainet-finality-verifier --test reference`

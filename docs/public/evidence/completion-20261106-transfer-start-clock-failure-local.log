@@ -1,0 +1,19 @@
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `test` profile [unoptimized] target(s) in 2.28s
+     Running tests/reference.rs (target/debug/deps/reference-48e308503558ba12)
+
+running 1 test
+
+thread 'typed_transfer_start_requires_fresh_proofs_and_keeps_durable_sequence_exclusion' panicked at crates/finality-verifier/tests/reference.rs:2085:10:
+called `Result::unwrap()` on an `Err` value: local clock below durable observed time
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test typed_transfer_start_requires_fresh_proofs_and_keeps_durable_sequence_exclusion ... FAILED
+
+failures:
+
+failures:
+    typed_transfer_start_requires_fresh_proofs_and_keeps_durable_sequence_exclusion
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.26s
+
+error: test failed, to rerun pass `-p dainet-finality-verifier --test reference`

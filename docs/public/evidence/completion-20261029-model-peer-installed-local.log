@@ -1,0 +1,5 @@
+PRESERVED_TRUST_ACTUAL_CONSENSUS_RESTART_PASS
+{"scope": "controlled installed VM; real peer transfer; one 4 MiB missing chunk", "success": true, "cancel_retained_partial": true, "resume_verified": true, "credits_unchanged": true, "elapsed_seconds": 244.779}
+
+CONTROLLED_INSTALLED_MODEL_DOWNLOAD_CANCEL_RESUME_PASS
+Retained disposable VMs and private state for diagnosis; no host service changed.

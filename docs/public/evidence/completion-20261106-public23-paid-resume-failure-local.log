@@ -1,0 +1,51 @@
+VM 1: upgraded with original identity/profile/journals preserved
+VM 2: upgraded with original identity/profile/journals preserved
+VM 4: upgraded with original identity/profile/journals preserved
+VM 3: upgraded with original identity/profile/journals preserved
+VM 5: upgraded with original identity/profile/journals preserved
+VM 6: upgraded with original identity/profile/journals preserved
+VM 7: upgraded with original identity/profile/journals preserved
+VM 8: upgraded with original identity/profile/journals preserved
+VM 9: upgraded with original identity/profile/journals preserved
+VM 10: upgraded with original identity/profile/journals preserved
+Private resumed state: /home/abn/decentralized-ai-network/.build/completion-20261106-public23-paid-resume
+Traceback (most recent call last):
+  File "/home/abn/decentralized-ai-network/scripts/resume-public-paid-vms.py", line 182, in <module>
+    main()
+  File "/home/abn/decentralized-ai-network/scripts/resume-public-paid-vms.py", line 139, in main
+    result['desktop_requester'] = paid.desktop(requester, 'spend', root)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/scripts/test-public-paid-vms.py", line 70, in desktop
+    output=guest.command('sudo','python3','-c',script,mode,model_root,timeout=720).stdout
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/scripts/test-three-peer-host-vms.py", line 240, in command
+    raise RuntimeError(
+RuntimeError: VM 1 command failed: sudo python3 -c 'import pathlib,subprocess,sys
+rule=pathlib.Path('"'"'/etc/polkit-1/rules.d/49-dainet-paid-vm-test.rules'"'"');assert not rule.exists()
+rule.write_text('"'"'polkit.addRule(function(action,subject){if(subject.user==="tester" && action.id==="org.dainet.desktop.manage"){return polkit.Result.YES;}});\n'"'"')
+try:
+ subprocess.run(['"'"'systemctl'"'"','"'"'restart'"'"','"'"'polkit'"'"'],check=True)
+ subprocess.run(['"'"'runuser'"'"','"'"'-u'"'"','"'"'tester'"'"','"'"'--'"'"','"'"'dbus-run-session'"'"','"'"'--'"'"','"'"'xvfb-run'"'"','"'"'-a'"'"','"'"'python3'"'"','"'"'/tmp/dainet-test/public-paid-desktop-guest.py'"'"',sys.argv[1],sys.argv[2]],check=True)
+finally:
+ rule.unlink();subprocess.run(['"'"'systemctl'"'"','"'"'restart'"'"','"'"'polkit'"'"'],check=True)
+' spend blake3:fa9f0128402c7f95078b9c55d793d37fdfc3b2b9bf06728d974080f1e6d71675
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+{"failed_operation": "public-quote", "error": "local request failed: deadline has elapsed"}
+Traceback (most recent call last):
+  File "/tmp/dainet-test/public-paid-desktop-guest.py", line 59, in <module>
+    window.generate_button.clicked();wait(lambda:not window.busy and 'cancelled before approval' in window.inference_status.get_text())
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/dainet-test/public-paid-desktop-guest.py", line 30, in wait
+    raise AssertionError(window.inference_status.get_text())
+AssertionError: Public quote unavailable. Check the node status and retry.
+
+dbus-daemon[5262]: [session uid=1000 pid=5262] Activating service name='org.a11y.Bus' requested by ':1.0' (uid=1000 pid=5276 comm="python3 /tmp/dainet-test/public-paid-desktop-guest" label="unconfined")
+dbus-daemon[5262]: [session uid=1000 pid=5262] Successfully activated service 'org.a11y.Bus'
+dbus-daemon[5284]: Activating service name='org.a11y.atspi.Registry' requested by ':1.0' (uid=1000 pid=5276 comm="python3 /tmp/dainet-test/public-paid-desktop-guest" label="unconfined")
+dbus-daemon[5284]: Successfully activated service 'org.a11y.atspi.Registry'
+Traceback (most recent call last):
+  File "<string>", line 6, in <module>
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['runuser', '-u', 'tester', '--', 'dbus-run-session', '--', 'xvfb-run', '-a', 'python3', '/tmp/dainet-test/public-paid-desktop-guest.py', 'spend', 'blake3:fa9f0128402c7f95078b9c55d793d37fdfc3b2b9bf06728d974080f1e6d71675']' returned non-zero exit status 1.
+

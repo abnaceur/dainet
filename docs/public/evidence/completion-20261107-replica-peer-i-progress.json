@@ -1,0 +1,173 @@
+{
+  "scope": "same-host candidate development; not independent acceptance",
+  "recovered": {
+    "allocated_ceiling": 40,
+    "attempts": [
+      {
+        "charged": null,
+        "created": 1794005800,
+        "finality": null,
+        "historical": false,
+        "intent": "5e4aaa823f67ac8ba430956e69c12b27facdb506c018e830c14709099d1375fd",
+        "provider": "5f01a95646d32b42818b3c5602aeab554c003431f60918f44b548457139707c3",
+        "refunded": null,
+        "slot": 0,
+        "status": null
+      }
+    ],
+    "clock_floor": 1794005800,
+    "id": "29fac8dfe5dece8be2b08e8a8335f65c2410c2a1f1bfd45be4a9515ae0699868",
+    "policy": {
+      "assignment": "13f84ce4445aea30954833e33c81a2a3254073dede5410e22d96537798bea7da",
+      "attempt_debit": 40,
+      "chunks": [
+        "blake3:5d70d2a20e55eadf2f6e5070dd80e4ca8225b5e90fb3e034a8a7163b23d99cc3",
+        "blake3:7c74868beed063fc5d6fe487366bbd0cc739112f29a242291375042e77269dc4",
+        "blake3:e8dd54c2d9cd1edc06f2f9d1b3e7fdf51ddb777ee3e82597fde6766dae655c56"
+      ],
+      "created": 1794005795,
+      "expires": 1794009395,
+      "fingerprint": "444137dbd2fa87c87af401d92ca1ddfd9033a014cfa6366e876a466c191b4c5f",
+      "genesis": "3265fcfa543dde3adb486073f7c027239fac1b018059ec049f0022afa19b1ed9",
+      "lease_seconds": 30,
+      "maximum_attempts": 2,
+      "maximum_debit": 80,
+      "network": "controlled-custody-loopback",
+      "nonce": "7647160b054de4d19498fd2e18fd1fa65a761ec710e5d29520c81a0bc6484269",
+      "payer": "08c4ff3b1d440e2dcd4cd89ccb7d4fd1a1091dcbeae3f438cef47e418941e9e6",
+      "providers": [
+        "5bd7393f7932d55c6e062fa4b230b0cfaba32dc2ba4c16a0da57c3f7afb40f8f",
+        "5f01a95646d32b42818b3c5602aeab554c003431f60918f44b548457139707c3"
+      ],
+      "reservation_genesis": "7e1027824876c2f269a4f79dcac97df235c78e8313a91599adc7001bc605f01e",
+      "response_seconds": 15,
+      "root": "blake3:6f89b29ca77becb7ecf37b37d06b711140508afa9cb9cf56f94a4f831f9ad567",
+      "slots": 1,
+      "version": 1
+    },
+    "scope": "Historical custody rounds; current live replicas and independent operators are not established.",
+    "status": "WAITING_FOR_VERIFIED_STORAGE_OR_SETTLEMENT",
+    "stopped": false
+  },
+  "first_terminal": {
+    "status": {
+      "allocated_ceiling": 40,
+      "attempts": [
+        {
+          "charged": 5,
+          "created": 1794005800,
+          "finality": true,
+          "historical": true,
+          "intent": "5e4aaa823f67ac8ba430956e69c12b27facdb506c018e830c14709099d1375fd",
+          "provider": "5f01a95646d32b42818b3c5602aeab554c003431f60918f44b548457139707c3",
+          "refunded": 5,
+          "slot": 0,
+          "status": "COMPLETED"
+        }
+      ],
+      "clock_floor": 1794005810,
+      "id": "29fac8dfe5dece8be2b08e8a8335f65c2410c2a1f1bfd45be4a9515ae0699868",
+      "policy": {
+        "assignment": "13f84ce4445aea30954833e33c81a2a3254073dede5410e22d96537798bea7da",
+        "attempt_debit": 40,
+        "chunks": [
+          "blake3:5d70d2a20e55eadf2f6e5070dd80e4ca8225b5e90fb3e034a8a7163b23d99cc3",
+          "blake3:7c74868beed063fc5d6fe487366bbd0cc739112f29a242291375042e77269dc4",
+          "blake3:e8dd54c2d9cd1edc06f2f9d1b3e7fdf51ddb777ee3e82597fde6766dae655c56"
+        ],
+        "created": 1794005795,
+        "expires": 1794009395,
+        "fingerprint": "444137dbd2fa87c87af401d92ca1ddfd9033a014cfa6366e876a466c191b4c5f",
+        "genesis": "3265fcfa543dde3adb486073f7c027239fac1b018059ec049f0022afa19b1ed9",
+        "lease_seconds": 30,
+        "maximum_attempts": 2,
+        "maximum_debit": 80,
+        "network": "controlled-custody-loopback",
+        "nonce": "7647160b054de4d19498fd2e18fd1fa65a761ec710e5d29520c81a0bc6484269",
+        "payer": "08c4ff3b1d440e2dcd4cd89ccb7d4fd1a1091dcbeae3f438cef47e418941e9e6",
+        "providers": [
+          "5bd7393f7932d55c6e062fa4b230b0cfaba32dc2ba4c16a0da57c3f7afb40f8f",
+          "5f01a95646d32b42818b3c5602aeab554c003431f60918f44b548457139707c3"
+        ],
+        "reservation_genesis": "7e1027824876c2f269a4f79dcac97df235c78e8313a91599adc7001bc605f01e",
+        "response_seconds": 15,
+        "root": "blake3:6f89b29ca77becb7ecf37b37d06b711140508afa9cb9cf56f94a4f831f9ad567",
+        "slots": 1,
+        "version": 1
+      },
+      "scope": "Historical custody rounds; current live replicas and independent operators are not established.",
+      "status": "WAITING_FOR_VERIFIED_STORAGE_OR_SETTLEMENT",
+      "stopped": false
+    },
+    "audit": {
+      "charged": 5,
+      "intent": "5e4aaa823f67ac8ba430956e69c12b27facdb506c018e830c14709099d1375fd",
+      "lines": [
+        {
+          "charged": 2,
+          "payee": "5f01a95646d32b42818b3c5602aeab554c003431f60918f44b548457139707c3",
+          "role": 1,
+          "units": 2100030
+        },
+        {
+          "charged": 1,
+          "payee": "430db6d25dc3f29dedff3951483f858a1b5248a4483ed903f5310c573d1336e2",
+          "role": 2,
+          "units": 1
+        },
+        {
+          "charged": 0,
+          "payee": "7a9798983b872eeead1442a20345317ad0ca98d3e2b43f5461de4af3da82f0cf",
+          "role": 2,
+          "units": 0
+        },
+        {
+          "charged": 1,
+          "payee": "b96f91e0ffe0d56fa241519b9381f442991677c6f143859f32457807fb38dee7",
+          "role": 2,
+          "units": 1
+        },
+        {
+          "charged": 1,
+          "payee": "d2c8b8a3f26faa3b40bd65f1e9abf976cc62211c07203e1290cc93dd501135e9",
+          "role": 2,
+          "units": 1
+        },
+        {
+          "charged": 0,
+          "payee": "3e2db8dc9789d4a2c775d91d51a157327fa040a4a789142f08676cc569b7c317",
+          "role": 3,
+          "units": 0
+        },
+        {
+          "charged": 0,
+          "payee": "a2e67a8a486861bc9b43872a7e35a1a99fca24ed426e37cd60a346a903faa3cf",
+          "role": 3,
+          "units": 0
+        },
+        {
+          "charged": 0,
+          "payee": "e07c8f31ab37eab7134a91c87f1be4fa14ab2550e295cd1aadc1a90c813cf0d9",
+          "role": 3,
+          "units": 0
+        },
+        {
+          "charged": 0,
+          "payee": "e63d307af7e144e0e00e3ec8cef6bdd746df8cce317f5a668c6b93b52010d2c3",
+          "role": 3,
+          "units": 0
+        }
+      ],
+      "paid_reviewers": 3,
+      "provider_units": 2100030,
+      "refunded": 5
+    }
+  },
+  "replacement_copy": {
+    "admitted": false,
+    "provider_claim": false,
+    "signed_inventory": false,
+    "total_chunks": 3,
+    "verified_chunks": 3
+  }
+}

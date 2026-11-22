@@ -1,0 +1,12 @@
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.45s
+     Running tests/work.rs (target/debug/deps/work-52d560434906b2f2)
+
+running 3 tests
+test funded_job_requires_successor_and_is_consumed_across_concurrent_clients_and_restart ... ok
+test prepared_signing_authenticates_scope_reserves_sequence_and_preserves_retransmission ... ok
+test local_nonce_preparation_is_durable_exact_retryable_until_consumed_and_not_transferable ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+

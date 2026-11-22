@@ -229,12 +229,23 @@ fn reference_backend_case(version: u32) {
         .map(|_| Identity::generate().public_key().to_vec())
         .collect();
     adjudicators.sort();
+    let registry = (version >= 6).then(|| {
+        dainet_registry::governed::GovernedPolicy::from_policy(&dainet_registry::Policy {
+            network: "catalog-adapter-test".into(),
+            proposers: vec![keys[0].node_id()],
+            validators: keys.iter().map(Identity::node_id).collect(),
+            quorum: 3,
+            allow_validation: false,
+        })
+        .unwrap()
+    });
     let genesis = dainet_public_application::reference::Genesis {
+        registry: registry.clone(),
         version,
         network: governance.network.clone(),
         governance: Some(governance.clone()),
         reservations: Some(ReservationGenesis {
-            version: 1,
+            version: if version >= 3 { version - 1 } else { 1 },
             assignment: Some(Assignment {
                 genesis: governance.network.clone(),
                 policy: vec![2; 32],
@@ -246,6 +257,10 @@ fn reference_backend_case(version: u32) {
                 adjudicators,
                 challenge_blocks: 2,
                 maximum_lifetime_blocks: 100,
+                registry_policy: registry
+                    .as_ref()
+                    .map(|p| p.digest().unwrap())
+                    .unwrap_or_default(),
             }),
             allocations: vec![Allocation {
                 account: Identity::generate().public_key().to_vec(),
@@ -370,7 +385,7 @@ fn reference_backend_case(version: u32) {
         commit(&mut app);
     }
     assert!(app.state().work_policy(&[2; 32]).unwrap().enabled);
-    if version == 2 {
+    if version >= 2 {
         let historical = app
             .handle(Request {
                 value: Some(request::Value::Query(RequestQuery {
@@ -400,9 +415,9 @@ fn reference_backend_case(version: u32) {
     drop(app);
     let mut app = Adapter::open_reference(&path, &genesis, 1_048_576).unwrap();
     assert_eq!(app.root(), committed);
-    let committed_height = if version == 2 { 74 } else { 9 };
+    let committed_height = if version >= 2 { 74 } else { 9 };
     assert_eq!(app.state().height(), committed_height);
-    if version == 2 {
+    if version >= 2 {
         let historical = app
             .handle(Request {
                 value: Some(request::Value::Query(RequestQuery {
@@ -441,19 +456,74 @@ fn reference_backend_case(version: u32) {
     let response::Value::Query(reply) = reply.value.unwrap() else {
         panic!("query response")
     };
-    if version == 2 {
+    if version >= 2 {
         assert_eq!(reply.code, 0);
-        let policy = dainet_public_application::reference::proof::verify_policy(
+        let policy = dainet_public_application::reference::proof::verify_policy_for_rules(
             &reply.value,
             &initial.genesis_id().try_into().unwrap(),
             committed_height,
             &committed.clone().try_into().unwrap(),
             &[2; 32],
+            if version == 9 { 8 } else { 1 },
         )
         .unwrap();
         assert!(policy.enabled);
     } else {
         assert_ne!(reply.code, 0);
+    }
+    if version == 9 {
+        for (path, key) in [
+            (
+                "/dainet/reference/catalog/v1",
+                initial.genesis_id().to_vec(),
+            ),
+            ("/dainet/reference/current-registry/v1", vec![2; 32]),
+        ] {
+            let result = app
+                .handle(Request {
+                    value: Some(request::Value::Query(RequestQuery {
+                        prove: true,
+                        path: path.into(),
+                        data: key.into(),
+                        height: 0,
+                    })),
+                })
+                .unwrap();
+            let Some(response::Value::Query(reply)) = result.value else {
+                panic!("query response");
+            };
+            assert_eq!(reply.code, 0);
+            let network = initial.genesis_id().try_into().unwrap();
+            let root = committed.clone().try_into().unwrap();
+            if path.ends_with("catalog/v1") {
+                let index = dainet_public_application::reference::proof::verify_catalog_for_rules(
+                    &reply.value,
+                    &network,
+                    committed_height,
+                    &root,
+                    8,
+                )
+                .unwrap();
+                assert_eq!(index.entries.len(), 1);
+                assert_eq!(
+                    index.entries[0].assignment,
+                    initial.assignment().id().unwrap()
+                );
+            } else {
+                let registry = registry.as_ref().unwrap();
+                let actual =
+                    dainet_public_application::reference::proof::verify_registry_for_rules(
+                        &reply.value,
+                        &network,
+                        committed_height,
+                        &root,
+                        &registry.digest().unwrap(),
+                        8,
+                    )
+                    .unwrap();
+                assert_eq!(&actual, registry);
+            }
+        }
     }
     drop(app);
     fs::remove_dir_all(root).unwrap();
@@ -466,4 +536,9 @@ fn governed_reference_backend_requires_explicit_genesis_and_commits_policy_durab
 #[test]
 fn reference_v2_queries_return_verifiable_committed_policy() {
     reference_backend_case(2);
+}
+
+#[test]
+fn catalog_backend_commits_and_recovers_explicit_rules_eight_proofs() {
+    reference_backend_case(9);
 }

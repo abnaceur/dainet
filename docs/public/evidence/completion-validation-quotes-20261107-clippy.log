@@ -1,0 +1,31 @@
+    Checking dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+    Checking dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+    Checking dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+    Checking dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Checking dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+    Checking dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+    Checking dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+    Checking dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+    Checking dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Checking dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+error: this loop never actually loops
+   --> crates/daemon/src/public_requester.rs:295:17
+    |
+295 | /                 for bytes in artifacts {
+296 | |                     let artifact: Artifact = canonical(&bytes, 49152)?;
+297 | |                     ensure!(
+298 | |                         artifact.network_id == spec.network
+...   |
+329 | |                     break;
+330 | |                 }
+    | |_________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#never_loop
+    = note: `-D clippy::never-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::never_loop)]`
+help: if you need the first element of the iterator, try writing
+    |
+295 |                 if let Some(bytes) = artifacts.into_iter().next() {
+    |                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+error: could not compile `dainet-daemon` (bin "dainetd" test) due to 1 previous error

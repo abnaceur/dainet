@@ -1,0 +1,30 @@
+{
+  "decision": "ADR 0077 / P077",
+  "date": "2026-10-30",
+  "source_sha256": {
+    "crates/daemon/src/public_quotes.rs": "223d0729c4dfcf0d3467a7db52beb80d68aa3be6c96f1c7ab66c540a8d17c260",
+    "crates/daemon/src/finality.rs": "b0b045c349309cf4280053f3d0080fdc846f2a9ec88199e766b34898e8912b6b",
+    "crates/daemon/src/runtime_registry_client.rs": "ea8d2bccc0642a9d3596db96a5bdc77b2d6fd17d50e04d0706a66d2f25fef020"
+  },
+  "checks": [
+    {
+      "command": "cargo test -p dainet-daemon --locked",
+      "exit_code": 0,
+      "tests": 19
+    },
+    {
+      "command": "cargo clippy --workspace --all-targets --locked -- -D warnings",
+      "exit_code": 0
+    }
+  ],
+  "installed_result": "pending; public18 failed quote preparation before funding",
+  "not_run": [
+    "full baseline after latest changes",
+    "installed latest quote/courier behavior",
+    "installed governed paid execution",
+    "installed rotated paid ML",
+    "external acceptance",
+    "GPU hardware",
+    "production release signing"
+  ]
+}

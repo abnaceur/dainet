@@ -1,0 +1,8 @@
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+   Compiling dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+   Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+   Compiling dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+   Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+    Finished `dev` profile [unoptimized] target(s) in 58.35s

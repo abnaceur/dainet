@@ -1,0 +1,46 @@
+{
+  "date": "2026-10-30",
+  "decision": "ADR 0074 / P074",
+  "git_head": "ca97d008931ba77a8fb786a81d8dcd47f5b64336",
+  "dirty_worktree_preserved": true,
+  "source_sha256": {
+    "crates/registry/src/lib.rs": "68364a5ada613eada79ab71b8ffab2424739375fe1020423813e2fbccbf164ee",
+    "crates/daemon/src/funded_registry.rs": "288b52cecff3d034463cd1868220b5d2cf6dff666767eebd47d02fc3a2f24f5f",
+    "crates/daemon/src/main.rs": "4694257075c6f0c641a46d28fdef6001337998c02f4942de3e06eba5526f9ddf",
+    "crates/daemon/src/runtime_client.rs": "52e56da96caab6196ad8b032814e529425701e8872d21803c73c0426fdf66f3e",
+    "tests/registry-routing.py": "90a28b739753eabfb4ad7f6fdf8020b5d1d46b88c647d323d481813f3a2cecea"
+  },
+  "checks": [
+    {
+      "command": "cargo test -p dainet-registry -p dainet-daemon --locked",
+      "exit_code": 0,
+      "tests": 26
+    },
+    {
+      "command": "cargo clippy --workspace --all-targets --locked -- -D warnings",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo build --locked -p dainet-daemon -p dainet-cli && python3 tests/registry-routing.py",
+      "exit_code": 0,
+      "scope": "two real private loopback daemons, signed proposal only, non-executable fixture"
+    },
+    {
+      "command": "cargo fmt --all -- --check; git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "not_run": [
+    "full baseline after recovery changes",
+    "rules-5 profile activation",
+    "live governed historical recovery and funded runtime handoff",
+    "installed rotated paid ML",
+    "GPU hardware",
+    "Internet or independent operators",
+    "CI",
+    "external security review",
+    "release signing",
+    "P07-P18 acceptance"
+  ],
+  "host_services_keys_configuration_unchanged": true
+}

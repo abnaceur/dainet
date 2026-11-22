@@ -39,6 +39,11 @@ process=connect()
 try:
     plan=call('runtime-plan');assert not plan['installed'] and plan['can_install']
     request={'expected_lock_sha256':plan['lock_sha256'],'accept_install':True}
+    if 'catalog_sha256' in plan:
+        assert 0<plan['download_bytes']<1024**3 and plan['profile']=='cpu-reference-v1'
+        request['expected_catalog_sha256']=plan['catalog_sha256']
+        call('runtime-install',{**request,'expected_catalog_sha256':'0'*64},False)
+        call('runtime-install',{**request,'profile':'cuda'},False)
     raw=(json.dumps({'version':1,'id':999,'operation':'runtime-install','arguments':request})+'\n').encode()
     result=subprocess.run([helper],input=raw,capture_output=True,timeout=15)
     assert json.loads(result.stdout)['error']['code']=='separate_authorization_required'

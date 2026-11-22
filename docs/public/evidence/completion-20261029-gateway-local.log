@@ -1,0 +1,10 @@
+MANAGEMENT_PUBLIC_PRICE_REVISION_AND_NO_IMPLICIT_SHARING_GATE_PASS
+MANAGEMENT_AUTHENTICATED_REVISION_PREVIEW_RESTART_GATE_PASS
+MANAGEMENT_CONCURRENT_EDIT_AND_LOCK_PERMISSIONS_GATE_PASS
+MANAGEMENT_UNCONFIGURED_CREDITS_NO_STARTER_ISSUANCE_GATE_PASS
+MANAGEMENT_LOOPBACK_WEB_UI_AUTHORIZATION_GATE_PASS
+Traceback (most recent call last):
+  File "/home/abn/decentralized-ai-network/tests/management-smoke.py", line 142, in <module>
+    status=json.loads(response.read());assert status['network_mode']=='public-testnet' and status['credit_kind']=='public-finalized' and status['available_credits'] is None
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

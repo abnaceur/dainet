@@ -1,0 +1,17 @@
+   Compiling libp2p-tls v0.6.2
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+   Compiling libp2p-quic v0.12.0
+   Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+   Compiling libp2p v0.55.0
+   Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+   Compiling dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+   Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+   Compiling dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 30.80s
+     Running unittests src/main.rs (target/debug/deps/dainet-41c065ca28e3e102)
+
+running 1 test
+test work_archive::tests::publication_rejects_overwrite_and_unverified_output ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+

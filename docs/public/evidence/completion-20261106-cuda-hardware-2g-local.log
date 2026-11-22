@@ -1,0 +1,2 @@
+sha256:8c91189730893007cb04b5ccccce82815c421de8ec335b94f009d81e04f49d99
+{"tokens": [504, 3575, 282, 4649, 314, 7042, 30, 2], "text": "The capital of France is Paris.", "input_tokens": 37, "elapsed_ms": 2716, "peak_allocated_bytes": 596947456, "peak_reserved_bytes": 618659840, "device": "NVIDIA GeForce GTX 1650 Ti", "compute_capability": [7, 5]}

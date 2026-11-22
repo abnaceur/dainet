@@ -1,0 +1,124 @@
+{
+  "scope": "four controlled loopback validators; not independent public operators",
+  "engine_sha256": "348463586476e618b41fa69bfe1c83b9327482d01687a5bf37a741c6aa97d8d3",
+  "source_base_commit": "ca97d008931ba77a8fb786a81d8dcd47f5b64336",
+  "source_sha256": {
+    "tests/reference-engine.py": "5792dbb0f87d0d2568b8b5f490e557e6c1c4a2b81cb98093c8723719aaab3c8d",
+    "crates/consensus-adapter/examples/reference-driver.rs": "8ab23e3f9ac4ffc88d6dde2722da1b28dcf2472ffc76d27767e70e795b8163d2",
+    "crates/consensus-adapter/src/bin/dainet-public-bootstrap.rs": "bdc62c6e55786cbdedfc04a3087c377d2c2654f15aa141f480da2aecf5e1a3f0",
+    "crates/public-application/src/reference.rs": "c7858d5c1a284ac234e786f37952d74dc14dd745e872e38e494e24abb2934b82",
+    "crates/settlement/src/reference_funding/reservations.rs": "3f93ab28c9e27f02a93360aeb62a88b8179d3b34913d09a724579c54a66a86fd"
+  },
+  "policy_quorum": true,
+  "no_quorum_halted_height": 29,
+  "funded_height": 31,
+  "same_header_height": 99,
+  "same_header_app_hash": "0293292B9948C3811BADD308BDB87F6A10785C50FC8CEF55DF7EA52AA54C2677",
+  "refund_deadline": 150,
+  "payer_initial_and_final": 20,
+  "reserved": 18,
+  "earned_payments": false,
+  "assignment_rotation": true,
+  "registry_rotation": true,
+  "ordered_controls": true,
+  "client_finality_verified": true,
+  "application_version": 8,
+  "equivalent_quorums": true,
+  "local_checkpoint_retention": true,
+  "terminal_retirement": [
+    {
+      "assignment_epoch": 2,
+      "available": 20,
+      "enabled": false,
+      "height": 216,
+      "retained_accounts": 1,
+      "retained_assignments": 1,
+      "retained_holds": 0,
+      "retained_registries": 1,
+      "root": "991e8c814dc5965781bfc766ea2487b672c00ce8abfb97d79817f856c136f089",
+      "sequence": 2
+    },
+    {
+      "assignment_epoch": 2,
+      "available": 20,
+      "enabled": false,
+      "height": 216,
+      "retained_accounts": 1,
+      "retained_assignments": 1,
+      "retained_holds": 0,
+      "retained_registries": 1,
+      "root": "991e8c814dc5965781bfc766ea2487b672c00ce8abfb97d79817f856c136f089",
+      "sequence": 2
+    },
+    {
+      "assignment_epoch": 2,
+      "available": 20,
+      "enabled": false,
+      "height": 216,
+      "retained_accounts": 1,
+      "retained_assignments": 1,
+      "retained_holds": 0,
+      "retained_registries": 1,
+      "root": "991e8c814dc5965781bfc766ea2487b672c00ce8abfb97d79817f856c136f089",
+      "sequence": 2
+    },
+    {
+      "assignment_epoch": 2,
+      "available": 20,
+      "enabled": false,
+      "height": 216,
+      "retained_accounts": 1,
+      "retained_assignments": 1,
+      "retained_holds": 0,
+      "retained_registries": 1,
+      "root": "991e8c814dc5965781bfc766ea2487b672c00ce8abfb97d79817f856c136f089",
+      "sequence": 2
+    }
+  ],
+  "retention": [
+    {
+      "height": 216,
+      "oldest_retained_height": 128,
+      "pending": [],
+      "replay_checkpoint_height": 160,
+      "retained_payload_bytes": 168,
+      "state_root": "991e8c814dc5965781bfc766ea2487b672c00ce8abfb97d79817f856c136f089",
+      "work_policy_enabled": false
+    },
+    {
+      "height": 217,
+      "oldest_retained_height": 128,
+      "pending": [],
+      "replay_checkpoint_height": 160,
+      "retained_payload_bytes": 171,
+      "state_root": "f2d171082372832b84c0536c6b20f21591c319a9b6117c526b7af4cbb7a25d56",
+      "work_policy_enabled": false
+    },
+    {
+      "height": 216,
+      "oldest_retained_height": 128,
+      "pending": [],
+      "replay_checkpoint_height": 160,
+      "retained_payload_bytes": 168,
+      "state_root": "991e8c814dc5965781bfc766ea2487b672c00ce8abfb97d79817f856c136f089",
+      "work_policy_enabled": false
+    },
+    {
+      "height": 217,
+      "oldest_retained_height": 128,
+      "pending": [],
+      "replay_checkpoint_height": 160,
+      "retained_payload_bytes": 171,
+      "state_root": "f2d171082372832b84c0536c6b20f21591c319a9b6117c526b7af4cbb7a25d56",
+      "work_policy_enabled": false
+    }
+  ],
+  "archive_recovery": {
+    "archive_digest": "f4f4890e60937fea93274d02354d204e88fe3e586f692fd419aadd25fa6af538",
+    "height": 217,
+    "retained_from": 128,
+    "scope": "local archive verified against supplied expected state; no client trust reset or public acceptance",
+    "state_root": "f2d171082372832b84c0536c6b20f21591c319a9b6117c526b7af4cbb7a25d56",
+    "expected_root_source": "matching successor app hashes from two actual controlled validators; not independent operator evidence"
+  }
+}

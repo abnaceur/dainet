@@ -1,0 +1,123 @@
+{
+  "scope": "same-host loopback daemons and four actual validators; generated storage bytes and synthetic registry votes; not ML or independent evidence",
+  "passed": true,
+  "binary_sha256": {
+    "dainet": "c424ac05dd543ef4345c7e35daf064a0638cba77ce7ef575f01a124b243b2dde",
+    "dainetd": "62f4420cc33f0e95ba18823ce268beec3bd651d23bb740ef0e89b132f8c2f6b7",
+    "dainet-consensus-adapter": "637391c18b404a29789e3a3226f7c751b1f305c448f7596ff9329850a8aeb116",
+    "dainet-public-bootstrap": "129abb2ea0792cbc955157af0b593ef06265db75836a2e273cbdd42ffcd72536"
+  },
+  "quote": {
+    "available": 1000,
+    "chunks": [
+      {
+        "bytes": 4465,
+        "hash": "blake3:5d70d2a20e55eadf2f6e5070dd80e4ca8225b5e90fb3e034a8a7163b23d99cc3"
+      },
+      {
+        "bytes": 32768,
+        "hash": "blake3:7c74868beed063fc5d6fe487366bbd0cc739112f29a242291375042e77269dc4"
+      },
+      {
+        "bytes": 32768,
+        "hash": "blake3:e8dd54c2d9cd1edc06f2f9d1b3e7fdf51ddb777ee3e82597fde6766dae655c56"
+      }
+    ],
+    "content_bytes": 70001,
+    "execution_mode": "community",
+    "final_deadline": 626,
+    "intent": "d03e9f84c35ac0126dfad3fa3a4724c70b048e213f0d5774428bc98e72fe4948",
+    "job": "ffcb6b1403a61877ce019ea5b1bd55eb49505710e7239be4c0fc550f56875a61",
+    "lines": [
+      {
+        "maximum_charge": 2,
+        "maximum_units": 70001,
+        "payee": "417b95e6fda209681312249282e601093ce9b97909dd99588ae4590b63d147e1",
+        "role": 1
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "143c81d8252e745687a01783835091c70d89201e8c79dfcdd3716009c1bea0f6",
+        "role": 2
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "4e28a54681f581771ea9ccb03c9fe1f9f5b9928c13edfc4984c6e22b39757c87",
+        "role": 2
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "5062043c846c117cc1c93f40d4e7dbf9e44d9ae834748dba185b2357f3b49b2b",
+        "role": 2
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "c4b60448f08f42be6ac3c57ad96aee6afe68b2d8adfc2bef30edf0888c4bf36c",
+        "role": 2
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "28243d214b3f4ac9afa1a59a2fafaf5c33584796f62b82ccf07112791f14d540",
+        "role": 3
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "63d0fc19c92a498a3699701ff6db5e0bc5ac85d55d3783b537789bff5c269525",
+        "role": 3
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "ba219e8a032c69ef9c035b164690d0f8d4bfd3cc49f04d605fa7a48fe19f2d92",
+        "role": 3
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "f3c11dec7c6649bb11486b6e5bbc892ff451bb6ddfb83d229818013a19f8ac83",
+        "role": 3
+      }
+    ],
+    "maximum_debit": 40,
+    "privacy": "The provider and assigned reviewers learn the requested content identities and destination. A receipt does not establish independent operators or private routing.",
+    "provider": "417b95e6fda209681312249282e601093ce9b97909dd99588ae4590b63d147e1",
+    "provider_deadline": 223,
+    "quotes_expire_at": 1793958762,
+    "recipient": "8a9918ebad16ac57a27abe117b6429430d47a5a1beed73062f2614cd8ac09c5a",
+    "reserved": 10,
+    "review_deadline": 420,
+    "root": "blake3:628b5346a503ee103727f85af135feb0e695f06c25e446ead771dd8fc04b673f",
+    "units": "verified_bytes",
+    "verification": "Funded review of an exact recipient-signed content receipt, with challenge and adjudication.",
+    "version": 1,
+    "work_class": "transfer"
+  },
+  "outcome": {
+    "accepted": true,
+    "cancel_requested": false,
+    "charged": 5,
+    "finality": true,
+    "finalized_height": 74,
+    "historical": true,
+    "intent": "d03e9f84c35ac0126dfad3fa3a4724c70b048e213f0d5774428bc98e72fe4948",
+    "maximum_debit": 40,
+    "refunded": 5,
+    "status": "COMPLETED",
+    "text": "Verified 70001 content bytes delivered",
+    "version": 1
+  },
+  "verified_content": {
+    "admitted": false,
+    "provider_claim": false,
+    "signed_inventory": false,
+    "total_chunks": 3,
+    "verified_chunks": 3
+  },
+  "restart_identical": true
+}

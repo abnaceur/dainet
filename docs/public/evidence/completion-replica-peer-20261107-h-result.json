@@ -1,0 +1,11 @@
+{
+  "scope": "same-host loopback daemons and four actual validators; generated storage bytes and synthetic registry votes; not ML or independent evidence",
+  "passed": false,
+  "binary_sha256": {
+    "dainet": "351424af42d887bbbca68f67da7c288e0f9bb3237a58902d79a31b782fbb8910",
+    "dainetd": "43644e772c26c2b7d1ad8f81daae32f9f9d35f2fba8de5bf69b5eacd60242d44",
+    "dainet-consensus-adapter": "5fba14b2e3e675ea35effa1f72667b3133b45985cbbaeae9c116f0eb7dfe24d4",
+    "dainet-public-bootstrap": "fa48b9bbd2a2687a41a868667cbd7724619485e4a0946a80f5dccbb3d8a8f64d"
+  },
+  "error": "Traceback (most recent call last):\n  File \"/home/abn/decentralized-ai-network/tests/public-replica-desktop.py\", line 59, in <module>\n    wait(lambda: not window.busy and 'Storage plan cancelled.' in window.status.get_text())\n  File \"/home/abn/decentralized-ai-network/tests/public-replica-desktop.py\", line 31, in wait\n    raise AssertionError(window.status.get_text())\nAssertionError: local request failed: funded role quote unavailable after bounded retries\n"
+}

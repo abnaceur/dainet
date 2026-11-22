@@ -1,0 +1,24 @@
+   Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+   Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+   Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+   Compiling dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+   Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+    Finished `test` profile [unoptimized] target(s) in 19.88s
+     Running tests/public_profile_config.rs (target/debug/deps/public_profile_config-f463e56c1b6d4b37)
+
+running 1 test
+
+thread 'validation_consent_and_prices_are_separate_revision_bound_owner_choices' panicked at crates/api/tests/public_profile_config.rs:479:69:
+called `Result::unwrap()` on an `Err` value: peer-only public profile finality-peer bounds
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test validation_consent_and_prices_are_separate_revision_bound_owner_choices ... FAILED
+
+failures:
+
+failures:
+    validation_consent_and_prices_are_separate_revision_bound_owner_choices
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p dainet-api --test public_profile_config`

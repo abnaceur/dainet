@@ -1,0 +1,19 @@
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+error[E0433]: failed to resolve: use of undeclared crate or module `rusqlite`
+   --> crates/daemon/src/finality_admission_tests.rs:854:14
+    |
+854 |     let db = rusqlite::Connection::open(&db_path).unwrap();
+    |              ^^^^^^^^ use of undeclared crate or module `rusqlite`
+    |
+help: consider importing this struct
+    |
+3   + use crate::limited_listener::Connection;
+    |
+help: if you import `Connection`, refer to it directly
+    |
+854 -     let db = rusqlite::Connection::open(&db_path).unwrap();
+854 +     let db = Connection::open(&db_path).unwrap();
+    |
+
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `dainet-daemon` (bin "dainetd" test) due to 1 previous error

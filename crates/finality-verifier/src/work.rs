@@ -325,11 +325,7 @@ impl DurableVerifier {
                 && recorded.5 == ticket.prepared_at.to_string(),
             "prepared context differs"
         );
-        let predecessor: Vec<u8> = tx.query_row(
-            "SELECT hash FROM headers WHERE height=?1",
-            [ticket.checkpoint.height],
-            |r| r.get(0),
-        )?;
+        let predecessor = crate::journal::retained_header_hash(&tx, ticket.checkpoint.height)?;
         ensure!(
             predecessor == ticket.checkpoint.block_hash.as_bytes(),
             "prepared history differs"
@@ -427,12 +423,7 @@ impl DurableVerifier {
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
         guard(&tx, &self.verifier, self.bytes)?;
         observe_work_time(&tx, now)?;
-        let predecessor: Vec<u8> = tx
-            .query_row(
-                "SELECT hash FROM headers WHERE height=?1",
-                [check.height],
-                |r| r.get(0),
-            )
+        let predecessor = crate::journal::retained_header_hash(&tx, check.height)
             .context("work check belongs to another trust history")?;
         ensure!(
             predecessor == check.header_hash.as_bytes(),

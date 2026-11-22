@@ -1,0 +1,13 @@
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+error[E0277]: the trait bound `Vec<u8>: std::error::Error` is not satisfied
+   --> crates/consensus-adapter/examples/reference-driver.rs:222:49
+    |
+222 |         let root = state.state_root().try_into()?;
+    |                                                 ^ the trait `std::error::Error` is not implemented for `Vec<u8>`
+    |
+    = help: the trait `FromResidual<Result<Infallible, E>>` is implemented for `Result<T, F>`
+    = note: required for `anyhow::Error` to implement `From<Vec<u8>>`
+    = note: required for `Result<(), anyhow::Error>` to implement `FromResidual<Result<Infallible, Vec<u8>>>`
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `dainet-consensus-adapter` (example "reference-driver") due to 1 previous error

@@ -66,17 +66,17 @@ def main():
     args = parser.parse_args()
     state = args.state_dir.resolve()
     report = json.loads(regular_bytes(state / "deployment-report.json", 262_144))
-    profile_dir = (state / report["current_profile_directory"]).resolve()
+    profile_dir = (state / report.get("current_profile_directory", "network")).resolve()
     network = (state / "network").resolve()
-    if profile_dir.parent != network:
-        raise ValueError("current profile must be one direct child of the network directory")
+    if profile_dir != network and profile_dir.parent != network:
+        raise ValueError("current profile must be the network directory or one direct child")
     fingerprint_record = regular_bytes(profile_dir / "network-profile.fingerprint", 256).decode()
     fields = fingerprint_record.split()
     if len(fields) != 2 or fields[1] != "network-profile.json" or fields[0] != report["profile_fingerprint"]:
         raise ValueError("profile fingerprint record does not match deployment report")
     profile = json.loads(regular_bytes(profile_dir / "network-profile.json", 32_768))
-    if profile.get("schema_version") != 2 or profile.get("finality_sources") != []:
-        raise ValueError("onboarding requires a peer-only schema-2 profile")
+    if profile.get("schema_version") != report["genesis"]["profile_schema_version"] or profile.get("finality_sources") != []:
+        raise ValueError("onboarding requires the peer-only profile for this genesis")
     package = args.package.resolve()
     build = json.loads(regular_bytes(Path(str(package) + ".build.json"), 64_000))
     if build.get("dirty") is not False or build.get("source_commit") != report["source_commit"]:
@@ -146,10 +146,13 @@ gpgv --keyring "$PWD/founder-release.gpg" \
   {package.name}.sha256.asc {package.name}.sha256
 sha256sum -c {package.name}.sha256
 sudo python3 install.py {package.name} --version {build['package_version']} \
-  --keyring "$PWD/founder-release.gpg"
+  --keyring "$PWD/founder-release.gpg" --trust-for-updates
 ```
 
-For a fresh package installation, validate `dainet-production.toml`, install it
+For a fresh desktop installation, open Settings, choose the network join action,
+select `desktop-join.json`, and enter the independently verified profile fingerprint.
+
+For manual configuration, validate `dainet-production.toml`, install it
 as `/etc/dainet/config.toml` with root ownership and mode 0644, and restart
 `dainet.service`. This configuration preserves the package's private node key and
 state paths, disables serving by default, and joins only as a non-validator peer.
@@ -172,6 +175,7 @@ bundle as P14-P18 acceptance or production signing custody.
 
     files = {
         "JOINING.md": joining,
+        "desktop-join.json": json.dumps({"profile": profile, "registry": report["registry"]}).encode(),
         "network-inventory.json": inventory_bytes,
         "network-profile.json": regular_bytes(profile_dir / "network-profile.json", 32_768),
         "network-profile.fingerprint": fingerprint_record.encode(),

@@ -35,15 +35,31 @@ pub struct NetworkProfile {
     /// Schema 2 profiles use these authenticated peers and forbid web sources.
     #[serde(default)]
     pub finality_peers: Vec<String>,
-    /// Exact model-registry policy ID expected by this signed/pinned profile.
+    /// Initial model-registry policy ID expected by this signed/pinned profile.
+    /// Schema 4 selects current authority from finalized assignments thereafter.
     /// None is valid only for a public network that does not configure a registry.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub registry_policy: Option<String>,
+    /// Optional invitation roster, authenticated by the profile fingerprint.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub invited_nodes: Vec<String>,
 }
 
 impl NetworkProfile {
+    /// Selected by the independently pinned profile, never by a proof server.
+    pub fn reference_rules(&self) -> Result<u32> {
+        match self.schema_version {
+            1 | 2 => Ok(3),
+            3 => Ok(4),
+            4 => Ok(5),
+            5 => Ok(6),
+            6 | 7 => Ok(7),
+            8 | 9 => Ok(8),
+            _ => bail!("unsupported public network profile schema"),
+        }
+    }
     pub fn validate(&self) -> Result<()> {
-        if !matches!(self.schema_version, 1 | 2) {
+        if !matches!(self.schema_version, 1..=9) {
             bail!("unsupported public network profile schema");
         }
         if !matches!(
@@ -73,13 +89,22 @@ impl NetworkProfile {
         {
             bail!("invalid public finality trust parameters");
         }
+        if self.schema_version >= 4 && self.registry_policy.is_none() {
+            bail!("governed registry profile requires an initial registry policy pin");
+        }
         if let Some(policy) = &self.registry_policy {
             let digest = policy
                 .strip_prefix("blake3:")
                 .ok_or_else(|| anyhow::anyhow!("invalid registry policy id"))?;
             validate_hex32(digest, "registry policy id")?;
         }
-        if self.protocol != "/dainet/identify/6" {
+        if self.protocol
+            != if self.schema_version >= 7 {
+                "/dainet/identify/7"
+            } else {
+                "/dainet/identify/6"
+            }
+        {
             bail!("unsupported public network protocol");
         }
         if self.bootstrap.is_empty()
@@ -87,6 +112,22 @@ impl NetworkProfile {
             || self.relays.len() > MAX_RELAYS
         {
             bail!("public profile endpoint bounds");
+        }
+        if !self.invited_nodes.is_empty() {
+            if self.kind != "invited-testnet" || self.invited_nodes.len() > 64 {
+                bail!("invalid invited network roster");
+            }
+            let mut peers = std::collections::HashSet::new();
+            for node in &self.invited_nodes {
+                if !peers.insert(dainet_p2p::node_peer(node)?) {
+                    bail!("duplicate invitation");
+                }
+            }
+            for address in self.bootstrap.iter().chain(&self.relays) {
+                if !peers.contains(&dainet_p2p::address_peer(address)?) {
+                    bail!("bootstrap or relay missing from invitation roster");
+                }
+            }
         }
         for endpoint in self.bootstrap.iter().chain(self.relays.iter()) {
             if endpoint.is_empty() || endpoint.len() > 512 || !endpoint.starts_with('/') {
@@ -97,7 +138,7 @@ impl NetworkProfile {
         match self.schema_version {
             1 => {
                 if self.kind == "production" || !self.finality_peers.is_empty() {
-                    bail!("production requires peer-only public profile schema 2");
+                    bail!("production requires a peer-only public profile");
                 }
                 if !(MIN_FINALITY_SOURCES..=MAX_FINALITY_SOURCES)
                     .contains(&self.finality_sources.len())
@@ -112,7 +153,7 @@ impl NetworkProfile {
                     }
                 }
             }
-            2 => {
+            2..=9 => {
                 if !self.finality_sources.is_empty()
                     || !(MIN_FINALITY_SOURCES..=MAX_FINALITY_SOURCES)
                         .contains(&self.finality_peers.len())
@@ -129,7 +170,7 @@ impl NetworkProfile {
             }
             _ => unreachable!(),
         }
-        if self.schema_version == 2 {
+        if self.schema_version >= 2 {
             let reachable = self.finality_peers.iter().all(|peer| {
                 let Ok(expected) = dainet_p2p::node_peer(peer) else {
                     return false;
@@ -221,6 +262,7 @@ mod tests {
             ],
             finality_peers: vec![],
             registry_policy: None,
+            invited_nodes: vec![],
         }
     }
 
@@ -299,6 +341,61 @@ mod tests {
         p.validate().unwrap();
         p.kind = "production".into();
         p.validate().unwrap();
+        let legacy_pin = p.fingerprint().unwrap();
+        assert_eq!(p.reference_rules().unwrap(), 3);
+        p.schema_version = 3;
+        p.validate().unwrap();
+        assert_eq!(p.reference_rules().unwrap(), 4);
+        assert!(p.verify_pin(&legacy_pin).is_err());
+
+        let rotation_pin = p.fingerprint().unwrap();
+        p.schema_version = 4;
+        assert!(p.validate().is_err()); // Initial journal namespace must be pinned.
+        p.registry_policy = Some(format!("blake3:{}", "33".repeat(32)));
+        p.validate().unwrap();
+        assert_eq!(p.reference_rules().unwrap(), 5);
+        assert!(p.verify_pin(&rotation_pin).is_err());
+        let governed_pin = p.fingerprint().unwrap();
+        let mut downgrade = p.clone();
+        downgrade.schema_version = 3;
+        assert!(downgrade.verify_pin(&governed_pin).is_err());
+        p.schema_version = 5;
+        p.validate().unwrap();
+        assert_eq!(p.reference_rules().unwrap(), 6);
+        assert!(p.verify_pin(&governed_pin).is_err());
+        let mut missing_pin = p.clone();
+        missing_pin.registry_policy = None;
+        assert!(missing_pin.validate().is_err());
+        let rules_six_pin = p.fingerprint().unwrap();
+        p.schema_version = 6;
+        p.validate().unwrap();
+        assert_eq!(p.reference_rules().unwrap(), 7);
+        assert!(p.verify_pin(&rules_six_pin).is_err());
+        let legacy_pin = p.fingerprint().unwrap();
+        p.schema_version = 7;
+        assert!(p.validate().is_err());
+        p.protocol = "/dainet/identify/7".into();
+        p.validate().unwrap();
+        assert_eq!(p.reference_rules().unwrap(), 7);
+        assert!(p.verify_pin(&legacy_pin).is_err());
+        let rules_seven_pin = p.fingerprint().unwrap();
+        p.schema_version = 8;
+        p.validate().unwrap();
+        assert_eq!(p.reference_rules().unwrap(), 8);
+        assert!(p.verify_pin(&rules_seven_pin).is_err());
+        let mut legacy_protocol = p.clone();
+        legacy_protocol.protocol = "/dainet/identify/6".into();
+        assert!(legacy_protocol.validate().is_err());
+        let catalog_pin = p.fingerprint().unwrap();
+        p.schema_version = 9;
+        p.validate().unwrap();
+        assert_eq!(p.reference_rules().unwrap(), 8);
+        assert!(p.verify_pin(&catalog_pin).is_err());
+        let mut future = p.clone();
+        future.schema_version = 10;
+        assert!(future.validate().is_err());
+        assert!(future.reference_rules().is_err());
+
         p.finality_sources.push("https://central.example".into());
         assert!(p.validate().is_err());
         p.finality_sources.clear();

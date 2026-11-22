@@ -1,16 +1,28 @@
 mod credits;
 mod finality;
+mod funded_registry;
 mod gateway;
 mod limited_listener;
 mod management;
 mod market;
 mod market_client;
 mod pipeline;
+mod public_custody;
+mod public_dispatch;
+mod public_pipeline;
+mod public_quotes;
+mod public_replicas;
+mod public_requester;
+mod public_transfer;
+mod public_validation;
 mod replication;
 mod runtime_broker;
 mod runtime_client;
 mod runtime_hardware;
+mod runtime_registry;
+mod runtime_registry_client;
 mod settlement_worker;
+mod trust_recovery;
 use anyhow::{bail, Context, Result};
 use dainet_api::{Config, ControlRequest, ControlResponse};
 use prost::Message;
@@ -88,12 +100,36 @@ async fn run() -> Result<()> {
         .registry
         .clone()
         .map(|policy| {
-            dainet_registry::Registry::open(&config.data_dir.join("registry.sqlite3"), policy)
-                .map(|r| Arc::new(std::sync::Mutex::new(r)))
+            dainet_registry::Registry::open(&config.data_dir.join("registry.sqlite3"), policy).map(
+                |mut r| {
+                    if config
+                        .network_profile
+                        .as_ref()
+                        .is_some_and(|p| p.reference_rules().is_ok_and(|rules| rules >= 5))
+                    {
+                        let authority_config = config.clone();
+                        r.set_authority_reader(move || {
+                            finality::current_registry(&authority_config)
+                        });
+                        if config
+                            .network_profile
+                            .as_ref()
+                            .is_some_and(|p| p.reference_rules().is_ok_and(|r| r == 8))
+                        {
+                            let model_config = config.clone();
+                            r.set_model_authority_reader(move |root| {
+                                finality::current_registry_for_model(&model_config, root)
+                            });
+                        }
+                    }
+                    Arc::new(std::sync::Mutex::new(r))
+                },
+            )
         })
         .transpose()?;
     let (execution_tx, execution_rx) = tokio::sync::mpsc::channel(16);
     let (finality_tx, finality_rx) = tokio::sync::mpsc::channel(8);
+    let (submission_tx, submission_rx) = tokio::sync::mpsc::channel(8);
     let (network, mut network_task) = if let Some(settings) = config.network.clone() {
         let network_identity =
             dainet_identity::Identity::load(&config.data_dir.join("identity.key"))?;
@@ -109,6 +145,10 @@ async fn run() -> Result<()> {
         let (handle, task) = dainet_p2p::start(
             settings,
             dainet_p2p::StartOptions {
+                epoch_capabilities: config
+                    .network_profile
+                    .as_ref()
+                    .is_some_and(|p| p.schema_version >= 7),
                 relays,
                 serve_relay,
                 ingress: config.resources.ingress_bytes_per_second,
@@ -121,6 +161,7 @@ async fn run() -> Result<()> {
                 registry: registry.clone(),
                 execution: execution_tx,
                 finality: finality_tx,
+                submission: submission_tx,
             },
         )?;
         (Some(handle), Some(task))
@@ -134,7 +175,13 @@ async fn run() -> Result<()> {
         dainet_identity::Identity::load(&config.data_dir.join("identity.key"))?,
         network.clone(),
     )?;
+    let recovery_task = trust_recovery::start(engine.clone());
     let finality_task = finality::start(
+        engine.config.clone(),
+        engine.network.clone(),
+        engine.identity.public_key(),
+    );
+    let runtime_registry_task = runtime_registry_client::start(
         engine.config.clone(),
         engine.network.clone(),
         engine.identity.public_key(),
@@ -144,8 +191,17 @@ async fn run() -> Result<()> {
         engine.identity.node_id(),
         finality_rx,
     );
+    let submission_service_task = finality::start_submission_service(
+        engine.config.clone(),
+        engine.identity.node_id(),
+        submission_rx,
+    );
     let market_task = market::start(engine.clone(), execution_rx);
     let settlement_task = settlement_worker::start(engine.clone());
+    let dispatch_task = public_dispatch::start(engine.clone());
+    let requester_task = public_requester::start(engine.clone());
+    let replica_task = public_replicas::start(engine.clone());
+    let pipeline_task = public_pipeline::start(engine.clone());
     let repair_task = replication::start(engine.clone());
     let mut gateway_task = gateway::start(engine.clone()).await?;
     let listener = UnixListener::bind(&config.socket_path)?;
@@ -194,6 +250,110 @@ async fn run() -> Result<()> {
                     else if request.command=="pause" || request.command=="resume" {engine.paused.send_replace(request.command=="pause");}
                     else if request.command=="management_snapshot" {match management::snapshot(&engine,start.elapsed().as_secs()){Ok(data)=>store_reply=Some(dainet_store::rpc::Response{data,..Default::default()}),Err(e)=>error=e.to_string()}}
                     else if request.command=="management_credits" {match management::credits(&engine){Ok(data)=>store_reply=Some(dainet_store::rpc::Response{data,..Default::default()}),Err(e)=>error=e.to_string()}}
+                    else if request.command=="management_public_model_catalog" {match management::public_model_catalog(&engine){Ok(data)=>store_reply=Some(dainet_store::rpc::Response{data,..Default::default()}),Err(e)=>error=e.to_string()}}
+                    else if request.command=="management_web_ui_url" {match management::web_ui_url(&engine){Ok(data)=>store_reply=Some(dainet_store::rpc::Response{data,..Default::default()}),Err(e)=>error=e.to_string()}}
+                    else if request.command.starts_with("public_recovery_") {
+                        let data=request.store.map(|r|r.data).unwrap_or_default();
+                        match trust_recovery::operation(&engine,&request.command,&data).await {
+                            Ok(value)=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&value).unwrap_or_default(),..Default::default()}),
+                            Err(e)=>error=e.to_string(),
+                        }
+                    }
+                    else if request.command.starts_with("public_replica_") {
+                        let data=request.store.map(|r|r.data).unwrap_or_default();
+                        match public_replicas::operation(&engine,&request.command,&data).await {
+                            Ok(value)=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&value).unwrap_or_default(),..Default::default()}),
+                            Err(e)=>error=e.to_string(),
+                        }
+                    }
+                    else if request.command=="public_transfer_quote" {
+                        if let Some(operation)=request.store {
+                            match public_transfer::prepare(&engine,&operation.data).await {
+                                Ok(value)=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&value).unwrap_or_default(),..Default::default()}),
+                                Err(e)=>error=e.to_string(),
+                            }
+                        } else {error="missing_transfer_quote_request".into();}
+                    }
+                    else if request.command=="public_custody_quote" {
+                        if let Some(operation)=request.store {
+                            match public_custody::prepare(&engine,&operation.data).await {
+                                Ok(value)=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&value).unwrap_or_default(),..Default::default()}),
+                                Err(e)=>error=e.to_string(),
+                            }
+                        } else {error="missing_custody_quote_request".into();}
+                    }
+                    else if let Some(action)=request.command.strip_prefix("public_pipeline_") {
+                        if let Some(operation)=request.store {
+                            match public_pipeline::manage(&engine,action,&operation.data).await {
+                                Ok(value)=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&value).unwrap_or_default(),..Default::default()}),
+                                Err(e)=>error=e.to_string(),
+                            }
+                        } else {error="missing_pipeline_request".into();}
+                    }
+                    else if request.command=="public_validation_quote" {
+                        if let Some(operation)=request.store {
+                            match public_validation::prepare(&engine,&operation.data).await {
+                                Ok(value)=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&value).unwrap_or_default(),..Default::default()}),
+                                Err(e)=>error=e.to_string(),
+                            }
+                        } else {error="missing_validation_quote_request".into();}
+                    }
+                    else if request.command=="public_quote" {
+                        if let Some(operation)=request.store {
+                            match public_quotes::prepare(&engine,&operation.data).await {
+                                Ok(value)=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&value).unwrap_or_default(),..Default::default()}),
+                                Err(e)=>error=e.to_string(),
+                            }
+                        } else {error="missing_quote_request".into();}
+                    }
+                    else if request.command=="public_transfer_submit" {
+                        if let Some(operation)=request.store {
+                            match public_transfer::submit(&engine,&operation.data).await {
+                                Ok(value)=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&value).unwrap_or_default(),..Default::default()}),
+                                Err(e)=>error=e.to_string(),
+                            }
+                        } else {error="missing_transfer_approval".into();}
+                    }
+                    else if request.command=="public_custody_submit" {
+                        if let Some(operation)=request.store {
+                            match public_custody::submit(&engine,&operation.data).await {
+                                Ok(value)=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&value).unwrap_or_default(),..Default::default()}),
+                                Err(e)=>error=e.to_string(),
+                            }
+                        } else {error="missing_custody_approval".into();}
+                    }
+                    else if request.command=="public_validation_submit" {
+                        if let Some(operation)=request.store {
+                            match public_validation::submit(&engine,&operation.data).await {
+                                Ok(value)=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&value).unwrap_or_default(),..Default::default()}),
+                                Err(e)=>error=e.to_string(),
+                            }
+                        } else {error="missing_validation_approval".into();}
+                    }
+                    else if request.command=="public_quote_submit" {
+                        if let Some(operation)=request.store {
+                            match public_quotes::submit(&engine,&operation.data).await {
+                                Ok(value)=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&value).unwrap_or_default(),..Default::default()}),
+                                Err(e)=>error=e.to_string(),
+                            }
+                        } else {error="missing_quote_approval".into();}
+                    }
+                    else if request.command=="public_cancel" {
+                        if let Some(operation)=request.store {
+                            match <[u8;32]>::try_from(operation.data.as_slice()) {
+                                Ok(intent)=>match public_requester::cancel(&engine,&intent) {
+                                    Ok(receipt)=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&receipt).unwrap_or_default(),..Default::default()}),
+                                    Err(e)=>error=e.to_string(),
+                                },
+                                Err(_)=>error="invalid_cancellation_intent".into(),
+                            }
+                        } else {error="missing_cancellation_intent".into();}
+                    }
+                    else if request.command=="public_request_status" || request.command=="public_requests" {
+                        let result=if request.command=="public_requests" {public_requester::list(&engine)}
+                            else {request.store.as_ref().ok_or_else(||anyhow::anyhow!("missing intent")).and_then(|r|public_requester::status(&engine,&r.data))};
+                        match result {Ok(value)=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&value).unwrap_or_default(),..Default::default()}),Err(e)=>error=e.to_string()}
+                    }
                     else if request.command=="public_fund" {
                         if let Some(operation)=request.store {
                             let decoded=dainet_settlement::reference_funding::Funding::decode(operation.data.as_slice());
@@ -203,7 +363,7 @@ async fn run() -> Result<()> {
                                     match finality::authorize(&engine.config,engine.network.as_ref(),&engine.identity,funding).await {
                                         Ok(signed)=>{
                                             let operation=dainet_settlement::reference_funding::Operation{action:Some(dainet_settlement::reference_funding::operation::Action::Fund(signed))};
-                                            match finality::submit_operation(&engine.config,&intent,operation).await {
+                                            match finality::submit_operation(&engine.config,engine.network.as_ref(),&intent,operation).await {
                                                 Ok(receipt)=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&receipt).unwrap_or_default(),..Default::default()}),
                                                 Err(e)=>error=e.to_string(),
                                             }
@@ -253,6 +413,14 @@ async fn run() -> Result<()> {
                             }
                         } else { error="missing_provider_execution".into(); }
                     }
+                    else if request.command=="public_provider_dispatch" {
+                        if let Some(operation)=request.store {
+                            match public_dispatch::send(&engine,&operation.data).await {
+                                Ok(reply)=>store_reply=Some(reply),
+                                Err(e)=>error=e.to_string(),
+                            }
+                        } else { error="missing_provider_dispatch".into(); }
+                    }
                     else if request.command=="replication_health" {match engine.replication_health(){Ok(data)=>store_reply=Some(dainet_store::rpc::Response{data,..Default::default()}),Err(e)=>error=e.to_string()}}
                     else if request.command.starts_with("reputation:") {let node=request.command.trim_start_matches("reputation:");let node=if node.is_empty(){engine.identity.node_id()}else{node.into()};match engine.reputation_report(&node){Ok(value)=>store_reply=Some(dainet_store::rpc::Response{data:serde_json::to_vec(&value).unwrap_or_default(),..Default::default()}),Err(e)=>error=e.to_string()}}
                     else if request.command.starts_with("job_") || request.command=="credits_receipts" {match job_control(&engine,&request.command) {Ok(data)=>store_reply=Some(dainet_store::rpc::Response{data,..Default::default()}),Err(e)=>error=e.to_string()}}
@@ -265,7 +433,7 @@ async fn run() -> Result<()> {
                             else if (40..=42).contains(&operation.operation) {match engine.credit_rpc(&operation){Ok(reply)=>store_reply=Some(reply),Err(e)=>error=e.to_string()}}
                             else if operation.operation==21 && engine.check_registry_role(&operation.data).is_err(){error="registry_role_or_evidence_invalid".into();}
                             else {
-                                match tokio::task::spawn_blocking(move || { let mut store=store.lock().map_err(|_|anyhow::anyhow!("store unavailable"))?; if matches!(operation.operation,4|21|22) {let r=registry.as_ref().ok_or_else(||anyhow::anyhow!("registry disabled"))?;let mut r=r.lock().map_err(|_|anyhow::anyhow!("registry lock"))?;if operation.operation==4 {r.page(&operation.id,operation.offset)}else{let model=dainet_store::manifest::verify(&store.manifest(&operation.id)?)?;if operation.operation==21 {r.ingest(&model,&operation.data,now()?)?;}Ok(dainet_store::rpc::Response{data:serde_json::to_vec(&r.status(&model,now()?)?)?,..Default::default()})}}else{dainet_store::rpc::execute(&mut store,&operation,true)} }).await {
+                                match tokio::task::spawn_blocking(move || { let mut store=store.lock().map_err(|_|anyhow::anyhow!("store unavailable"))?; if matches!(operation.operation,4|21|22|23) {let r=registry.as_ref().ok_or_else(||anyhow::anyhow!("registry disabled"))?;let mut r=r.lock().map_err(|_|anyhow::anyhow!("registry lock"))?;if operation.operation==4 && operation.path.is_empty() {r.page_for_policy(&operation.id,operation.offset,&operation.data)}else if operation.operation==23 && operation.data.is_empty() && operation.path.is_empty() && operation.offset==0 {Ok(dainet_store::rpc::Response{data:serde_json::to_vec(&if operation.id.is_empty(){r.current_policy()?}else{r.current_policy_for(&operation.id)?})?,..Default::default()})}else if matches!(operation.operation,21|22){let model=dainet_store::manifest::verify(&store.manifest(&operation.id)?)?;if operation.operation==21 {r.ingest(&model,&operation.data,now()?)?;}Ok(dainet_store::rpc::Response{data:serde_json::to_vec(&r.status(&model,now()?)?)?,..Default::default()})}else{bail!("invalid registry request")}}else{dainet_store::rpc::execute(&mut store,&operation,true)} }).await {
                                     Ok(Ok(reply))=>store_reply=Some(reply),
                                     Ok(Err(e))=>error=e.to_string(),
                                     Err(_)=>error="store worker failed".into(),
@@ -291,11 +459,30 @@ async fn run() -> Result<()> {
     if let Some(task) = finality_task {
         task.abort();
     }
+    if let Some(task) = recovery_task {
+        task.abort();
+    }
+    if let Some(task) = runtime_registry_task {
+        task.abort();
+    }
     finality_service_task.abort();
+    submission_service_task.abort();
     if let Some(task) = settlement_task {
         task.abort();
     }
     market_task.abort();
+    if let Some(task) = dispatch_task {
+        task.abort();
+    }
+    if let Some(task) = pipeline_task {
+        task.abort();
+    }
+    if let Some(task) = replica_task {
+        task.abort();
+    }
+    if let Some(task) = requester_task {
+        task.abort();
+    }
     if let Some(task) = gateway_task {
         task.abort();
     }

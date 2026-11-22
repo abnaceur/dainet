@@ -26,8 +26,10 @@ def install(arguments):
             return bounded_run(args, body, timeout)
         except ValueError as error:
             raise ValueError(label + ': ' + str(error)) from error
-    if os.geteuid() != 0 or set(arguments) != {'expected_revision','accept_install'} or arguments['accept_install'] is not True:
+    if os.geteuid() != 0 or not {'expected_revision','accept_install'}<=set(arguments) or set(arguments)-{'expected_revision','accept_install','profile'} or arguments['accept_install'] is not True:
         raise ValueError('Separate confirmed model installation authorization is required')
+    profile=arguments.get('profile','cpu')
+    if profile not in ('cpu','cuda'):raise ValueError('Unsupported starter-model runtime profile')
     revision = arguments['expected_revision']
     if type(revision) is not str or len(revision) != 64 or any(c not in '0123456789abcdef' for c in revision):
         raise ValueError('Invalid configuration revision')
@@ -48,8 +50,9 @@ def install(arguments):
         raise ValueError('Node settings changed; reconnect and review the model plan')
     if not state.get('local_onboarding_available') or state['sharing'] or not state['saved_resources']['enabled'] or state['saved_resources']['ram_bytes'] < fetch.catalog.MINIMUM_RAM:
         raise ValueError('Enable local CPU execution with 2 GiB RAM and sharing disabled first')
-    if not (Path('/opt/dainet/runtime/venv/bin/python3').is_file()):
-        raise ValueError('Install the CPU runtime from Setup first')
+    executable='/opt/dainet/runtime/'+('cuda-venv' if profile=='cuda' else 'venv')+'/bin/python3'
+    if not Path(executable).is_file():raise ValueError('Install the selected runtime from Setup first')
+    if profile=='cuda' and (not state['saved_resources']['gpu_devices'] or set(state['saved_resources'].get('gpu_uuids',{}))!=set(state['saved_resources']['gpu_devices'])):raise ValueError('Allocate a GPU with its verified identity before CUDA model activation')
     # Snapshot exactly the verified files into root-private staging. The helper
     # never signs user-supplied manifests or follows caller-selected paths.
     total = sum(size for size, _ in fetch.catalog.ARTIFACTS.values())
@@ -72,7 +75,7 @@ def install(arguments):
                         digest.update(block);output.write(block);remaining -= len(block)
                     if input.read(1): raise ValueError('Changed catalog artifact size')
                 if digest.hexdigest() != expected[1]: raise ValueError('Catalog artifact changed or is corrupt')
-        (directory/'import.json').write_text(json.dumps(fetch.import_spec()))
+        (directory/'import.json').write_text(json.dumps(fetch.import_spec(profile)))
         # The CLI deliberately drops to the node identity owner for signing.
         # Grant its group read/traverse only after the entire snapshot verifies;
         # root retains ownership and the node cannot modify these source bytes.

@@ -1,0 +1,22 @@
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+   Compiling dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+   Compiling dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+   Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+   Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+   Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+   Compiling dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+   Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+   Compiling dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+    Finished `test` profile [unoptimized] target(s) in 36.73s
+     Running unittests src/main.rs (target/debug/deps/dainetd-84244251bd4f27bc)
+
+running 1 test
+test finality::peer_service_tests::peer_source_runs_four_requests_and_cancels_abandoned_rpc_work ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.11s
+

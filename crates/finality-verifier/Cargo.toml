@@ -22,12 +22,15 @@ tendermint-light-client-verifier = "=0.40.4"
 
 dainet-public-application = { path = "../public-application" }
 dainet-settlement = { path = "../settlement" }
+dainet-registry = { path = "../registry" }
+dainet-store = { path = "../store" }
 prost.workspace = true
 blake3.workspace = true
 
 dainet-identity = { path = "../identity" }
 
 [dev-dependencies]
+dainet-scheduler = { path = "../scheduler" }
 dainet-governance = { path = "../governance" }
 base64 = "=0.22.1"
 tendermint-testgen = "=0.40.4"

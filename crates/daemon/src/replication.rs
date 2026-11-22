@@ -1,3 +1,4 @@
+mod public;
 use crate::runtime_client::Engine;
 use anyhow::{bail, Context, Result};
 use dainet_accounting::{
@@ -21,6 +22,7 @@ pub struct State {
     leases: BTreeMap<String, Vec<u8>>,
     known: BTreeMap<String, (String, Vec<u8>)>,
     pending: BTreeMap<String, Instant>,
+    public_cursor: BTreeMap<String, usize>,
     pub health: BTreeMap<String, Health>,
 }
 #[derive(Clone, Serialize, Default)]
@@ -36,6 +38,14 @@ pub struct Health {
     pub successful_challenges: u64,
     pub last_check: u64,
     pub error: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scope: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub advertised_peers: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub verified_local_copy: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub received_bytes: Option<u64>,
 }
 fn lock<T>(v: &std::sync::Mutex<T>) -> Result<std::sync::MutexGuard<'_, T>> {
     v.lock()
@@ -60,6 +70,9 @@ impl Engine {
         Ok(model)
     }
     pub fn custody_rpc(&self, r: &Request, peer: &str) -> Result<Response> {
+        if self.config.mode != "private" {
+            bail!("private custody evidence is not public payment authority");
+        }
         if !r.path.is_empty() || !r.peer.is_empty() || r.offset != 0 {
             bail!("custody RPC fields");
         }
@@ -223,6 +236,9 @@ impl Engine {
         Ok(())
     }
     async fn repair_cycle(&self, root: &str) -> Result<()> {
+        if self.config.mode != "private" {
+            return self.public_repair_cycle(root).await;
+        }
         self.repair_limits().await?;
         let model = self.repair_model(root)?;
         let at = work::now()?;
@@ -492,8 +508,15 @@ pub fn start(engine: Engine) -> tokio::task::JoinHandle<()> {
             let root =
                 &engine.config.replication.roots[index % engine.config.replication.roots.len()];
             index += 1;
-            let result =
-                tokio::time::timeout(Duration::from_secs(30), engine.repair_cycle(root)).await;
+            let result = tokio::time::timeout(
+                Duration::from_secs(if engine.config.mode == "private" {
+                    30
+                } else {
+                    u64::from(engine.config.resources.max_seconds).min(30)
+                }),
+                engine.repair_cycle(root),
+            )
+            .await;
             let error = match result {
                 Ok(Ok(())) => continue,
                 Ok(Err(e)) => e.to_string(),

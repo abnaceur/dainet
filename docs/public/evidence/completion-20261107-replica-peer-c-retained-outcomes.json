@@ -1,0 +1,18 @@
+{
+  "scope": "read-only recovery from retained requester journal after failed campaign; not a complete campaign pass",
+  "outcomes": [
+    {
+      "accepted": true,
+      "cancel_requested": false,
+      "charged": 6,
+      "finality": true,
+      "finalized_height": 136,
+      "intent": "a6496d9d2e93fb8f81a5f30496cd80c15300f08608252bcbd974b26e4fcb0110",
+      "maximum_debit": 40,
+      "refunded": 4,
+      "status": "COMPLETED",
+      "text": "Sampled storage lease verified: 70001 bytes over 30 seconds (2100030 byte-seconds)",
+      "version": 1
+    }
+  ]
+}

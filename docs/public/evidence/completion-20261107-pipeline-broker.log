@@ -1,0 +1,31 @@
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+   Compiling dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+   Compiling dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+   Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+   Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+   Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+   Compiling dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+   Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+   Compiling dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+warning: unused import: `dainet_settlement::pipeline_work::*`
+ --> crates/daemon/src/finality_pipeline_tests.rs:9:5
+  |
+9 | use dainet_settlement::pipeline_work::*;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` on by default
+
+warning: `dainet-daemon` (bin "dainetd" test) generated 1 warning (run `cargo fix --bin "dainetd" --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized] target(s) in 38.06s
+     Running unittests src/main.rs (target/debug/deps/dainetd-892f493a8b3eaf30)
+
+running 1 test
+test finality::admission_tests::pipeline_tests::funded_pipeline_requires_original_model_and_stage_and_consumes_once ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 35 filtered out; finished in 0.68s
+

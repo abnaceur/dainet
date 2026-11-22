@@ -8,12 +8,27 @@ fn main() -> Result<()> {
     if combined || reference {
         args.remove(1);
     }
+    let max_blocks = if args.get(1).is_some_and(|a| a == "--retained-blocks") {
+        ensure!(
+            reference,
+            "retention selection requires reference application"
+        );
+        args.remove(1);
+        let value: u64 = args
+            .get(1)
+            .context("missing retained block count")?
+            .parse()?;
+        args.remove(1);
+        value
+    } else {
+        100_000
+    };
     let max = if combined || reference {
         dainet_public_application::MAX_GENESIS_BYTES
     } else {
         16_384
     };
-    ensure!(args.len() == 4, "usage: dainet-consensus-adapter [--combined | --reference] GENESIS.pb JOURNAL.sqlite ABCI.socket (experimental local engine only)");
+    ensure!(args.len() == 4, "usage: dainet-consensus-adapter [--combined | --reference [--retained-blocks 64..100000]] GENESIS.pb JOURNAL.sqlite ABCI.socket (experimental local engine only)");
     let mut bytes = Vec::new();
     fs::File::open(&args[1])
         .context("governance genesis")?
@@ -21,7 +36,7 @@ fn main() -> Result<()> {
         .read_to_end(&mut bytes)?;
     ensure!(bytes.len() <= max, "genesis size limit");
     let adapter = if reference {
-        Adapter::open_reference(Path::new(&args[2]), &bytes, 1_073_741_824)?
+        Adapter::open_reference_retained(Path::new(&args[2]), &bytes, 1_073_741_824, max_blocks)?
     } else if combined {
         Adapter::open_combined(Path::new(&args[2]), &bytes, 1_073_741_824)?
     } else {

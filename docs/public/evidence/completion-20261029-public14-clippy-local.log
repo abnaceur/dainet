@@ -1,0 +1,7 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Checking dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+    Checking dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.56s

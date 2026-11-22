@@ -25,15 +25,15 @@ def main():
             raw,_,rest=buffer.partition(b'\n');buffer=bytearray(rest)
             try:value=json.loads(raw)
             except (ValueError,UnicodeError):return
-            if type(value) is dict and value.get('operation')=='runtime-install':
-                reply={'version':1,'id':value.get('id'),'ok':False,'error':{'code':'separate_authorization_required','message':'Runtime installation requires its separate administrator authorization.'}}
+            if type(value) is dict and value.get('operation') in {'runtime-install','update-install'}:
+                reply={'version':1,'id':value.get('id'),'ok':False,'error':{'code':'separate_authorization_required','message':'Installation requires its separate administrator authorization.'}}
                 sys.stdout.write(json.dumps(reply)+'\n');sys.stdout.flush();continue
             if type(value) is dict and value.get('operation')=='infer':
                 def disconnected():return bool(select.select([sys.stdin],[],[],0)[0])
                 for reply in stream(value,cancelled=disconnected):
                     sys.stdout.write(json.dumps(reply)+'\n');sys.stdout.flush()
             else:
-                reply=execute(value)
+                reply=execute(value,cancelled=lambda:bool(select.select([sys.stdin],[],[],0)[0]))
                 sys.stdout.write(json.dumps(reply)+'\n');sys.stdout.flush()
             deadline=time.monotonic()+5 if buffer else None
 if __name__=='__main__':main()

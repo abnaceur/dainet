@@ -1,0 +1,5 @@
+{
+  "scope": "local debug-binary run",
+  "observed": "provider dispatch deadline before runtime admission; repeated transfer session not ready and peer finality rate limiting",
+  "action": "interrupt pending GUI wait, retain failed campaign and rerun with optimized binaries after build"
+}

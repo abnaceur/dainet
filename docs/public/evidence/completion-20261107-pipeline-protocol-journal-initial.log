@@ -1,0 +1,108 @@
+   Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+    Finished `test` profile [unoptimized] target(s) in 8.31s
+     Running unittests src/lib.rs (target/debug/deps/dainet_protocol-a280872a68177f9d)
+
+running 25 tests
+test custody::tests::custody_scope_bounds_and_action_shapes_are_canonical ... ok
+test reference_result::tests::constructor_limits_and_context_fail_closed ... ok
+test reference_result::tests::completion_is_exact_and_required_and_cannot_be_repeated ... ok
+test reference_result::tests::eos_and_length_completion_bind_exact_result_but_not_run_timing ... ok
+test reference_result::tests::event_scope_errors_counts_and_attachments_are_sticky_failures ... ok
+test reference_result::tests::tokens_after_eos_over_budget_or_changed_input_are_rejected ... ok
+test reference_result::tests::total_encoded_bytes_include_completion_and_multibyte_text ... ok
+test runtime::tests::stage_shape_finite_and_commitment_bounds ... ok
+test settlement::tests::canonical_artifacts_bind_operation_network_profile_and_intent ... ok
+test settlement::tests::inline_evidence_binds_prompt_limits_and_canonical_transcript ... ok
+test validation::tests::typed_broker_envelope_rejects_inference_substitution_and_proposer_execution ... ok
+test pipeline::tests::complete_stage_transcripts_bind_exact_inputs_but_normalize_local_job_and_time ... ok
+test validation::tests::completed_positive_and_negative_validation_cannot_lie_about_the_verdict ... ok
+test validation::tests::validation_dispatch_and_recomputation_keep_scope_without_local_timing_identity ... ok
+test pipeline::tests::typed_broker_and_evidence_reject_cross_stage_self_work_and_result_substitution ... ok
+test settlement::tests::provider_result_requires_matching_embedded_authority_signature ... ok
+test tests::signatures_domains_canonical_encoding_and_expiry ... ok
+test capability_epoch_tests::epoch_expiry_domain_and_kind_are_bound ... ok
+test transfer::tests::typed_frames_and_evidence_reject_cross_service_scope_and_receipt_tampering ... ok
+test public_work::tests::scoped_quotes_bind_sequence_and_require_explicit_funding_rules ... ok
+test public_work::tests::pipeline_quotes_bind_maximum_input_parent_ceiling_and_one_stage ... ok
+test public_work::tests::validation_quotes_bind_proposal_single_suite_and_reject_cross_service_replay ... ok
+test public_work::tests::custody_quotes_bind_exact_byte_seconds_and_sampling_without_cross_service_prices ... ok
+test public_work::tests::signed_prices_bind_all_roles_and_the_entire_confirmed_spend ... ok
+test public_work::tests::transfer_quotes_bind_exact_bytes_destination_and_explicit_work_class ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_scheduler-027237c1018eea96)
+
+running 23 tests
+test public_replicas::tests::exact_scope_expiry_and_stop_before_attempt ... ok
+test evidence_tests::settlement_inbox_is_bounded_context_after_signature_and_idempotent ... ok
+test evidence_tests::replay_cache_allows_reordered_unique_work_but_rejects_expiry ... ok
+test evidence_tests::acknowledged_work_is_atomic_idempotent_and_survives_recovery ... ok
+test public_requests::tests::approval_retry_restart_cancellation_and_outcome_are_durable ... ok
+test evidence_tests::completed_settlement_vote_survives_restart_and_rejects_conflicts ... ok
+test evidence_tests::provider_evidence_and_delivery_receipt_survive_restart ... ok
+test provider_completions::tests::completion_pair_survives_restart_and_rejects_conflicting_partial_updates ... ok
+test tests::receipts_require_both_correct_parties ... ok
+test public_replicas::tests::concurrent_workers_allocate_once_and_stop_cancels_pending ... ok
+test tests::transitions_bound_retries_and_terminal_states ... ok
+test public_pipeline::tests::hybrid_exact_dependencies_clock_expiry_and_concurrent_allocation ... ok
+test evidence_tests::settlement_outbox_reuses_exact_envelope_until_expiry ... ok
+test evidence_tests::accepted_evidence_survives_expiry_and_restart_until_proven_closed ... ok
+test public_pipeline::tests::finite_stage_allocation_is_atomic_and_never_reset_by_restart_stop_or_refund ... ok
+test public_replicas::tests::finite_budget_restart_stop_and_atomic_failure ... ok
+test public_pipeline::tests::quote_migration_preserves_legacy_rows_and_dispatch_scope_guards ... ok
+test public_requests::tests::late_closed_result_survives_restart_without_reopening_work ... ok
+test retention::tests::schema_one_migrates_without_enabling_retirement_or_changing_legacy_requests ... FAILED
+test tests::funded_dispatch_is_bounded_atomic_and_never_reruns_after_restart ... ok
+test transfer_receipts::tests::transfer_acknowledgment_is_immutable_restart_safe_and_preserved_on_migration ... FAILED
+test replica_history::tests::bounded_consent_history_preserves_spending_and_rejects_retired_replay ... ok
+test local_history::tests::bounded_local_history_preserves_active_and_financial_records_and_rejects_stale_tampering ... ok
+
+failures:
+
+---- retention::tests::schema_one_migrates_without_enabling_retirement_or_changing_legacy_requests stdout ----
+
+thread 'retention::tests::schema_one_migrates_without_enabling_retirement_or_changing_legacy_requests' panicked at crates/scheduler/src/retention.rs:694:48:
+called `Result::unwrap()` on an `Err` value: table public_pipeline_parents already exists in 
+    CREATE TABLE public_pipeline_parents(id BLOB PRIMARY KEY CHECK(length(id)=32),terms BLOB NOT NULL CHECK(length(terms)<=6144),created INTEGER NOT NULL,stopped INTEGER NOT NULL DEFAULT 0,allocated INTEGER NOT NULL DEFAULT 0);
+    CREATE TABLE public_pipeline_stages(parent BLOB NOT NULL CHECK(length(parent)=32),ordinal INTEGER NOT NULL CHECK(ordinal>=0 AND ordinal<8),job BLOB NOT NULL CHECK(length(job)<=16384),intent BLOB NOT NULL CHECK(length(intent) IN (0,32)),events BLOB NOT NULL DEFAULT X'' CHECK(length(events)<=12288),outcome BLOB NOT NULL DEFAULT X'' CHECK(length(outcome)<=1024),PRIMARY KEY(parent,ordinal));
+    CREATE UNIQUE INDEX public_pipeline_paid_intent ON public_pipeline_stages(intent) WHERE length(intent)>0;
+    CREATE TRIGGER pipeline_parent_immutable BEFORE UPDATE OF id,terms,created ON public_pipeline_parents BEGIN SELECT RAISE(ABORT,'immutable pipeline consent'); END;
+    CREATE TRIGGER pipeline_parent_monotonic BEFORE UPDATE ON public_pipeline_parents WHEN NEW.allocated<OLD.allocated OR NEW.stopped<OLD.stopped BEGIN SELECT RAISE(ABORT,'pipeline consent rollback'); END;
+    CREATE TRIGGER pipeline_parent_preserved BEFORE DELETE ON public_pipeline_parents BEGIN SELECT RAISE(ABORT,'preserve pipeline consent'); END;
+    CREATE TRIGGER pipeline_stage_immutable BEFORE UPDATE OF parent,ordinal,job,intent ON public_pipeline_stages BEGIN SELECT RAISE(ABORT,'immutable pipeline stage'); END;
+    CREATE TRIGGER pipeline_result_immutable BEFORE UPDATE OF events ON public_pipeline_stages WHEN length(OLD.events)>0 AND NEW.events!=OLD.events BEGIN SELECT RAISE(ABORT,'immutable pipeline result'); END;
+    CREATE TRIGGER pipeline_outcome_immutable BEFORE UPDATE OF outcome ON public_pipeline_stages WHEN length(OLD.outcome)>0 AND NEW.outcome!=OLD.outcome BEGIN SELECT RAISE(ABORT,'immutable pipeline outcome'); END;
+    CREATE TRIGGER pipeline_stage_preserved BEFORE DELETE ON public_pipeline_stages BEGIN SELECT RAISE(ABORT,'preserve pipeline stage'); END; at offset 18
+
+Caused by:
+    Error code 1: SQL error or missing database
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- transfer_receipts::tests::transfer_acknowledgment_is_immutable_restart_safe_and_preserved_on_migration stdout ----
+
+thread 'transfer_receipts::tests::transfer_acknowledgment_is_immutable_restart_safe_and_preserved_on_migration' panicked at crates/scheduler/src/transfer_receipts.rs:147:40:
+called `Result::unwrap()` on an `Err` value: table public_pipeline_parents already exists in 
+    CREATE TABLE public_pipeline_parents(id BLOB PRIMARY KEY CHECK(length(id)=32),terms BLOB NOT NULL CHECK(length(terms)<=6144),created INTEGER NOT NULL,stopped INTEGER NOT NULL DEFAULT 0,allocated INTEGER NOT NULL DEFAULT 0);
+    CREATE TABLE public_pipeline_stages(parent BLOB NOT NULL CHECK(length(parent)=32),ordinal INTEGER NOT NULL CHECK(ordinal>=0 AND ordinal<8),job BLOB NOT NULL CHECK(length(job)<=16384),intent BLOB NOT NULL CHECK(length(intent) IN (0,32)),events BLOB NOT NULL DEFAULT X'' CHECK(length(events)<=12288),outcome BLOB NOT NULL DEFAULT X'' CHECK(length(outcome)<=1024),PRIMARY KEY(parent,ordinal));
+    CREATE UNIQUE INDEX public_pipeline_paid_intent ON public_pipeline_stages(intent) WHERE length(intent)>0;
+    CREATE TRIGGER pipeline_parent_immutable BEFORE UPDATE OF id,terms,created ON public_pipeline_parents BEGIN SELECT RAISE(ABORT,'immutable pipeline consent'); END;
+    CREATE TRIGGER pipeline_parent_monotonic BEFORE UPDATE ON public_pipeline_parents WHEN NEW.allocated<OLD.allocated OR NEW.stopped<OLD.stopped BEGIN SELECT RAISE(ABORT,'pipeline consent rollback'); END;
+    CREATE TRIGGER pipeline_parent_preserved BEFORE DELETE ON public_pipeline_parents BEGIN SELECT RAISE(ABORT,'preserve pipeline consent'); END;
+    CREATE TRIGGER pipeline_stage_immutable BEFORE UPDATE OF parent,ordinal,job,intent ON public_pipeline_stages BEGIN SELECT RAISE(ABORT,'immutable pipeline stage'); END;
+    CREATE TRIGGER pipeline_result_immutable BEFORE UPDATE OF events ON public_pipeline_stages WHEN length(OLD.events)>0 AND NEW.events!=OLD.events BEGIN SELECT RAISE(ABORT,'immutable pipeline result'); END;
+    CREATE TRIGGER pipeline_outcome_immutable BEFORE UPDATE OF outcome ON public_pipeline_stages WHEN length(OLD.outcome)>0 AND NEW.outcome!=OLD.outcome BEGIN SELECT RAISE(ABORT,'immutable pipeline outcome'); END;
+    CREATE TRIGGER pipeline_stage_preserved BEFORE DELETE ON public_pipeline_stages BEGIN SELECT RAISE(ABORT,'preserve pipeline stage'); END; at offset 18
+
+Caused by:
+    Error code 1: SQL error or missing database
+
+
+failures:
+    retention::tests::schema_one_migrates_without_enabling_retirement_or_changing_legacy_requests
+    transfer_receipts::tests::transfer_acknowledgment_is_immutable_restart_safe_and_preserved_on_migration
+
+test result: FAILED. 21 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 49.59s
+
+error: test failed, to rerun pass `-p dainet-scheduler --lib`

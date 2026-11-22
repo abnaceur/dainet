@@ -1,0 +1,6 @@
+    Checking dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+    Checking dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+    Checking dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+    Checking dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+    Checking dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `dev` profile [unoptimized] target(s) in 5.45s

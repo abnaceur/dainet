@@ -1,0 +1,22 @@
+    Checking dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+    Checking dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+    Checking dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+    Checking dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+    Checking dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+    Checking dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+    Checking dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+    Checking dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Checking dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+    Checking dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+    Checking dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+    Checking dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+    Checking dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Checking dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+error[E0063]: missing field `pipeline` in initializer of `Specification`
+   --> crates/daemon/src/public_validation/quotes.rs:160:24
+    |
+160 |         let mut spec = Specification {
+    |                        ^^^^^^^^^^^^^ missing `pipeline`
+
+For more information about this error, try `rustc --explain E0063`.
+error: could not compile `dainet-daemon` (bin "dainetd") due to 1 previous error

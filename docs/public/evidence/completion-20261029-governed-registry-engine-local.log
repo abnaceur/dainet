@@ -1,0 +1,27 @@
+LIVE_REFERENCE_POLICY_QUORUM_PASS
+LIVE_GOVERNED_ASSIGNMENT_REPLACEMENT_PASS old funded hold retained
+LIVE_REFERENCE_ORDERED_CONTROLS_PASS synthetic result; no executed work
+LIVE_GOVERNED_RETIREMENT_PRESERVES_FUNDED_HOLD_PASS
+Error: invalid consensus RPC address
+
+Caused by:
+    invalid socket address syntax
+Traceback (most recent call last):
+  File "/home/abn/decentralized-ai-network/tests/reference-engine.py", line 204, in <module>
+    if __name__=='__main__':run()
+                            ^^^^^
+  File "/home/abn/decentralized-ai-network/tests/reference-engine.py", line 185, in run
+    bundle=driver('bundle',0,at,f'http://127.0.0.1:{rpc[0]}')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/reference-engine.py", line 48, in driver
+    def driver(mode,i=0,*args):return json.loads(command(DRIVER,mode,genesis_file,homes[i]/'app.db',*args))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/reference-engine.py", line 47, in command
+    def command(*args):return subprocess.check_output([str(a) for a in args],text=True,timeout=15)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/abn/decentralized-ai-network/target/debug/examples/reference-driver', 'bundle', '/tmp/dainet-reference-engine-71mtbfb0/reference.pb', '/tmp/dainet-reference-engine-71mtbfb0/0/app.db', '98', 'http://127.0.0.1:58823']' returned non-zero exit status 1.

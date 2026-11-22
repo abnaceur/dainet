@@ -1,0 +1,29 @@
+    Checking dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+    Checking dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+    Checking dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+    Checking dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+    Checking dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+    Checking dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+    Checking dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+    Checking dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Checking dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+error[E0412]: cannot find type `NetworkProfile` in crate `dainet_api`
+   --> crates/daemon/src/finality/catalog.rs:491:27
+    |
+491 |     profile: &dainet_api::NetworkProfile,
+    |                           ^^^^^^^^^^^^^^ not found in `dainet_api`
+    |
+help: consider importing one of these structs
+    |
+3   + use crate::finality::NetworkProfile;
+    |
+3   + use dainet_api::public_profile::NetworkProfile;
+    |
+help: if you import `NetworkProfile`, refer to it directly
+    |
+491 -     profile: &dainet_api::NetworkProfile,
+491 +     profile: &NetworkProfile,
+    |
+
+For more information about this error, try `rustc --explain E0412`.
+error: could not compile `dainet-daemon` (bin "dainetd" test) due to 1 previous error

@@ -1,0 +1,38 @@
+TRANSFER_CONSENSUS_AND_PEERS_READY
+Traceback (most recent call last):
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 172, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 149, in main
+    wait(settled,'funded transfer settlement',seconds=600)
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 27, in wait
+    value=check()
+          ^^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 147, in settled
+    last=management(0,'public-request-status',{'intent':quote['intent']})
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 47, in management
+    response=cli(index,'management',action,body=json.dumps(value) if value is not None else None)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 45, in cli
+    def cli(index,*argv,**kw):return js(BIN/'dainet','--config',state/f'node-{index}/config.toml',*argv,**kw)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 17, in js
+    def js(*args,**kw):return json.loads(run(*args,**kw))
+                                         ^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 14, in run
+    p=subprocess.run([str(v) for v in args],input=body,text=True,capture_output=True,timeout=timeout)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 2115, in _communicate
+    ready = selector.select(timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/selectors.py", line 415, in select
+    fd_event_list = self._selector.poll(timeout)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

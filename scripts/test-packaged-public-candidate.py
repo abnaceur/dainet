@@ -56,6 +56,9 @@ def main() -> None:
     assert metadata["desktop_candidate"] is True
     assert metadata["public_operator_tools"] is True
     assert metadata["signing"] == "unsigned until sign-release.sh is invoked"
+    assert metadata["source_files"] and all(len(value)==64 for value in metadata["source_files"].values())
+    assert metadata["source_tree_sha256"] == hashlib.sha256(json.dumps(metadata["source_files"],sort_keys=True,separators=(',',':')).encode()).hexdigest()
+    assert metadata["cargo_lock_sha256"] == digest(ROOT / "Cargo.lock")
     assert metadata["source_commit"] == subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
     ).strip()
@@ -90,6 +93,11 @@ def main() -> None:
         assert subprocess.check_output(
             [stage / "usr/bin/dainetd", "--version"], text=True
         ).startswith("dainetd ")
+        subprocess.run([stage / "usr/bin/dainet", "--config", stage / "etc/dainet/config.toml", "config", "validate"],check=True,capture_output=True)
+        for document in ["PUBLIC_IMPLEMENTATION_STATUS.md", "PUBLIC_LAUNCH_REQUIREMENTS.md", "CREDIT_POLICY.md", "DURABLE_CLIENT_TRUST.md", "MANAGEMENT_API.md", "CONCURRENT_SERVICE_CATALOG.md", "FUNDED_CUSTODY_PLANS.md", "OWNER_CACHE_REPAIR.md", "GOVERNED_ASSIGNMENT_ROTATION.md"]:
+            assert (stage / "usr/share/doc/dainet" / document).is_file()
+        for name in ["dainet", "dainetd"]:
+            assert digest(stage / "usr/bin" / name) == digest(ROOT / "target/x86_64-unknown-linux-musl/release" / name)
         desktop = stage / "usr/lib/dainet/desktop"
         bytecode = stage / "bytecode"
         bytecode.mkdir()
@@ -100,7 +108,18 @@ def main() -> None:
 
         operator = stage / "usr/lib/dainet/operator"
         tools = {path.name for path in operator.iterdir()}
-        assert tools == EXPECTED_TOOLS, tools
+        expected = set(EXPECTED_TOOLS)
+        if "scripts/public-network.py" in metadata["source_files"]:
+            expected.update({"dainet-consensus-adapter", "dainet-work-commitments"})
+            for name in ("public-network.py", "public_node_config.py"):
+                assert digest(operator / name) == metadata["source_files"]["scripts/" + name]
+                tools.remove(name)
+            subprocess.run([operator / "public-network.py", "--help"], check=True,
+                           env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"), stdout=subprocess.DEVNULL)
+            commitments = json.loads(subprocess.check_output(
+                [operator / "dainet-work-commitments", "inference", "blake3:" + "01" * 32]))
+            assert commitments["model"] == "01" * 32 and len(commitments["runtime"]) == len(commitments["suite"]) == 64
+        assert tools == expected, tools
         release = ROOT / "target/x86_64-unknown-linux-musl/release"
         for name in tools:
             installed = operator / name

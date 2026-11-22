@@ -1,0 +1,75 @@
+   Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.06s
+     Running unittests src/lib.rs (target/debug/deps/dainet_api-0f91113c26ba57f2)
+
+running 13 tests
+test consensus::tests::base64_encoder_matches_rfc4648_vectors ... ok
+test consensus::tests::consensus_endpoint_must_be_numeric_loopback ... ok
+test consensus::tests::response_parser_rejects_chunked_or_non_success ... ok
+test consensus::tests::submission_receipt_binds_hash_rejection_and_is_not_finality ... ok
+test tests::public_testnet_requires_matching_network_mode ... ok
+test tests::replication_targets_remain_bounded_and_policy_requires_storage ... ok
+test management::tests::edit_rejects_stale_invalid_and_authority_fields ... ok
+test management::tests::local_onboarding_preserves_authority_and_requires_owner_limits ... ok
+test management::tests::contribution_opt_in_requires_existing_authority_and_preserves_it ... ok
+test public_profile::tests::fingerprint_is_stable_and_binds_profile_fields ... ok
+test public_profile::tests::profile_rejects_unreviewed_shapes ... ok
+test tests::strict_config_rejects_unsafe_or_unsupported_values ... ok
+test public_profile::tests::schema_two_uses_distinct_peer_identities_and_forbids_urls ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/bin/dainet-profile-generate.rs (target/debug/deps/dainet_profile_generate-3c5209151590e701)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/public_profile_config.rs (target/debug/deps/public_profile_config-4a8528bc17a85290)
+
+running 11 tests
+test private_mode_rejects_public_profile_fields ... ok
+test permissionless_profile_requires_empty_contributor_allowlist ... ok
+test pinned_public_testnet_config_accepts_exact_profile ... ok
+test consensus_submission_requires_public_mode_and_numeric_loopback ... ok
+test public_testnet_rejects_bootstrap_or_profile_tampering ... ok
+test public_registry_is_bound_to_the_pinned_profile ... ok
+test production_requires_distinct_mode_explicit_enable_and_peer_finality ... ok
+test first_join_is_peer_only_pinned_atomic_and_preserves_local_identity_paths ... ok
+test governed_registry_profile_first_join_requires_initial_policy_without_enabling_contribution ... ok
+test equivalent_quorum_profile_join_preserves_owner_state ... ok
+test assignment_rotation_profile_first_join_keeps_pin_and_privilege_boundaries ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_protocol-21c230c8d1c983df)
+
+running 13 tests
+test reference_result::tests::constructor_limits_and_context_fail_closed ... ok
+test reference_result::tests::completion_is_exact_and_required_and_cannot_be_repeated ... ok
+test reference_result::tests::event_scope_errors_counts_and_attachments_are_sticky_failures ... ok
+test reference_result::tests::tokens_after_eos_over_budget_or_changed_input_are_rejected ... ok
+test reference_result::tests::eos_and_length_completion_bind_exact_result_but_not_run_timing ... ok
+test reference_result::tests::total_encoded_bytes_include_completion_and_multibyte_text ... ok
+test runtime::tests::stage_shape_finite_and_commitment_bounds ... ok
+test settlement::tests::canonical_artifacts_bind_operation_network_profile_and_intent ... ok
+test settlement::tests::inline_evidence_binds_prompt_limits_and_canonical_transcript ... ok
+test settlement::tests::provider_result_requires_matching_embedded_authority_signature ... ok
+test tests::signatures_domains_canonical_encoding_and_expiry ... ok
+test public_work::tests::scoped_quotes_bind_sequence_and_require_explicit_funding_rules ... ok
+test public_work::tests::signed_prices_bind_all_roles_and_the_entire_confirmed_spend ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+   Doc-tests dainet_api
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dainet_protocol
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,39 @@
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.04s
+     Running tests/reference.rs (target/debug/deps/reference-1d40c8e0a8337bbb)
+
+running 11 tests
+test absence_authenticates_zero_accounts_and_rejects_omitted_or_mixed_neighbors ... ok
+test durable_reference_snapshot_binds_finality_freshness_and_clock_floor ... ok
+test retired_funded_absence_cannot_be_reported_as_never_funded ... ok
+test durable_reference_controls_require_explicit_rules_and_fresh_headers ... ok
+test rotated_funded_snapshot_requires_history_and_preserves_durable_finality_checks ... ok
+test fresh_funding_signing_reserves_sequence_and_rejects_cached_or_conflicting_spend ... ok
+test current_assignment_funding_and_historical_cancellation_share_durable_sequence_exclusion ... ok
+test governed_registry_funded_observation_keeps_freshness_clock_and_stale_writer_guards ... ok
+test expired_unfunded_authorization_retires_only_with_fresh_absence_and_survives_restart ... ok
+test registry_current_proof_gates_funding_and_preserves_original_cancellation_authority ... ok
+test original_funded_runtime_roles_survive_rotation_retirement_and_reject_substitution ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.87s
+
+     Running tests/verification.rs (target/debug/deps/verification-b252f761a4b9ee75)
+
+running 13 tests
+test no_implicit_trust_from_provider_and_no_expired_or_future_checkpoint ... ok
+test decoding_is_bounded_and_commit_height_and_shape_are_checked ... ok
+test duplicate_missing_and_corrupt_votes_do_not_form_a_quorum ... ok
+test authenticates_state_only_at_following_header_and_advances_committee ... ok
+test authorization_clock_floor_survives_restart_and_rejects_older_queries ... ok
+test durable_restart_stale_writer_expiry_and_pin_substitution_fail_closed ... ok
+test exactly_two_thirds_is_insufficient ... ok
+test valid_conflicting_witnesses_latch_across_restart_but_invalid_bytes_do_not ... ok
+test stale_trust_future_headers_and_clock_rollback_fail_closed ... ok
+test validator_substitution_address_forgery_and_power_changes_reject ... ok
+test additive_work_schema_preserves_existing_v1_checkpoint_history ... ok
+test tampered_root_foreign_chain_skipped_replayed_and_broken_links_reject_atomically ... ok
+test sealed_descendant_restarts_beyond_original_trust_window_and_header_capacity has been running for over 60 seconds
+test sealed_descendant_restarts_beyond_original_trust_window_and_header_capacity ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 265.43s
+

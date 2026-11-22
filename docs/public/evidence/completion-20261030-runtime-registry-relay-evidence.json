@@ -1,0 +1,25 @@
+{
+  "scope": "local source checks only; no installed or public acceptance",
+  "repository_head": "ca97d008931ba77a8fb786a81d8dcd47f5b64336",
+  "files_sha256": {
+    "crates/daemon/src/main.rs": "7dadcaa2bf14b01d506c99038c5963d12df9912de6ee3729436e80d751d97763",
+    "crates/daemon/src/finality.rs": "f71371302bf6cc6b1d6b2d4679e502e78556f8f96db3be63a05aca9e3ad2487d",
+    "crates/daemon/src/runtime_broker.rs": "0d6385cc987ee3769400fbab60bef41918836422384a84d5a6e937c3f0b4e39d",
+    "crates/daemon/src/runtime_registry.rs": "27e9cce1b22ff0af43d0cc48be5cd170b4ac81985fca5d55ba55ae0f1f0c3986",
+    "crates/daemon/src/runtime_registry_client.rs": "1b0d4afac13715d99e0832023273a5600afa48a35c9d50f64005a440d726eb68",
+    "crates/protocol/src/runtime.rs": "3aebf5aeb9d1c77c24fd298f1c1d1d40ce7e1735c4417393d7d292b6fafb89f5",
+    "packaging/dainet-runtime.service": "185b282ce1a04a14937d84813decda531c0fd9e6311b494e0e2d3a27fd525dff",
+    "packaging/uninstall.py": "15e7e32c4b15e551c1fb4472177542e673e78d50f8780c07e69df98bc8b4257a"
+  },
+  "focused_check": "cargo test --locked --offline -p dainet-daemon",
+  "focused_result": "14 passed",
+  "baseline_command": "CARGO_NET_OFFLINE=true scripts/check.sh",
+  "baseline_result": "passed, exit 0",
+  "not_run": [
+    "installed live P2P-to-root relay",
+    "installed paid model/registry rotation",
+    "desktop/installer lifecycle for these bytes",
+    "fresh consensus engine run (captured real local fixture reused)",
+    "external P07-P18 acceptance"
+  ]
+}

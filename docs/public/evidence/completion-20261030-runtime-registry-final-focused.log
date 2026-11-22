@@ -1,0 +1,45 @@
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+error[E0308]: mismatched types
+   --> crates/daemon/src/runtime_registry.rs:401:23
+    |
+401 |             .app_hash([1; 32]);
+    |              -------- ^^^^^^^ expected `AppHash`, found `[{integer}; 32]`
+    |              |
+    |              arguments to this method are incorrect
+    |
+note: method defined here
+   --> /home/abn/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tendermint-testgen-0.40.4/src/header.rs:111:17
+    |
+111 |     set_option!(app_hash, AppHash);
+    |                 ^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/daemon/src/runtime_registry.rs:422:80
+    |
+422 |         update.primary = vec![encode(first.clone().next().time(later).app_hash([2; 32]))];
+    |                                                                       -------- ^^^^^^^ expected `AppHash`, found `[{integer}; 32]`
+    |                                                                       |
+    |                                                                       arguments to this method are incorrect
+    |
+note: method defined here
+   --> /home/abn/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tendermint-testgen-0.40.4/src/header.rs:111:17
+    |
+111 |     set_option!(app_hash, AppHash);
+    |                 ^^^^^^^^
+
+error[E0308]: mismatched types
+   --> crates/daemon/src/runtime_registry.rs:423:72
+    |
+423 |         update.witness = vec![encode(first.next().time(later).app_hash([3; 32]))];
+    |                                                               -------- ^^^^^^^ expected `AppHash`, found `[{integer}; 32]`
+    |                                                               |
+    |                                                               arguments to this method are incorrect
+    |
+note: method defined here
+   --> /home/abn/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tendermint-testgen-0.40.4/src/header.rs:111:17
+    |
+111 |     set_option!(app_hash, AppHash);
+    |                 ^^^^^^^^
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `dainet-daemon` (bin "dainetd" test) due to 3 previous errors

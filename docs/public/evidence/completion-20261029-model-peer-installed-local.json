@@ -1,0 +1,40 @@
+{
+  "scope": "controlled installed source continuation; ten same-host VMs and four loopback validators",
+  "public_network_acceptance": false,
+  "independent_operators": false,
+  "success": true,
+  "source_binaries": {
+    "dainet": "72c312a6ca9a4cc521d513b90e131d59ffbf902b93ea1adfe7a08aec266963ce",
+    "dainetd": "bd834ca31ab9b526506aec55cf3d9f7ef8828af5b4a347864dec1438014e73c1",
+    "dainet-consensus-adapter": "540b99ff6dec06a52c04949546d1d881b80470c8415e41f0ffa44e7607a1b92b"
+  },
+  "profile_fingerprint": "2b1665b9d758bb0b4275e93cccebccababca21521992854e1ed73b12d3cd7af6",
+  "genesis_sha256": "cfa3962cc5117efd7cdac0899aac6ccfc06df5a3b16145f7c027ebedfc6c4835",
+  "identity_and_config_preserved": true,
+  "catalog_preview": {
+    "assignment": "0f3e799f2c32002d7576d8f23548b4be5b3635492cd85f58be002abb2f545f8b",
+    "download_charge": 0,
+    "execution_authorized": false,
+    "finalized_height": 903,
+    "license": "Apache-2.0",
+    "minimum_ram": 2147483648,
+    "minimum_vram": 0,
+    "name": "HuggingFaceTB/SmolLM2-135M-Instruct",
+    "profile_fingerprint": "2b1665b9d758bb0b4275e93cccebccababca21521992854e1ed73b12d3cd7af6",
+    "root": "blake3:faed14d8c7655dfa81416b4280118152e78c74b55e3157b44f7889f31005055a",
+    "runtime": "smollm2-135m-instruct-v1",
+    "runtime_commitment": "2adbc4032bf3064bdde01fe2457314ebfb029eefe4a6aac2c37a10beb8e80d6b",
+    "suite_commitment": "c5123f6169a5e531f840e4222c71e09c7e89e5a965fba54e5320186d5a735adc",
+    "tested_compatibility": "bounded CPU float32 execution; 512-token context; GPU unsupported",
+    "total_size": 271165969,
+    "version": 1
+  },
+  "download": {
+    "scope": "controlled installed VM; real peer transfer; one 4 MiB missing chunk",
+    "success": true,
+    "cancel_retained_partial": true,
+    "resume_verified": true,
+    "credits_unchanged": true,
+    "elapsed_seconds": 244.779
+  }
+}

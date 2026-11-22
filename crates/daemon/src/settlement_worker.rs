@@ -1,10 +1,14 @@
 use crate::{finality, runtime_client::Engine};
 use anyhow::{ensure, Context, Result};
 use dainet_finality_verifier::work::WorkPolicy;
-use dainet_protocol::settlement::{Artifact, EvidenceReference, ProviderCompletion};
+#[cfg(test)]
+use dainet_protocol::settlement::EvidenceReference;
+use dainet_protocol::settlement::{
+    provider_evidence, Artifact, ProviderCompletion, ProviderEvidence,
+};
 use dainet_settlement::reference_funding::{
-    aggregate_decision_fragments, operation, validate_decision_fragment, DecisionCertificate,
-    Funding, Operation, Reservation,
+    aggregate_decision_fragments_for_rules, operation, validate_decision_fragment_for_rules,
+    DecisionCertificate, Funding, Operation, Reservation,
 };
 use prost::Message;
 use rand::RngCore;
@@ -59,6 +63,133 @@ fn recipient_authorized(
         .any(|key| matches(key))
 }
 
+pub fn authorize_inbound(engine: &Engine, artifact: &Artifact, issuer: &[u8]) -> Result<()> {
+    let state = finality::settlement_state(&engine.config)?
+        .context("fresh settlement state unavailable")?;
+    // A late result may arrive after its watch was retired. Historical state
+    // permits only delivery to its payer, never another funded role or action.
+    let closed = engine
+        .jobs
+        .lock()
+        .map_err(|_| anyhow::anyhow!("journal lock"))?
+        .closed_public_reservation(&artifact.intent)?;
+    if let Some((_, bytes)) = closed {
+        let reservation: Reservation = canonical(&bytes)?;
+        let funding = reservation.funding.as_ref().context("closed funding")?;
+        let assignment = finality::historical_assignment(&engine.config, &state, funding)?;
+        ensure!(
+            artifact.kind == 2
+                && artifact.payer == engine.identity.public_key()
+                && funding.payer == artifact.payer
+                && funding.intent == artifact.intent
+                && funding.provider == issuer
+                && funding.assignment == assignment.id()?,
+            "closed reservation permits only its payer's exact result"
+        );
+        let request = engine
+            .jobs
+            .lock()
+            .map_err(|_| anyhow::anyhow!("journal lock"))?
+            .public_request(&artifact.intent)?;
+        let expected: Funding = canonical(&request.funding)?;
+        ensure!(&expected == funding, "closed funding differs from approval");
+        match provider_evidence(&artifact.payload)? {
+            ProviderEvidence::Pipeline(evidence) => {
+                let job = dainet_settlement::pipeline_work::StageJob::decode_canonical(
+                    &request.execution,
+                )?;
+                ensure!(
+                    evidence.job.as_ref() == Some(&job),
+                    "closed pipeline differs from approval"
+                );
+                evidence.verify_funding(&assignment, &reservation)?;
+                ensure!(
+                    reservation.result == evidence.commitment()?,
+                    "closed pipeline result mismatch"
+                );
+            }
+            ProviderEvidence::Validation(evidence) => {
+                let work = dainet_protocol::validation::Work::parse(&request.execution)?;
+                ensure!(
+                    evidence.job == work.job && evidence.proposal == work.proposal,
+                    "closed validation differs from approval"
+                );
+                evidence.verify_funding(&assignment, &reservation)?;
+                ensure!(
+                    reservation.result == evidence.commitment()?,
+                    "closed validation result mismatch"
+                );
+            }
+            ProviderEvidence::Inference(evidence) => {
+                let execution = canonical(&request.execution)?;
+                crate::public_requester::result_text(
+                    &work_policy(engine, &assignment, funding)?,
+                    &reservation,
+                    &execution,
+                    &evidence,
+                )?;
+            }
+            ProviderEvidence::Custody(evidence) => {
+                let job = dainet_settlement::custody_work::CustodyJob::decode_canonical(
+                    &request.execution,
+                )?;
+                ensure!(
+                    evidence.job.as_ref() == Some(&job),
+                    "closed custody differs from approval"
+                );
+                evidence.verify_funding(&assignment, &reservation)?;
+            }
+            ProviderEvidence::Transfer(evidence) => {
+                let job = dainet_settlement::service_work::TransferJob::decode_canonical(
+                    &request.execution,
+                )?;
+                ensure!(
+                    evidence.job.as_ref() == Some(&job),
+                    "closed transfer differs from approval"
+                );
+                evidence.verify(&assignment, &reservation)?;
+            }
+        }
+        return Ok(());
+    }
+    let reservation = state
+        .reservations
+        .iter()
+        .find(|r| {
+            r.funding
+                .as_ref()
+                .is_some_and(|f| f.payer == artifact.payer && f.intent == artifact.intent)
+        })
+        .context("artifact finalized hold unavailable")?;
+    validate_inbound_state(
+        reservation,
+        state.assignment_for(reservation.funding.as_ref().context("artifact funding")?)?,
+        &engine.identity.peer_id()?,
+        artifact,
+        issuer,
+    )
+}
+
+pub(crate) fn validate_inbound_state(
+    reservation: &Reservation,
+    assignment: &dainet_settlement::reference_funding::Assignment,
+    local_peer: &str,
+    artifact: &Artifact,
+    issuer: &[u8],
+) -> Result<()> {
+    let funding = reservation.funding.as_ref().context("artifact funding")?;
+    ensure!(
+        funding.assignment == assignment.id()?
+            && funding.genesis == assignment.genesis
+            && funding.payer == artifact.payer
+            && funding.intent == artifact.intent
+            && sender_authorized(artifact.kind, issuer, funding, assignment)
+            && recipient_authorized(artifact.kind, local_peer, funding, assignment, reservation),
+        "artifact sender or recipient is not an authorized funded participant"
+    );
+    Ok(())
+}
+
 pub async fn send_artifact(
     engine: &Engine,
     operation: u32,
@@ -109,11 +240,22 @@ pub async fn send_artifact(
         .as_ref()
         .ok_or_else(|| anyhow::anyhow!("artifact funding unavailable"))?;
     ensure!(
-        sender_authorized(artifact.kind, &local, funding, &state.assignment),
+        sender_authorized(
+            artifact.kind,
+            &local,
+            funding,
+            state.assignment_for(funding)?
+        ),
         "local identity is not authorized for artifact kind"
     );
     ensure!(
-        recipient_authorized(artifact.kind, peer, funding, &state.assignment, reservation),
+        recipient_authorized(
+            artifact.kind,
+            peer,
+            funding,
+            state.assignment_for(funding)?,
+            reservation
+        ),
         "settlement recipient is not a funded participant"
     );
 
@@ -247,27 +389,30 @@ pub async fn complete_provider(
         .iter()
         .find(|start| start.work_id == terms.work_id)
         .context("provider result lacks finalized start")?;
-    let policy = work_policy(engine, &state.assignment, funding)?;
-    let evidence: EvidenceReference = canonical(&evidence_artifact.payload)?;
-    let verified = dainet_reference_execution::verify_provider_evidence(&policy, &evidence)?;
+    let result = verified_result(
+        engine,
+        state.assignment_for(funding)?,
+        reservation,
+        &provider_evidence(&evidence_artifact.payload)?,
+    )?;
     ensure!(
-        funding.job == verified.job().commitment()
-            && command.work_id == terms.work_id
+        command.work_id == terms.work_id
             && command.nonce == start.nonce
-            && command.result == verified.result().commitment()
-            && evidence.result == command.result,
+            && command.result == result,
         "provider completion result/evidence mismatch"
     );
     engine
         .jobs
         .lock()
         .map_err(|_| anyhow::anyhow!("journal lock"))?
-        .save_provider_evidence(
-            &funding.intent,
-            &completion.evidence_artifact,
-            dainet_scheduler::now()?,
-        )?;
-    finality::submit_operation(&engine.config, &funding.intent, operation).await
+        .stage_provider_completion(&funding.intent, &completion, dainet_scheduler::now()?)?;
+    finality::submit_operation(
+        &engine.config,
+        engine.network.as_ref(),
+        &funding.intent,
+        operation,
+    )
+    .await
 }
 
 pub async fn execute_provider(
@@ -289,10 +434,48 @@ pub async fn execute_provider(
     complete_provider(engine, &completion.encode_to_vec()).await
 }
 
+fn verified_result(
+    engine: &Engine,
+    assignment: &dainet_settlement::reference_funding::Assignment,
+    reservation: &Reservation,
+    evidence: &ProviderEvidence,
+) -> Result<[u8; 32]> {
+    let funding = reservation.funding.as_ref().context("missing funding")?;
+    match evidence {
+        ProviderEvidence::Pipeline(evidence) => {
+            evidence.verify_funding(assignment, reservation)?;
+            evidence.commitment()
+        }
+        ProviderEvidence::Validation(evidence) => {
+            evidence.verify_funding(assignment, reservation)?;
+            evidence.commitment()
+        }
+        ProviderEvidence::Inference(evidence) => {
+            let policy = work_policy(engine, assignment, funding)?;
+            let verified = dainet_reference_execution::verify_provider_evidence(&policy, evidence)?;
+            ensure!(
+                funding.job == verified.job().commitment(),
+                "provider evidence job mismatch"
+            );
+            Ok(verified.result().commitment())
+        }
+        ProviderEvidence::Custody(evidence) => evidence.verify_funding(assignment, reservation),
+        ProviderEvidence::Transfer(evidence) => {
+            evidence.validate()?;
+            dainet_settlement::service_work::verify_transfer_receipt(
+                &evidence.receipt,
+                evidence.job.as_ref().context("transfer job")?,
+                assignment,
+                reservation,
+            )
+        }
+    }
+}
+
 fn received_provider_evidence(
     inbox: &[dainet_scheduler::SettlementInboxItem],
     funding: &Funding,
-) -> Result<Option<EvidenceReference>> {
+) -> Result<Option<ProviderEvidence>> {
     let mut selected: Option<Vec<u8>> = None;
     for item in inbox.iter().filter(|item| {
         item.operation == 61 && item.intent == funding.intent && item.issuer == funding.provider
@@ -313,9 +496,7 @@ fn received_provider_evidence(
             selected = Some(artifact.payload);
         }
     }
-    selected
-        .map(|bytes| canonical::<EvidenceReference>(&bytes))
-        .transpose()
+    selected.map(|bytes| provider_evidence(&bytes)).transpose()
 }
 
 fn staged_provider_evidence(engine: &Engine, funding: &Funding) -> Result<Option<Artifact>> {
@@ -360,12 +541,15 @@ async fn deliver_provider_evidence(
             && reservation.result_conflict.is_empty(),
         "provider evidence is not ready for publication"
     );
-    let evidence: EvidenceReference = canonical(&artifact.payload)?;
-    let policy = work_policy(engine, &state.assignment, funding)?;
-    let verified = dainet_reference_execution::verify_provider_evidence(&policy, &evidence)?;
+    let assignment = finality::historical_assignment(&engine.config, state, funding)?;
     ensure!(
-        funding.job == verified.job().commitment()
-            && reservation.result == verified.result().commitment(),
+        reservation.result
+            == verified_result(
+                engine,
+                &assignment,
+                reservation,
+                &provider_evidence(&artifact.payload)?
+            )?,
         "staged evidence does not match finalized provider result"
     );
     let bytes = artifact.encode_to_vec();
@@ -374,17 +558,18 @@ async fn deliver_provider_evidence(
     let mut recipients = HashSet::new();
     for key in [&funding.payer, &funding.provider]
         .into_iter()
-        .chain(state.assignment.reviewers.iter())
-        .chain(state.assignment.adjudicators.iter())
+        .chain(assignment.reviewers.iter())
+        .chain(assignment.adjudicators.iter())
         .filter(|key| key.as_slice() != local)
     {
         if let Ok(peer) = dainet_p2p::node_peer(&format!("ed25519:{}", hex::encode(key))) {
             let peer = peer.to_string();
-            if recipient_authorized(2, &peer, funding, &state.assignment, reservation) {
+            if recipient_authorized(2, &peer, funding, &assignment, reservation) {
                 recipients.insert(peer);
             }
         }
     }
+    let mut failed = false;
     for peer in recipients {
         let delivered = engine
             .jobs
@@ -394,7 +579,11 @@ async fn deliver_provider_evidence(
         if delivered {
             continue;
         }
-        send_artifact(engine, 61, &peer, &bytes).await?;
+        if send_artifact(engine, 61, &peer, &bytes).await.is_err() {
+            // One unavailable participant must not strand every other delivery.
+            failed = true;
+            continue;
+        }
         engine
             .jobs
             .lock()
@@ -407,6 +596,10 @@ async fn deliver_provider_evidence(
                 dainet_scheduler::now()?,
             )?;
     }
+    ensure!(
+        !failed,
+        "one or more provider evidence deliveries unavailable"
+    );
     Ok(())
 }
 
@@ -439,7 +632,7 @@ async fn local_vote(
     state: &finality::SettlementState,
     reservation: &Reservation,
     role: u32,
-    evidence: Option<&EvidenceReference>,
+    evidence: Option<&ProviderEvidence>,
 ) -> Result<Option<(Artifact, DecisionCertificate)>> {
     let funding = reservation.funding.as_ref().context("missing funding")?;
     let local = engine.identity.public_key();
@@ -482,21 +675,23 @@ async fn local_vote(
         return Ok(Some((artifact, certificate)));
     }
 
-    let policy = work_policy(engine, &state.assignment, funding)?;
     let Some(evidence) = evidence else {
         return Ok(None);
     };
-    // Do not let malformed provider input consume the local role opportunity.
-    // Once authenticated input is ready, record the one-shot tombstone before
-    // crossing the runtime boundary; crashes/setup failures do not auto-rerun.
-    let verified = dainet_reference_execution::verify_provider_evidence(&policy, evidence)?;
+    let assignment = state.assignment_for(funding)?;
+    // Reject malformed, cross-service or mismatched receipts before consuming
+    // either the worker opportunity or the verifier's durable admission.
     ensure!(
-        funding.job == verified.job().commitment()
-            && reservation.result == verified.result().commitment()
+        reservation.result == verified_result(engine, assignment, reservation, evidence)?
             && reservation.result_conflict.is_empty(),
         "provider evidence does not match finalized funded result"
     );
-    if !engine
+    if matches!(
+        evidence,
+        ProviderEvidence::Inference(_)
+            | ProviderEvidence::Validation(_)
+            | ProviderEvidence::Pipeline(_)
+    ) && !engine
         .jobs
         .lock()
         .map_err(|_| anyhow::anyhow!("journal lock"))?
@@ -510,26 +705,83 @@ async fn local_vote(
     {
         return Ok(None);
     }
-    let mut attempt = [0_u8; 16];
-    rand::rngs::OsRng
-        .try_fill_bytes(&mut attempt)
-        .map_err(|_| anyhow::anyhow!("OS entropy unavailable"))?;
-    ensure!(attempt.iter().any(|byte| *byte != 0), "invalid attempt id");
-    let certificate = dainet_reference_execution::build_decision_fragment(
-        dainet_reference_execution::DecisionRequest {
-            config: &engine.config,
-            policy: &policy,
-            assignment: &state.assignment,
-            reservation,
-            evidence,
-            signer: &engine.identity,
-            work_id,
-            start_nonce,
-            attempt,
+    let certificate = match evidence {
+        ProviderEvidence::Pipeline(evidence) => {
+            crate::public_pipeline::decision(
+                engine,
+                assignment,
+                reservation,
+                evidence,
+                role,
+                start_nonce,
+            )
+            .await?
+        }
+        ProviderEvidence::Validation(evidence) => {
+            crate::public_validation::decision(
+                engine,
+                assignment,
+                reservation,
+                evidence,
+                role,
+                start_nonce,
+            )
+            .await?
+        }
+        ProviderEvidence::Custody(evidence) => {
+            crate::public_custody::decision(engine, &funding.intent, evidence, role, start_nonce)
+                .await?
+        }
+        ProviderEvidence::Transfer(evidence) => {
+            finality::transfer::decision(
+                engine,
+                funding.intent.as_slice().try_into()?,
+                evidence,
+                role,
+                start_nonce,
+            )
+            .await?
+        }
+        ProviderEvidence::Inference(evidence) => {
+            let mut attempt = [0_u8; 16];
+            rand::rngs::OsRng
+                .try_fill_bytes(&mut attempt)
+                .map_err(|_| anyhow::anyhow!("OS entropy unavailable"))?;
+            ensure!(attempt.iter().any(|byte| *byte != 0), "invalid attempt id");
+            dainet_reference_execution::build_decision_fragment(
+                dainet_reference_execution::DecisionRequest {
+                    config: &engine.config,
+                    policy: &work_policy(engine, assignment, funding)?,
+                    assignment: state.assignment_for(funding)?,
+                    reservation,
+                    evidence,
+                    signer: &engine.identity,
+                    work_id,
+                    start_nonce,
+                    attempt,
+                    phase,
+                },
+            )
+            .await?
+        }
+    };
+    if matches!(
+        evidence,
+        ProviderEvidence::Transfer(_) | ProviderEvidence::Custody(_)
+    ) && !engine
+        .jobs
+        .lock()
+        .map_err(|_| anyhow::anyhow!("journal lock"))?
+        .begin_settlement_vote(
+            &funding.intent,
             phase,
-        },
-    )
-    .await?;
+            &work_id,
+            &start_nonce,
+            dainet_scheduler::now()?,
+        )?
+    {
+        return Ok(None);
+    }
     let profile = engine
         .config
         .network_profile
@@ -570,15 +822,17 @@ async fn deliver_vote(
     funding: &Funding,
     phase: u32,
     artifact: &Artifact,
-    delivered: &mut HashSet<(Vec<u8>, u32, String, [u8; 32])>,
 ) {
+    let Ok(assignment) = state.assignment_for(funding) else {
+        return;
+    };
     let local = engine.identity.public_key();
     let operation = if phase == 1 { 62 } else { 65 };
     let digest = blake3::hash(&artifact.encode_to_vec()).into();
     let committee = if phase == 1 {
-        &state.assignment.reviewers
+        &assignment.reviewers
     } else {
-        &state.assignment.adjudicators
+        &assignment.adjudicators
     };
     let mut recipients = HashSet::new();
     for key in [&funding.payer, &funding.provider]
@@ -592,15 +846,32 @@ async fn deliver_vote(
     }
     let bytes = artifact.encode_to_vec();
     for peer in recipients {
-        let marker = (funding.intent.clone(), phase, peer.clone(), digest);
-        if delivered.contains(&marker) {
-            continue;
-        }
-        match send_artifact(engine, operation, &peer, &bytes).await {
-            Ok(_) => {
-                delivered.insert(marker);
+        let delivery = async {
+            if engine
+                .jobs
+                .lock()
+                .map_err(|_| anyhow::anyhow!("journal lock"))?
+                .settlement_delivered(operation, &funding.intent, &peer, &digest)?
+            {
+                return Ok(());
             }
-            Err(error) => eprintln!(
+            send_artifact(engine, operation, &peer, &bytes).await?;
+            engine
+                .jobs
+                .lock()
+                .map_err(|_| anyhow::anyhow!("journal lock"))?
+                .save_settlement_delivery(
+                    operation,
+                    &funding.intent,
+                    &peer,
+                    &digest,
+                    dainet_scheduler::now()?,
+                )?;
+            Ok::<_, anyhow::Error>(())
+        }
+        .await;
+        if let Err(error) = delivery {
+            eprintln!(
                 "{}",
                 serde_json::json!({
                     "event":"settlement_vote_delivery_error",
@@ -609,24 +880,125 @@ async fn deliver_vote(
                     "peer":peer,
                     "error":error.to_string()
                 })
-            ),
+            );
         }
     }
 }
 
-async fn process(
+/// At most one replay per tick, with a rotating cursor across the bounded watch
+/// list. No execution entry point is called and no signature is regenerated.
+async fn retry_provider_result(
     engine: &Engine,
-    completed: &mut HashSet<(Vec<u8>, u32)>,
-    delivered: &mut HashSet<(Vec<u8>, u32, String, [u8; 32])>,
+    state: &finality::SettlementState,
+    cursor: &mut usize,
 ) -> Result<()> {
+    let count = state.reservations.len();
+    for offset in 0..count {
+        let index = (*cursor + offset) % count;
+        let reservation = &state.reservations[index];
+        let Some(funding) = reservation.funding.as_ref() else {
+            continue;
+        };
+        if funding.provider != engine.identity.public_key()
+            || reservation.remaining == 0
+            || !reservation.result.is_empty()
+            || !reservation.result_conflict.is_empty()
+            || state.height >= funding.provider_deadline
+        {
+            continue;
+        }
+        let completion = engine
+            .jobs
+            .lock()
+            .map_err(|_| anyhow::anyhow!("journal lock"))?
+            .provider_completion(&funding.intent)?;
+        let Some(completion) = completion else {
+            let artifact = engine
+                .jobs
+                .lock()
+                .map_err(|_| anyhow::anyhow!("journal lock"))?
+                .provider_evidence(&funding.intent)?;
+            if let Some(bytes) = artifact {
+                let artifact: Artifact = canonical(&bytes)?;
+                if matches!(
+                    provider_evidence(&artifact.payload)?,
+                    ProviderEvidence::Pipeline(_)
+                ) {
+                    *cursor = (index + 1) % count;
+                    let _ = tokio::time::timeout(
+                        std::time::Duration::from_secs(5),
+                        crate::public_pipeline::recover(engine, &artifact),
+                    )
+                    .await;
+                    break;
+                }
+                if matches!(
+                    provider_evidence(&artifact.payload)?,
+                    ProviderEvidence::Validation(_)
+                ) {
+                    *cursor = (index + 1) % count;
+                    let _ = tokio::time::timeout(
+                        std::time::Duration::from_secs(5),
+                        crate::public_validation::recover(engine, &artifact),
+                    )
+                    .await;
+                    break;
+                }
+            }
+            continue;
+        };
+        *cursor = (index + 1) % count;
+        // The ordinary completion path rechecks signature, fresh funded scope,
+        // finalized nonce and the matching verified transcript before submission.
+        let replay = tokio::time::timeout(
+            std::time::Duration::from_secs(5),
+            complete_provider(engine, &completion.encode_to_vec()),
+        )
+        .await;
+        if !matches!(replay, Ok(Ok(_))) {
+            eprintln!(
+                "{}",
+                serde_json::json!({"event":"provider_result_retry_pending",
+                "intent":hex::encode(&funding.intent)})
+            );
+        }
+        break;
+    }
+    Ok(())
+}
+
+async fn process(engine: &Engine, retry_cursor: &mut usize) -> Result<()> {
     let Some(state) = finality::settlement_state(&engine.config)? else {
         return Ok(());
     };
+    retry_provider_result(engine, &state, retry_cursor).await?;
+    crate::public_transfer::recover_receipts(engine, &state).await?;
     let local = engine.identity.public_key();
     // Provider completion is a drain operation: once a result is finalized,
     // pausing contribution must not strand its already-created evidence. Exact
     // successful deliveries are journaled so restart does not republish them.
-    for reservation in &state.reservations {
+    let mut deliveries = state.reservations.clone();
+    let closed = engine
+        .jobs
+        .lock()
+        .map_err(|_| anyhow::anyhow!("job lock"))?
+        .closed_public_reservations()?;
+    for bytes in closed {
+        let reservation: Reservation = canonical(&bytes)?;
+        if !deliveries.iter().any(|r| {
+            r.funding.as_ref().map(|f| &f.intent) == reservation.funding.as_ref().map(|f| &f.intent)
+        }) {
+            deliveries.push(reservation);
+        }
+    }
+    let count = deliveries.len();
+    let offset = if count == 0 {
+        0
+    } else {
+        (dainet_scheduler::now()? / 5) as usize % count
+    };
+    deliveries.rotate_left(offset);
+    for reservation in deliveries.iter().take(64) {
         let Some(funding) = reservation.funding.as_ref() else {
             continue;
         };
@@ -669,14 +1041,20 @@ async fn process(
         let Some(funding) = reservation.funding.as_ref() else {
             continue;
         };
-        let role = if state.assignment.reviewers.contains(&local.to_vec())
+        let role = if state
+            .assignment_for(funding)?
+            .reviewers
+            .contains(&local.to_vec())
             && !reservation.result.is_empty()
             && reservation.review.is_none()
             && reservation.challenge.is_empty()
             && state.height < funding.review_deadline
         {
             2
-        } else if state.assignment.adjudicators.contains(&local.to_vec())
+        } else if state
+            .assignment_for(funding)?
+            .adjudicators
+            .contains(&local.to_vec())
             && !reservation.challenge.is_empty()
             && reservation.adjudication.is_none()
             && reservation.adjudication_conflict.is_empty()
@@ -686,6 +1064,9 @@ async fn process(
         } else {
             continue;
         };
+        if crate::public_quotes::require_offer(engine, funding, role).is_err() {
+            continue;
+        }
         let Some(line) = funding.lines.iter().find(|line| {
             line.role == role
                 && line
@@ -745,14 +1126,20 @@ async fn process(
             let Some(funding) = reservation.funding.as_ref() else {
                 continue;
             };
-            let role = if state.assignment.reviewers.contains(&local.to_vec())
+            let role = if state
+                .assignment_for(funding)?
+                .reviewers
+                .contains(&local.to_vec())
                 && !reservation.result.is_empty()
                 && reservation.review.is_none()
                 && reservation.challenge.is_empty()
                 && state.height < funding.review_deadline
             {
                 2
-            } else if state.assignment.adjudicators.contains(&local.to_vec())
+            } else if state
+                .assignment_for(funding)?
+                .adjudicators
+                .contains(&local.to_vec())
                 && !reservation.challenge.is_empty()
                 && reservation.adjudication.is_none()
                 && reservation.adjudication_conflict.is_empty()
@@ -762,6 +1149,9 @@ async fn process(
             } else {
                 continue;
             };
+            if crate::public_quotes::require_offer(engine, funding, role).is_err() {
+                continue;
+            }
             let Some(line) = funding.lines.iter().find(|line| {
                 line.role == role
                     && line
@@ -835,13 +1225,10 @@ async fn process(
                 .entry((funding.intent.clone(), phase))
                 .or_default()
                 .push(certificate);
-            deliver_vote(engine, &state, funding, phase, &artifact, delivered).await;
+            deliver_vote(engine, &state, funding, phase, &artifact).await;
         }
     }
     for ((intent, phase), votes) in fragments {
-        if completed.contains(&(intent.clone(), phase)) {
-            continue;
-        }
         let Some(reservation) = state.reservations.iter().find(|reservation| {
             reservation
                 .funding
@@ -850,13 +1237,20 @@ async fn process(
         }) else {
             continue;
         };
+        let funding = reservation.funding.as_ref().context("fragment funding")?;
         // Validate fragments independently, deduplicate exact voter traffic and
         // seek a quorum for one exact decision. Extra malformed/conflicting
         // traffic must not poison an otherwise valid Byzantine quorum.
         let mut groups: HashMap<Vec<u8>, BTreeMap<Vec<u8>, DecisionCertificate>> = HashMap::new();
         for fragment in votes {
-            let Ok((decision, vote)) = validate_decision_fragment(
-                &state.assignment,
+            let Ok((decision, vote)) = validate_decision_fragment_for_rules(
+                engine
+                    .config
+                    .network_profile
+                    .as_ref()
+                    .context("network profile")?
+                    .reference_rules()?,
+                state.assignment_for(funding)?,
                 reservation,
                 phase,
                 state.height,
@@ -873,8 +1267,14 @@ async fn process(
         let mut certificates = Vec::new();
         for group in groups.into_values() {
             let candidates = group.into_values().collect::<Vec<_>>();
-            if let Ok(certificate) = aggregate_decision_fragments(
-                &state.assignment,
+            if let Ok(certificate) = aggregate_decision_fragments_for_rules(
+                engine
+                    .config
+                    .network_profile
+                    .as_ref()
+                    .context("network profile")?
+                    .reference_rules()?,
+                state.assignment_for(funding)?,
                 reservation,
                 phase,
                 state.height,
@@ -904,27 +1304,30 @@ async fn process(
         };
         finality::submit_operation(
             &engine.config,
+            engine.network.as_ref(),
             &intent,
             Operation {
                 action: Some(action),
             },
         )
         .await?;
-        completed.insert((intent, phase));
+        // Mempool acceptance is not inclusion. The next bounded worker tick
+        // may resubmit the same certificate until finalized state ends the
+        // phase; a transiently lost transaction must not strand the hold.
     }
     Ok(())
 }
 
 pub fn start(engine: Engine) -> Option<tokio::task::JoinHandle<()>> {
-    (engine.config.mode != "private" && engine.config.consensus_rpc.is_some()).then(|| {
+    (engine.config.mode != "private"
+        && (engine.config.consensus_rpc.is_some() || engine.network.is_some())).then(|| {
         tokio::spawn(async move {
             let mut interval = tokio::time::interval(std::time::Duration::from_secs(5));
             interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
-            let mut completed = HashSet::new();
-            let mut delivered = HashSet::new();
+            let mut retry_cursor = 0;
             loop {
                 interval.tick().await;
-                if let Err(error) = process(&engine, &mut completed, &mut delivered).await {
+                if let Err(error) = process(&engine, &mut retry_cursor).await {
                     eprintln!(
                         "{}",
                         serde_json::json!({"event":"settlement_worker_error","error":error.to_string()})
@@ -1058,7 +1461,7 @@ mod tests {
                 &funding
             )
             .unwrap(),
-            Some(evidence.clone())
+            Some(ProviderEvidence::Inference(evidence.clone()))
         );
         let mut conflicting: Artifact = canonical(&artifact).unwrap();
         let mut changed = evidence;

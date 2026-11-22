@@ -1,0 +1,11 @@
+TRANSFER_CONSENSUS_AND_PEERS_READY
+Traceback (most recent call last):
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 307, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 156, in main
+    complete=wait(lambda:(h if h['verified_chunks']==h['total_chunks'] else None) if (h:=local_health()) else None,'repair resumed and completed')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 31, in wait
+    raise AssertionError(f'timeout {label}: {error}')
+AssertionError: timeout repair resumed and completed: None

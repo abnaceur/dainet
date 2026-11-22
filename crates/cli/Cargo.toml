@@ -14,6 +14,7 @@ path = "src/main.rs"
 workspace = true
 
 [dependencies]
+serde.workspace = true
 dainet-api = { path = "../api" }
 anyhow.workspace = true
 tokio.workspace = true
@@ -33,3 +34,5 @@ prost.workspace = true
 dainet-scheduler = { path = "../scheduler" }
 
 hex.workspace = true
+dainet-finality-verifier = { path = "../finality-verifier" }
+tendermint = "=0.40.4"

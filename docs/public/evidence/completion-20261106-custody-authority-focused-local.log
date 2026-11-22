@@ -1,0 +1,10 @@
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `test` profile [unoptimized] target(s) in 1.67s
+     Running tests/reference.rs (target/debug/deps/reference-b8c19ed3108f1903)
+
+running 2 tests
+test custody::custody_expiry_and_retained_revocation_prevent_renewal ... ok
+test custody::custody_one_use_provider_offer_and_actual_timed_review ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 32.80s
+

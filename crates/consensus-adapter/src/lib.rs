@@ -66,8 +66,17 @@ impl Adapter {
     /// Explicitly opt in to reservation-only governed reference rules. The
     /// legacy application proof endpoints remain unavailable for this backend.
     pub fn open_reference(path: &Path, genesis: &[u8], budget: u64) -> Result<Self> {
-        let journal = dainet_public_application::journal::GovernedReferenceJournal::open(
-            path, genesis, budget,
+        Self::open_reference_retained(path, genesis, budget, 100_000)
+    }
+    /// Local storage policy only; the state machine and chain identity are unchanged.
+    pub fn open_reference_retained(
+        path: &Path,
+        genesis: &[u8],
+        budget: u64,
+        max_blocks: u64,
+    ) -> Result<Self> {
+        let journal = dainet_public_application::journal::GovernedReferenceJournal::open_retained(
+            path, genesis, budget, max_blocks,
         )?;
         let chain_id = format!(
             "dainet-{}",
@@ -343,10 +352,29 @@ impl Adapter {
                             "only retained committed reference proofs supported"
                         );
                         let kind = match q.path.as_str() {
+                            "/dainet/reference/account-state/v1" => {
+                                return app.state_proof(1, &q.data)
+                            }
+                            "/dainet/reference/reservation-state/v1" => {
+                                return app.state_proof(2, &q.data)
+                            }
+                            "/dainet/reference/funded-assignment/v1" => {
+                                return app.funded_assignment_proof(&q.data)
+                            }
+                            "/dainet/reference/funded-registry/v1" => {
+                                return app.funded_registry_proof(&q.data)
+                            }
+                            "/dainet/reference/current-registry/v1" => {
+                                let assignment =
+                                    app.reservations().current_assignment_for(&q.data)?;
+                                return app.inclusion_proof(6, &assignment.registry_policy);
+                            }
                             "/dainet/reference/account/v1" => 1,
                             "/dainet/reference/reservation/v1" => 2,
                             "/dainet/reference/policy/v1" => 3,
                             "/dainet/reference/assignment/v1" => 4,
+                            "/dainet/reference/registry/v1" => 6,
+                            "/dainet/reference/catalog/v1" => 7,
                             _ => anyhow::bail!("unsupported reference proof query"),
                         };
                         return app.inclusion_proof(kind, &q.data);

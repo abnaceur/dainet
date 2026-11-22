@@ -1,0 +1,11 @@
+{
+  "scope": "controlled Ubuntu 24.04 KVM guest; real pinned trained CPU execution",
+  "production_accepted": false,
+  "independent_operators": false,
+  "package_version": "0.2.0~public22+source20261105",
+  "package_sha256": "b45ed607875f4e81e628855e9a9c597d247a9d1ca2a3477ae0991c5fd78c0b20",
+  "log_sha256": "707032ef8c64fd8424c0fd136547c20558cbb52620aafd6b4bc894a36b6321b3",
+  "success": true,
+  "gpu_tested": false,
+  "previous_attempt": "Runtime/protocol checks passed, but model fixture tar had an unexpected parent directory; pinned artifact verification rejected it. Rebuilt the fixture using the documented root layout and reran unchanged package."
+}

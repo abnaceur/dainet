@@ -1,0 +1,5 @@
+   Compiling dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.89s
+REGISTRY_DAEMON_POLICY_CLI_SIGNING_AND_EXACT_P2P_HISTORY_PASS
+scope=two private loopback daemons; signed proposal only; no finality rotation, validation or ML

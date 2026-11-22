@@ -1,0 +1,14 @@
+    Finished `test` profile [unoptimized] target(s) in 0.25s
+     Running unittests src/main.rs (target/debug/deps/dainetd-84244251bd4f27bc)
+
+running 7 tests
+test finality::admission_tests::broker_binds_actual_funded_request_and_consumes_it_once_across_restart ... ok
+test finality::admission_tests::broker_terminal_retirement_retries_cleanup_and_preserves_cross_profile_ancestry ... ok
+test finality::admission_tests::catalog_broker_binds_policy_and_preserves_terminal_ancestry ... ok
+test finality::registry_relay_tests::relay_pairs_exact_common_tip_and_broker_resumes_verified_progress ... ok
+test runtime_registry::recovery::tests::broker_recovery_requires_root_approval_and_original_execution_ancestry ... ok
+test runtime_registry::tests::broker_owns_trust_rejects_bad_authority_and_recovers_without_reset ... ok
+test runtime_registry::tests::broker_valid_witness_conflict_is_durable_and_cannot_be_reset_by_courier ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 32.87s
+

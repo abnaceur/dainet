@@ -1,0 +1,385 @@
+{
+  "date": "2026-11-07",
+  "scope": "candidate source after frozen public29; local evidence only",
+  "evidence": [
+    {
+      "path": "docs/public/evidence/completion-20261107-replica-peer-a-result.json",
+      "sha256": "c0d1ebfaf873dcc43c72c98f4dd13b980cc48732dd9ccb1720e9437b633e4dfd",
+      "result": "failed campaign retained"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-replica-peer-b-result.json",
+      "sha256": "5354d46bb63d7f4c1fdd8f7ea73b689481f73a3e7c4f35e8bb30c7df216cb636",
+      "result": "failed campaign retained"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-replica-peer-b-retained-outcomes.json",
+      "sha256": "5d210fd9e402eabb018a22a18a5480481f71be8b5ecf741e88010051e2fc9c4c",
+      "result": "first lease finalized; overall campaign failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-replica-peer-c-result.json",
+      "sha256": "cccdff3a0ddf2df75e53a1dba99d3a3b2ae15683b574b8e4f78adb8764449f82",
+      "result": "failed campaign retained"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-replica-peer-c-retained-outcomes.json",
+      "sha256": "b71840148f0aef87254876a9fb285755c5e41ebb21c77ba5faa2d7b521ba60a3",
+      "result": "first lease finalized; overall campaign failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-replica-peer-d-result.json",
+      "sha256": "bc28d670df538b149f2194830443c408d2dce3d0b7b686022c0cbe3ed92330ea",
+      "result": "failed campaign retained"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-batch-20261107-check.log",
+      "sha256": "313c66979a2ff636ae7f3bcded64c4d33f1fa6ea38a5149f173e8ef4b4ca0028",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-batch-20261107-clippy.log",
+      "sha256": "5cf95737d8b636a6ff98ec97b86c1eaec9bd7edf1c6faf7cf511da25b5a9fe1b",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-batch-20261107-native.log",
+      "sha256": "3ff262aa248d89acd90920430cc1345c4de8f90ee88ec36ecf7cc42a24bf843b",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-history-20261107-clippy.log",
+      "sha256": "515e674827842d0a4ad67f6e2f4d60137042fc0136e227f4ffdeccde6941d6b0",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-history-20261107-focused.log",
+      "sha256": "ae4fd5ea43bced9731f1c82b07e8b491c1a6775e09e68be4f4153ca10418b231",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-history-20261107-native.log",
+      "sha256": "52c1b276947c7cc7d1a78940bf20624e635178bc85fe5322ba27b4e94af6fa5f",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-history-20261107-scheduler.log",
+      "sha256": "0e139c6aa6bd72f0e0e1cf4bec61a6c34124dac34ffdfa0b07892ed55ed99821",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-manager-20261107-check.log",
+      "sha256": "1fa5924f77c9d0774a0c5469e7e28a9b4992d14962ead046fed36dbabe10e63c",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-manager-20261107-clippy-rerun.log",
+      "sha256": "08cd5056e6743f164f520ee305458aa49fe5f1d018371bccf3d36a7f0451630e",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-manager-20261107-clippy.log",
+      "sha256": "3e09bf6bf189db8c779ad9f2618850baf42dcc5f04b29140a3181822c944c29b",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-manager-20261107-final-clippy.log",
+      "sha256": "7784b45a63d03fb711bb516bbda2ea0617500b4623d1255a9b27577ba97c4f93",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-manager-20261107-focused.log",
+      "sha256": "94a4f72e1b159613a35e07395a15769009aa7e64961f5863bcf720dfbd946c2b",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-manager-20261107-native-final.log",
+      "sha256": "e85939432e1e3990628a09a4a492cc852e27227f5777fcc35a977f64f2a54a92",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-manager-20261107-native.log",
+      "sha256": "c73185f276048ad5f62c2dc29ec334b4ecfe62b9929066e515988727b1dc0516",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-manager-20261107-scheduler.log",
+      "sha256": "9b45a46b828f609650e02cf9995d157301332467ae42393a41dbfdc88f026ed5",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-peer-20261107-a.log",
+      "sha256": "3bcb3b18131817c5834db516225ca91da3303aca910f6df9e6a5f66fbf46b84c",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-peer-20261107-b.log",
+      "sha256": "076f7156796e1e2f54a427896bc13023ff58ffbd2891f75eb199316757afe79b",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-peer-20261107-c.log",
+      "sha256": "6f3b88cc40198d4b0c3f6271911f6c9f649e935c2f44a0f0d6fe658b2126f618",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-peer-20261107-d.log",
+      "sha256": "f7954f5ec1dcc081aa0df9342751cec6730df950be083e30b5b860d626d155cd",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-peer-20261107-e-result.json",
+      "sha256": "f563724a5c4a478d4fcde29dadd713e699be0cea9bd5c2d3ffd8992abfaad324",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-peer-20261107-e.log",
+      "sha256": "49e18cc248a8a35a9cc0b2715362d85c4e39324ed7af109ef2120925220935a1",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-peer-20261107-f-desktop-separate.log",
+      "sha256": "d358d0fc09d56379f60ce8d6291d2d3c83b63f6581b828bd18cbd6c82f816dfe",
+      "result": "passed separately against the live campaign"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-peer-20261107-f-replica-progress.json",
+      "sha256": "9ca2cda81c13c2045695518cc14870e0dc90009092ff8dde66f7f72d09a0d97f",
+      "result": "first lease and replacement copy passed; second lease incomplete"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-peer-20261107-f-result.json",
+      "sha256": "7914612a9b0d0811b589289c8eaab45b9f7c1bed1e79a7f41ec7a67b6754b851",
+      "result": "incomplete"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-peer-20261107-f.log",
+      "sha256": "dc7667c9527a2f4ce8c252fdc2e19793e00038376cfed9c103125cdef9cf0ef6",
+      "result": "interrupted after failed second lease"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-peer-20261107-g-replica-progress.json",
+      "sha256": "3ca6d3ac2983f46187a763caf2de556936c27779900ba1ee99989b6657c89294",
+      "result": "incomplete: first lease lost quorum; interrupted after diagnosis"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-peer-20261107-g-result.json",
+      "sha256": "d4282fd07eb4fd0c401958d596843fd26b6fa418cf81d1c835fd2f73f3fe5245",
+      "result": "incomplete: first lease lost quorum; interrupted after diagnosis"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-peer-20261107-g.log",
+      "sha256": "c6eeb4a6ceab8d6054cf00d618225c84c7a432c676a586ffad22262b385904ce",
+      "result": "incomplete: first lease lost quorum; interrupted after diagnosis"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-peer-20261107-h-core-inspection.json",
+      "sha256": "2e0a214734cea5c025b5eebb6d5485ae983dcc869dec3549b0730b42eedc33a1",
+      "result": "core two-lease lifecycle passed; combined campaign failed during subsequent GTK quote preview"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-peer-20261107-h-replica-progress.json",
+      "sha256": "e8ed67c5e914e620062c8a1294a16724a4d90304fa9efe0ae497c55b4ac3a605",
+      "result": "core two-lease lifecycle passed; combined campaign failed during subsequent GTK quote preview"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-peer-20261107-h-result.json",
+      "sha256": "d95b6855c3b8fe3ac2e2ec03157dec0de1eaa6ce33ba21b30ff319d9ec795297",
+      "result": "core two-lease lifecycle passed; combined campaign failed during subsequent GTK quote preview"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-peer-20261107-h.log",
+      "sha256": "21a67db71f33c3993eac9460ee7eb886ba19c4f453830d261237e8b4d121d711",
+      "result": "core two-lease lifecycle passed; combined campaign failed during subsequent GTK quote preview"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-range-20261107-clippy.log",
+      "sha256": "bb94650e3a78cdb715466e66df9a5c93c3a53ddde53efd29a52bbd18201f29d4",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-range-20261107-native.log",
+      "sha256": "f52962ffb19fc1e0e0cb904884246ee90db2ffefb9ff0d99564ea7746b3592c4",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-range-20261107-verifier-rerun.log",
+      "sha256": "5482ee8618d2a1e577a0f5e5df107a11db0394506189524b724a58d3e6c89d30",
+      "result": "passed: actual timed provider/witness, twice-chunk read ceiling, replay and schema7 migration under rules7 and8"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-range-20261107-verifier.log",
+      "sha256": "5e2979db3c6309b4cea5d6b138ca66ef5a6ec7b26cfbdb379441f238c9efead5",
+      "result": "failed: stale migration fixture declared schema7 after dropping custody table"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-recent-20261107-admission.log",
+      "sha256": "2b0cb05b1b43b42d35c2c1e4df8da6efba21a325d2febca2b8d4c9c65d50e0a2",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-recent-20261107-current-head-diagnose.log",
+      "sha256": "13f8410e1a331f52fdfea7454be9a9b355e2cc74c2d48b2eb4c47a523eb21067",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-recent-20261107-current-head-final.log",
+      "sha256": "a0a93510fadd4e27edcfd4ba9df55650386baac17f12f984e5da63913761a596",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-recent-20261107-current-head-rerun.log",
+      "sha256": "7d41209fd446d7605961a4b81aabc1d6c6ac9e3e0ffdd0de91cac1df2683b66f",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-recent-20261107-current-head-scoped.log",
+      "sha256": "b4a01697087516c7abe7ce6f38370fe9c3ac391c73b71562447d7edefad6e79d",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-recent-20261107-current-head.log",
+      "sha256": "c80dfe57e1b34cc93d1ef39c930542601a74ba36e2934462f5aa719f1d8bb2d2",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-recent-20261107-focused-rerun.log",
+      "sha256": "f6778256a6cf4a0963dd3a867bea65b53023bfe99063992febd4b2abaa65da23",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-recent-20261107-focused.log",
+      "sha256": "4c8abd0c7138e21a2cd0fc93b1aab2cc1812cd212317f94f6562f691dc680c75",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-recent-20261107-native.log",
+      "sha256": "b11b4f545bda8afe816dc8190267d3dd068db3fcc6aadec2a720f7060ea10cf1",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-source-20261107-check.log",
+      "sha256": "57b6a7b0b3044e8f4646bb9d3a329892d22d9c68bb86d458e1b87847b6ee8f1b",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-source-20261107-clippy.log",
+      "sha256": "19217142e3efeef5c8e7bae40461474e4f0fd4e10aa86711e7451e1a2e3110a2",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-source-20261107-focused.log",
+      "sha256": "7dc516ad9300ca693e4835516710381b9a61b147129a4d1754773092a2921c67",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-source-20261107-native.log",
+      "sha256": "2ca08cf01473d51d71c170d27693f6a61aeb83a57698d4c6d28f431160f0006d",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-validation-kernel-20261107-focused.log",
+      "sha256": "bcbe2a5e7b7210b1c3ddbd62c71b9bb2b445d2ac39c800d5fe0a99f901c41d9b",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-static-20261107.log",
+      "sha256": "502c870ee4b53c56c7b48771cf2aa7c658ce016375d49d38ef146f1b4b369b02",
+      "result": "passed: offline optimized musl workspace bins and examples"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-public30-extracted.log",
+      "sha256": "311ba31d172892ab4ddb3fb5631f6b80f6ac3e35eedc2740e39efaaf24e17610",
+      "result": "passed; extracted unsigned public30, not installed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-replica-baseline.log",
+      "sha256": "44c0163cb173777dae7963d3d84bb2cfb8d0eea0cc3197dd98e2b4ab7a8463b2",
+      "result": "passed: full local scripts/check.sh; not hosted CI"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-replica-peer-i-result.json",
+      "sha256": "ae5421a1cdf6cd2d1bcac5bda109d17fa96a153f07f623e6a1af47f3ad211d07",
+      "result": "failed: replacement dispatch capacity contention; no combined GTK success"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-replica-peer-i-progress.json",
+      "sha256": "513ea8783a6723de04329c685dd99989d3c84ac7a85071aad35b605d9cd658ee",
+      "result": "first finalized lease and actual replacement copy only"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-replica-peer-i.log",
+      "sha256": "d8d2f15118d178738929cdfd3c510185bfada335cf0d0cd0e4df6682b1092040",
+      "result": "failed campaign retained"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-replica-peer-i-replacement.log",
+      "sha256": "73962e806f79ec610d107d4081af2fe7bd4fea8a2bc81d2d8be0802919cfcbbc",
+      "result": "replacement capacity failure retained"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-replica-peer-j-result.json",
+      "sha256": "b4ec38ec1d6b307487af74f69ffbfbc1aa9a6e0d0c29006fa2211fb982eb31db",
+      "result": "passed: frozen public31 same-host replacement/renewal/crash/finite ceiling/GTK"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-replica-peer-j-progress.json",
+      "sha256": "cebf6a0d62c352ac79cabf010c69bf85e6db7987a70335ad72938889a50a97cb",
+      "result": "passed: core phase evidence"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-replica-peer-j.log",
+      "sha256": "ec7bcc27dca5cf33341c91ecd9bc7b1592dfd06afeb77e2cdc6be3b46881512a",
+      "result": "passed: combined campaign"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-replica-peer-j-node-logs.json",
+      "sha256": "845879881f8702dfbf944eb2ac56b77d480cd24f7ba6bee5a553ea945c1a83fc",
+      "result": "retained node logs including witness and continuation lifecycle errors; not all witnesses succeeded"
+    }
+  ],
+  "failed_runs": [
+    "a: timed witness sample misses; interrupted after diagnosis, no custody completion",
+    "b: first custody succeeds with charge6/refund4; harness assumed exactly3 paid reviews",
+    "c: first custody succeeds; replacement cache had only1 other proof source; refused admission",
+    "d: third proof source made bootstrap hints exceed existing8-endpoint cap; preflight failed",
+    "e: three proof sources increased bounded queue pressure; timed custody missed quorum and first terminal wait expired",
+    "f: first lease charge5/refund5, consenting replacement copy, original provider stopped; two second-lease witnesses aborted on two-second range transport timeout; interrupted after diagnosis. Separate actual GTK cancel/approve/stop passed.",
+    "g: range retry retained security bounds, but full sample timeout and freshness expiry left only two witnesses; interrupted after diagnosis",
+    "h: both custody leases finalized charge5/refund5, replacement and exact80 ceiling/exhaustion/stop passed; subsequent GTK preview could not obtain all role quotes, so combined run failed. Individual witness misses retained."
+  ],
+  "corrections": [
+    "two-second bounded transport proof reuse, independently checked against current durable head",
+    "derive charge/refund from finalized certificate and quoted lines",
+    "third controlled proof source for contributing source peer",
+    "retain8 bootstrap hints including all3 proof sources; no protocol limits changed",
+    "three-source topology did not pass; current fixture uses a separate thirteenth contributor and original two sources",
+    "reuse one durable verifier per serialized custody batch; transactional authorization checks retained",
+    "Retry exact range request within original sample deadline; retain provider twice-chunk read budget and one-use grant",
+    "bounded four-way source response construction instead of serial RPC queue; cancel abandoned caller work, retain seven-second service ceiling"
+  ],
+  "remaining": [
+    "optimized frozen-public30 binary combined replacement/GTK campaign i running",
+    "full baseline, static build and extracted unsigned public30 passed",
+    "installed public custody/catalog/recovery evidence not run",
+    "paid validation/pipeline and complete lifetime totals",
+    "private paid-history retention",
+    "peer-owned external gates pending"
+  ],
+  "candidate": {
+    "schema_version": 1,
+    "stage": "unsigned-source-review-candidate",
+    "production_accepted": false,
+    "package": "dainet_0.2.0~public30+source20261107_amd64.deb",
+    "package_sha256": "52f5eca0d7c19ed866ad1948e0a523dc367bde6075c198ad05582f444c1f7f38",
+    "build_metadata": "dainet_0.2.0~public30+source20261107_amd64.deb.build.json",
+    "build_metadata_sha256": "33156b98b45cadc720bae520c6a70df15d2c531755c11a2ecaeed65d7f98f628",
+    "source_archive": "dainet-source-0.2.0~public30+source20261107-candidate.tar.gz",
+    "source_archive_sha256": "0143009b58964f1b96cb7e11d51ed9d15e3b24ea114fd57039ee77ff853bd4af",
+    "source_files": 1309,
+    "source_tree_sha256": "5b22ae1fa984162da8cdc20c117ea26c7963337f36b0fd94290524c2566f5f60",
+    "source_commit": "ca97d008931ba77a8fb786a81d8dcd47f5b64336",
+    "dirty": true,
+    "limitations": "See docs/public/PUBLIC_LAUNCH_REQUIREMENTS.md in the source archive. No production signing, installation or deployment acceptance is implied."
+  }
+}

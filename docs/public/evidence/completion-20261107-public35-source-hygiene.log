@@ -1,0 +1,1 @@
+WORKSPACE_SOURCE_CREDENTIAL_HYGIENE_GATE_PASS (tracked and untracked source; pattern scan, not exhaustive secret detection)

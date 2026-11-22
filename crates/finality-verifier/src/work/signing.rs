@@ -114,11 +114,7 @@ impl DurableVerifier {
                 && recorded.5 == ticket.prepared_at.to_string(),
             "prepared signing context differs"
         );
-        let predecessor: Vec<u8> = tx.query_row(
-            "SELECT hash FROM headers WHERE height=?1",
-            [ticket.checkpoint.height],
-            |r| r.get(0),
-        )?;
+        let predecessor = crate::journal::retained_header_hash(&tx, ticket.checkpoint.height)?;
         ensure!(
             predecessor == ticket.checkpoint.block_hash.as_bytes(),
             "prepared signing history differs"
@@ -141,6 +137,7 @@ impl DurableVerifier {
         }
         .encode_to_vec();
         ensure!(bytes.len() <= 4096, "signed start exceeds bound");
+        crate::reference_cancel::exclusive_sequence(&tx, &policy.provider, sequence, 2)?;
         let old: Option<Vec<u8>> = tx
             .query_row(
                 "SELECT payload FROM signed_starts WHERE provider=?1 AND sequence=?2",

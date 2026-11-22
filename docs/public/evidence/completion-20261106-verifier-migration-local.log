@@ -1,0 +1,9 @@
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.50s
+     Running tests/verification.rs (target/debug/deps/verification-b252f761a4b9ee75)
+
+running 1 test
+test additive_work_schema_preserves_existing_v1_checkpoint_history ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.33s
+

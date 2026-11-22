@@ -1,0 +1,11 @@
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.70s
+     Running tests/reference_v4_decisions.rs (target/debug/deps/reference_v4_decisions-28801b104ae22aff)
+
+running 3 tests
+test legacy_application_rejects_assignment_publication ... ok
+test reference_v4_commits_rules3_and_retirement_drains_existing_funded_work ... ok
+test governed_rotation_requires_exact_delayed_approval_and_preserves_old_hold_proofs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
+

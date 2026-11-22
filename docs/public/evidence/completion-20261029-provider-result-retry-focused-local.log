@@ -1,0 +1,46 @@
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+   Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+   Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+   Compiling dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+   Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+   Compiling dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.52s
+     Running unittests src/main.rs (target/debug/deps/dainetd-d76b8d91db4e47dc)
+
+running 6 tests
+test settlement_worker::tests::provider_evidence_deduplicates_exact_retries_and_rejects_equivocation ... ok
+test public_requester::tests::requester_releases_only_exact_finalized_accepted_transcript ... ok
+test settlement_worker::tests::artifact_egress_separates_roles_and_participants ... ok
+test finality::admission_tests::watch_updates_preserve_concurrent_edits_and_the_full_64_entry_bound ... ok
+test finality::admission_tests::first_contact_requires_inclusion_and_exact_funded_participation_before_watching ... ok
+test finality::tests::funding_preview_uses_exact_reservation_and_profile_genesis ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.54s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_scheduler-a6d13b17c3238bac)
+
+running 13 tests
+test tests::transitions_bound_retries_and_terminal_states ... ok
+test evidence_tests::settlement_inbox_is_bounded_context_after_signature_and_idempotent ... ok
+test evidence_tests::replay_cache_allows_reordered_unique_work_but_rejects_expiry ... ok
+test tests::receipts_require_both_correct_parties ... ok
+test evidence_tests::acknowledged_work_is_atomic_idempotent_and_survives_recovery ... ok
+test evidence_tests::provider_evidence_and_delivery_receipt_survive_restart ... ok
+test evidence_tests::completed_settlement_vote_survives_restart_and_rejects_conflicts ... ok
+test provider_completions::tests::completion_pair_survives_restart_and_rejects_conflicting_partial_updates ... ok
+test evidence_tests::settlement_outbox_reuses_exact_envelope_until_expiry ... ok
+test public_requests::tests::approval_retry_restart_cancellation_and_outcome_are_durable ... ok
+test evidence_tests::accepted_evidence_survives_expiry_and_restart_until_proven_closed ... ok
+test public_requests::tests::late_closed_result_survives_restart_without_reopening_work ... ok
+test tests::funded_dispatch_is_bounded_atomic_and_never_reruns_after_restart ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+
+   Doc-tests dainet_scheduler
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,15 @@
+{
+  "scope": "same-host loopback daemons and four actual validators; generated storage bytes and synthetic registry votes; not ML or independent evidence",
+  "passed": false,
+  "binary_directory": "/home/abn/decentralized-ai-network/target/x86_64-unknown-linux-musl/release",
+  "binary_sha256": {
+    "dainet": "cf45591af9dc67165784f3cb9f1bc9a5c9a028f47862f97520d127c396c47113",
+    "dainetd": "2a57f3916bde108b57c2db42f314773772a77ba07b63a2cfcd05d97249be483d",
+    "dainet-consensus-adapter": "d59b0099f9f2fe644dea98d3131ad6b7b5eb1db72ece78e0e2f9c7f474ab41d2",
+    "dainet-public-bootstrap": "07bbb56a9da7d7639c2c5f5c385d034e8d28702a9bee1a113a33f0b7e46f3e97",
+    "dainet-profile-generate": "e9ba9d37cfe2455ba5f3bcd33dda3ce410f0f202a655f13649253a1297128a38",
+    "examples/prepare-transfer-fixture": "3c36892e9430a918465391b60c641d0f709ca944b08bc937223837d6fe1e0876",
+    "examples/inspect-custody-settlement": "4a6b9afea8a4417b6357c275b7728f95ac2bb09b6a59e221d0461cf690911ecc"
+  },
+  "error": "timeout two automatically funded custody rounds: None"
+}

@@ -1,12 +1,98 @@
 # Linux desktop candidate
 
+## CUDA and download review (source candidate, 2026-11-06)
+
+Resources → **Review GPU allocation…** inspects actual NVIDIA devices. Select a
+device, review its UUID, full VRAM capacity, thermal ceiling and restart effect,
+then confirm. Local execution needs at least 2 GiB system RAM. Disable GPU work
+through the same dialog. This does not enable community sharing. DAInet permits
+one job on its selected GPU and rechecks identity, free capacity and temperature;
+other host applications can still use the device. Fractional hard VRAM limits are
+unsupported. AMD/ROCm execution is not included.
+
+In Setup, select CPU or NVIDIA CUDA, check the plan, inspect dependency notices
+and confirm installation. Exact pinned wheel sizes and byte progress are shown.
+Interrupted downloads resume into a private cache and must match the selected
+length/hash before use. Linux package dependencies may add downloads. CPU and
+CUDA environments coexist; CUDA needs an existing NVIDIA driver 570.124.06+ and
+compute capability 7.5+. Drivers are installed separately. Setup has its own
+administrator authorization and continues after the window closes.
+
+Download/verify the starter artifacts in Models, then choose **Use CUDA starter
+model…** to activate its separate runtime variant. Use AI selects the allocated
+GPU for that model. The CPU model remains CPU-only and its paid runtime commitment
+is unchanged. Both variants have a 512-token context and 32-token output limit.
+Local activation does not grant public admission, paid CUDA authority or credits.
+The current source is undergoing hardware/installed verification; consult the
+[status ledger](../PUBLIC_IMPLEMENTATION_STATUS.md) for exact completed checks.
+
+## Verified downloaded updates (source candidate, 2026-11-05)
+
+Settings provides **Review downloaded update…** and **Check update status**.
+Keep the `dainet_VERSION_amd64.deb`, its `.sha256`, and `.sha256.asc` together.
+The app imports only bounded regular files into the user's private update cache.
+The system helper verifies a private snapshot against
+`/etc/dainet/release-keyring.gpg`. This must be a root-owned, administrator-installed
+binary OpenPGP keyring obtained and authenticated independently of the download.
+No keyring is shipped as a production authority in this candidate. A missing key
+disables installation; a key alongside the download cannot authorize itself.
+
+Review displays installed/target versions, package digest and signing fingerprint.
+Installation requires separate Polkit authorization and rejects changed plans,
+changed release trust, altered packages, equal versions and downgrades. A fixed
+systemd service performs the update after the helper disconnects; Linux dependencies
+may download through the configured distribution repositories. Existing node
+configuration is preserved, previously stopped services remain stopped, and
+successful active services are checked after installation. Reopen the app after
+completion. Check update status or `journalctl -u dainet-update.service` on failure;
+do not delete node identities or reset network trust to recover an update.
+
+Root-private staging/status under `/var/lib/dainet-updates` is preserved on ordinary
+uninstall and listed in the explicit purge targets. User download caches remain
+user-owned. Uninstall rejects while the update service is active. This feature
+does not establish production signing custody, release approval, key-rotation
+ceremonies, automatic release discovery or independent acceptance.
+
+## Peer-only candidate onboarding and contribution (2026-10-09)
+
+Settings can first join an unconfigured private node using a peer-supplied JSON
+bundle containing `profile` and `registry` (object or null). Compare the profile
+fingerprint through independent network participants, then enter it separately
+in the dialog. The app previews the exact peer-only permissionless-testnet
+profile and asks before saving/restarting. No centrally hosted profile service
+is required. Existing network trust cannot be replaced here, and this flow does
+not enable accepted production, create a balance or establish operator honesty.
+
+First join preserves node identity and storage paths and keeps compute/storage
+contribution disabled. The separate **Enable contribution…** control requires
+an existing registry and enabled owner resource limits; resource editing alone
+does not enable sharing. Public modes reject private provisional paid-work
+protocols. The prepared public funding/reference lifecycle is separate;
+ordinary public Use AI now connects signed quotes to explicit approval, durable
+progress, finalized results, saved history and cancellation. A controlled installed
+rules-6 paid CPU request and restart now pass through the management API; the full
+GUI earn/spend/cancellation/rotation lifecycle remains unverified. Local
+CPU use and private POC community operation retain their existing behavior.
+
+Production release custody and update distribution, authenticated expired-history
+recovery and complete public catalog/earn/spend flows remain required. See
+[strict launch requirements](PUBLIC_LAUNCH_REQUIREMENTS.md).
+
 ## Local Web AI — public-testing candidate
 
 Use AI now includes **Open Web AI**, which opens a responsive browser workspace
 for the installed node. The page lists signed stored model metadata, displays
 live peer/compute/credit state, streams responses, shows elapsed execution time,
-supports cancellation, and reviews the privacy and maximum provisional-credit
-exposure before community or automatic execution. It has no cloud account,
+supports cancellation, and reviews privacy and maximum credit exposure before
+community execution. In public mode it requests signed role prices and explicit
+maximum-debit approval, then follows the saved request to its finalized result.
+History remains available after page closure. Cancellation waits for ordered
+settlement and may charge work already started. A public balance is shown only
+with fresh finality; unavailable balance is not zero. Automatic mode first checks
+local execution without a public charge; a local failure needs a new paid review
+before remote work. Public responses currently allow at most 32 output tokens per
+request. Private POC mode retains its provisional-credit continuation workflow.
+It has no cloud account,
 analytics, external fonts, scripts, CDN, or hosted runtime. The browser talks
 only to the node's authenticated loopback gateway; inference remains local or
 peer-to-peer.
@@ -243,3 +329,59 @@ output tokens, Alt+P focuses the prompt, Alt+R runs the model and Alt+Q cancels 
 active request. Tab leaves the prompt; Enter inserts a newline. Controls remain
 subject to existing enabled/disabled and confirmation rules. Automated accessible
 name/focus checks do not replace a human screen-reader assessment.
+
+## Paid content download candidate
+
+On a verified network with a separately governed transfer assignment, Models offers
+**Review paid download batch**. Choose the model and a maximum debit; the review
+shows exact content identities and byte count, provider and recipient, committee
+charges, verification and privacy. Cancel is the default and reserves no credit.
+Confirm creates one funded request; Use AI shows its progress, cancellation and
+saved outcome through the same request history as inference. A later batch needs
+separate approval. Existing cached chunks are omitted from automatic batch selection.
+
+Resources has separate transfer byte and verification prices. These default to
+disabled and require a reviewed configuration save and restart. Sharing, storage
+and resource limits still apply. CPU prices and assignments do not authorize a
+transfer. A failed execution cannot silently obtain another execution grant; an
+exact saved recipient receipt can complete settlement after restart. Already
+started work can be charged after cancellation under the reviewed funding rules.
+This service verifies delivery receipts; it does not prove persistent custody or
+independent operators. See the status ledger for source/installed evidence.
+
+## Sampled storage lease candidate
+
+Models offers **Review storage lease** for the separately governed custody
+assignment. Choose a model, maximum debit, lease duration and sample response
+bound. The review lists exact content, byte-seconds, provider, every role's
+maximum charge, verification and privacy assumptions. Cancel is the default.
+Confirmation creates one request, with progress, cancellation and saved outcome
+in the existing public request view. Storage is sampled in three rounds over
+the declared duration; the review explicitly states the continuous-possession
+and operator-independence limitations.
+
+Resources offers separate storage and verification prices, defaulting to disabled.
+A reviewed save/restart preserves inference and transfer prices and does not
+enable sharing. One MiB held for one minute is 62,914,560 byte-seconds. The owner
+must allocate enough execution time for the lease and its response buffers;
+local storage, pause and resource limits still apply. A failed or interrupted
+observation cannot silently restart. Historical signed observations survive in
+the settlement journal, but they confer no new execution permission. Source
+integration and local campaign results are recorded separately from installed
+or public acceptance in the status ledger.
+
+Concurrent service selection (profile 8 candidate): Models can display several
+governed model/service assignments and offers a default-Cancel chooser before
+download review. Use AI can choose an available community inference model; a
+separate quote and explicit budget approval are still required. Transfer and
+storage lease controls choose an assignment for their exact service. Retiring a
+service removes it from new selection while preserved completed outcomes remain
+inspectable. These source flows have same-host GTK evidence; installed profile-8
+acceptance remains pending. See CONCURRENT_SERVICE_CATALOG.md.
+
+The candidate Models page includes finite storage-renewal planning and inspection.
+Both setup and exact-terms confirmation default to Cancel. The owner reviews the
+provider keys, chunks, immutable assignment/pin, total/per-attempt ceilings and
+expiry before the daemon can fund future leases. Inspect shows historical attempt
+outcomes and consumed authorization ceiling; Stop prevents new attempts and
+requests ordinary cancellation. See [finite custody plans](FUNDED_CUSTODY_PLANS.md).

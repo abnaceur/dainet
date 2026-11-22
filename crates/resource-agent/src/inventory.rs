@@ -67,8 +67,10 @@ pub async fn inspect() -> anyhow::Result<Inventory> {
         hardware,
         nvidia_status,
         amd_status,
+        gpu_allocation_available: nvidia_devices
+            .iter()
+            .any(|d| d.total_vram_bytes >= 2 * 1024 * 1024 * 1024),
         nvidia_devices,
-        gpu_allocation_available: false,
     })
 }
 

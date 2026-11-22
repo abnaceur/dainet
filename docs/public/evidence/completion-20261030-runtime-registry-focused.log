@@ -1,0 +1,40 @@
+   Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+   Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+   Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+   Compiling dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+   Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+   Compiling dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.71s
+     Running unittests src/main.rs (target/debug/deps/dainetd-0243dec61a992a3d)
+
+running 11 tests
+test runtime_broker::registry_control_tests::proof_controls_cannot_carry_inference_or_override_request_version ... ok
+test settlement_worker::tests::provider_evidence_deduplicates_exact_retries_and_rejects_equivocation ... ok
+test public_requester::tests::requester_releases_only_exact_finalized_accepted_transcript ... ok
+test settlement_worker::tests::artifact_egress_separates_roles_and_participants ... ok
+test runtime_registry::tests::broker_owns_trust_rejects_bad_authority_and_recovers_without_reset ... FAILED
+test finality::admission_tests::closed_hold_authority_is_atomic_immutable_and_survives_assignment_rotation_restart ... ok
+test finality::admission_tests::watch_updates_preserve_concurrent_edits_and_the_full_64_entry_bound ... ok
+test finality::admission_tests::retired_policy_still_projects_and_admits_existing_funded_work ... ok
+test finality::admission_tests::first_contact_requires_inclusion_and_exact_funded_participation_before_watching ... ok
+test finality::tests::funding_preview_uses_exact_reservation_and_profile_genesis ... ok
+test finality::admission_tests::rotated_and_pending_assignments_preserve_funded_scope_and_reject_current_substitution ... ok
+
+failures:
+
+---- runtime_registry::tests::broker_owns_trust_rejects_bad_authority_and_recovers_without_reset stdout ----
+
+thread 'runtime_registry::tests::broker_owns_trust_rejects_bad_authority_and_recovers_without_reset' panicked at crates/daemon/src/runtime_registry.rs:378:52:
+called `Result::unwrap()` on an `Err` value: local clock below durable observed time
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    runtime_registry::tests::broker_owns_trust_rejects_bad_authority_and_recovers_without_reset
+
+test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.53s
+
+error: test failed, to rerun pass `-p dainet-daemon --bin dainetd`

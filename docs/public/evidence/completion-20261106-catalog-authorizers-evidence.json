@@ -1,0 +1,97 @@
+{
+  "scope": "post-public28 local library/daemon compilation and focused authorization checks; synthetic signed headers and generated timed custody bytes, not live multi-slot transport, installed ML, independent or production evidence",
+  "implemented": [
+    "rules-8 fresh signing/start/result/cancellation/runtime authority",
+    "shared cross-slot payer sequence exclusion",
+    "rules-selected signed terminal archives and scheduler proof retention",
+    "typed transfer/custody admission, original-rule renewal and offer/result/decision boundaries",
+    "daemon service-context and terminal-retirement rules propagation",
+    "explicit-rules operator decision tools",
+    "bounded source assignment hints for per-reservation policy-proof routing"
+  ],
+  "passed": [
+    "two-slot fresh catalog and funding/retirement: 2 cases",
+    "original funded runtime roles across versions 6,7,8,9: 1 parameterized case",
+    "transfer start, delivery, result and decision, rules 7/8: 2 parameterized cases",
+    "custody actual timed sampling, expiry/revocation and adjudication, rules 7/8: 3 parameterized cases",
+    "changed-rule transfer and custody renewal rejection",
+    "rules-8 scheduler signed archives/pending work: 1 case",
+    "workspace strict all-target lint"
+  ],
+  "failures": [
+    "cross-slot fixture deadlines expired after added governance heights; changed fixture deadlines before scoped funding construction",
+    "custody fixture used unavailable genesis accessor; passed explicit fixture rules",
+    "first transfer rules-8 fixture changed deadlines after scope commitment; corrected construction order, protocol unchanged"
+  ],
+  "pending": [
+    "live source hint/cross-slot proof transport checks",
+    "catalog discovery and daemon/broker/desktop selection",
+    "profile activation",
+    "paid validation/pipeline",
+    "funded network-wide persistence",
+    "full baseline and new candidate freeze",
+    "all external acceptance gates"
+  ],
+  "files": [
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-authorizers-clippy-final.log",
+      "sha256": "81403bbc4bcf3620ef8bb7d1012cd042f793ba7a61437e337d2728d1e3cf1b19"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-authorizers-cross-slot-rerun.log",
+      "sha256": "8656e17e62e9c35084a97d05d9c73b59fc9119591872e3ad8980d31a584a6c6a"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-authorizers-cross-slot.log",
+      "sha256": "719a3a848d973d631407aba60397a874ac452da5a25c88f4877176dff6f6b998"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-authorizers-custody-renewal-final.log",
+      "sha256": "9ddaff9bee2772d8b89df1578dd90c016ea2f425c556f1b435d193a7d0a5c6da"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-authorizers-custody-tests.log",
+      "sha256": "0dbd0ffa0446fa161904db3522de7986fafcfd0d967c5963f348acf4f0b2b784"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-authorizers-funding-retirement.log",
+      "sha256": "329112b80260029601203a9fff62d8b5622f0a6dd49e8c454d6d28c7466f0cdc"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-authorizers-runtime-roles.log",
+      "sha256": "901b1e6c3029dcd446a2422c49a0356187280467a92e761173a7f2a50b77f633"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-authorizers-scheduler-final.log",
+      "sha256": "2522f8b2e75eeadc72724153be1c8653c6ed15164b4a1eb335cebc696e816eb6"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-authorizers-scheduler-retention.log",
+      "sha256": "200f82ee5c4419b55b586e68f97223b7515e0013f2cfe1db12d025f6f2925c09"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-authorizers-service-check.log",
+      "sha256": "e04081c6c489df68a9144ce324658cc8ca54c6341f3d2be5d22cdc4a7e81677a"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-authorizers-transfer-final.log",
+      "sha256": "7a2f71d99b9ca5be9472a929b563d54a4b4a8328d92d68124d772fa5beb0ed62"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-authorizers-transfer-tests-rerun.log",
+      "sha256": "c2a125afeef29aac6c87f2e4150137905244442d311bb49b488ea546474a4a0d"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-authorizers-transfer-tests-scope-rerun.log",
+      "sha256": "624efcf4b3e3abfb224f1cc2a5966fbf640d79d6908b6ab2ae2b635d4f495cd0"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-authorizers-transfer-tests.log",
+      "sha256": "94c5c41c2bfa98a458adfb70c9d929927b1aabad60bf18442c9d4d79830fc15a"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-authorizers-workspace-clippy.log",
+      "sha256": "2827c3179171682a5ea4927099d37dbf709c199c2d4053c182a6bae2d42d0ce7"
+    }
+  ]
+}

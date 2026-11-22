@@ -13,10 +13,11 @@ class Client:
         with self.lock:
             self.sequence+=1
             request={'version':1,'id':self.sequence,'operation':operation,'arguments':arguments or {}}
-            if self.config is not None:reply=execute(request,self.cli,self.config)
-            elif operation in {'runtime-install','catalog-install'}:
+            if operation=='public-model-download':self.cancelled.clear()
+            if self.config is not None:reply=execute(request,self.cli,self.config,self.cancelled.is_set if operation=='public-model-download' else lambda:False)
+            elif operation in {'runtime-install','catalog-install','update-install'}:
                 setup=Client()
-                helper='runtime-setup-helper.py' if operation=='runtime-install' else 'catalog-install-helper.py'
+                helper={'runtime-install':'runtime-setup-helper.py','catalog-install':'catalog-install-helper.py','update-install':'update-helper.py'}[operation]
                 setup.process=subprocess.Popen(['/usr/bin/pkexec','/usr/lib/dainet/desktop/'+helper],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,bufsize=0)
                 try:reply=setup.exchange(request,existing_only=True)
                 finally:setup.close()
@@ -31,7 +32,7 @@ class Client:
         payload=(json.dumps(request)+'\n').encode()
         if len(payload)>MAX_FRAME:raise RuntimeError('Request is too large')
         self.send(self.process,payload)
-        if not select.select([self.process.stdout],[],[],360 if request['operation']=='catalog-install' else 120)[0]:
+        if not select.select([self.process.stdout],[],[],780 if request['operation']=='public-model-download' else 360 if request['operation']=='catalog-install' else 120)[0]:
             self.close();raise RuntimeError('Authorization or node request timed out')
         raw=self.process.stdout.readline(MAX_FRAME+1)
         if not raw or len(raw)>MAX_FRAME:

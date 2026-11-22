@@ -1,0 +1,60 @@
+   Compiling tokio v1.44.2
+   Compiling form_urlencoded v1.2.2
+   Compiling url v2.5.8
+   Compiling multiaddr v0.18.2
+   Compiling libp2p-core v0.43.1
+   Compiling serde_json v1.0.140
+   Compiling libp2p-swarm v0.46.0
+   Compiling rustls v0.23.44
+   Compiling tendermint v0.40.4
+   Compiling dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+   Compiling netlink-sys v0.8.8
+   Compiling tokio-util v0.7.18
+   Compiling h2 v0.4.19
+   Compiling netlink-proto v0.12.2
+   Compiling dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+   Compiling rtnetlink v0.20.0
+   Compiling hyper v1.11.1
+   Compiling hyper-util v0.1.20
+   Compiling quinn-proto v0.11.17
+   Compiling hickory-proto v0.25.0-alpha.5
+   Compiling attohttpc v0.24.1
+   Compiling if-watch v3.2.2
+   Compiling futures-rustls v0.26.0
+   Compiling hickory-resolver v0.25.0-alpha.5
+   Compiling libp2p-tls v0.6.2
+   Compiling igd-next v0.15.1
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+   Compiling quinn v0.11.11
+   Compiling libp2p-request-response v0.28.0
+   Compiling libp2p-noise v0.46.1
+   Compiling libp2p-autonat v0.14.0
+   Compiling libp2p-yamux v0.47.0
+   Compiling libp2p-quic v0.12.0
+   Compiling libp2p-kad v0.47.0
+   Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+   Compiling libp2p-upnp v0.4.0
+   Compiling libp2p-dns v0.43.0
+   Compiling libp2p-tcp v0.43.0
+   Compiling libp2p-identify v0.46.0
+   Compiling libp2p-relay v0.19.0
+   Compiling libp2p-dcutr v0.13.0
+   Compiling libp2p-ping v0.46.0
+   Compiling libp2p-allow-block-list v0.5.0
+   Compiling libp2p-connection-limits v0.5.0
+   Compiling libp2p v0.55.0
+   Compiling tendermint-light-client-verifier v0.40.4
+   Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+   Compiling dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+   Compiling dainet-resource-agent v0.1.0-dev (/home/abn/decentralized-ai-network/crates/resource-agent)
+   Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+   Compiling tendermint-testgen v0.40.4
+   Compiling dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+    Finished `dev` profile [unoptimized] target(s) in 1m 35s
+CONTROLLED_MULTIPROCESS_ACCEPT_REJECT_ADJUDICATION_RESTART_EQUIVOCATION_PASS
+scope=local cryptographic/application workflow; no ML execution, independent operators, Internet, production, or external acceptance
+PACKAGED_PUBLIC_OPERATOR_CONTROLLED_WORKFLOW_PASS
+scope=extracted candidate; not installed systemd, independent operator, public network, production, or external acceptance evidence
+package_version=0.2.0~public24+source20261106 dirty=True

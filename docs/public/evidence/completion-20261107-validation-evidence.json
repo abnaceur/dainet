@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-07",
+  "scope": "source after public30; candidate development only",
+  "evidence": [
+    {
+      "path": "docs/public/evidence/completion-validation-protocol-20261107-focused.log",
+      "sha256": "eca618b663593d22b8dd9d3fdd6cb989e0c9534f8d2e4819c05e053fc7f13044",
+      "result": "passed: bounded parsing/verdict scope; no executed ML"
+    },
+    {
+      "path": "docs/public/evidence/completion-replica-capacity-20261107-focused.log",
+      "sha256": "4d6fb852100f4c716c1a6df8084e88599c0b5863f5f00b532c9caaf2f7107665",
+      "result": "passed: single permit, pause and timeout"
+    },
+    {
+      "path": "docs/public/evidence/completion-validation-broker-20261107-focused.log",
+      "sha256": "324992e0b8983ed3d6a8775ed38078c2a4c50efc0145e27b3bd8ace85eb94c45",
+      "result": "failed: test advanced durable clock before using old time; retained"
+    },
+    {
+      "path": "docs/public/evidence/completion-validation-broker-20261107-rerun.log",
+      "sha256": "9f6998e689e343757fe5d33480793f632d39ce95df2c1c06a0c1e8e3081d50f4",
+      "result": "passed: 15 admission checks; signed synthetic headers, no executed ML"
+    },
+    {
+      "path": "docs/public/evidence/completion-validation-integration-20261107-clippy.log",
+      "sha256": "587d90d28d86c1ff955f98eeb1ce3fdf9012979718e9ec64280add4a20421b35",
+      "result": "passed: strict workspace all-target lint"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-public31-freeze.json",
+      "sha256": "7555cc84ba0708f4d95bbd490972994e38c3d41a0480c2507fff8da32bbe72a8",
+      "result": "frozen unsigned candidate; no installation"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-public31-package.log",
+      "sha256": "5b9cf1ad2c4b408b3cdeca612757e5d7982a4202e354371f3c4e7fe455202002",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-public31-static.log",
+      "sha256": "a3a51f369e7366f8704f76eb6dc6a1e0fa7e8ad6e5ba840990b8982a16ddb098",
+      "result": "passed: offline optimized musl workspace binaries/examples"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-public31-baseline.log",
+      "sha256": "76f12a385ad1ff103a800861f713c7f2294a61c784587f9819e9be629eeb71e9",
+      "result": "passed: full local scripts/check.sh; not CI"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-public31-extracted.log",
+      "sha256": "b39beb7ae92a041bc5c4010761bafc7461160fed87888539a0158b94510458e6",
+      "result": "passed: extracted unsigned candidate; not installed"
+    }
+  ]
+}

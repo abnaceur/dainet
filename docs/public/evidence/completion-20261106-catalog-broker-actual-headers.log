@@ -1,0 +1,22 @@
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+error[E0603]: struct `Commitment` is private
+  --> crates/daemon/src/runtime_registry/catalog_tests.rs:38:66
+   |
+38 |         commitment: Option<dainet_public_application::reference::Commitment>,
+   |                                                                  ^^^^^^^^^^ private struct
+   |
+note: the struct `Commitment` is defined here
+  --> /home/abn/decentralized-ai-network/crates/public-application/src/reference.rs:33:1
+   |
+33 | struct Commitment {
+   | ^^^^^^^^^^^^^^^^^
+
+error[E0616]: field `genesis` of struct `dainet_public_application::reference::Commitment` is private
+  --> crates/daemon/src/runtime_registry/catalog_tests.rs:44:10
+   |
+44 |         .genesis;
+   |          ^^^^^^^ private field
+
+Some errors have detailed explanations: E0603, E0616.
+For more information about an error, try `rustc --explain E0603`.
+error: could not compile `dainet-daemon` (bin "dainetd" test) due to 2 previous errors

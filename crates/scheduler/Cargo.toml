@@ -19,3 +19,7 @@ rand.workspace = true
 dainet-identity = { path = "../identity" }
 dainet-protocol = { path = "../protocol" }
 dainet-store = { path = "../store" }
+
+dainet-settlement = { path = "../settlement" }
+ed25519-dalek.workspace = true
+dainet-public-application = { path = "../public-application" }

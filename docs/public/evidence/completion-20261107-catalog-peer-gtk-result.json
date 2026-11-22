@@ -1,0 +1,157 @@
+{
+  "scope": "same-host loopback daemons and four actual validators; generated storage bytes and synthetic registry votes; not ML or independent evidence",
+  "passed": true,
+  "binary_sha256": {
+    "dainet": "c4b860c37e62c683652c192c1af8d65e9165ace94832e437189b565a2222d225",
+    "dainetd": "4d68cfb79d05b516c96aaccaeb004771d76892e7cd9c536f772ac4d00ecf2c6a",
+    "dainet-consensus-adapter": "9c3525e593d3afe351897bc2e367520e53afb21dcfa808b6d51a68a0a91a65a8",
+    "dainet-public-bootstrap": "09144fcf90fef8e446ed023534722221a11b68882965e5527fec646a282b7563"
+  },
+  "catalog_slot": {
+    "policy": "3dcf8afce2148f247420585bc3f14cb5b08256b708d818499a8b5268f1e9d9e0",
+    "assignment": "b951633c35966a8fe6a13cc1b7e33dc1d7ab03cd57efecd1ba455d7cd5440c0b",
+    "default_policy": "0bfa685d09c07bdeeb7f47279ee250757236d8398ee5b529db0a875cf7826b18"
+  },
+  "catalog": {
+    "models": [
+      {
+        "assignment": "7f88d7228bcc0280576791610f5b7d92f2e1834846acf966a0d434d9c32a47b2",
+        "finalized_height": 49,
+        "profile_fingerprint": "c494111943f9f3d4327818450970ebd9c9a5c687601fdee5ac85395dc2838c35",
+        "providers": [
+          "12D3KooWAmjhHY5mMVbYXdgLdwaqS7gdrcpU3dCioFLf8MkRpBjH",
+          "12D3KooWCuuVhT7f5ufWxNwsCV9oLPRTTNAHTJ95gfxFG5EAK2sX",
+          "12D3KooWCxC9Rd7Jmai7E1t9PvsQnamL7MDAGnyNoHJ1Lxrd8zvh",
+          "12D3KooWDHEdmtuX7yx9p8YxpeHNd5gjGJZoUr7AVR1VJHF6vvoR",
+          "12D3KooWE1y5Fmfm69jm7GF9yXuKWoNeQmhk9uzkW7hH6ogCDYH5",
+          "12D3KooWJwYJ3iWRb6hXByL4BLMQHYCHqhQ6DsvAZzr2YCmorFGH",
+          "12D3KooWNQXYhvvKWzRha77AaFD1amEMBcAG89qED3FQN4G6Lw6z",
+          "12D3KooWP8DEma7aneKT2G2M752uDTARDB4BxGbrnytBk65aZmkY"
+        ],
+        "root": "blake3:2854b1038ccfa6e1f423875f9235ef2fe6c98c9bf0aa66a0ad8bbb30c91cbab4",
+        "runtime_commitment": "65ca94b1a8e5e2e083c6882cfff09baccd7a95d8229af97daf14f02cf3921cb4",
+        "service": "custody",
+        "suite_commitment": "42baf8f0711ed7e6103bd132ae150ae7c8195166603e1d2031e6b8dd02597c82",
+        "version": 1
+      },
+      {
+        "assignment": "b951633c35966a8fe6a13cc1b7e33dc1d7ab03cd57efecd1ba455d7cd5440c0b",
+        "finalized_height": 49,
+        "profile_fingerprint": "c494111943f9f3d4327818450970ebd9c9a5c687601fdee5ac85395dc2838c35",
+        "providers": [
+          "12D3KooWAmjhHY5mMVbYXdgLdwaqS7gdrcpU3dCioFLf8MkRpBjH",
+          "12D3KooWCuuVhT7f5ufWxNwsCV9oLPRTTNAHTJ95gfxFG5EAK2sX",
+          "12D3KooWCxC9Rd7Jmai7E1t9PvsQnamL7MDAGnyNoHJ1Lxrd8zvh",
+          "12D3KooWDHEdmtuX7yx9p8YxpeHNd5gjGJZoUr7AVR1VJHF6vvoR",
+          "12D3KooWE1y5Fmfm69jm7GF9yXuKWoNeQmhk9uzkW7hH6ogCDYH5",
+          "12D3KooWJwYJ3iWRb6hXByL4BLMQHYCHqhQ6DsvAZzr2YCmorFGH",
+          "12D3KooWNQXYhvvKWzRha77AaFD1amEMBcAG89qED3FQN4G6Lw6z",
+          "12D3KooWP8DEma7aneKT2G2M752uDTARDB4BxGbrnytBk65aZmkY"
+        ],
+        "root": "blake3:2854b1038ccfa6e1f423875f9235ef2fe6c98c9bf0aa66a0ad8bbb30c91cbab4",
+        "runtime_commitment": "86b35ac7264cd07f0d73e5f85497085b90844b45285b09b66155c26f6230f805",
+        "service": "transfer",
+        "suite_commitment": "6ca8fa207f4aa2eaf717e146d379b9d8a5e1e98bf1009f9c8ada554d03b7f3ae",
+        "version": 1
+      }
+    ],
+    "version": 1
+  },
+  "desktop": {
+    "scope": "source GTK with real loopback funded transfer; synthetic registry admission",
+    "passed": true,
+    "intent": "9126d55b2827e4eed4fcdaababb3342d24b0dfaed7500bb6245f7c8c0aa6e0af",
+    "outcome": {
+      "accepted": true,
+      "cancel_requested": false,
+      "charged": 5,
+      "finality": true,
+      "finalized_height": 165,
+      "historical": true,
+      "intent": "9126d55b2827e4eed4fcdaababb3342d24b0dfaed7500bb6245f7c8c0aa6e0af",
+      "maximum_debit": 40,
+      "refunded": 5,
+      "status": "COMPLETED",
+      "text": "Verified 70001 content bytes delivered",
+      "version": 1
+    },
+    "cancel_preserved_balance_and_requests": true,
+    "catalog_selected": [
+      {
+        "assignment": "b951633c35966a8fe6a13cc1b7e33dc1d7ab03cd57efecd1ba455d7cd5440c0b",
+        "finalized_height": 50,
+        "profile_fingerprint": "c494111943f9f3d4327818450970ebd9c9a5c687601fdee5ac85395dc2838c35",
+        "providers": [
+          "12D3KooWAmjhHY5mMVbYXdgLdwaqS7gdrcpU3dCioFLf8MkRpBjH",
+          "12D3KooWCuuVhT7f5ufWxNwsCV9oLPRTTNAHTJ95gfxFG5EAK2sX",
+          "12D3KooWCxC9Rd7Jmai7E1t9PvsQnamL7MDAGnyNoHJ1Lxrd8zvh",
+          "12D3KooWDHEdmtuX7yx9p8YxpeHNd5gjGJZoUr7AVR1VJHF6vvoR",
+          "12D3KooWE1y5Fmfm69jm7GF9yXuKWoNeQmhk9uzkW7hH6ogCDYH5",
+          "12D3KooWJwYJ3iWRb6hXByL4BLMQHYCHqhQ6DsvAZzr2YCmorFGH",
+          "12D3KooWNQXYhvvKWzRha77AaFD1amEMBcAG89qED3FQN4G6Lw6z",
+          "12D3KooWP8DEma7aneKT2G2M752uDTARDB4BxGbrnytBk65aZmkY"
+        ],
+        "root": "blake3:2854b1038ccfa6e1f423875f9235ef2fe6c98c9bf0aa66a0ad8bbb30c91cbab4",
+        "runtime_commitment": "86b35ac7264cd07f0d73e5f85497085b90844b45285b09b66155c26f6230f805",
+        "service": "transfer",
+        "suite_commitment": "6ca8fa207f4aa2eaf717e146d379b9d8a5e1e98bf1009f9c8ada554d03b7f3ae",
+        "version": 1
+      }
+    ]
+  },
+  "outcome": {
+    "accepted": true,
+    "cancel_requested": false,
+    "charged": 5,
+    "finality": true,
+    "finalized_height": 165,
+    "historical": true,
+    "intent": "9126d55b2827e4eed4fcdaababb3342d24b0dfaed7500bb6245f7c8c0aa6e0af",
+    "maximum_debit": 40,
+    "refunded": 5,
+    "status": "COMPLETED",
+    "text": "Verified 70001 content bytes delivered",
+    "version": 1
+  },
+  "catalog_requests": [
+    {
+      "cancel_requested": false,
+      "finality": true,
+      "historical": true,
+      "intent": "9126d55b2827e4eed4fcdaababb3342d24b0dfaed7500bb6245f7c8c0aa6e0af",
+      "status": "COMPLETED",
+      "version": 1
+    }
+  ],
+  "verified_content": {
+    "admitted": false,
+    "provider_claim": false,
+    "signed_inventory": false,
+    "total_chunks": 3,
+    "verified_chunks": 3
+  },
+  "catalog_after_selected_retirement": [
+    {
+      "assignment": "7f88d7228bcc0280576791610f5b7d92f2e1834846acf966a0d434d9c32a47b2",
+      "finalized_height": 197,
+      "profile_fingerprint": "c494111943f9f3d4327818450970ebd9c9a5c687601fdee5ac85395dc2838c35",
+      "providers": [
+        "12D3KooWAmjhHY5mMVbYXdgLdwaqS7gdrcpU3dCioFLf8MkRpBjH",
+        "12D3KooWCuuVhT7f5ufWxNwsCV9oLPRTTNAHTJ95gfxFG5EAK2sX",
+        "12D3KooWCxC9Rd7Jmai7E1t9PvsQnamL7MDAGnyNoHJ1Lxrd8zvh",
+        "12D3KooWDHEdmtuX7yx9p8YxpeHNd5gjGJZoUr7AVR1VJHF6vvoR",
+        "12D3KooWE1y5Fmfm69jm7GF9yXuKWoNeQmhk9uzkW7hH6ogCDYH5",
+        "12D3KooWJwYJ3iWRb6hXByL4BLMQHYCHqhQ6DsvAZzr2YCmorFGH",
+        "12D3KooWNQXYhvvKWzRha77AaFD1amEMBcAG89qED3FQN4G6Lw6z",
+        "12D3KooWP8DEma7aneKT2G2M752uDTARDB4BxGbrnytBk65aZmkY"
+      ],
+      "root": "blake3:2854b1038ccfa6e1f423875f9235ef2fe6c98c9bf0aa66a0ad8bbb30c91cbab4",
+      "runtime_commitment": "65ca94b1a8e5e2e083c6882cfff09baccd7a95d8229af97daf14f02cf3921cb4",
+      "service": "custody",
+      "suite_commitment": "42baf8f0711ed7e6103bd132ae150ae7c8195166603e1d2031e6b8dd02597c82",
+      "version": 1
+    }
+  ],
+  "selected_retirement_preserved_other_service_and_outcome": true,
+  "restart_identical": true
+}

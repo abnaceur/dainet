@@ -1,0 +1,25 @@
+{
+  "scope": "explicit application 8/rules 7/profile 6 candidate source; controlled local evidence only",
+  "source_sha256": {
+    "crates/settlement/src/reference_funding.rs": "f55bdd0deb351fad242802579b87095f353b2999e3b2d59dd451fdcba7c0e381",
+    "crates/settlement/src/reference_funding/reservations.rs": "3f93ab28c9e27f02a93360aeb62a88b8179d3b34913d09a724579c54a66a86fd",
+    "crates/settlement/src/reference_funding/retirement.rs": "b4dcf14e226433ccfef1a124034e884cbcf976daa61c25dca1b7b2038b52017a",
+    "crates/settlement/src/reference_funding/decision.rs": "51d76660156d102b724764e0f922154b7126313d60477f6d46524ce0c072269b",
+    "crates/public-application/src/reference.rs": "c7858d5c1a284ac234e786f37952d74dc14dd745e872e38e494e24abb2934b82",
+    "crates/public-application/src/reference/proof.rs": "e51891d5f36f4f407cf4b07c2dd5a0e0ebd8801d0e6dd0c61d6077ed7b21d7fe",
+    "crates/api/src/public_profile.rs": "6773f45d28e0ba11735a8636546c512c14f7a65c13936070dc97b9f4399dcda7",
+    "crates/protocol/src/public_work.rs": "8537554b0b7747136d7a6184d6fe01baec8e7c3d88502a7d3fd0794b6f9a595b",
+    "crates/finality-verifier/src/reference_funding.rs": "17d959d8ba59b4fa2909ef7039b6df9b2a8ab8f82c583fc94d388de374729095",
+    "crates/daemon/src/public_quotes.rs": "1608b0fae45c779437e8e73f53436de3ec88b1892859cd0b938b2679a095b118",
+    "crates/daemon/src/runtime_registry.rs": "5c98cc166a2ef479115f79eeab68e6b93a6158ba47afd368e790277abafd2219",
+    "tests/reference-engine.py": "5792dbb0f87d0d2568b8b5f490e557e6c1c4a2b81cb98093c8723719aaab3c8d"
+  },
+  "evidence_sha256": {
+    "completion-20261106-retirement-application-local.log": "7a846ee8aaa049053e6391e7f840201082483e91c88375659dd3544579eb03e5",
+    "completion-20261106-retirement-clippy-local.log": "d13ef03032eda613c1d4c20c8c29b3887ff9b7ed9813ecfadb2daebde51b7f0a",
+    "completion-20261106-retirement-daemon-local.log": "90b128e7e523c07edcba52a8ddeab9ac0eabcb73861a8b26b7ec0a116b638fe9",
+    "completion-20261106-retirement-live-local.log": "77a16ff471306618683516eb9d5c0fef30b2856abcbfceb4252369afe65c0d91",
+    "completion-20261106-retirement-protocol-local.log": "86a7d016f65236cb0ac82fd93520cfc02f38e1feb225cd6a79a961983f982d2a",
+    "completion-20261106-retirement-verifier-local.log": "69bf6c33a410e529d3d23765ffbfef6b860122e3369441b49f7b5d779bcc982d"
+  }
+}

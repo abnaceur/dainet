@@ -1,0 +1,12 @@
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+   Compiling dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.04s
+     Running unittests src/main.rs (target/debug/deps/dainetd-0243dec61a992a3d)
+
+running 1 test
+test finality::admission_tests::broker_terminal_retirement_retries_cleanup_and_preserves_cross_profile_ancestry ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 14.49s
+

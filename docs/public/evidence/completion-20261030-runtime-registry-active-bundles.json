@@ -1,0 +1,651 @@
+{
+  "application_genesis": "4153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa56",
+  "bundles": [
+    {
+      "account_proof": "0a90010a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa5610411a208bc715e6b09d7fda72bec486b95fd4beb4eecd2f2e17da57e4650d3b617afd94222054ff6e12afb0a6c298f6d750d923f0a880f18770909220c97dd80a6fc88ef9542805322016a68069cbaa81e4592a26113067fe859cfecbdf6d905e3c5752197dce2d8dfe38114001124c0801122058f87ae78e70defd9ab8a391198ca8996c73ab1add06f5652280f3b0df68e5de1a260a2058f87ae78e70defd9ab8a391198ca8996c73ab1add06f5652280f3b0df68e5de10021801181120032a20c4411ce193bae86c9905f6ebb052e22919cc272a47322f11096242b067ad81a32a20f6e8bc23f6b26bb89884b1fe37e524d1b84bef9a2deeaa76421ea946b7f089062a20f6012986b7e3cf69c7b7fbe100adc5a501b39a937e9926732a33f85a2c0db8bf2a201c3790ef36e56ab11dee2a78ed537a4b81614a60659a1d5f5b0ab874e7619b912a2044608c636bee3dbaaba8bb1588e9e1b0494342d00b94667bbdccedd535ee7f7b",
+      "assignment_proof": "0a90010a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa5610411a208bc715e6b09d7fda72bec486b95fd4beb4eecd2f2e17da57e4650d3b617afd94222054ff6e12afb0a6c298f6d750d923f0a880f18770909220c97dd80a6fc88ef9542805322016a68069cbaa81e4592a26113067fe859cfecbdf6d905e3c5752197dce2d8dfe38114001128a040804122002020202020202020202020202020202020202020202020202020202020202021ae3030a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa56122002020202020202020202020202020202020202020202020202020202020202021802222051515151515151515151515151515151515151515151515151515151515151512a205252525252525252525252525252525252525252525252525252525252525252322053535353535353535353535353535353535353535353535353535353535353533a202cf11fd1e339da2dff66d5a5cc74615e50252ed101eef539e21ba56cfe92f4003a2072a072ea63a3c3d296c78ccec25af70f35ff3e31ede4faa7f363faae93cb4e243a207c75f4868e353fbc2f521f62ea2bf36f38b7fc3df23d7469e1609a74d87fa5823a207fe69188da9695d017b4dbbf5289d388f9d98b8ceb6a48c7ecb0d63b4fa4912a42200776420724fc0fb5bed84c5e4a882c00968c49676bbf657be730f3ed10b1b94c42204a370941eed11a79d09965938bcb974e67aed0f811fed62bd10ef3513b8bb73442204a60586291579a3d5cfa4f1f8a21875b8b7850a2ffa45af5221f8ff8310e2f2542209f9daa7fcfbe81ef7ef9c679c5bfec33947055b87d1a613a79661fa11c634aa4480250e8075a20a9a7aa641f0e41c2909c8ff88a3746853ca754e787fdc7b8e02867ea7f4b27901811200c2a20224a6feccbe77240ccd65647dabfedd344a6a45c082b4ab3c0ee668381f104502a2068c4eb74fc5d8c9f68f7c741796caf11b09110bc12bbade51aa381ac50d3dcc32a20007b3e5ecbc8981a0461a075b52be372cbdea92991c5eae8af9dbdb33c9fe4512a2099441ed1db5409bce37bdf2dcee28337cdcebc6757c46fcb2643565b6bb472042a2044608c636bee3dbaaba8bb1588e9e1b0494342d00b94667bbdccedd535ee7f7b",
+      "checkpoint_light_block": {
+        "next_validator_set": {
+          "proposer": null,
+          "total_voting_power": "4",
+          "validators": [
+            {
+              "address": "35E9D7D00C4C4AD105BFCB164133317F62F39B4C",
+              "proposer_priority": "-2",
+              "pub_key": {
+                "type": "tendermint/PubKeyEd25519",
+                "value": "z6rCIFk0NbcUtJ72G0vwXsCRDiJslsil9Y8up12NF/E="
+              },
+              "voting_power": "1"
+            },
+            {
+              "address": "3CF41748BD014F2A627257A486AE6D2237B87135",
+              "proposer_priority": "-2",
+              "pub_key": {
+                "type": "tendermint/PubKeyEd25519",
+                "value": "Yl6r34xFbmtFpm9fm77efzaN2D//nBr6807eoIW84Nk="
+              },
+              "voting_power": "1"
+            },
+            {
+              "address": "733D16FFCB6C9690D076B7A97F3D006CB6B90A39",
+              "proposer_priority": "2",
+              "pub_key": {
+                "type": "tendermint/PubKeyEd25519",
+                "value": "TfT0ZELs/XNcE/cPUoFjUewD4JbxbKDIiZuZ56m7lFA="
+              },
+              "voting_power": "1"
+            },
+            {
+              "address": "8B70A889B834B643C2AA721488DE828B0CC632EA",
+              "proposer_priority": "2",
+              "pub_key": {
+                "type": "tendermint/PubKeyEd25519",
+                "value": "rz9guJE1RPbeR87LgcGkMOk2Tvj+ATUzyYlAMpQDVe0="
+              },
+              "voting_power": "1"
+            }
+          ]
+        },
+        "provider": "eee98f655c5c9be0ca128a22a21ecc3a1e56c70c",
+        "signed_header": {
+          "commit": {
+            "block_id": {
+              "hash": "3B9563E612CBDF786A2D960E67EA2CC3EF8A70FADFF35644B5CA7D3487144F51",
+              "parts": {
+                "hash": "93B8D89C8B58FA7B776411AC2D0216D72CAAD43AD5B0597303769DB13091A421",
+                "total": 1
+              }
+            },
+            "height": "65",
+            "round": 0,
+            "signatures": [
+              {
+                "block_id_flag": 2,
+                "signature": "xskhwEPsmvVg1RhmLftv5/0CqV13Nh3nfiNOoDVycBIeEg+zvBrEtHSGTK58JOGhnpuPQOIA3bhCaFOSNLhYAA==",
+                "timestamp": "2026-10-29T20:23:53.805018812Z",
+                "validator_address": "35E9D7D00C4C4AD105BFCB164133317F62F39B4C"
+              },
+              {
+                "block_id_flag": 2,
+                "signature": "eSXWYLqf/HJmGmzVzl8r7ieILAapNZ3+rHIFDL8crPRNJAt5h4r2WxfJl6BATBKaly3d0+PLd8x8ChToEz3KCQ==",
+                "timestamp": "2026-10-29T20:23:53.704923976Z",
+                "validator_address": "3CF41748BD014F2A627257A486AE6D2237B87135"
+              },
+              {
+                "block_id_flag": 2,
+                "signature": "qlR7uOBogENKjGfSUAFRYx2CrCY1NqJ5n4e3q22TpGEfRADvSkD8mhnFt81EayXRAJnU454HjRisP2//LRNEAA==",
+                "timestamp": "2026-10-29T20:23:53.757136272Z",
+                "validator_address": "733D16FFCB6C9690D076B7A97F3D006CB6B90A39"
+              },
+              {
+                "block_id_flag": 2,
+                "signature": "zQWDLoghmGQuNDO5fSfThxQMw8SYEND+O1Zhwva3HmUDDVMvMc3Y7P8s1x8fY0fJxk3X8qbHemoJ9dTRqjBNDQ==",
+                "timestamp": "2026-10-29T20:23:53.757134038Z",
+                "validator_address": "8B70A889B834B643C2AA721488DE828B0CC632EA"
+              }
+            ]
+          },
+          "header": {
+            "app_hash": "E9AC2C97FFB1852AF79E86BC55A9A6DA5BC44F6C774913B52CBF3FFDC1DBE03B",
+            "chain_id": "dainet-4153db2cd2dcd1f34d6e2d9f3c45a0098042a52c",
+            "consensus_hash": "5D0A96541BA741CC730B1B4AE9041EDFAEE5FEA3BBF99B18CD70046792915B1D",
+            "data_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "evidence_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "height": "65",
+            "last_block_id": {
+              "hash": "1E7F21F5EE14515EAB3F2E1D7CC2BB1C700DCBF64F947FD1424D57FF1B31F030",
+              "parts": {
+                "hash": "AF56F8888C4EDAA323B19254749D1D710B03340F4F25531F67170B64846618CF",
+                "total": 1
+              }
+            },
+            "last_commit_hash": "7EED519FC87E17F56DC12366017B6E1A35B175D9DDFBB1CAEA50AFE739BD0F6A",
+            "last_results_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "next_validators_hash": "22CC5FF7436288D92FE9EAFBC224094D0C8077C068AF74D97EF0D3B67F3140E9",
+            "proposer_address": "35E9D7D00C4C4AD105BFCB164133317F62F39B4C",
+            "time": "2026-10-29T20:23:52.816240961Z",
+            "validators_hash": "22CC5FF7436288D92FE9EAFBC224094D0C8077C068AF74D97EF0D3B67F3140E9",
+            "version": {
+              "app": "1",
+              "block": "11"
+            }
+          }
+        },
+        "validator_set": {
+          "proposer": null,
+          "total_voting_power": "4",
+          "validators": [
+            {
+              "address": "35E9D7D00C4C4AD105BFCB164133317F62F39B4C",
+              "proposer_priority": "-3",
+              "pub_key": {
+                "type": "tendermint/PubKeyEd25519",
+                "value": "z6rCIFk0NbcUtJ72G0vwXsCRDiJslsil9Y8up12NF/E="
+              },
+              "voting_power": "1"
+            },
+            {
+              "address": "3CF41748BD014F2A627257A486AE6D2237B87135",
+              "proposer_priority": "1",
+              "pub_key": {
+                "type": "tendermint/PubKeyEd25519",
+                "value": "Yl6r34xFbmtFpm9fm77efzaN2D//nBr6807eoIW84Nk="
+              },
+              "voting_power": "1"
+            },
+            {
+              "address": "733D16FFCB6C9690D076B7A97F3D006CB6B90A39",
+              "proposer_priority": "1",
+              "pub_key": {
+                "type": "tendermint/PubKeyEd25519",
+                "value": "TfT0ZELs/XNcE/cPUoFjUewD4JbxbKDIiZuZ56m7lFA="
+              },
+              "voting_power": "1"
+            },
+            {
+              "address": "8B70A889B834B643C2AA721488DE828B0CC632EA",
+              "proposer_priority": "1",
+              "pub_key": {
+                "type": "tendermint/PubKeyEd25519",
+                "value": "rz9guJE1RPbeR87LgcGkMOk2Tvj+ATUzyYlAMpQDVe0="
+              },
+              "voting_power": "1"
+            }
+          ]
+        }
+      },
+      "light_blocks": [
+        {
+          "next_validator_set": {
+            "proposer": null,
+            "total_voting_power": "4",
+            "validators": [
+              {
+                "address": "35E9D7D00C4C4AD105BFCB164133317F62F39B4C",
+                "proposer_priority": "-1",
+                "pub_key": {
+                  "type": "tendermint/PubKeyEd25519",
+                  "value": "z6rCIFk0NbcUtJ72G0vwXsCRDiJslsil9Y8up12NF/E="
+                },
+                "voting_power": "1"
+              },
+              {
+                "address": "3CF41748BD014F2A627257A486AE6D2237B87135",
+                "proposer_priority": "-1",
+                "pub_key": {
+                  "type": "tendermint/PubKeyEd25519",
+                  "value": "Yl6r34xFbmtFpm9fm77efzaN2D//nBr6807eoIW84Nk="
+                },
+                "voting_power": "1"
+              },
+              {
+                "address": "733D16FFCB6C9690D076B7A97F3D006CB6B90A39",
+                "proposer_priority": "-1",
+                "pub_key": {
+                  "type": "tendermint/PubKeyEd25519",
+                  "value": "TfT0ZELs/XNcE/cPUoFjUewD4JbxbKDIiZuZ56m7lFA="
+                },
+                "voting_power": "1"
+              },
+              {
+                "address": "8B70A889B834B643C2AA721488DE828B0CC632EA",
+                "proposer_priority": "3",
+                "pub_key": {
+                  "type": "tendermint/PubKeyEd25519",
+                  "value": "rz9guJE1RPbeR87LgcGkMOk2Tvj+ATUzyYlAMpQDVe0="
+                },
+                "voting_power": "1"
+              }
+            ]
+          },
+          "provider": "eee98f655c5c9be0ca128a22a21ecc3a1e56c70c",
+          "signed_header": {
+            "commit": {
+              "block_id": {
+                "hash": "65561D7B0A4BAD6AC2863A1729C3880AC5403112FAC9416A757C605A2F3E6515",
+                "parts": {
+                  "hash": "6C126ABB233BDE0F1DA2704CB8BD5DF2BFE49F77F078FFAA0E96903B098836F3",
+                  "total": 1
+                }
+              },
+              "height": "66",
+              "round": 0,
+              "signatures": [
+                {
+                  "block_id_flag": 2,
+                  "signature": "WgKYBgbxwbRKqcpmksEQ5JnmX8ICyIKqM0IEpOHmoTsIz7Ie4o1iH5oJaJ23FLq32gcMG6VJlerzkZviULMdCg==",
+                  "timestamp": "2026-10-29T20:23:54.674993921Z",
+                  "validator_address": "35E9D7D00C4C4AD105BFCB164133317F62F39B4C"
+                },
+                {
+                  "block_id_flag": 2,
+                  "signature": "OXO/gNO8JRAIcQOR7WUpRrg/fiZFkrcl37ruHlhcZ4StYr6pSHTkTvmXuIsITKCBnCESsZ6N2SjqAyb6n5L7BA==",
+                  "timestamp": "2026-10-29T20:23:54.746146677Z",
+                  "validator_address": "3CF41748BD014F2A627257A486AE6D2237B87135"
+                },
+                {
+                  "block_id_flag": 2,
+                  "signature": "rFiSQILky6CkyUvPak0RWo/0u0kPW626ZY1UHj5sUABy0kTpJ0vKp5ArY3S2gvKCf4emEYh7ax0sFjM2UwyRCQ==",
+                  "timestamp": "2026-10-29T20:23:54.645309279Z",
+                  "validator_address": "733D16FFCB6C9690D076B7A97F3D006CB6B90A39"
+                },
+                {
+                  "block_id_flag": 2,
+                  "signature": "9Q/sB+RntcvHazVJB6PDLqSpv296AzJPRkDHJ5REaLvwyu3k9ppxLELDbq3VzH8YMfWBT3u/JF67mqTkYsOWCg==",
+                  "timestamp": "2026-10-29T20:23:54.66510998Z",
+                  "validator_address": "8B70A889B834B643C2AA721488DE828B0CC632EA"
+                }
+              ]
+            },
+            "header": {
+              "app_hash": "1256E4A28EA76A300C0EB7E1962F7359645C46F873D28486837A56CC41034E7B",
+              "chain_id": "dainet-4153db2cd2dcd1f34d6e2d9f3c45a0098042a52c",
+              "consensus_hash": "5D0A96541BA741CC730B1B4AE9041EDFAEE5FEA3BBF99B18CD70046792915B1D",
+              "data_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+              "evidence_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+              "height": "66",
+              "last_block_id": {
+                "hash": "3B9563E612CBDF786A2D960E67EA2CC3EF8A70FADFF35644B5CA7D3487144F51",
+                "parts": {
+                  "hash": "93B8D89C8B58FA7B776411AC2D0216D72CAAD43AD5B0597303769DB13091A421",
+                  "total": 1
+                }
+              },
+              "last_commit_hash": "2CF48D1656A9355FBAEAAF57770AB029746ACD00ED461A35A9ADCBD7631B0475",
+              "last_results_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+              "next_validators_hash": "22CC5FF7436288D92FE9EAFBC224094D0C8077C068AF74D97EF0D3B67F3140E9",
+              "proposer_address": "3CF41748BD014F2A627257A486AE6D2237B87135",
+              "time": "2026-10-29T20:23:53.757134038Z",
+              "validators_hash": "22CC5FF7436288D92FE9EAFBC224094D0C8077C068AF74D97EF0D3B67F3140E9",
+              "version": {
+                "app": "1",
+                "block": "11"
+              }
+            }
+          },
+          "validator_set": {
+            "proposer": null,
+            "total_voting_power": "4",
+            "validators": [
+              {
+                "address": "35E9D7D00C4C4AD105BFCB164133317F62F39B4C",
+                "proposer_priority": "-2",
+                "pub_key": {
+                  "type": "tendermint/PubKeyEd25519",
+                  "value": "z6rCIFk0NbcUtJ72G0vwXsCRDiJslsil9Y8up12NF/E="
+                },
+                "voting_power": "1"
+              },
+              {
+                "address": "3CF41748BD014F2A627257A486AE6D2237B87135",
+                "proposer_priority": "-2",
+                "pub_key": {
+                  "type": "tendermint/PubKeyEd25519",
+                  "value": "Yl6r34xFbmtFpm9fm77efzaN2D//nBr6807eoIW84Nk="
+                },
+                "voting_power": "1"
+              },
+              {
+                "address": "733D16FFCB6C9690D076B7A97F3D006CB6B90A39",
+                "proposer_priority": "2",
+                "pub_key": {
+                  "type": "tendermint/PubKeyEd25519",
+                  "value": "TfT0ZELs/XNcE/cPUoFjUewD4JbxbKDIiZuZ56m7lFA="
+                },
+                "voting_power": "1"
+              },
+              {
+                "address": "8B70A889B834B643C2AA721488DE828B0CC632EA",
+                "proposer_priority": "2",
+                "pub_key": {
+                  "type": "tendermint/PubKeyEd25519",
+                  "value": "rz9guJE1RPbeR87LgcGkMOk2Tvj+ATUzyYlAMpQDVe0="
+                },
+                "voting_power": "1"
+              }
+            ]
+          }
+        }
+      ],
+      "policy_proof": "0a90010a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa5610411a208bc715e6b09d7fda72bec486b95fd4beb4eecd2f2e17da57e4650d3b617afd94222054ff6e12afb0a6c298f6d750d923f0a880f18770909220c97dd80a6fc88ef9542805322016a68069cbaa81e4592a26113067fe859cfecbdf6d905e3c5752197dce2d8dfe38114001126e0803122002020202020202020202020202020202020202020202020202020202020202021a480a20020202020202020202020202020202020202020202020202020202020202020210021a20f50e0d8aa6ff73bb4f5c64f968ee38ccd4a249ad7c562ab41c67832ef586356f20011811200b2a203b247a4bc66704992a9b5379bb70c75d7e320a98b5ca0eed85dba2a7873b21a02a20a41581d2d09ff23f76934c4c7994cd46185e2b8ab730e73237cec1671eb7260f2a2003142d60492d5de1187f07cd931bbf6fea4725cc8487b2add4c71db2192a2e702a2099441ed1db5409bce37bdf2dcee28337cdcebc6757c46fcb2643565b6bb472042a2044608c636bee3dbaaba8bb1588e9e1b0494342d00b94667bbdccedd535ee7f7b",
+      "registry_proof": "0a90010a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa5610411a208bc715e6b09d7fda72bec486b95fd4beb4eecd2f2e17da57e4650d3b617afd94222054ff6e12afb0a6c298f6d750d923f0a880f18770909220c97dd80a6fc88ef9542805322016a68069cbaa81e4592a26113067fe859cfecbdf6d905e3c5752197dce2d8dfe3811400112eb0108061220a9a7aa641f0e41c2909c8ff88a3746853ca754e787fdc7b8e02867ea7f4b27901ac4010801121472656769737472792d656e67696e652d746573741a2058f87ae78e70defd9ab8a391198ca8996c73ab1add06f5652280f3b0df68e5de22203aa3af2c3c40c2bbe18bf326f3fe1b113eccecfc88ae6d71a3d24177b87bddef22205f96dbcf609dd53e137e05bff3871ed8804781b532fdfe46ef72bbc321db46e52220ba761c1630f26d911043304fc592c29ca5dfb90638c772dd9342092fc101d4e92220feba13a73a1f057cadffade8be1f1791beca4c8a78fc838931fc8e5e1bcbeb652802181120102a200341edeb49cc1d468bd495dc6f0b625cffd93a6aa87ec428deacbb9faef57bd2",
+      "schema_version": 3,
+      "views": [
+        {
+          "account_proof": "0a90010a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa5610411a208bc715e6b09d7fda72bec486b95fd4beb4eecd2f2e17da57e4650d3b617afd94222054ff6e12afb0a6c298f6d750d923f0a880f18770909220c97dd80a6fc88ef9542805322016a68069cbaa81e4592a26113067fe859cfecbdf6d905e3c5752197dce2d8dfe38114001124c0801122058f87ae78e70defd9ab8a391198ca8996c73ab1add06f5652280f3b0df68e5de1a260a2058f87ae78e70defd9ab8a391198ca8996c73ab1add06f5652280f3b0df68e5de10021801181120032a20c4411ce193bae86c9905f6ebb052e22919cc272a47322f11096242b067ad81a32a20f6e8bc23f6b26bb89884b1fe37e524d1b84bef9a2deeaa76421ea946b7f089062a20f6012986b7e3cf69c7b7fbe100adc5a501b39a937e9926732a33f85a2c0db8bf2a201c3790ef36e56ab11dee2a78ed537a4b81614a60659a1d5f5b0ab874e7619b912a2044608c636bee3dbaaba8bb1588e9e1b0494342d00b94667bbdccedd535ee7f7b",
+          "assignment_proof": "0a90010a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa5610411a208bc715e6b09d7fda72bec486b95fd4beb4eecd2f2e17da57e4650d3b617afd94222054ff6e12afb0a6c298f6d750d923f0a880f18770909220c97dd80a6fc88ef9542805322016a68069cbaa81e4592a26113067fe859cfecbdf6d905e3c5752197dce2d8dfe38114001128a0408051220391fc3333d3e751e02c88413eb268bb3c009aa5fe2ca0851feec463dbaec09101ae3030a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa56122002020202020202020202020202020202020202020202020202020202020202021801222003030303030303030303030303030303030303030303030303030303030303032a200404040404040404040404040404040404040404040404040404040404040404322005050505050505050505050505050505050505050505050505050505050505053a204df4f46442ecfd735c13f70f52816351ec03e096f16ca0c8899b99e7a9bb94503a20625eabdf8c456e6b45a66f5f9bbede7f368dd83fff9c1afaf34edea085bce0d93a20af3f60b8913544f6de47cecb81c1a430e9364ef8fe013533c9894032940355ed3a20cfaac220593435b714b49ef61b4bf05ec0910e226c96c8a5f58f2ea75d8d17f14220006ae0aa522a033775feadbb4f66def730f4623df3349bf41b7e62d9aa32272f42201204527702ca3415f61b297da2c10604b6252871d450ab66558dffb3c3c1a61b4220ed798618eec3c3c9bd6e9cde7bc43eb17d48803cbae4f6a3db78b65cc11c24144220fdf93d9afa0bce97482ec6488db0cb02700b9ca07d191c1560a2c3675263c2d5480250e8075a205118770b6b9145e6878f4bf0d07cc3a72e08e1e60b2aa11d98d63a39e6f25ee51811200d2a20358940880ea0d293e8b7cbba60ef3ed6161348710e9d4c706ac832db44662f992a2068c4eb74fc5d8c9f68f7c741796caf11b09110bc12bbade51aa381ac50d3dcc32a20007b3e5ecbc8981a0461a075b52be372cbdea92991c5eae8af9dbdb33c9fe4512a2099441ed1db5409bce37bdf2dcee28337cdcebc6757c46fcb2643565b6bb472042a2044608c636bee3dbaaba8bb1588e9e1b0494342d00b94667bbdccedd535ee7f7b",
+          "intent": "0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+          "payer": "58f87ae78e70defd9ab8a391198ca8996c73ab1add06f5652280f3b0df68e5de",
+          "payer_account_proof": "0a90010a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa5610411a208bc715e6b09d7fda72bec486b95fd4beb4eecd2f2e17da57e4650d3b617afd94222054ff6e12afb0a6c298f6d750d923f0a880f18770909220c97dd80a6fc88ef9542805322016a68069cbaa81e4592a26113067fe859cfecbdf6d905e3c5752197dce2d8dfe38114001124c0801122058f87ae78e70defd9ab8a391198ca8996c73ab1add06f5652280f3b0df68e5de1a260a2058f87ae78e70defd9ab8a391198ca8996c73ab1add06f5652280f3b0df68e5de10021801181120032a20c4411ce193bae86c9905f6ebb052e22919cc272a47322f11096242b067ad81a32a20f6e8bc23f6b26bb89884b1fe37e524d1b84bef9a2deeaa76421ea946b7f089062a20f6012986b7e3cf69c7b7fbe100adc5a501b39a937e9926732a33f85a2c0db8bf2a201c3790ef36e56ab11dee2a78ed537a4b81614a60659a1d5f5b0ab874e7619b912a2044608c636bee3dbaaba8bb1588e9e1b0494342d00b94667bbdccedd535ee7f7b",
+          "policy": "0202020202020202020202020202020202020202020202020202020202020202",
+          "policy_proof": "0a90010a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa5610411a208bc715e6b09d7fda72bec486b95fd4beb4eecd2f2e17da57e4650d3b617afd94222054ff6e12afb0a6c298f6d750d923f0a880f18770909220c97dd80a6fc88ef9542805322016a68069cbaa81e4592a26113067fe859cfecbdf6d905e3c5752197dce2d8dfe38114001126e0803122002020202020202020202020202020202020202020202020202020202020202021a480a20020202020202020202020202020202020202020202020202020202020202020210021a20f50e0d8aa6ff73bb4f5c64f968ee38ccd4a249ad7c562ab41c67832ef586356f20011811200b2a203b247a4bc66704992a9b5379bb70c75d7e320a98b5ca0eed85dba2a7873b21a02a20a41581d2d09ff23f76934c4c7994cd46185e2b8ab730e73237cec1671eb7260f2a2003142d60492d5de1187f07cd931bbf6fea4725cc8487b2add4c71db2192a2e702a2099441ed1db5409bce37bdf2dcee28337cdcebc6757c46fcb2643565b6bb472042a2044608c636bee3dbaaba8bb1588e9e1b0494342d00b94667bbdccedd535ee7f7b",
+          "reservation_proof": "0a90010a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa5610411a208bc715e6b09d7fda72bec486b95fd4beb4eecd2f2e17da57e4650d3b617afd94222054ff6e12afb0a6c298f6d750d923f0a880f18770909220c97dd80a6fc88ef9542805322016a68069cbaa81e4592a26113067fe859cfecbdf6d905e3c5752197dce2d8dfe3811400112ee0c080212200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c1ac70c0ac20c080212204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa561a2058f87ae78e70defd9ab8a391198ca8996c73ab1add06f5652280f3b0df68e5de20012a200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c3220391fc3333d3e751e02c88413eb268bb3c009aa5fe2ca0851feec463dbaec09103a200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c42209aaeafa0609a931ad748d76c459a255a518dc82f5f2fc332144fc5b82cb5cc7a4a93010801128e010a20010c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c12209aaeafa0609a931ad748d76c459a255a518dc82f5f2fc332144fc5b82cb5cc7a1a20020202020202020202020202020202020202020202020202020202020202020222200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c2801300238014a93010802128e010a20020c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c12204df4f46442ecfd735c13f70f52816351ec03e096f16ca0c8899b99e7a9bb94501a20020202020202020202020202020202020202020202020202020202020202020222200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c2801300238014a93010802128e010a20030c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c1220625eabdf8c456e6b45a66f5f9bbede7f368dd83fff9c1afaf34edea085bce0d91a20020202020202020202020202020202020202020202020202020202020202020222200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c2801300238014a93010802128e010a20040c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c1220af3f60b8913544f6de47cecb81c1a430e9364ef8fe013533c9894032940355ed1a20020202020202020202020202020202020202020202020202020202020202020222200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c2801300238014a93010802128e010a20050c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c1220cfaac220593435b714b49ef61b4bf05ec0910e226c96c8a5f58f2ea75d8d17f11a20020202020202020202020202020202020202020202020202020202020202020222200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c2801300238014a93010803128e010a20060c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c1220006ae0aa522a033775feadbb4f66def730f4623df3349bf41b7e62d9aa32272f1a20020202020202020202020202020202020202020202020202020202020202020222200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c2801300238014a93010803128e010a20070c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c12201204527702ca3415f61b297da2c10604b6252871d450ab66558dffb3c3c1a61b1a20020202020202020202020202020202020202020202020202020202020202020222200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c2801300238014a93010803128e010a20080c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c1220ed798618eec3c3c9bd6e9cde7bc43eb17d48803cbae4f6a3db78b65cc11c24141a20020202020202020202020202020202020202020202020202020202020202020222200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c2801300238014a93010803128e010a20090c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c1220fdf93d9afa0bce97482ec6488db0cb02700b9ca07d191c1560a2c3675263c2d51a20020202020202020202020202020202020202020202020202020202020202020222200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c2801300238015012586e608201689601722060837f3635813f255e752ce751a5dfce277aa603e7bb351e3669a8da4954c71710121811200a2a20afac05eca68eaa73573bec8c5287e797a1ada1ce42660e57a5ddd89f34a183872a20a41581d2d09ff23f76934c4c7994cd46185e2b8ab730e73237cec1671eb7260f2a2003142d60492d5de1187f07cd931bbf6fea4725cc8487b2add4c71db2192a2e702a2099441ed1db5409bce37bdf2dcee28337cdcebc6757c46fcb2643565b6bb472042a2044608c636bee3dbaaba8bb1588e9e1b0494342d00b94667bbdccedd535ee7f7b"
+        }
+      ]
+    },
+    {
+      "account_proof": "0a90010a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa5610411a208bc715e6b09d7fda72bec486b95fd4beb4eecd2f2e17da57e4650d3b617afd94222054ff6e12afb0a6c298f6d750d923f0a880f18770909220c97dd80a6fc88ef9542805322016a68069cbaa81e4592a26113067fe859cfecbdf6d905e3c5752197dce2d8dfe38114001124c0801122058f87ae78e70defd9ab8a391198ca8996c73ab1add06f5652280f3b0df68e5de1a260a2058f87ae78e70defd9ab8a391198ca8996c73ab1add06f5652280f3b0df68e5de10021801181120032a20c4411ce193bae86c9905f6ebb052e22919cc272a47322f11096242b067ad81a32a20f6e8bc23f6b26bb89884b1fe37e524d1b84bef9a2deeaa76421ea946b7f089062a20f6012986b7e3cf69c7b7fbe100adc5a501b39a937e9926732a33f85a2c0db8bf2a201c3790ef36e56ab11dee2a78ed537a4b81614a60659a1d5f5b0ab874e7619b912a2044608c636bee3dbaaba8bb1588e9e1b0494342d00b94667bbdccedd535ee7f7b",
+      "assignment_proof": "0a90010a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa5610411a208bc715e6b09d7fda72bec486b95fd4beb4eecd2f2e17da57e4650d3b617afd94222054ff6e12afb0a6c298f6d750d923f0a880f18770909220c97dd80a6fc88ef9542805322016a68069cbaa81e4592a26113067fe859cfecbdf6d905e3c5752197dce2d8dfe38114001128a040804122002020202020202020202020202020202020202020202020202020202020202021ae3030a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa56122002020202020202020202020202020202020202020202020202020202020202021802222051515151515151515151515151515151515151515151515151515151515151512a205252525252525252525252525252525252525252525252525252525252525252322053535353535353535353535353535353535353535353535353535353535353533a202cf11fd1e339da2dff66d5a5cc74615e50252ed101eef539e21ba56cfe92f4003a2072a072ea63a3c3d296c78ccec25af70f35ff3e31ede4faa7f363faae93cb4e243a207c75f4868e353fbc2f521f62ea2bf36f38b7fc3df23d7469e1609a74d87fa5823a207fe69188da9695d017b4dbbf5289d388f9d98b8ceb6a48c7ecb0d63b4fa4912a42200776420724fc0fb5bed84c5e4a882c00968c49676bbf657be730f3ed10b1b94c42204a370941eed11a79d09965938bcb974e67aed0f811fed62bd10ef3513b8bb73442204a60586291579a3d5cfa4f1f8a21875b8b7850a2ffa45af5221f8ff8310e2f2542209f9daa7fcfbe81ef7ef9c679c5bfec33947055b87d1a613a79661fa11c634aa4480250e8075a20a9a7aa641f0e41c2909c8ff88a3746853ca754e787fdc7b8e02867ea7f4b27901811200c2a20224a6feccbe77240ccd65647dabfedd344a6a45c082b4ab3c0ee668381f104502a2068c4eb74fc5d8c9f68f7c741796caf11b09110bc12bbade51aa381ac50d3dcc32a20007b3e5ecbc8981a0461a075b52be372cbdea92991c5eae8af9dbdb33c9fe4512a2099441ed1db5409bce37bdf2dcee28337cdcebc6757c46fcb2643565b6bb472042a2044608c636bee3dbaaba8bb1588e9e1b0494342d00b94667bbdccedd535ee7f7b",
+      "checkpoint_light_block": {
+        "next_validator_set": {
+          "proposer": null,
+          "total_voting_power": "4",
+          "validators": [
+            {
+              "address": "35E9D7D00C4C4AD105BFCB164133317F62F39B4C",
+              "proposer_priority": "-2",
+              "pub_key": {
+                "type": "tendermint/PubKeyEd25519",
+                "value": "z6rCIFk0NbcUtJ72G0vwXsCRDiJslsil9Y8up12NF/E="
+              },
+              "voting_power": "1"
+            },
+            {
+              "address": "3CF41748BD014F2A627257A486AE6D2237B87135",
+              "proposer_priority": "-2",
+              "pub_key": {
+                "type": "tendermint/PubKeyEd25519",
+                "value": "Yl6r34xFbmtFpm9fm77efzaN2D//nBr6807eoIW84Nk="
+              },
+              "voting_power": "1"
+            },
+            {
+              "address": "733D16FFCB6C9690D076B7A97F3D006CB6B90A39",
+              "proposer_priority": "2",
+              "pub_key": {
+                "type": "tendermint/PubKeyEd25519",
+                "value": "TfT0ZELs/XNcE/cPUoFjUewD4JbxbKDIiZuZ56m7lFA="
+              },
+              "voting_power": "1"
+            },
+            {
+              "address": "8B70A889B834B643C2AA721488DE828B0CC632EA",
+              "proposer_priority": "2",
+              "pub_key": {
+                "type": "tendermint/PubKeyEd25519",
+                "value": "rz9guJE1RPbeR87LgcGkMOk2Tvj+ATUzyYlAMpQDVe0="
+              },
+              "voting_power": "1"
+            }
+          ]
+        },
+        "provider": "262352e65aa6e0f1b438667789dc4b0583977582",
+        "signed_header": {
+          "commit": {
+            "block_id": {
+              "hash": "3B9563E612CBDF786A2D960E67EA2CC3EF8A70FADFF35644B5CA7D3487144F51",
+              "parts": {
+                "hash": "93B8D89C8B58FA7B776411AC2D0216D72CAAD43AD5B0597303769DB13091A421",
+                "total": 1
+              }
+            },
+            "height": "65",
+            "round": 0,
+            "signatures": [
+              {
+                "block_id_flag": 2,
+                "signature": "xskhwEPsmvVg1RhmLftv5/0CqV13Nh3nfiNOoDVycBIeEg+zvBrEtHSGTK58JOGhnpuPQOIA3bhCaFOSNLhYAA==",
+                "timestamp": "2026-10-29T20:23:53.805018812Z",
+                "validator_address": "35E9D7D00C4C4AD105BFCB164133317F62F39B4C"
+              },
+              {
+                "block_id_flag": 2,
+                "signature": "eSXWYLqf/HJmGmzVzl8r7ieILAapNZ3+rHIFDL8crPRNJAt5h4r2WxfJl6BATBKaly3d0+PLd8x8ChToEz3KCQ==",
+                "timestamp": "2026-10-29T20:23:53.704923976Z",
+                "validator_address": "3CF41748BD014F2A627257A486AE6D2237B87135"
+              },
+              {
+                "block_id_flag": 2,
+                "signature": "qlR7uOBogENKjGfSUAFRYx2CrCY1NqJ5n4e3q22TpGEfRADvSkD8mhnFt81EayXRAJnU454HjRisP2//LRNEAA==",
+                "timestamp": "2026-10-29T20:23:53.757136272Z",
+                "validator_address": "733D16FFCB6C9690D076B7A97F3D006CB6B90A39"
+              },
+              {
+                "block_id_flag": 2,
+                "signature": "zQWDLoghmGQuNDO5fSfThxQMw8SYEND+O1Zhwva3HmUDDVMvMc3Y7P8s1x8fY0fJxk3X8qbHemoJ9dTRqjBNDQ==",
+                "timestamp": "2026-10-29T20:23:53.757134038Z",
+                "validator_address": "8B70A889B834B643C2AA721488DE828B0CC632EA"
+              }
+            ]
+          },
+          "header": {
+            "app_hash": "E9AC2C97FFB1852AF79E86BC55A9A6DA5BC44F6C774913B52CBF3FFDC1DBE03B",
+            "chain_id": "dainet-4153db2cd2dcd1f34d6e2d9f3c45a0098042a52c",
+            "consensus_hash": "5D0A96541BA741CC730B1B4AE9041EDFAEE5FEA3BBF99B18CD70046792915B1D",
+            "data_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "evidence_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "height": "65",
+            "last_block_id": {
+              "hash": "1E7F21F5EE14515EAB3F2E1D7CC2BB1C700DCBF64F947FD1424D57FF1B31F030",
+              "parts": {
+                "hash": "AF56F8888C4EDAA323B19254749D1D710B03340F4F25531F67170B64846618CF",
+                "total": 1
+              }
+            },
+            "last_commit_hash": "7EED519FC87E17F56DC12366017B6E1A35B175D9DDFBB1CAEA50AFE739BD0F6A",
+            "last_results_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "next_validators_hash": "22CC5FF7436288D92FE9EAFBC224094D0C8077C068AF74D97EF0D3B67F3140E9",
+            "proposer_address": "35E9D7D00C4C4AD105BFCB164133317F62F39B4C",
+            "time": "2026-10-29T20:23:52.816240961Z",
+            "validators_hash": "22CC5FF7436288D92FE9EAFBC224094D0C8077C068AF74D97EF0D3B67F3140E9",
+            "version": {
+              "app": "1",
+              "block": "11"
+            }
+          }
+        },
+        "validator_set": {
+          "proposer": null,
+          "total_voting_power": "4",
+          "validators": [
+            {
+              "address": "35E9D7D00C4C4AD105BFCB164133317F62F39B4C",
+              "proposer_priority": "-3",
+              "pub_key": {
+                "type": "tendermint/PubKeyEd25519",
+                "value": "z6rCIFk0NbcUtJ72G0vwXsCRDiJslsil9Y8up12NF/E="
+              },
+              "voting_power": "1"
+            },
+            {
+              "address": "3CF41748BD014F2A627257A486AE6D2237B87135",
+              "proposer_priority": "1",
+              "pub_key": {
+                "type": "tendermint/PubKeyEd25519",
+                "value": "Yl6r34xFbmtFpm9fm77efzaN2D//nBr6807eoIW84Nk="
+              },
+              "voting_power": "1"
+            },
+            {
+              "address": "733D16FFCB6C9690D076B7A97F3D006CB6B90A39",
+              "proposer_priority": "1",
+              "pub_key": {
+                "type": "tendermint/PubKeyEd25519",
+                "value": "TfT0ZELs/XNcE/cPUoFjUewD4JbxbKDIiZuZ56m7lFA="
+              },
+              "voting_power": "1"
+            },
+            {
+              "address": "8B70A889B834B643C2AA721488DE828B0CC632EA",
+              "proposer_priority": "1",
+              "pub_key": {
+                "type": "tendermint/PubKeyEd25519",
+                "value": "rz9guJE1RPbeR87LgcGkMOk2Tvj+ATUzyYlAMpQDVe0="
+              },
+              "voting_power": "1"
+            }
+          ]
+        }
+      },
+      "light_blocks": [
+        {
+          "next_validator_set": {
+            "proposer": null,
+            "total_voting_power": "4",
+            "validators": [
+              {
+                "address": "35E9D7D00C4C4AD105BFCB164133317F62F39B4C",
+                "proposer_priority": "-1",
+                "pub_key": {
+                  "type": "tendermint/PubKeyEd25519",
+                  "value": "z6rCIFk0NbcUtJ72G0vwXsCRDiJslsil9Y8up12NF/E="
+                },
+                "voting_power": "1"
+              },
+              {
+                "address": "3CF41748BD014F2A627257A486AE6D2237B87135",
+                "proposer_priority": "-1",
+                "pub_key": {
+                  "type": "tendermint/PubKeyEd25519",
+                  "value": "Yl6r34xFbmtFpm9fm77efzaN2D//nBr6807eoIW84Nk="
+                },
+                "voting_power": "1"
+              },
+              {
+                "address": "733D16FFCB6C9690D076B7A97F3D006CB6B90A39",
+                "proposer_priority": "-1",
+                "pub_key": {
+                  "type": "tendermint/PubKeyEd25519",
+                  "value": "TfT0ZELs/XNcE/cPUoFjUewD4JbxbKDIiZuZ56m7lFA="
+                },
+                "voting_power": "1"
+              },
+              {
+                "address": "8B70A889B834B643C2AA721488DE828B0CC632EA",
+                "proposer_priority": "3",
+                "pub_key": {
+                  "type": "tendermint/PubKeyEd25519",
+                  "value": "rz9guJE1RPbeR87LgcGkMOk2Tvj+ATUzyYlAMpQDVe0="
+                },
+                "voting_power": "1"
+              }
+            ]
+          },
+          "provider": "262352e65aa6e0f1b438667789dc4b0583977582",
+          "signed_header": {
+            "commit": {
+              "block_id": {
+                "hash": "65561D7B0A4BAD6AC2863A1729C3880AC5403112FAC9416A757C605A2F3E6515",
+                "parts": {
+                  "hash": "6C126ABB233BDE0F1DA2704CB8BD5DF2BFE49F77F078FFAA0E96903B098836F3",
+                  "total": 1
+                }
+              },
+              "height": "66",
+              "round": 0,
+              "signatures": [
+                {
+                  "block_id_flag": 2,
+                  "signature": "WgKYBgbxwbRKqcpmksEQ5JnmX8ICyIKqM0IEpOHmoTsIz7Ie4o1iH5oJaJ23FLq32gcMG6VJlerzkZviULMdCg==",
+                  "timestamp": "2026-10-29T20:23:54.674993921Z",
+                  "validator_address": "35E9D7D00C4C4AD105BFCB164133317F62F39B4C"
+                },
+                {
+                  "block_id_flag": 2,
+                  "signature": "OXO/gNO8JRAIcQOR7WUpRrg/fiZFkrcl37ruHlhcZ4StYr6pSHTkTvmXuIsITKCBnCESsZ6N2SjqAyb6n5L7BA==",
+                  "timestamp": "2026-10-29T20:23:54.746146677Z",
+                  "validator_address": "3CF41748BD014F2A627257A486AE6D2237B87135"
+                },
+                {
+                  "block_id_flag": 2,
+                  "signature": "rFiSQILky6CkyUvPak0RWo/0u0kPW626ZY1UHj5sUABy0kTpJ0vKp5ArY3S2gvKCf4emEYh7ax0sFjM2UwyRCQ==",
+                  "timestamp": "2026-10-29T20:23:54.645309279Z",
+                  "validator_address": "733D16FFCB6C9690D076B7A97F3D006CB6B90A39"
+                },
+                {
+                  "block_id_flag": 2,
+                  "signature": "9Q/sB+RntcvHazVJB6PDLqSpv296AzJPRkDHJ5REaLvwyu3k9ppxLELDbq3VzH8YMfWBT3u/JF67mqTkYsOWCg==",
+                  "timestamp": "2026-10-29T20:23:54.66510998Z",
+                  "validator_address": "8B70A889B834B643C2AA721488DE828B0CC632EA"
+                }
+              ]
+            },
+            "header": {
+              "app_hash": "1256E4A28EA76A300C0EB7E1962F7359645C46F873D28486837A56CC41034E7B",
+              "chain_id": "dainet-4153db2cd2dcd1f34d6e2d9f3c45a0098042a52c",
+              "consensus_hash": "5D0A96541BA741CC730B1B4AE9041EDFAEE5FEA3BBF99B18CD70046792915B1D",
+              "data_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+              "evidence_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+              "height": "66",
+              "last_block_id": {
+                "hash": "3B9563E612CBDF786A2D960E67EA2CC3EF8A70FADFF35644B5CA7D3487144F51",
+                "parts": {
+                  "hash": "93B8D89C8B58FA7B776411AC2D0216D72CAAD43AD5B0597303769DB13091A421",
+                  "total": 1
+                }
+              },
+              "last_commit_hash": "2CF48D1656A9355FBAEAAF57770AB029746ACD00ED461A35A9ADCBD7631B0475",
+              "last_results_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+              "next_validators_hash": "22CC5FF7436288D92FE9EAFBC224094D0C8077C068AF74D97EF0D3B67F3140E9",
+              "proposer_address": "3CF41748BD014F2A627257A486AE6D2237B87135",
+              "time": "2026-10-29T20:23:53.757134038Z",
+              "validators_hash": "22CC5FF7436288D92FE9EAFBC224094D0C8077C068AF74D97EF0D3B67F3140E9",
+              "version": {
+                "app": "1",
+                "block": "11"
+              }
+            }
+          },
+          "validator_set": {
+            "proposer": null,
+            "total_voting_power": "4",
+            "validators": [
+              {
+                "address": "35E9D7D00C4C4AD105BFCB164133317F62F39B4C",
+                "proposer_priority": "-2",
+                "pub_key": {
+                  "type": "tendermint/PubKeyEd25519",
+                  "value": "z6rCIFk0NbcUtJ72G0vwXsCRDiJslsil9Y8up12NF/E="
+                },
+                "voting_power": "1"
+              },
+              {
+                "address": "3CF41748BD014F2A627257A486AE6D2237B87135",
+                "proposer_priority": "-2",
+                "pub_key": {
+                  "type": "tendermint/PubKeyEd25519",
+                  "value": "Yl6r34xFbmtFpm9fm77efzaN2D//nBr6807eoIW84Nk="
+                },
+                "voting_power": "1"
+              },
+              {
+                "address": "733D16FFCB6C9690D076B7A97F3D006CB6B90A39",
+                "proposer_priority": "2",
+                "pub_key": {
+                  "type": "tendermint/PubKeyEd25519",
+                  "value": "TfT0ZELs/XNcE/cPUoFjUewD4JbxbKDIiZuZ56m7lFA="
+                },
+                "voting_power": "1"
+              },
+              {
+                "address": "8B70A889B834B643C2AA721488DE828B0CC632EA",
+                "proposer_priority": "2",
+                "pub_key": {
+                  "type": "tendermint/PubKeyEd25519",
+                  "value": "rz9guJE1RPbeR87LgcGkMOk2Tvj+ATUzyYlAMpQDVe0="
+                },
+                "voting_power": "1"
+              }
+            ]
+          }
+        }
+      ],
+      "policy_proof": "0a90010a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa5610411a208bc715e6b09d7fda72bec486b95fd4beb4eecd2f2e17da57e4650d3b617afd94222054ff6e12afb0a6c298f6d750d923f0a880f18770909220c97dd80a6fc88ef9542805322016a68069cbaa81e4592a26113067fe859cfecbdf6d905e3c5752197dce2d8dfe38114001126e0803122002020202020202020202020202020202020202020202020202020202020202021a480a20020202020202020202020202020202020202020202020202020202020202020210021a20f50e0d8aa6ff73bb4f5c64f968ee38ccd4a249ad7c562ab41c67832ef586356f20011811200b2a203b247a4bc66704992a9b5379bb70c75d7e320a98b5ca0eed85dba2a7873b21a02a20a41581d2d09ff23f76934c4c7994cd46185e2b8ab730e73237cec1671eb7260f2a2003142d60492d5de1187f07cd931bbf6fea4725cc8487b2add4c71db2192a2e702a2099441ed1db5409bce37bdf2dcee28337cdcebc6757c46fcb2643565b6bb472042a2044608c636bee3dbaaba8bb1588e9e1b0494342d00b94667bbdccedd535ee7f7b",
+      "registry_proof": "0a90010a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa5610411a208bc715e6b09d7fda72bec486b95fd4beb4eecd2f2e17da57e4650d3b617afd94222054ff6e12afb0a6c298f6d750d923f0a880f18770909220c97dd80a6fc88ef9542805322016a68069cbaa81e4592a26113067fe859cfecbdf6d905e3c5752197dce2d8dfe3811400112eb0108061220a9a7aa641f0e41c2909c8ff88a3746853ca754e787fdc7b8e02867ea7f4b27901ac4010801121472656769737472792d656e67696e652d746573741a2058f87ae78e70defd9ab8a391198ca8996c73ab1add06f5652280f3b0df68e5de22203aa3af2c3c40c2bbe18bf326f3fe1b113eccecfc88ae6d71a3d24177b87bddef22205f96dbcf609dd53e137e05bff3871ed8804781b532fdfe46ef72bbc321db46e52220ba761c1630f26d911043304fc592c29ca5dfb90638c772dd9342092fc101d4e92220feba13a73a1f057cadffade8be1f1791beca4c8a78fc838931fc8e5e1bcbeb652802181120102a200341edeb49cc1d468bd495dc6f0b625cffd93a6aa87ec428deacbb9faef57bd2",
+      "schema_version": 3,
+      "views": [
+        {
+          "account_proof": "0a90010a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa5610411a208bc715e6b09d7fda72bec486b95fd4beb4eecd2f2e17da57e4650d3b617afd94222054ff6e12afb0a6c298f6d750d923f0a880f18770909220c97dd80a6fc88ef9542805322016a68069cbaa81e4592a26113067fe859cfecbdf6d905e3c5752197dce2d8dfe38114001124c0801122058f87ae78e70defd9ab8a391198ca8996c73ab1add06f5652280f3b0df68e5de1a260a2058f87ae78e70defd9ab8a391198ca8996c73ab1add06f5652280f3b0df68e5de10021801181120032a20c4411ce193bae86c9905f6ebb052e22919cc272a47322f11096242b067ad81a32a20f6e8bc23f6b26bb89884b1fe37e524d1b84bef9a2deeaa76421ea946b7f089062a20f6012986b7e3cf69c7b7fbe100adc5a501b39a937e9926732a33f85a2c0db8bf2a201c3790ef36e56ab11dee2a78ed537a4b81614a60659a1d5f5b0ab874e7619b912a2044608c636bee3dbaaba8bb1588e9e1b0494342d00b94667bbdccedd535ee7f7b",
+          "assignment_proof": "0a90010a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa5610411a208bc715e6b09d7fda72bec486b95fd4beb4eecd2f2e17da57e4650d3b617afd94222054ff6e12afb0a6c298f6d750d923f0a880f18770909220c97dd80a6fc88ef9542805322016a68069cbaa81e4592a26113067fe859cfecbdf6d905e3c5752197dce2d8dfe38114001128a0408051220391fc3333d3e751e02c88413eb268bb3c009aa5fe2ca0851feec463dbaec09101ae3030a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa56122002020202020202020202020202020202020202020202020202020202020202021801222003030303030303030303030303030303030303030303030303030303030303032a200404040404040404040404040404040404040404040404040404040404040404322005050505050505050505050505050505050505050505050505050505050505053a204df4f46442ecfd735c13f70f52816351ec03e096f16ca0c8899b99e7a9bb94503a20625eabdf8c456e6b45a66f5f9bbede7f368dd83fff9c1afaf34edea085bce0d93a20af3f60b8913544f6de47cecb81c1a430e9364ef8fe013533c9894032940355ed3a20cfaac220593435b714b49ef61b4bf05ec0910e226c96c8a5f58f2ea75d8d17f14220006ae0aa522a033775feadbb4f66def730f4623df3349bf41b7e62d9aa32272f42201204527702ca3415f61b297da2c10604b6252871d450ab66558dffb3c3c1a61b4220ed798618eec3c3c9bd6e9cde7bc43eb17d48803cbae4f6a3db78b65cc11c24144220fdf93d9afa0bce97482ec6488db0cb02700b9ca07d191c1560a2c3675263c2d5480250e8075a205118770b6b9145e6878f4bf0d07cc3a72e08e1e60b2aa11d98d63a39e6f25ee51811200d2a20358940880ea0d293e8b7cbba60ef3ed6161348710e9d4c706ac832db44662f992a2068c4eb74fc5d8c9f68f7c741796caf11b09110bc12bbade51aa381ac50d3dcc32a20007b3e5ecbc8981a0461a075b52be372cbdea92991c5eae8af9dbdb33c9fe4512a2099441ed1db5409bce37bdf2dcee28337cdcebc6757c46fcb2643565b6bb472042a2044608c636bee3dbaaba8bb1588e9e1b0494342d00b94667bbdccedd535ee7f7b",
+          "intent": "0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+          "payer": "58f87ae78e70defd9ab8a391198ca8996c73ab1add06f5652280f3b0df68e5de",
+          "payer_account_proof": "0a90010a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa5610411a208bc715e6b09d7fda72bec486b95fd4beb4eecd2f2e17da57e4650d3b617afd94222054ff6e12afb0a6c298f6d750d923f0a880f18770909220c97dd80a6fc88ef9542805322016a68069cbaa81e4592a26113067fe859cfecbdf6d905e3c5752197dce2d8dfe38114001124c0801122058f87ae78e70defd9ab8a391198ca8996c73ab1add06f5652280f3b0df68e5de1a260a2058f87ae78e70defd9ab8a391198ca8996c73ab1add06f5652280f3b0df68e5de10021801181120032a20c4411ce193bae86c9905f6ebb052e22919cc272a47322f11096242b067ad81a32a20f6e8bc23f6b26bb89884b1fe37e524d1b84bef9a2deeaa76421ea946b7f089062a20f6012986b7e3cf69c7b7fbe100adc5a501b39a937e9926732a33f85a2c0db8bf2a201c3790ef36e56ab11dee2a78ed537a4b81614a60659a1d5f5b0ab874e7619b912a2044608c636bee3dbaaba8bb1588e9e1b0494342d00b94667bbdccedd535ee7f7b",
+          "policy": "0202020202020202020202020202020202020202020202020202020202020202",
+          "policy_proof": "0a90010a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa5610411a208bc715e6b09d7fda72bec486b95fd4beb4eecd2f2e17da57e4650d3b617afd94222054ff6e12afb0a6c298f6d750d923f0a880f18770909220c97dd80a6fc88ef9542805322016a68069cbaa81e4592a26113067fe859cfecbdf6d905e3c5752197dce2d8dfe38114001126e0803122002020202020202020202020202020202020202020202020202020202020202021a480a20020202020202020202020202020202020202020202020202020202020202020210021a20f50e0d8aa6ff73bb4f5c64f968ee38ccd4a249ad7c562ab41c67832ef586356f20011811200b2a203b247a4bc66704992a9b5379bb70c75d7e320a98b5ca0eed85dba2a7873b21a02a20a41581d2d09ff23f76934c4c7994cd46185e2b8ab730e73237cec1671eb7260f2a2003142d60492d5de1187f07cd931bbf6fea4725cc8487b2add4c71db2192a2e702a2099441ed1db5409bce37bdf2dcee28337cdcebc6757c46fcb2643565b6bb472042a2044608c636bee3dbaaba8bb1588e9e1b0494342d00b94667bbdccedd535ee7f7b",
+          "reservation_proof": "0a90010a204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa5610411a208bc715e6b09d7fda72bec486b95fd4beb4eecd2f2e17da57e4650d3b617afd94222054ff6e12afb0a6c298f6d750d923f0a880f18770909220c97dd80a6fc88ef9542805322016a68069cbaa81e4592a26113067fe859cfecbdf6d905e3c5752197dce2d8dfe3811400112ee0c080212200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c1ac70c0ac20c080212204153db2cd2dcd1f34d6e2d9f3c45a0098042a52c345553e63235ca6904b4aa561a2058f87ae78e70defd9ab8a391198ca8996c73ab1add06f5652280f3b0df68e5de20012a200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c3220391fc3333d3e751e02c88413eb268bb3c009aa5fe2ca0851feec463dbaec09103a200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c42209aaeafa0609a931ad748d76c459a255a518dc82f5f2fc332144fc5b82cb5cc7a4a93010801128e010a20010c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c12209aaeafa0609a931ad748d76c459a255a518dc82f5f2fc332144fc5b82cb5cc7a1a20020202020202020202020202020202020202020202020202020202020202020222200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c2801300238014a93010802128e010a20020c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c12204df4f46442ecfd735c13f70f52816351ec03e096f16ca0c8899b99e7a9bb94501a20020202020202020202020202020202020202020202020202020202020202020222200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c2801300238014a93010802128e010a20030c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c1220625eabdf8c456e6b45a66f5f9bbede7f368dd83fff9c1afaf34edea085bce0d91a20020202020202020202020202020202020202020202020202020202020202020222200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c2801300238014a93010802128e010a20040c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c1220af3f60b8913544f6de47cecb81c1a430e9364ef8fe013533c9894032940355ed1a20020202020202020202020202020202020202020202020202020202020202020222200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c2801300238014a93010802128e010a20050c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c1220cfaac220593435b714b49ef61b4bf05ec0910e226c96c8a5f58f2ea75d8d17f11a20020202020202020202020202020202020202020202020202020202020202020222200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c2801300238014a93010803128e010a20060c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c1220006ae0aa522a033775feadbb4f66def730f4623df3349bf41b7e62d9aa32272f1a20020202020202020202020202020202020202020202020202020202020202020222200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c2801300238014a93010803128e010a20070c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c12201204527702ca3415f61b297da2c10604b6252871d450ab66558dffb3c3c1a61b1a20020202020202020202020202020202020202020202020202020202020202020222200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c2801300238014a93010803128e010a20080c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c1220ed798618eec3c3c9bd6e9cde7bc43eb17d48803cbae4f6a3db78b65cc11c24141a20020202020202020202020202020202020202020202020202020202020202020222200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c2801300238014a93010803128e010a20090c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c1220fdf93d9afa0bce97482ec6488db0cb02700b9ca07d191c1560a2c3675263c2d51a20020202020202020202020202020202020202020202020202020202020202020222200c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c2801300238015012586e608201689601722060837f3635813f255e752ce751a5dfce277aa603e7bb351e3669a8da4954c71710121811200a2a20afac05eca68eaa73573bec8c5287e797a1ada1ce42660e57a5ddd89f34a183872a20a41581d2d09ff23f76934c4c7994cd46185e2b8ab730e73237cec1671eb7260f2a2003142d60492d5de1187f07cd931bbf6fea4725cc8487b2add4c71db2192a2e702a2099441ed1db5409bce37bdf2dcee28337cdcebc6757c46fcb2643565b6bb472042a2044608c636bee3dbaaba8bb1588e9e1b0494342d00b94667bbdccedd535ee7f7b"
+        }
+      ]
+    }
+  ]
+}

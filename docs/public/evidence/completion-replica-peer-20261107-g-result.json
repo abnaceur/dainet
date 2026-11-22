@@ -1,0 +1,10 @@
+{
+  "scope": "same-host loopback daemons and four actual validators; generated storage bytes and synthetic registry votes; not ML or independent evidence",
+  "passed": false,
+  "binary_sha256": {
+    "dainet": "5a3a480cac9df7938d6ef6bf4cf81f4e109f427c14094cb5fc9906c8e1f0f1c2",
+    "dainetd": "24ec6201a1eef97ec154ea8a6fd13474da57472e654f8ee3c4e043886dbf4f1b",
+    "dainet-consensus-adapter": "30687673152c626a8c7209744d79456c5b3420d0f0df132654c6c5ac28239da0",
+    "dainet-public-bootstrap": "09144fcf90fef8e446ed023534722221a11b68882965e5527fec646a282b7563"
+  }
+}

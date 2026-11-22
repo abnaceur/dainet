@@ -1,0 +1,26 @@
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+   Compiling dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+   Compiling dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+   Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+   Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+   Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+   Compiling dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+   Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Finished `test` profile [unoptimized] target(s) in 32.74s
+     Running tests/adapter.rs (target/debug/deps/adapter-7000c65b5c743aac)
+
+running 7 tests
+test bounded_socket_framing_rejects_before_payload_allocation ... ok
+test unsupported_proofs_versions_and_invalid_proposals_fail_closed ... ok
+test proof_queries_expose_committed_state_only_and_reject_unsupported_requests ... ok
+test staged_finalization_commit_restart_and_conflict ... ok
+test governed_reference_backend_requires_explicit_genesis_and_commits_policy_durably ... ok
+test reference_v2_queries_return_verifiable_committed_policy ... ok
+test catalog_backend_commits_and_recovers_explicit_rules_eight_proofs ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.37s
+

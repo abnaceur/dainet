@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """M5 runtime and systemd isolation gate in a clean supported Linux VM."""
-import importlib.util,json,os,socket,struct,subprocess,sys,tarfile,time,urllib.request,urllib.error
+import hashlib,importlib.util,json,os,re,shutil,socket,struct,subprocess,sys,tarfile,time,tomllib,urllib.request,urllib.error
 from pathlib import Path
 ROOT=Path('/tmp/dainet-test');VERSION=sys.argv[1]
 def run(*args,**kwargs):return subprocess.run(args,check=True,**kwargs)
@@ -23,16 +23,39 @@ run('apt-get','-y','--no-install-recommends','install','python3-venv',stdout=sub
 if Path('/usr/lib/dainet/desktop/runtime_setup.py').exists():
     # Administrator-owned, hash-checked wheel fixtures exercise the same actual
     # setup service without depending on a live package index in this VM gate.
-    pip_config=Path('/etc/pip.conf');assert not pip_config.exists()
-    pip_config.write_text('[global]\nno-index = true\nfind-links = '+str(ROOT/'ml-wheels')+'\n')
-    try:run('python3',str(ROOT/'desktop-setup-guest.py'))
-    finally:pip_config.unlink()
+    catalog=Path('/usr/lib/dainet/runtime/downloads.json')
+    if catalog.exists():
+        spec=importlib.util.spec_from_file_location('runtime_download',catalog.with_name('runtime_download.py'))
+        downloads=importlib.util.module_from_spec(spec);spec.loader.exec_module(downloads)
+        lock=catalog.with_name('requirements.lock')
+        plan=downloads.selected(catalog,lock,'cpu',f'{sys.version_info.major}.{sys.version_info.minor}')
+        version=hashlib.sha256(lock.read_bytes()+str(sys.version_info[:2]).encode()).hexdigest()[:24]
+        cache=Path('/opt/dainet/runtime/versions')/version/'wheels'
+        cache.mkdir(parents=True,mode=0o700);cache.chmod(0o700)
+        for wheel in plan['wheels']:
+            target=cache/wheel['filename'];shutil.copyfile(ROOT/'ml-wheels'/wheel['filename'],target);target.chmod(0o600)
+            downloads.verify(target,wheel)
+        run('python3',str(ROOT/'desktop-setup-guest.py'))
+    else:
+        pip_config=Path('/etc/pip.conf');assert not pip_config.exists()
+        pip_config.write_text('[global]\nno-index = true\nfind-links = '+str(ROOT/'ml-wheels')+'\n')
+        try:run('python3',str(ROOT/'desktop-setup-guest.py'))
+        finally:pip_config.unlink()
 else:run('dainet-install-runtime','--offline','--wheelhouse',str(ROOT/'ml-wheels'))
 assert output('systemctl','show','dainet.service','--property=PrivateTmp','--value').strip() == 'yes'
 root=json.loads(output('dainet','model','import',str(ROOT/'tiny-gpt2/import.json'),str(ROOT/'tiny-gpt2')))['root']
 assert not list(Path('/var/lib/dainet').glob('.chunk-import-*'))
 print('INSTALLED_PRIVATE_TMP_IMPORT_GATE_PASS',flush=True)
-with Path('/etc/dainet/config.toml').open('a') as f:f.write('\n[resources]\nenabled=true\nmax_seconds=60\n\n[gateway]\nlisten="127.0.0.1:8123"\nlocal_models='+json.dumps([root])+'\n')
+# The candidate already ships a loopback gateway. Replace these fixture-owned
+# sections instead of appending a duplicate TOML table. All other defaults stay.
+config=Path('/etc/dainet/config.toml');lines=[];skip=False
+for line in config.read_text().splitlines(keepends=True):
+    section=re.fullmatch(r'\[([A-Za-z0-9_.-]+)\]',line.strip())
+    if section:skip=section.group(1).split('.')[0] in {'resources','gateway'}
+    if not skip:lines.append(line)
+text=''.join(lines)+'\n[resources]\nenabled=true\nmax_seconds=60\n\n[gateway]\nlisten="127.0.0.1:8123"\nlocal_models='+json.dumps([root])+'\n'
+assert tomllib.loads(text)['gateway']['local_models']==[root]
+config.write_text(text)
 run('systemctl','restart','dainet-runtime.service','dainet.service')
 wait(lambda:Path('/var/lib/dainet/api.token').exists(),'API token creation')
 token=Path('/var/lib/dainet/api.token').read_text()
@@ -70,7 +93,8 @@ except urllib.error.HTTPError as error:assert error.code==400
 # Request too much memory through the real control protocol.
 spec=importlib.util.spec_from_file_location('wire','/usr/lib/dainet/runtime/wire.py');wire=importlib.util.module_from_spec(spec);spec.loader.exec_module(wire)
 runtime=wire.encode({1:1,3:root,4:'hello world',5:4,6:2**40,9:'cpu'},wire.REQUEST)
-control=b'\x08\x09\x12\x05infer'+b'\x22'+wire.varint(len(runtime))+runtime
+control_version=json.loads(output('dainet','node','status','--json'))['version']
+control=b'\x08'+wire.varint(control_version)+b'\x12\x05infer'+b'\x22'+wire.varint(len(runtime))+runtime
 with socket.socket(socket.AF_UNIX) as connection:
     connection.settimeout(65);connection.connect('/run/dainet/control.sock');connection.sendall(struct.pack('!I',len(control))+control)
     event=wire.read(connection.makefile('rb'),wire.EVENT);assert event.get(3)==3,event

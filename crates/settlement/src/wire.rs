@@ -182,6 +182,9 @@ pub struct OrderedBlock {
 }
 #[derive(Clone, PartialEq, Message)]
 pub struct AccountState {
+    /// Absent in legacy applications; explicit v10 genesis initializes totals.
+    #[prost(message, optional, tag = "4")]
+    pub totals: Option<crate::account_totals::AccountTotals>,
     #[prost(bytes = "vec", tag = "1")]
     pub key: Vec<u8>,
     #[prost(uint64, tag = "2")]

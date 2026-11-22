@@ -21,8 +21,23 @@ pub struct Policy {
     pub max_gpu_temperature_c: u32,
     pub gpu_devices: Vec<String>,
     pub gpu_vram_bytes: u64,
+    /// Stable identities for explicitly allocated CUDA devices.
+    #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub gpu_uuids: std::collections::BTreeMap<String, String>,
     pub schedule_utc: Vec<String>,
     pub runtimes: Vec<String>,
+}
+pub fn valid_gpu_uuid(value: &str) -> bool {
+    value.strip_prefix("GPU-").is_some_and(|uuid| {
+        uuid.len() == 36
+            && uuid.bytes().enumerate().all(|(i, b)| {
+                if [8, 13, 18, 23].contains(&i) {
+                    b == b'-'
+                } else {
+                    b.is_ascii_hexdigit()
+                }
+            })
+    })
 }
 impl Default for Policy {
     fn default() -> Self {
@@ -43,6 +58,7 @@ impl Default for Policy {
             max_gpu_temperature_c: 80,
             gpu_devices: vec![],
             gpu_vram_bytes: 0,
+            gpu_uuids: Default::default(),
             schedule_utc: vec!["00:00-24:00".into()],
             runtimes: vec!["gpt2-reference-v1".into()],
         }
@@ -81,6 +97,14 @@ impl Policy {
             })
         {
             bail!("invalid device or bandwidth policy");
+        }
+        if self.gpu_uuids.len() > 8
+            || self
+                .gpu_uuids
+                .iter()
+                .any(|(device, uuid)| !self.gpu_devices.contains(device) || !valid_gpu_uuid(uuid))
+        {
+            bail!("invalid GPU identity allocation");
         }
         if self.runtimes != ["gpt2-reference-v1"]
             || self.schedule_utc.is_empty()
@@ -152,10 +176,9 @@ pub struct Hardware {
     pub amd_observed: bool,
     pub on_battery: bool,
 }
-pub fn detect() -> Result<Hardware> {
+pub fn available_ram() -> Result<u64> {
     let text = fs::read_to_string("/proc/meminfo")?;
-    let available = text
-        .lines()
+    text.lines()
         .find_map(|line| line.strip_prefix("MemAvailable:"))
         .context("MemAvailable unavailable")?
         .split_whitespace()
@@ -163,7 +186,10 @@ pub fn detect() -> Result<Hardware> {
         .context("missing memory value")?
         .parse::<u64>()?
         .checked_mul(1024)
-        .context("memory overflow")?;
+        .context("memory overflow")
+}
+pub fn detect() -> Result<Hardware> {
+    let available = available_ram()?;
     let mut amd = false;
     let mut nvidia = Path::new("/proc/driver/nvidia/version").exists();
     if let Ok(entries) = fs::read_dir("/sys/class/drm") {

@@ -1,0 +1,20 @@
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+error[E0382]: borrow of moved value: `execution`
+   --> crates/daemon/src/finality_admission_tests.rs:574:21
+    |
+309 |     let (app, execution, reviewer) = funded_application(&account, transition);
+    |               --------- move occurs because `execution` has type `dainet_protocol::settlement::ProviderExecution`, which does not implement the `Copy` trait
+...
+520 |     let mut wrong_tokens = execution;
+    |                            --------- value moved here
+...
+574 |             intent: execution.intent.as_slice().try_into().unwrap(),
+    |                     ^^^^^^^^^^^^^^^^ value borrowed here after move
+    |
+help: consider cloning the value if the performance cost is acceptable
+    |
+520 |     let mut wrong_tokens = execution.clone();
+    |                                     ++++++++
+
+For more information about this error, try `rustc --explain E0382`.
+error: could not compile `dainet-daemon` (bin "dainetd" test) due to 1 previous error

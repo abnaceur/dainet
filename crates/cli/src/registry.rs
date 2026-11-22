@@ -9,11 +9,11 @@ fn now() -> Result<u64> {
         .duration_since(std::time::UNIX_EPOCH)?
         .as_secs())
 }
-async fn records(config: &Config, root: &str, peer: &str) -> Result<Vec<Vec<u8>>> {
+async fn records(config: &Config, root: &str, peer: &str, policy: &[u8]) -> Result<Vec<Vec<u8>>> {
     let mut result = vec![];
     let mut offset = 0;
     for _ in 0..8 {
-        let reply = call(config, 4, root, offset, vec![], peer).await?;
+        let reply = call(config, 4, root, offset, policy.to_vec(), peer).await?;
         let bundle = Bundle::decode(reply.data.as_slice())?;
         if reply.total > 64
             || reply.next_offset != offset + bundle.records.len() as u64
@@ -35,10 +35,10 @@ async fn records(config: &Config, root: &str, peer: &str) -> Result<Vec<Vec<u8>>
     bail!("registry page limit")
 }
 pub async fn run(config: &Config, action: &str, root: &str, peers: &str) -> Result<()> {
-    let policy = config
-        .registry
-        .as_ref()
-        .context("registry policy disabled")?;
+    let current = call(config, 23, root, 0, vec![], "").await?;
+    let policy: dainet_registry::Policy = serde_json::from_slice(&current.data)?;
+    let policy = &policy;
+    let policy_id = dainet_registry::governed::GovernedPolicy::from_policy(policy)?.digest()?;
     policy.validate()?;
     if action == "sync" {
         let peers: Vec<_> = peers.split(',').collect();
@@ -48,14 +48,14 @@ pub async fn run(config: &Config, action: &str, root: &str, peers: &str) -> Resu
         let bytes = manifest_bytes(config, root, &peers).await?;
         register(config, &bytes).await?;
         for peer in peers {
-            for bytes in records(config, root, peer).await? {
+            for bytes in records(config, root, peer, &policy_id).await? {
                 call(config, 21, root, 0, bytes, "").await?;
             }
         }
     } else if action != "admission" {
         let model = dainet_store::manifest::verify(&manifest_bytes(config, root, &[""]).await?)?;
         let key = dainet_identity::Identity::load(&config.data_dir.join("identity.key"))?;
-        let existing = records(config, root, "").await?;
+        let existing = records(config, root, "", &policy_id).await?;
         let mut maximum = 0;
         for bytes in &existing {
             let body: Body = dainet_registry::verify(bytes, policy, now()?)?;

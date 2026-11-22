@@ -1,0 +1,10 @@
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+    Finished `test` profile [unoptimized] target(s) in 2.54s
+     Running tests/custody_work.rs (target/debug/deps/custody_work-eaa44be163fc77d3)
+
+running 2 tests
+test custody_is_exact_byte_seconds_and_cannot_reuse_transfer_or_inference_authority ... ok
+test custody_requires_three_distinct_signed_rounds_spanning_the_lease ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+

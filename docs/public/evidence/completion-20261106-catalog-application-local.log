@@ -1,0 +1,18 @@
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+    Finished `test` profile [unoptimized] target(s) in 1.31s
+     Running tests/reference_v4_decisions.rs (target/debug/deps/reference_v4_decisions-47139827bd6423c0)
+
+running 10 tests
+test legacy_application_rejects_assignment_publication ... ok
+test reference_v4_commits_rules3_and_retirement_drains_existing_funded_work ... ok
+test registry_authority_is_versioned_and_network_scoped ... ok
+test catalog::catalog_slots_are_explicit_bounded_and_epoch_scoped ... ok
+test scoped_application_retires_only_terminal_authority_and_restores_exact_roots ... ok
+test catalog::concurrent_slots_keep_independent_approval_original_holds_and_exact_recovery ... ok
+test governed_rotation_requires_exact_delayed_approval_and_preserves_old_hold_proofs ... ok
+test checkpoint_compaction_preserves_funding_replay_sequences_and_detects_corruption ... ok
+test governed_registry_requires_current_assignment_and_preserves_policy_history ... ok
+test legacy_journal_migration_and_repeated_block_window_restart_preserve_roots ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.48s
+

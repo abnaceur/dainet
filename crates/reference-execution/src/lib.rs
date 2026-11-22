@@ -8,7 +8,7 @@ use dainet_finality_verifier::{
 };
 use dainet_protocol::{
     reference_result::{Collector, ReferenceResult},
-    runtime::{Event, Request},
+    runtime::{Event, FundedExecution, Request},
     settlement::{evidence_content_root, evidence_events, validate_evidence, EvidenceReference},
 };
 use dainet_settlement::reference_funding::{
@@ -62,6 +62,23 @@ pub fn suite_root() -> [u8; 32] {
     )
 }
 
+/// Compute the exact runtime and verification commitments for a genesis assignment.
+pub fn work_commitments(service: &str) -> Result<([u8; 32], [u8; 32])> {
+    let runtime = runtime_root();
+    match service {
+        "inference" => Ok((runtime, suite_root())),
+        "pipeline" => Ok((
+            dainet_settlement::pipeline_work::pipeline_runtime(&runtime)?,
+            dainet_settlement::pipeline_work::pipeline_suite(),
+        )),
+        "validation" => Ok((
+            dainet_settlement::validation_work::validation_runtime(&runtime)?,
+            dainet_settlement::validation_work::validation_suite(),
+        )),
+        _ => anyhow::bail!("expected inference, validation, or pipeline"),
+    }
+}
+
 fn now() -> Result<Time> {
     let n = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?;
     Ok(Time::from_unix_timestamp(
@@ -105,7 +122,9 @@ fn approved_generation(version: &str) -> bool {
         hex::encode(hash.finalize())[..24] == *version
     })
 }
-fn installed_runtime() -> Result<PathBuf> {
+/// Check the fixed CPU installation without reading node identity or node state.
+/// Brokers use the returned generation to detect a replacement during execution.
+pub fn installed_runtime() -> Result<PathBuf> {
     for parent in [
         "/usr",
         "/usr/lib",
@@ -294,6 +313,7 @@ pub async fn execute(admission: AdmittedWork) -> Result<ExecutedWork> {
         admission.job(),
         &job_id,
         Some(RuntimeAdmission::Legacy(&admission)),
+        None,
     )
     .await?
     .result;
@@ -315,12 +335,28 @@ pub async fn execute_governed(admission: GovernedAdmittedWork) -> Result<Execute
     scope.extend_from_slice(admission.start_nonce());
     let job_id =
         hex::encode(&blake3::derive_key("dainet/governed-admitted-runtime-job/v1", &scope)[..16]);
+    let funded = funded_hint_for_config(
+        &config,
+        FundedExecution {
+            work_policy: admission.policy().policy.clone(),
+            payer: admission.offer().payer.to_vec(),
+            intent: admission.offer().intent.to_vec(),
+            executor: admission.policy().provider.clone(),
+            work_id: admission.offer().work_id.to_vec(),
+            start_nonce: admission.start_nonce().to_vec(),
+            role: 1,
+            runtime: admission.policy().runtime.clone(),
+            suite: admission.policy().suite.clone(),
+            ..Default::default()
+        },
+    )?;
     let output = run(
         &config,
         admission.policy(),
         admission.job(),
         &job_id,
         Some(RuntimeAdmission::Governed(&admission)),
+        funded,
     )
     .await?;
     ensure!(
@@ -343,7 +379,7 @@ pub async fn recompute_result(
     attempt: [u8; 16],
 ) -> Result<ReferenceResult> {
     let (config, generation) = configuration(policy, job, false)?;
-    let actual = run(&config, policy, job, &hex::encode(attempt), None)
+    let actual = run(&config, policy, job, &hex::encode(attempt), None, None)
         .await?
         .result;
     ensure!(
@@ -362,8 +398,17 @@ pub async fn recompute_result_with_config(
     job: &ReferenceJob,
     attempt: [u8; 16],
 ) -> Result<ReferenceResult> {
+    recompute_funded_result_with_config(config, policy, job, attempt, None).await
+}
+async fn recompute_funded_result_with_config(
+    config: &Config,
+    policy: &WorkPolicy,
+    job: &ReferenceJob,
+    attempt: [u8; 16],
+    funded: Option<FundedExecution>,
+) -> Result<ReferenceResult> {
     let (config, generation) = configuration_from(policy, job, false, Some(config))?;
-    let actual = run(&config, policy, job, &hex::encode(attempt), None)
+    let actual = run(&config, policy, job, &hex::encode(attempt), None, funded)
         .await?
         .result;
     ensure!(
@@ -489,7 +534,19 @@ pub async fn build_decision_fragment(request: DecisionRequest<'_>) -> Result<Dec
     let assignment_id = request.assignment.id()?;
     let provider_evidence = verify_provider_evidence(request.policy, request.evidence)?;
     ensure!(
-        funding.version == 2
+        funding.version
+            == if request
+                .config
+                .network_profile
+                .as_ref()
+                .map(|profile| profile.reference_rules())
+                .transpose()?
+                .is_some_and(|rules| rules >= 7)
+            {
+                3
+            } else {
+                2
+            }
             && funding.assignment == assignment_id
             && funding.job == provider_evidence.job().commitment()
             && funding.provider == request.policy.provider
@@ -573,11 +630,27 @@ pub async fn build_decision_fragment(request: DecisionRequest<'_>) -> Result<Dec
         "decision vote lacks exact finalized funded start"
     );
 
-    let actual = recompute_result_with_config(
+    let funded = funded_hint_for_config(
+        request.config,
+        FundedExecution {
+            work_policy: request.policy.policy.clone(),
+            payer: funding.payer.clone(),
+            intent: funding.intent.clone(),
+            executor: key.to_vec(),
+            work_id: request.work_id.to_vec(),
+            start_nonce: request.start_nonce.to_vec(),
+            role,
+            runtime: request.policy.runtime.clone(),
+            suite: request.policy.suite.clone(),
+            ..Default::default()
+        },
+    )?;
+    let actual = recompute_funded_result_with_config(
         request.config,
         request.policy,
         provider_evidence.job(),
         request.attempt,
+        funded,
     )
     .await?;
     let accepted = actual.matches(provider_evidence.result());
@@ -655,14 +728,48 @@ pub async fn recompute(
     );
     Ok(actual)
 }
+fn funded_hint_for_config(
+    config: &Config,
+    mut hint: FundedExecution,
+) -> Result<Option<FundedExecution>> {
+    let Some(profile) = &config.network_profile else {
+        return Ok(None);
+    };
+    if profile.reference_rules()? < 5 {
+        return Ok(None);
+    }
+    let fingerprint = config
+        .trusted_profile_fingerprint
+        .as_ref()
+        .context("funded profile pin")?;
+    profile.verify_pin(fingerprint)?;
+    if profile.reference_rules()? < 8 {
+        ensure!(
+            hex::encode(&hint.work_policy) == profile.work_policy,
+            "funded legacy policy mismatch"
+        );
+        hint.work_policy.clear();
+    } else {
+        ensure!(
+            hint.work_policy.len() == 32 && hint.work_policy.iter().any(|b| *b != 0),
+            "funded catalog policy selector"
+        );
+    }
+    hint.profile_fingerprint = fingerprint.clone();
+    Ok(Some(hint))
+}
+
 async fn run(
     config: &Config,
     policy: &WorkPolicy,
     job: &ReferenceJob,
     job_id: &str,
     admission: Option<RuntimeAdmission<'_>>,
+    funded: Option<FundedExecution>,
 ) -> Result<RuntimeOutput> {
-    let duration = Duration::from_secs(u64::from(config.resources.max_seconds) + 8);
+    let duration = Duration::from_secs(
+        u64::from(config.resources.max_seconds) + 8 + if funded.is_some() { 45 } else { 0 },
+    );
     tokio::time::timeout(duration, async {
         safe_directory(Path::new("/run/dainet"), rustix::process::getuid().as_raw())?;
         let mut stream = tokio::time::timeout(
@@ -679,6 +786,11 @@ async fn run(
         }
         let request = Request {
             version: 1,
+            purpose: if funded.is_some() { 4 } else { 0 },
+            certificate: funded
+                .as_ref()
+                .map(Message::encode_to_vec)
+                .unwrap_or_default(),
             job_id: job_id.into(),
             model_root: format!("blake3:{}", hex::encode(&policy.model)),
             prompt: job.prompt().into(),

@@ -1,0 +1,41 @@
+{
+  "scope": "controlled disposable KVM guests; local installed lifecycle evidence",
+  "production_accepted": false,
+  "independent_operators": false,
+  "package_sha256": "b45ed607875f4e81e628855e9a9c597d247a9d1ca2a3477ae0991c5fd78c0b20",
+  "package_version": "0.2.0~public22+source20261105",
+  "platforms": {
+    "jammy": {
+      "log": "completion-20261105-public22-jammy.log",
+      "sha256": "34fb4fac6bc18b11e62d54f70c510c5cf4d33320c1aab3fcb6b8b3f392aabd9e",
+      "passed": true
+    },
+    "noble": {
+      "log": "completion-20261105-public22-noble.log",
+      "sha256": "0747a2db25d02d584c1f3e1a60dac97adafbf7342a72587d1e8c98efd6a40cc3",
+      "passed": true
+    },
+    "bookworm": {
+      "log": "completion-20261105-public22-bookworm.log",
+      "sha256": "388d01a9417ac5c3e57e69020b1b434c647bac21057351da76bdf582bf849a66",
+      "passed": true
+    }
+  },
+  "checks": [
+    "fresh install",
+    "installed GTK and daemon",
+    "signed update with disposable key and separate scoped Polkit approval",
+    "unauthorized caller and stale plan rejection",
+    "helper disconnect",
+    "state/configuration/identity preservation",
+    "checked-hash Python cache headers",
+    "restart",
+    "uninstall and confirmed purge"
+  ],
+  "limitations": [
+    "No production signing custody",
+    "No human password-dialog evidence",
+    "No public-network acceptance",
+    "Initial jammy fixture failed due to older Polkit backend; corrected fixture passed unchanged package"
+  ]
+}

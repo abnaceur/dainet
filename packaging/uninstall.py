@@ -7,12 +7,14 @@ import shutil
 import subprocess
 import sys
 
-TARGETS=('/etc/dainet','/var/lib/dainet','/var/cache/dainet','/var/cache/dainet-runtime','/opt/dainet/runtime','/etc/systemd/system/dainet-runtime.service.d/dainet-gpu.conf')
+TARGETS=('/etc/dainet','/var/lib/dainet','/var/lib/dainet-runtime','/var/lib/dainet-updates','/var/cache/dainet','/var/cache/dainet-runtime','/opt/dainet/runtime','/etc/systemd/system/dainet-runtime.service.d/dainet-gpu.conf')
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--purge',action='store_true')
     args=parser.parse_args()
     if os.geteuid()!=0: raise ValueError('Run as root')
+    if Path('/run/systemd/system').is_dir() and subprocess.run(['systemctl','is-active','--quiet','dainet-update.service']).returncode==0:
+        raise ValueError('A DAInet update is running. Wait for it to finish before uninstalling.')
     if args.purge:
         print('Permanently remove ONLY these default paths:\n'+'\n'.join(TARGETS))
         print('Custom paths and the service account will be preserved.')

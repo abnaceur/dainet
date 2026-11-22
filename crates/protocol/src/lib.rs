@@ -1,12 +1,19 @@
+pub mod custody;
+pub mod pipeline;
+pub mod public_work;
 pub mod reference_result;
 pub mod runtime;
 pub mod settlement;
+pub mod transfer;
+pub mod validation;
 use anyhow::{bail, Context, Result};
 use dainet_identity::Identity;
 use ed25519_dalek::{Signature, VerifyingKey};
 use prost::Message;
 
 const DOMAIN: &[u8] = b"dainet/signed-envelope/v1\0";
+const CAPABILITY_DOMAIN: &[u8] = b"dainet/capability-envelope/v2\0";
+pub const CAPABILITY_EPOCH_SECONDS: u64 = 300;
 pub const MAX_ENVELOPE: usize = 65536;
 #[derive(Clone, PartialEq, Message)]
 pub struct EnvelopeBody {
@@ -52,7 +59,12 @@ impl VerifiedEnvelope {
     }
 }
 fn sign_bytes(body: &EnvelopeBody) -> Vec<u8> {
-    let mut bytes = DOMAIN.to_vec();
+    let mut bytes = if body.version == 2 {
+        CAPABILITY_DOMAIN
+    } else {
+        DOMAIN
+    }
+    .to_vec();
     bytes.extend(body.encode_to_vec());
     bytes
 }
@@ -64,9 +76,38 @@ pub fn sign(
     expires_at: u64,
     payload: Vec<u8>,
 ) -> Result<Vec<u8>> {
+    sign_version(identity, 1, kind, sequence, issued_at, expires_at, payload)
+}
+
+/// Opt-in discovery only. Existing financial envelopes always use `sign`/v1.
+pub fn sign_capability(
+    identity: &Identity,
+    sequence: u64,
+    issued_at: u64,
+    payload: Vec<u8>,
+) -> Result<Vec<u8>> {
+    let end = (issued_at / CAPABILITY_EPOCH_SECONDS + 1)
+        .checked_mul(CAPABILITY_EPOCH_SECONDS)
+        .context("capability epoch overflow")?;
+    let expires = issued_at
+        .checked_add(60)
+        .context("capability expiry overflow")?
+        .min(end);
+    sign_version(identity, 2, 1, sequence, issued_at, expires, payload)
+}
+
+fn sign_version(
+    identity: &Identity,
+    version: u32,
+    kind: u32,
+    sequence: u64,
+    issued_at: u64,
+    expires_at: u64,
+    payload: Vec<u8>,
+) -> Result<Vec<u8>> {
     let body = EnvelopeBody {
         protocol: "dainet".into(),
-        version: 1,
+        version,
         kind,
         issuer: identity.public_key().to_vec(),
         sequence,
@@ -95,9 +136,9 @@ pub fn verify(bytes: &[u8], expected_kind: u32, now: u64) -> Result<VerifiedEnve
     }
     let body = envelope.body.context("missing envelope body")?;
     if body.protocol != "dainet"
-        || body.version != 1
+        || !(body.version == 1 || (body.version == 2 && body.kind == 1))
         || body.kind != expected_kind
-        || !(1..=19).contains(&body.kind)
+        || !(1..=26).contains(&body.kind)
     {
         bail!("envelope domain or version mismatch");
     }
@@ -111,6 +152,18 @@ pub fn verify(bytes: &[u8], expected_kind: u32, now: u64) -> Result<VerifiedEnve
         || body.expires_at > i64::MAX as u64
     {
         bail!("expired or invalid envelope lifetime");
+    }
+    if body.version == 2 {
+        let epoch = body.issued_at / CAPABILITY_EPOCH_SECONDS;
+        let end = (epoch + 1)
+            .checked_mul(CAPABILITY_EPOCH_SECONDS)
+            .context("capability epoch overflow")?;
+        if epoch != now / CAPABILITY_EPOCH_SECONDS
+            || body.expires_at > end
+            || body.expires_at - body.issued_at > 60
+        {
+            bail!("capability epoch or lifetime mismatch");
+        }
     }
     if body.payload_hash.as_slice() != blake3::hash(&body.payload).as_bytes() {
         bail!("payload commitment mismatch");
@@ -153,5 +206,38 @@ mod tests {
         assert!(verify(&message.encode_to_vec(), 1, 1000).is_err());
         assert!(sign(&key, 1, 0, 1000, 1100, vec![]).is_err());
         assert!(sign(&key, 1, 1, 1000, 1000 + 86401, vec![]).is_err());
+    }
+}
+
+#[cfg(test)]
+mod capability_epoch_tests {
+    use super::*;
+    #[test]
+    fn epoch_expiry_domain_and_kind_are_bound() {
+        let key = Identity::generate();
+        let bytes = sign_capability(&key, 1, 599, vec![7]).unwrap();
+        let verified = verify(&bytes, 1, 599).unwrap();
+        assert_eq!(verified.body().expires_at, 600);
+        assert!(verify(&bytes, 1, 600).is_err());
+        assert!(verify(&bytes, 2, 599).is_err());
+        let next = sign_capability(&key, 1, 600, vec![7]).unwrap();
+        assert!(verify(&next, 1, 599).is_err());
+        verify(&next, 1, 600).unwrap();
+        for change in 0..3 {
+            let mut value = SignedEnvelope::decode(bytes.as_slice()).unwrap();
+            let body = value.body.as_mut().unwrap();
+            match change {
+                0 => body.version = 1,
+                1 => body.kind = 2,
+                _ => body.expires_at = 601,
+            };
+            // Even correctly signed malformed epoch/kind scope must reject.
+            if change != 0 {
+                value.signature = key.sign(&sign_bytes(body)).to_vec();
+            }
+            assert!(verify(&value.encode_to_vec(), if change == 1 { 2 } else { 1 }, 599).is_err());
+        }
+        let old = sign(&key, 1, 1, 599, 659, vec![7]).unwrap();
+        verify(&old, 1, 600).unwrap();
     }
 }

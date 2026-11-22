@@ -10,6 +10,8 @@
   let ticker = null;
   let progress = "Model is working";
   let models = [];
+  let publicNetwork = false;
+  let publicIntent = null;
 
   function auth() { return {"Authorization": `Bearer ${token}`, "Content-Type": "application/json"}; }
   function setStatus(text, error=false) { els.status.textContent=text; els.status.classList.toggle("error",error); }
@@ -46,6 +48,7 @@
   }
   function setRunning(running) {
     els.send.disabled=running || !models.length; els.cancel.hidden=!running; els.prompt.disabled=running; els.model.disabled=running; els.mode.disabled=running; els.tokens.disabled=running; els.budget.disabled=running;
+    $("open-public").disabled=running;$("new-chat").disabled=running;
   }
   function stopTicker() { if(ticker){clearInterval(ticker);ticker=null;} }
   function startTicker() {
@@ -68,12 +71,79 @@
       const [modelResponse,statusResponse]=await Promise.all([fetch("/v1/models",{headers:auth()}),fetch("/v1/status",{headers:auth()})]);
       if(!modelResponse.ok || !statusResponse.ok)throw new Error("The local session was not authorized.");
       const modelBody=await modelResponse.json(); const node=await statusResponse.json();
+      publicNetwork=node.network_mode!=="private";
+      if(publicNetwork){els.tokens.max="32";els.tokens.value=String(Math.min(32,Number(els.tokens.value)));$("public-history").hidden=false;await refreshPublic();}
       models=(modelBody.data || []).sort((a,b)=>(a.test_fixture===b.test_fixture?String(a.name).localeCompare(String(b.name)):a.test_fixture?1:-1));
       els.model.replaceChildren();
       for(const model of models){const option=document.createElement("option");option.value=model.id;option.textContent=`${model.name || model.id.slice(0,18)}${model.test_fixture?" · test fixture":""}`;els.model.append(option);}
       $("peer-count").textContent=node.connected_peers;$("compute-count").textContent=node.compute_peers;$("credit-count").textContent=node.available_credits ?? "—";$("network-state").textContent=node.paused?"Paused":node.connected_peers?"Peer network online":"Node online";
       setStatus(models.length?"Ready. Your session stays on this machine.":"No admitted model is available on this node.",!models.length);setRunning(false);updateSummary();
     } catch(error){setStatus(error.message || "Could not connect to the local DAInet node.",true);}
+  }
+  async function publicAPI(path, body, signal) {
+    const response=await fetch(`/v1/public/${path}`,{method:body===undefined?"GET":"POST",headers:auth(),signal,body:body===undefined?undefined:JSON.stringify(body)});
+    const value=await response.json();
+    if(!response.ok)throw new Error(value.error?.message || `Public request failed (${response.status})`);
+    return value;
+  }
+  async function refreshPublic() {
+    const value=await publicAPI("requests"),select=$("public-requests"),selected=select.value;
+    select.replaceChildren();
+    for(const row of value.requests){const option=document.createElement("option");option.value=row.intent;option.textContent=`${row.intent.slice(0,16)} · ${row.status}`;select.append(option);}
+    if([...select.options].some((option)=>option.value===selected))select.value=selected;
+  }
+  function reviewPublic(plan) {
+    const dialog=$("spend-review");
+    $("review-detail").textContent=`Maximum debit: ${plan.maximum_debit} public credits. Reserved at these signed prices: ${plan.reserved}. Provider: ${plan.provider}. `+
+      plan.lines.map((line)=>`Role ${line.role}: ${line.payee}, up to ${line.maximum_charge} credits.`).join(" ")+" The provider and funded verification participants can read your prompt. Output is shown only after a matching accepted decision is finalized. Cancellation requests an ordered stop; already-started work can be charged. An already-signed funding authorization may still reserve the reviewed amount. Refunds wait for settlement. Quotes expire; stale approval fails without changing its terms.";
+    return new Promise((resolve)=>{
+      const finish=(accepted)=>{dialog.close();resolve(accepted);};
+      $("review-confirm").onclick=()=>finish(true);$("review-cancel").onclick=()=>finish(false);
+      dialog.oncancel=(event)=>{event.preventDefault();finish(false);};dialog.showModal();
+    });
+  }
+  async function followPublic(intent, bubble) {
+    publicIntent=intent;
+    while(publicIntent===intent){
+      let value;
+      try{value=await publicAPI(`requests/${intent}`,undefined,AbortSignal.timeout(15000));}
+      catch(_){progress=`Status unavailable; retrying saved request ${intent}`;await new Promise((resolve)=>setTimeout(resolve,3000));continue;}
+      if(Object.prototype.hasOwnProperty.call(value,"accepted")){
+        bubble.responseText=value.text || "";renderAssistant(bubble,bubble.responseText);
+        setStatus(`${value.status}: charged ${value.charged}; refunded ${value.refunded}. Saved outcome.`,!value.accepted);
+        publicIntent=null;return;
+      }
+      progress=`${value.status.replaceAll("_"," ")} · ${intent}`;
+      if(value.status==="CANCELLED_AWAITING_SETTLEMENT" && Number.isSafeInteger(value.settlement_deadline_height)){
+        progress+=` · Credits remain reserved pending settlement. Final deadline: block ${value.settlement_deadline_height}`;
+        if(Number.isSafeInteger(value.current_finalized_height))progress+=`; current verified block: ${value.current_finalized_height}`;
+      }
+      await new Promise((resolve)=>setTimeout(resolve,3000));
+    }
+  }
+  async function runPublic(prompt, tokens, budget, mode) {
+    controller=new AbortController();setRunning(true);progress="Checking local availability and signed public prices";startTicker();
+    let bubble;
+    try{
+      const plan=await publicAPI("quotes",{root:els.model.value,prompt,max_tokens:tokens,budget,mode},controller.signal);
+      if(controller.signal.aborted)throw new DOMException("Cancelled","AbortError");
+      if(plan.execution_mode!=="local" && !await reviewPublic(plan)){setStatus("Cancelled before approval. No credits reserved.");return;}
+      if(controller.signal.aborted)throw new DOMException("Cancelled","AbortError");
+      addMessage("user",prompt);bubble=addMessage("assistant");bubble.classList.add("typing");els.prompt.value="";resizePrompt();
+      if(plan.execution_mode==="local"){
+        progress="Running locally; no public charge";
+        await streamSegment(els.model.value,globalThis.DAInetCompletion.messages(prompt,""),"local",tokens,bubble);
+        setStatus("Local request completed. No public credits charged.");
+      }else{
+        // An interrupted approval response is ambiguous: preserve the intent
+        // for history/recovery instead of claiming that no payment occurred.
+        publicIntent=plan.intent;progress="Saving the approved public request";
+        await publicAPI("requests",{plan_hex:plan.plan_hex,intent:plan.intent,maximum_debit:plan.maximum_debit,prompt,accept:true});
+        await followPublic(plan.intent,bubble);
+      }
+    }catch(error){
+      setStatus(publicIntent?`Approval or status unavailable. Check saved request ${publicIntent} before retrying; it may still execute.`:error.name==="AbortError"?"Cancelled before public approval.":error.message,true);
+    }finally{bubble?.classList.remove("typing");stopTicker();controller=null;publicIntent=null;els.cancel.disabled=false;setRunning(false);refreshPublic().catch(()=>{});}
   }
   function parseEvent(block, bubble) {
     let tokens=0,finishReason=null;
@@ -100,6 +170,9 @@
     event.preventDefault(); const prompt=els.prompt.value.trim(); if(!prompt || controller)return;
     const tokens=Number(els.tokens.value),budget=Number(els.budget.value),mode=els.mode.value;
     let segments;try{segments=globalThis.DAInetCompletion.plan(tokens);}catch(_){setStatus("Response tokens must be between 1 and 128.",true);els.tokens.focus();return;}
+    if(publicNetwork && tokens>32){setStatus("Public mode supports at most 32 response tokens per request.",true);return;}
+    if(!Number.isSafeInteger(budget) || budget<0 || budget>1000000000){setStatus("Enter a valid maximum credit budget.",true);return;}
+    if(publicNetwork && mode!=="local"){await runPublic(prompt,tokens,budget,mode);return;}
     if(mode!=="local" && budget<tokens){setStatus(`Maximum credits must be at least the ${tokens}-token response limit for automatic or community execution.`,true);els.budget.focus();return;}
     if(!await reviewCommunity(mode,budget,tokens,segments.length)){setStatus("Request cancelled before submission. No credits were reserved.");return;}
     addMessage("user",prompt); const bubble=addMessage("assistant");bubble.classList.add("typing");els.prompt.value="";resizePrompt();controller=new AbortController();setRunning(true);startTicker();
@@ -125,5 +198,18 @@
   [els.model,els.mode,els.tokens,els.budget].forEach((input)=>input.addEventListener("change",updateSummary));
   els.tokens.addEventListener("change",()=>{if(Number(els.budget.value)<Number(els.tokens.value))els.budget.value=els.tokens.value;updateSummary();});
   els.prompt.addEventListener("input",resizePrompt);els.prompt.addEventListener("keydown",(event)=>{if(event.key==="Enter"&&event.ctrlKey){event.preventDefault();$("composer").requestSubmit();}});
-  els.cancel.addEventListener("click",()=>controller?.abort());$("composer").addEventListener("submit",run);load();
+  els.cancel.addEventListener("click",async()=>{
+    if(!publicIntent){controller?.abort();return;}
+    const intent=publicIntent;els.cancel.disabled=true;
+    try{await publicAPI(`requests/${intent}/cancel`,{accept:true});progress="Cancellation requested; waiting for finalized charge and refund";}
+    catch(_){setStatus(`Cancellation not confirmed. Request ${intent} may still execute.`,true);}
+    finally{els.cancel.disabled=false;}
+  });
+  $("refresh-public").addEventListener("click",()=>refreshPublic().catch((error)=>setStatus(error.message,true)));
+  $("open-public").addEventListener("click",async()=>{
+    const intent=$("public-requests").value;if(!intent || controller)return;
+    controller=new AbortController();setRunning(true);progress="Reading saved public request";startTicker();const bubble=addMessage("assistant");
+    try{await followPublic(intent,bubble);}finally{stopTicker();controller=null;publicIntent=null;setRunning(false);}
+  });
+  $("composer").addEventListener("submit",run);load();
 })();

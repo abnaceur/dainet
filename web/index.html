@@ -22,6 +22,12 @@
         </dl>
       </div>
       <button id="new-chat" class="secondary wide" type="button">New conversation</button>
+      <section id="public-history" hidden aria-label="Saved public requests">
+        <label>Saved public requests<select id="public-requests"></select></label>
+        <button id="refresh-public" class="secondary" type="button">Refresh history</button>
+        <button id="open-public" class="secondary" type="button">View request</button>
+        <p>Approved requests continue when this page closes. Cancellation and refunds wait for settlement.</p>
+      </section>
       <div class="rail-note">
         <strong>Private by transport, not by provider.</strong>
         <span>Community compute peers can read the prompt they process.</span>
@@ -50,7 +56,7 @@
         <div class="orb"><span></span></div>
         <div class="eyebrow">READY WHEN YOU ARE</div>
         <h2>Ask the network</h2>
-        <p>Run an admitted model on this node or an available community peer. Every paid completion produces signed accounting evidence.</p>
+        <p>Run an admitted model on this node or an available community peer. Review public prices before approving payment; public output waits for verified settlement.</p>
         <div class="suggestions" aria-label="Prompt suggestions">
           <button type="button" data-prompt="Explain peer-to-peer AI in one short paragraph.">Explain P2P AI</button>
           <button type="button" data-prompt="Give me three practical ideas for testing a decentralized AI network.">Suggest test ideas</button>

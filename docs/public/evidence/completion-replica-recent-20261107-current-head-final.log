@@ -1,0 +1,22 @@
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+    Finished `test` profile [unoptimized] target(s) in 10.63s
+     Running unittests src/main.rs (target/debug/deps/dainetd-84244251bd4f27bc)
+
+running 1 test
+test finality::admission_tests::equivalent_quorum_rules_keep_historical_signing_and_management_scope ... FAILED
+
+failures:
+
+---- finality::admission_tests::equivalent_quorum_rules_keep_historical_signing_and_management_scope stdout ----
+
+thread 'finality::admission_tests::equivalent_quorum_rules_keep_historical_signing_and_management_scope' panicked at crates/daemon/src/finality_admission_tests.rs:605:9:
+assertion failed: check().is_ok()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    finality::admission_tests::equivalent_quorum_rules_keep_historical_signing_and_management_scope
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 1.14s
+
+error: test failed, to rerun pass `-p dainet-daemon --bin dainetd`

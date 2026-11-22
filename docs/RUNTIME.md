@@ -18,11 +18,11 @@ Policy includes CPU percentage and core count, aggregate RAM plus reserved free 
 
 Peer bandwidth caps count authenticated multiplexed stream bytes, including discovery and storage protocols, shared across all TCP and QUIC peers. Each direction has a one-second burst allowance. Encryption framing, retransmissions and transport handshakes are outside this accounting; this is not a promise to cap physical NIC ingress from an attacker.
 
-NVIDIA CUDA is a separate opt-in profile: configure selected `cuda:N` devices and run `dainet-install-runtime --cuda` with existing functional NVIDIA driver devices. The installer does not install drivers. Request it with `job submit ROOT PROMPT --device cuda:N` (or the API device field). Device access is limited to the selected devices and required NVIDIA control devices. The reference backend requires a VRAM allowance at least as large as the physical device; fractional hard VRAM limits are rejected. GPU execution is not validated by CPU-only CI. AMD hardware detection is present; the current reference runtime does not provide a ROCm profile.
+NVIDIA CUDA is a separate opt-in profile: use Resources → Review GPU allocation to bind a selected `cuda:N` device to its detected UUID, then run `dainet-install-runtime --cuda` with existing functional NVIDIA driver devices. The installer does not install drivers. Use the separately activated CUDA starter-model variant. Requests with no device choose that model’s allocated GPU; `job submit ROOT PROMPT --device cuda:N` (or the API device field) selects it explicitly. CPU models continue to use CPU. Device access is limited to the selected devices and required NVIDIA control devices. The reference backend requires a VRAM allowance at least as large as the physical device; fractional hard VRAM limits are rejected. GPU execution is not validated by CPU-only CI. AMD hardware detection is present; the current reference runtime does not provide a ROCm profile.
 
-M5 CPU reference acceptance evidence is recorded in IMPLEMENTATION_STATUS.md: source CI, all three package lifecycle VMs, and actual isolated runtime CI passed. CUDA remains unverified.
+M5 CPU reference acceptance evidence is recorded in IMPLEMENTATION_STATUS.md: source CI, all three package lifecycle VMs, and actual isolated runtime CI passed. The trained CUDA adapter now passes direct GTX 1650 Ti upstream/repeatability/EOS/cancellation checks in a network-disabled read-only container. A single request passes a kernel-enforced 2 GiB RAM ceiling, zero swap, two CPUs and 128 tasks; recorded memory peak is 1,045,225,472 bytes. Installed broker CUDA isolation remains unverified; see the current status ledger for exact evidence and scope.
 
-Desktop3 candidates add Setup → Check runtime setup → Review and install CPU runtime for the installed system node. Installation has its own administrator authorization and continues as `dainet-runtime-setup.service` when the app closes. Progress is phase-based; exact download size is not yet provided. A configured GPU runtime blocks this CPU flow. The CLI installer shares the same exclusive installation lock. Incomplete environments remain inactive until verified; a changed packaged lock requires reviewing setup again. `journalctl -u dainet-runtime-setup.service` provides installation diagnostics. Node upgrade/removal waits until the setup service finishes.
+Desktop3 candidates add Setup → Check runtime setup → Review and install CPU runtime for the installed system node. Installation has its own administrator authorization and continues as `dainet-runtime-setup.service` when the app closes. The current source adds CPU/CUDA selection, exact pinned wheel download sizes and byte progress, with hash-verified partial-download resume. CPU and CUDA use separate `venv` and `cuda-venv` links. Unreviewed legacy GPU selections and unmanaged device overrides require administrator review. CUDA needs compute capability 7.5+, Linux driver 570.124.06+, whole-device VRAM allowance and at least 2 GiB system RAM. Its runtime setup has a two-hour bound. The CLI installer shares the same exclusive installation lock. Incomplete environments remain inactive until verified; a changed packaged lock requires reviewing setup again. `journalctl -u dainet-runtime-setup.service` provides installation diagnostics. Node upgrade/removal waits until the setup service finishes.
 
 
 The trained local candidate adds the pinned SmolLM2 CPU adapter described in
@@ -32,3 +32,20 @@ model copies to the broker's 128 MiB memory limit through tmpfs. The same limit
 and isolated worker memory policy remain enforced. Broker startup stops orphaned
 matching job units and removes only validated scratch directories. These are
 reconstructible copies, never the authoritative model cache or identity store.
+
+
+Uncharged local job history is bounded separately from payment evidence. The
+scheduler retains 256 recent terminal local jobs and all active/disputed jobs.
+Older expired zero-budget jobs without receipts enter signed archive batches;
+32 recent batches remain available. Export before that rolling window expires
+if longer retention is required:
+
+```
+dainet node history-export NEW_PRIVATE_DIRECTORY/local-history.json
+dainet node history-verify NEW_PRIVATE_DIRECTORY/local-history.json NODE_PUBLIC_KEY_HEX
+```
+
+The output directory must already be private and owned by the node identity user;
+existing output files are never overwritten. The export includes input commitments,
+model IDs and state transitions, not prompts or output text. It cannot restore
+balances or authorize execution. Private paid receipts are not pruned by this policy.

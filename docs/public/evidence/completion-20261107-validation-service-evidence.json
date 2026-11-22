@@ -1,0 +1,30 @@
+{
+  "scope": "local source integration, synthetic protocol/signing fixtures and real local GTK configuration flow; no executed paid model validation claimed",
+  "checks": {
+    "completion-validation-service-20261107-protocol.log": "247a9439769e1910e0ef86589054eeeea8c9b8420f9042a0bf967c6e39982ccd",
+    "completion-validation-service-20261107-signing.log": "316a4c77b40b84d9875f17b9a6d4326dff599c199c1a01ea720a9a821497d49c",
+    "completion-validation-service-20261107-owner.log": "93a582a711763f8b0f00c94ca42dc45006d7322a9ed6498eaa0c744ea9cfdcda",
+    "completion-validation-service-20261107-owner-rerun.log": "14a18b19341005f5dc51a0553705320b6147cb2c9cae947053c69c367e1e3c4c",
+    "completion-validation-service-20261107-gtk.log": "bfcb01c8dbb0bc12b3890b8dafa4bb005ec68d2a2ec612acfcaa2cf29c823eff",
+    "completion-validation-quotes-20261107-clippy.log": "e5b37f5ec6847379370dd09e5568f4a7742521f197f98f56dff22c97c448c9c7",
+    "completion-validation-quotes-20261107-clippy-rerun.log": "c2262a7ba0338cfb1bcc1f754a8b0480aec62246396086f2275ff5dbb4c4af35",
+    "completion-validation-service-20261107-integrated-check.log": "0a64a4e1447bc038e68cdc91c2fd3affd33f5d7edfc935c9d0f367b0fc0d405c",
+    "completion-validation-service-20261107-integrated-rerun.log": "1e486c349e3e7f09e018824de786de253cac331c400cafe8e646989873ea10d2"
+  },
+  "passed": [
+    "four protocol validation tests",
+    "application/broker/result signing test",
+    "owner permissions rerun",
+    "real GTK validation prices cancel-confirm-restart-disable"
+  ],
+  "retained_failures": [
+    "initial owner profile fixture lacked peer-only finality configuration",
+    "misplaced protocol artifact block in initial integration compile",
+    "requester never-loop strict lint"
+  ],
+  "not_run": [
+    "installed paid validation",
+    "independent security review",
+    "public operator acceptance"
+  ]
+}

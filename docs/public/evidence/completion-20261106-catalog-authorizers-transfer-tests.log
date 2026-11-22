@@ -1,0 +1,15 @@
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+error[E0599]: no method named `genesis` found for reference `&ReservationBook` in the current scope
+  --> crates/finality-verifier/tests/reference/custody.rs:20:39
+   |
+20 |             rules: app.reservations().genesis().transition_version,
+   |                                       ^^^^^^^
+   |
+help: there is a method `genesis_id` with a similar name
+   |
+20 |             rules: app.reservations().genesis_id().transition_version,
+   |                                       ~~~~~~~~~~
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `dainet-finality-verifier` (test "reference") due to 1 previous error

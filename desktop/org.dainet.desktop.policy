@@ -32,4 +32,14 @@
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/dainet/desktop/catalog-install-helper.py</annotate>
   </action>
+  <action id="org.dainet.desktop.update-install">
+    <description>Install a verified DAInet update</description>
+    <message>Administrator authorization is required to install this signed update and restart active DAInet services.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/dainet/desktop/update-helper.py</annotate>
+  </action>
 </policyconfig>

@@ -3,7 +3,7 @@
 //! Authority signatures remain in the existing settlement controls and votes.
 //! This context is additionally carried in a signed envelope (kinds 13..=19),
 //! binding transport to the selected network, profile and reservation intent.
-use anyhow::{ensure, Result};
+use anyhow::{ensure, Context, Result};
 use dainet_settlement::reference_funding::{
     control_signing_bytes, decision_vote_signing_bytes, DecisionCertificate, SignedControl,
 };
@@ -60,6 +60,53 @@ pub struct EvidenceReference {
     pub events: Vec<u8>,
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub enum ProviderEvidence {
+    Inference(EvidenceReference),
+    Transfer(dainet_settlement::service_work::TransferEvidence),
+    Custody(dainet_settlement::custody_work::OfferEvidence),
+    Validation(crate::validation::Evidence),
+    Pipeline(crate::pipeline::Evidence),
+}
+/// Explicit evidence version selects a distinct typed decoder. The inference
+/// validator never accepts a transfer as a prompt or runtime transcript.
+pub fn provider_evidence(bytes: &[u8]) -> Result<ProviderEvidence> {
+    ensure!(
+        !bytes.is_empty() && bytes.len() <= MAX_ARTIFACT,
+        "provider evidence size"
+    );
+    // Decode only the discriminator. Service-specific fields deliberately have
+    // different wire types; decoding them as inference before dispatch would
+    // reject valid bounded evidence (or interpret opaque bytes as UTF-8).
+    #[derive(Message)]
+    struct EvidenceVersion {
+        #[prost(uint32, tag = "1")]
+        version: u32,
+    }
+    let version = EvidenceVersion::decode(bytes)?.version;
+    if version == 3 {
+        Ok(ProviderEvidence::Transfer(
+            dainet_settlement::service_work::TransferEvidence::parse(bytes)?,
+        ))
+    } else if version == 4 {
+        Ok(ProviderEvidence::Custody(
+            dainet_settlement::custody_work::OfferEvidence::decode_canonical(bytes)?,
+        ))
+    } else if version == 5 {
+        Ok(ProviderEvidence::Validation(
+            crate::validation::Evidence::parse(bytes)?,
+        ))
+    } else if version == 6 {
+        Ok(ProviderEvidence::Pipeline(
+            crate::pipeline::Evidence::parse(bytes)?,
+        ))
+    } else {
+        let value: EvidenceReference = canonical(bytes)?;
+        validate_evidence(&value)?;
+        Ok(ProviderEvidence::Inference(value))
+    }
+}
+
 /// Local provider-to-daemon completion handoff. Both fields retain their
 /// canonical encodings so the daemon can validate the signed result and stage
 /// the exact evidence artifact before submitting anything to consensus.
@@ -84,6 +131,46 @@ pub struct ProviderExecution {
     pub prompt: String,
     #[prost(uint32, tag = "4")]
     pub maximum_output_tokens: u32,
+}
+
+/// Payer-to-provider encrypted dispatch after funding is finalized. This is not
+/// a spending authorization or evidence of execution/payment.
+#[derive(Clone, PartialEq, Message)]
+pub struct ProviderDispatch {
+    #[prost(uint32, tag = "1")]
+    pub version: u32,
+    #[prost(string, tag = "2")]
+    pub network_id: String,
+    #[prost(string, tag = "3")]
+    pub profile_fingerprint: String,
+    #[prost(message, optional, tag = "4")]
+    pub execution: Option<ProviderExecution>,
+}
+
+pub fn validate_dispatch(
+    bytes: &[u8],
+    network: &str,
+    fingerprint: &str,
+) -> Result<ProviderDispatch> {
+    ensure!(!bytes.is_empty() && bytes.len() <= 8192, "dispatch size");
+    let value = ProviderDispatch::decode(bytes)?;
+    let request = value
+        .execution
+        .as_ref()
+        .ok_or_else(|| anyhow::anyhow!("missing dispatch execution"))?;
+    ensure!(
+        value.encode_to_vec() == bytes
+            && value.version == 1
+            && value.network_id == network
+            && value.profile_fingerprint == fingerprint
+            && request.payer.len() == 32
+            && request.intent.len() == 32
+            && !request.prompt.is_empty()
+            && request.prompt.len() <= 4096
+            && (1..=32).contains(&request.maximum_output_tokens),
+        "invalid dispatch scope or request"
+    );
+    Ok(value)
 }
 
 /// Return the content address of a version-2 evidence bundle. The root field is
@@ -246,8 +333,52 @@ pub fn validate_payload(artifact: &Artifact, transport_issuer: &[u8]) -> Result<
             )?;
         }
         2 => {
-            let evidence: EvidenceReference = canonical(&artifact.payload)?;
-            validate_evidence(&evidence)?;
+            if let ProviderEvidence::Pipeline(evidence) = provider_evidence(&artifact.payload)? {
+                let job = evidence.job.as_ref().context("pipeline evidence job")?;
+                ensure!(
+                    job.validate()?.payer == artifact.payer
+                        && job.provider()? == transport_issuer
+                        && evidence.intent == artifact.intent,
+                    "pipeline artifact participants/intent"
+                );
+            }
+            if let ProviderEvidence::Validation(evidence) = provider_evidence(&artifact.payload)? {
+                let job = evidence.job.as_ref().context("validation evidence job")?;
+                ensure!(
+                    job.payer == artifact.payer
+                        && job.provider == transport_issuer
+                        && evidence.intent == artifact.intent,
+                    "validation artifact participants/intent"
+                );
+            }
+            if let ProviderEvidence::Custody(evidence) = provider_evidence(&artifact.payload)? {
+                let job = evidence.job.as_ref().context("custody evidence job")?;
+                let offer = evidence.offer.as_ref().context("custody evidence offer")?;
+                ensure!(
+                    job.payer == artifact.payer
+                        && job.provider == transport_issuer
+                        && offer.intent == artifact.intent,
+                    "custody artifact participants/intent"
+                );
+            }
+            if let ProviderEvidence::Transfer(evidence) = provider_evidence(&artifact.payload)? {
+                let job = evidence
+                    .job
+                    .as_ref()
+                    .ok_or_else(|| anyhow::anyhow!("transfer job"))?;
+                let signed = dainet_settlement::service_work::SignedTransferReceipt::decode(
+                    evidence.receipt.as_slice(),
+                )?;
+                let receipt = signed
+                    .receipt
+                    .ok_or_else(|| anyhow::anyhow!("transfer receipt"))?;
+                ensure!(
+                    job.payer == artifact.payer
+                        && job.provider == transport_issuer
+                        && receipt.intent == artifact.intent,
+                    "transfer artifact participants/intent"
+                );
+            }
         }
         3 | 4 | 6 | 7 => {
             let certificate: DecisionCertificate = canonical(&artifact.payload)?;

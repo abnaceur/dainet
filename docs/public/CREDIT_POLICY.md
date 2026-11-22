@@ -73,7 +73,13 @@ A finite, explicitly authorized launch pool may purchase useful initial storage,
 inference or validation. Its genesis supply, per-epoch budget, eligible task
 classes, allocation rule, expiry and unused-funds treatment must be published and
 finalized before activation. Pool exhaustion pauses new subsidies; it cannot
-trigger discretionary minting. These parameters and authority remain unresolved.
+trigger discretionary minting. No launch subsidy is selected for the current
+source candidate (owner's P2P/Bitcoin direction, 2026-10-09). Adding one later
+requires the published finite policy and community decision above; a founder,
+bootstrap peer or release publisher cannot activate it alone. The real public
+genesis's finite initial supply and participant allocations still require a
+published independently reviewed genesis; development fixture allocations are
+not public entitlements.
 Subsequent jobs normally redistribute existing credits from consumers to
 providers. Every storage/validation task identifies its requester, model pool or
 launch pool as the funding source.

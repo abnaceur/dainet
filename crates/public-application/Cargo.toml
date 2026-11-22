@@ -17,5 +17,6 @@ rusqlite.workspace = true
 rustix.workspace = true
 dainet-governance = { path = "../governance" }
 dainet-settlement = { path = "../settlement" }
+dainet-registry = { path = "../registry" }
 [dev-dependencies]
 dainet-identity = { path = "../identity" }

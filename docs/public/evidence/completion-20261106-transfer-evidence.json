@@ -1,0 +1,45 @@
+{
+  "scope": "local typed-transfer source checks; not peer, Internet, installed or production evidence",
+  "files": [
+    {
+      "path": "docs/public/evidence/completion-20261106-transfer-check-local.log",
+      "sha256": "e49d8c5f57b1a8c52ed306a6e4de39a8a6d1e61ca3b9b957412059144bf4bdf9"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-transfer-delivery-settlement-local.log",
+      "sha256": "2ba6203383a24b2530f01d0a6bbaf075a22bc04e711a11467952f20af3134720"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-transfer-admission-local.log",
+      "sha256": "4f99e735014d7b78d9776a76a837a5fb588b63fb7a93f993d06114cb2afd0a61"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-transfer-reference-regression-local.log",
+      "sha256": "2098f57b4f8a9feba0fe850e331946e23ba2fb0092dca1341d6da0b604bc0ea2"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-transfer-clippy-local.log",
+      "sha256": "91482cb5d2a0e51e4bc043287261a8ef10c3990a88ff108f214ade3e0407557a"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-transfer-settlement-compile-failure-local.log",
+      "sha256": "74a9e941a973b4ab9463355aa6dd158804e2db212f4bfc9323cc2e34aea5ef32"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-transfer-start-compile-failure-local.log",
+      "sha256": "7be9781d73a63af5999174d3f74e8d8298dea87b8eac1f26f22bd1eeb2561aca"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-transfer-start-clock-failure-local.log",
+      "sha256": "85d759e6c97a034cc5ce99cb94657f03ce098749425524be7c2686f962c1f09a"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-transfer-admission-compile-failure-local.log",
+      "sha256": "e81b6dfe14c5da9ee2f973a2f3869c252e1e5513484c8a23fe2a90c9af09c12d"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-transfer-baseline-local.log",
+      "sha256": "05b826c9a962e191086fa657207a4c88537a6eb1ca2b2b05e0447597d3fefa81"
+    }
+  ]
+}

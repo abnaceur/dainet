@@ -1,0 +1,266 @@
+{
+  "scope": "same-host loopback daemons and four actual validators; generated storage bytes and synthetic registry votes; not ML or independent evidence",
+  "passed": true,
+  "binary_directory": "/home/abn/decentralized-ai-network/target/x86_64-unknown-linux-musl/release",
+  "binary_sha256": {
+    "dainet": "9ef0ac02633fb0fb32bd255c952e50c1afe5ebd77b53574b8b5bad4caea8224f",
+    "dainetd": "35fef53483b00a9577815df0682310c1746977a8f663997099e6e81ae9300159",
+    "dainet-consensus-adapter": "d5e724349ad84335d479589ba2371ff91fe32718aa3e5af45122d9881ae8113d",
+    "dainet-public-bootstrap": "6841c9229e203ab8ca9c92663c3a0ba619f71644c8b914954d751409daf8803a",
+    "dainet-profile-generate": "3cac0243dd9dbbc2e5e5faebcf74322aafb2b88037c09269bf3394be429a4803",
+    "examples/prepare-transfer-fixture": "b82daee41ddbaecbfc749711cd6f57b3b8944e270b719428ae1fc494240fbe46",
+    "examples/inspect-custody-settlement": "8df3104fedf56e67b98475f24a3402a46e1a93c51aee53cc84b74007e78e635f"
+  },
+  "desktop": {
+    "scope": "source GTK with real loopback funded transfer; synthetic registry admission",
+    "passed": true,
+    "intent": "995207bb731d2d03ea8f4fe86a6811e2ba929b70daf0ffd1e40c69453b78a239",
+    "outcome": {
+      "accepted": true,
+      "cancel_requested": false,
+      "charged": 6,
+      "finality": true,
+      "finalized_height": 71,
+      "historical": true,
+      "intent": "995207bb731d2d03ea8f4fe86a6811e2ba929b70daf0ffd1e40c69453b78a239",
+      "maximum_debit": 40,
+      "refunded": 4,
+      "status": "COMPLETED",
+      "text": "Verified 70001 content bytes delivered",
+      "version": 1
+    },
+    "fee_audit": {
+      "charged": 6,
+      "intent": "995207bb731d2d03ea8f4fe86a6811e2ba929b70daf0ffd1e40c69453b78a239",
+      "lines": [
+        {
+          "charged": 2,
+          "payee": "400973a2f8bde8c307c0b31f6af7e63b2f3e5093319c11e0acb6ab84e5a25658",
+          "role": 1,
+          "units": 70001
+        },
+        {
+          "charged": 1,
+          "payee": "41a05a938a50585e891a07ce806515d15e6bf329d46994b6841d952a4beb8d6f",
+          "role": 2,
+          "units": 1
+        },
+        {
+          "charged": 1,
+          "payee": "597303d880878cd9eb511d8b0e4c207b2e4acc21e9b3b8b372ef52653493ef09",
+          "role": 2,
+          "units": 1
+        },
+        {
+          "charged": 1,
+          "payee": "793e29f81bce00ff1274404827be8c492d55aee3bb70608ce4d10819911ed280",
+          "role": 2,
+          "units": 1
+        },
+        {
+          "charged": 1,
+          "payee": "d7b853eea772721d94e0fdafeaac0f759efde413a0d3833807bc5349de0491cd",
+          "role": 2,
+          "units": 1
+        },
+        {
+          "charged": 0,
+          "payee": "151da2d58223e55af43b758ba40c5f1edcbb67c847b7444e6d10c0288cf82b16",
+          "role": 3,
+          "units": 0
+        },
+        {
+          "charged": 0,
+          "payee": "17430f52ccd15b31abf6b204739e69bbe480f23513f759de000338f7b14bb1ab",
+          "role": 3,
+          "units": 0
+        },
+        {
+          "charged": 0,
+          "payee": "20a2b37c44fefc456a585e902befedad0f92869c2c56e6d4d1d84258a53634d5",
+          "role": 3,
+          "units": 0
+        },
+        {
+          "charged": 0,
+          "payee": "221e8afc802cbd3e349076bf9c99b68a330fc828f382739b0deef91bf99b86bd",
+          "role": 3,
+          "units": 0
+        }
+      ],
+      "paid_reviewers": 4,
+      "provider_units": 70001,
+      "refunded": 4
+    },
+    "cancel_preserved_balance_and_requests": true,
+    "catalog_selected": []
+  },
+  "outcome": {
+    "accepted": true,
+    "cancel_requested": false,
+    "charged": 6,
+    "finality": true,
+    "finalized_height": 71,
+    "historical": true,
+    "intent": "995207bb731d2d03ea8f4fe86a6811e2ba929b70daf0ffd1e40c69453b78a239",
+    "maximum_debit": 40,
+    "refunded": 4,
+    "status": "COMPLETED",
+    "text": "Verified 70001 content bytes delivered",
+    "version": 1
+  },
+  "fee_audit": {
+    "charged": 6,
+    "intent": "995207bb731d2d03ea8f4fe86a6811e2ba929b70daf0ffd1e40c69453b78a239",
+    "lines": [
+      {
+        "charged": 2,
+        "payee": "400973a2f8bde8c307c0b31f6af7e63b2f3e5093319c11e0acb6ab84e5a25658",
+        "role": 1,
+        "units": 70001
+      },
+      {
+        "charged": 1,
+        "payee": "41a05a938a50585e891a07ce806515d15e6bf329d46994b6841d952a4beb8d6f",
+        "role": 2,
+        "units": 1
+      },
+      {
+        "charged": 1,
+        "payee": "597303d880878cd9eb511d8b0e4c207b2e4acc21e9b3b8b372ef52653493ef09",
+        "role": 2,
+        "units": 1
+      },
+      {
+        "charged": 1,
+        "payee": "793e29f81bce00ff1274404827be8c492d55aee3bb70608ce4d10819911ed280",
+        "role": 2,
+        "units": 1
+      },
+      {
+        "charged": 1,
+        "payee": "d7b853eea772721d94e0fdafeaac0f759efde413a0d3833807bc5349de0491cd",
+        "role": 2,
+        "units": 1
+      },
+      {
+        "charged": 0,
+        "payee": "151da2d58223e55af43b758ba40c5f1edcbb67c847b7444e6d10c0288cf82b16",
+        "role": 3,
+        "units": 0
+      },
+      {
+        "charged": 0,
+        "payee": "17430f52ccd15b31abf6b204739e69bbe480f23513f759de000338f7b14bb1ab",
+        "role": 3,
+        "units": 0
+      },
+      {
+        "charged": 0,
+        "payee": "20a2b37c44fefc456a585e902befedad0f92869c2c56e6d4d1d84258a53634d5",
+        "role": 3,
+        "units": 0
+      },
+      {
+        "charged": 0,
+        "payee": "221e8afc802cbd3e349076bf9c99b68a330fc828f382739b0deef91bf99b86bd",
+        "role": 3,
+        "units": 0
+      }
+    ],
+    "paid_reviewers": 4,
+    "provider_units": 70001,
+    "refunded": 4
+  },
+  "verified_content": {
+    "admitted": false,
+    "provider_claim": false,
+    "signed_inventory": false,
+    "total_chunks": 3,
+    "verified_chunks": 3
+  },
+  "committed_account_totals": [
+    {
+      "allocated": "1000",
+      "received": "0",
+      "refunded": "4",
+      "reserved": "0",
+      "spent": "6",
+      "version": 1
+    },
+    {
+      "allocated": "0",
+      "received": "2",
+      "refunded": "0",
+      "reserved": "0",
+      "spent": "0",
+      "version": 1
+    },
+    {
+      "allocated": "0",
+      "received": "1",
+      "refunded": "0",
+      "reserved": "0",
+      "spent": "0",
+      "version": 1
+    },
+    {
+      "allocated": "0",
+      "received": "1",
+      "refunded": "0",
+      "reserved": "0",
+      "spent": "0",
+      "version": 1
+    },
+    {
+      "allocated": "0",
+      "received": "1",
+      "refunded": "0",
+      "reserved": "0",
+      "spent": "0",
+      "version": 1
+    },
+    {
+      "allocated": "0",
+      "received": "1",
+      "refunded": "0",
+      "reserved": "0",
+      "spent": "0",
+      "version": 1
+    },
+    {
+      "allocated": "0",
+      "received": "0",
+      "refunded": "0",
+      "reserved": "0",
+      "spent": "0",
+      "version": 1
+    },
+    {
+      "allocated": "0",
+      "received": "0",
+      "refunded": "0",
+      "reserved": "0",
+      "spent": "0",
+      "version": 1
+    },
+    {
+      "allocated": "0",
+      "received": "0",
+      "refunded": "0",
+      "reserved": "0",
+      "spent": "0",
+      "version": 1
+    },
+    {
+      "allocated": "0",
+      "received": "0",
+      "refunded": "0",
+      "reserved": "0",
+      "spent": "0",
+      "version": 1
+    }
+  ],
+  "totals_survive_requester_restart": true,
+  "restart_identical": true
+}

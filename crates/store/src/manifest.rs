@@ -260,14 +260,18 @@ pub fn verify(bytes: &[u8]) -> Result<Manifest> {
 /// Fixed adapter artifact selection; never changes the signed manifest identity.
 pub fn execution_artifacts(model: &Manifest, stage: u32) -> Result<Vec<&Artifact>> {
     let names: Vec<_> = model.artifacts.iter().map(|a| a.path.as_str()).collect();
-    if model.runtime == "smollm2-135m-instruct-v1" {
+    if matches!(
+        model.runtime.as_str(),
+        "smollm2-135m-instruct-v1" | "smollm2-135m-instruct-cuda-v1"
+    ) {
+        let cuda = model.runtime == "smollm2-135m-instruct-cuda-v1";
         if model.architecture != "llama"
             || model.runtime_version != "1"
             || stage != 0
             || model.strategies != ["whole"]
             || !model.stage_boundaries.is_empty()
             || model.minimum_ram < 2 * 1024 * 1024 * 1024
-            || model.minimum_vram != 0
+            || model.minimum_vram != if cuda { 2 * 1024 * 1024 * 1024 } else { 0 }
             || model.quantization != "bfloat16"
             || model.total_size != 271165969
             || names != ["config.json", "model.safetensors", "tokenizer.json"]

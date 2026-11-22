@@ -1,5 +1,72 @@
 # Development
 
+## Replay retention and archive recovery — 2026-11-06
+
+`python3 tests/reference-engine.py --scoped-retirement --evidence-dir NEW_DIR`
+selects a separate application-8/rules-7 chain and includes terminal-state
+retirement, stale funding replay rejection, restart and archive recovery. It
+implies the equivalent-quorum and local retention modes. Profile schema 6 selects
+rules 7; bootstrap specification schema 5 generates the corresponding genesis.
+The operator review/adjudication/challenge and aggregate tools accept an explicit
+`--rules 7` prefix; omitted flags keep funding-v2 behavior. Legacy state is not
+rewritten. The public prepare-funding helper derives scoped IDs for schema 6 and
+includes the pinned registry digest for governed-registry profiles.
+
+See [application archives](public/APPLICATION_ARCHIVES.md) for the local storage
+policy and operator commands. Run `python3 tests/reference-engine.py
+--equivalent-quorums --retention --evidence-dir NEW_DIR` after building the
+consensus adapter binaries, `reference-driver` and `verify-reference-fixture`
+examples. The scenario uses four actual controlled loopback validators and a
+64-block local window, then checks replay restart, funded history, refund, archive
+recovery against successor-header roots, corrupt-input rejection and no overwrite.
+It uses synthetic work commitments, not paid model execution or independent peers.
+
+Focused persistence checks are in the public-application reference reservation
+tests and finality-verifier verification/work tests. Schema downgrade fixtures
+must remove the newer archive/retention tables as well as changing user_version;
+otherwise they do not represent an actual old database. Public22 remains frozen
+with its original bytes and does not contain this storage increment.
+
+## Public completion work — 2026-11-05
+
+Preserved the existing dirty working tree and installed host services. The old
+`.build` VM/engine/runtime fixtures were absent. Rebuilt the pinned consensus engine
+with its existing source/toolchain checksums; the binary SHA-256 remains
+`348463586476e618b41fa69bfe1c83b9327482d01687a5bf37a741c6aa97d8d3`.
+Ubuntu image URLs now use Canonical's `release-YYYYMMDD` archive paths after the
+old date-only URLs returned 404; pinned dates and image hashes are unchanged and
+match the archived SHA256SUMS. Debian's original URL/hash remains unchanged.
+
+Run `python3 tests/reference-engine.py --equivalent-quorums --evidence-dir NEW_DIR`
+for explicit application-7/rules-6 rotation, retirement, durable live-header proofs
+and deadline refund. It uses synthetic work commitments, not executed ML or
+independent operators. The original flags retain their earlier rule selection.
+
+`python3 tests/desktop-updates.py` verifies real package/signature and unsafe-file
+rejection without installation. The installed update service scenario is
+`scripts/test-installer-vms.py DIST --package-version VERSION --verified-updates`
+with the normal signed base/upgrade fixtures. This separate scenario replaces only
+that invocation's offline upgrade subcheck; run the ordinary matrix separately
+to retain offline evidence. Its Polkit allow rule and release key exist only in
+the disposable guest and do not count as production custody or a human password
+dialog assessment. All other installer lifecycle assertions remain enabled.
+The fixture supports both Ubuntu 22.04's legacy `.pkla` authority and current
+JavaScript Polkit rules. `python3 tests/package-bytecode.py` reproduces stale
+timestamp/size caches and checks the package's checked-hash refresh. The installed
+scenario independently verifies actual cache headers against packaged source.
+
+Public22's signed-update lifecycle passed on all three supported distributions.
+See `docs/public/evidence/completion-20261105-public22-installer-result.json` for
+the exact artifact and evidence hashes. The separate public20 rules-6 ten-VM run
+completed real paid trained CPU inference and restart (40 reserved, 11 charged,
+29 refunded). Offline cache staging does not prove peer model transfer. Neither
+campaign establishes independent public operation or the other required source
+work. Production custody and independent campaigns are assigned to the peers;
+their evidence remains pending. Public22 also passes the Ubuntu 24.04 trained CPU
+runtime/GUI cancellation/upgrade/crash-recovery scenario. Rebuild `trained-model.tar`
+with the documented root-level filenames, not the model-directory prefix; the
+pinned offline verifier rejects the latter layout before activation.
+
 Environment inspected 2026-09-12:
 
 - Repository: `/home/abn/decentralized-ai-network`; initially empty, Git initialized locally.
@@ -42,6 +109,16 @@ it does not replace the VM/systemd gate. `scripts/test-installer-vms.py` accepts
 `--test-keyring PATH` for a disposable candidate key without overwriting the
 retained fixture key and reports missing QEMU/cloud-image utilities before creating
 a guest.
+
+For an unsigned source-review candidate built from preserved owner edits, run
+`python3 scripts/freeze-public-candidate.py dist/PACKAGE.deb` after packaging.
+It verifies the package checksum and every current source file against the
+package's canonical source map, then writes a source archive and candidate
+manifest alongside the package. Changed source or reused output versions reject.
+The manifest retains the dirty flag and explicitly marks production unaccepted.
+Freeze before adding the final artifact-hash entry to the status ledger; that
+entry then describes the archived snapshot rather than claiming it contains itself.
+This workflow supplies neither production signatures nor installer acceptance.
 
 The project VM runner image contains the QEMU/cloud-image utilities even when the
 host PATH does not. Run it with `/dev/kvm`, the device GID and the checkout bind,
@@ -182,3 +259,59 @@ Use scripts/build-consensus-engine.py and tests/consensus-engine.py as described
 in public/CONSENSUS_ADAPTER.md. These do not install or change the host service.
 Real hardware inspection observed NVIDIA GeForce GTX 1650 Ti, 4 GiB, driver
 595.84; this is inventory evidence only. The installed starter remains CPU-only.
+
+### Epoch-capability transport checks
+
+The profile-7 TCP/QUIC discovery checks in `dainet-p2p` are ignored by the general
+workspace test command because public-mode discovery includes AutoNAT/UPnP. Build
+the test binary with `cargo test -p dainet-p2p --no-run --message-format=json`, then
+run that exact binary with `epoch_transport_tests --ignored --nocapture` in a
+compatible Linux container using `--network none`. Actual loopback sockets remain
+available; outside gateways are inaccessible. The existing Ubuntu 24.04 development
+image supports host-built glibc-2.39 test binaries; the older build image does not.
+Do not count a libc loader failure or ignored tests as passing transport evidence.
+
+The current CUDA adapter has separate constrained hardware evidence in the public
+status ledger. Earlier inventory-only notes above describe their original checks;
+installed CUDA broker isolation remains unverified.
+
+## Funded transfer development campaign
+
+Build the current daemon, CLI, consensus tools and the daemon example
+`prepare-transfer-fixture`. With the retained pinned CometBFT executable, run
+`python3 tests/public-transfer-loopback.py --state .build/NEW_DIRECTORY`. The
+optional `--desktop`, `--large` and `--crash-provider-after-receipt` variants
+exercise actual source GTK, a 4 MiB session beyond initial grant freshness, and
+SIGKILL between receipt persistence and result staging respectively. Use a new
+state directory for every run. The desktop variant requires the existing extracted
+Xvfb at `.build/xserver/root/usr/bin/Xvfb` and distribution GTK bindings.
+
+The campaign runs four loopback validators and twelve native daemons. All content
+is generated storage data and registry votes are synthetic fixtures; this is not
+useful ML validation, installed-package, Internet or independent-operator evidence.
+It preserves logs, keys and journals in its selected directory, stops its child
+processes in cleanup and never edits the installed host service. Binary hashes
+in each result identify the exact tested programs. Do not rebuild those programs
+while a campaign is running, including its restart phase.
+
+The same preserved loopback harness now has `--custody`, with explicit optional
+`--lease-seconds` (default 30) and `--response-seconds` (default 15). Build the
+additional daemon example `inspect-custody-review`. This variant checks three
+actual timed witness observations, quorum settlement, provider content retention,
+no implicit payer download and identical payer outcome after restart. It uses a
+new separate custody runtime/suite and positive finite byte-second prices.
+Use `--custody --desktop` for actual source GTK review/cancel/confirm/result.
+Custody runs separately from the transfer-only large and receipt-crash options.
+The source GTK pricing boundary can be checked independently with
+`/usr/bin/python3 tests/desktop-resources.py --custody-prices --xvfb .build/xserver/root/usr/bin/Xvfb`.
+A command description is not a pass claim; consult the status/evidence ledger.
+
+`--custody --restart-custody-witness` pauses the other three reviewers before
+funding, kills the first witness after durable observation but before quorum,
+and resumes the peers after restarting that witness. It checks identical saved
+observation/admission and final settlement. The result records whether a vote
+was already staged at the crash; this is not an invented pre-publication window.
+The corrected scenario passes locally, including the pre-vote crash window. It
+uses the development Python cryptography package to verify the expected node
+key on retired admission archives. The preceding failed live-row assertion is
+retained; legitimate terminal retirement must be checked in the signed archive.

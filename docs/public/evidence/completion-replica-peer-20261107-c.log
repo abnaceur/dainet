@@ -1,0 +1,15 @@
+TRANSFER_CONSENSUS_AND_PEERS_READY
+Traceback (most recent call last):
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 367, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 204, in main
+    result['replicas']=exercise(state,fixture,node_ids,management,cli,daemons,start,wait,BIN,ROOT,args.desktop,args.replica_repair)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public_replica_scenario.py", line 71, in exercise
+    repaired = wait(copied, 'consenting replacement actual peer byte repair', seconds=150)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 31, in wait
+    raise AssertionError(f'timeout {label}: {error}')
+AssertionError: timeout consenting replacement actual peer byte repair: dainet failed:  dainet: No such file or directory (os error 2)
+

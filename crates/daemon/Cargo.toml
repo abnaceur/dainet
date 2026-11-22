@@ -46,3 +46,8 @@ dainet-registry = { path = "../registry" }
 dainet-scheduler = { path = "../scheduler" }
 
 dainet-reputation = { path = "../reputation" }
+
+[dev-dependencies]
+rusqlite.workspace = true
+dainet-governance = { path = "../governance" }
+tendermint-testgen = "=0.40.4"

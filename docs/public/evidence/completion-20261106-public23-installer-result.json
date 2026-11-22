@@ -1,0 +1,29 @@
+{
+  "scope": "controlled local QEMU/KVM guests; disposable development signatures",
+  "package_version": "0.2.0~public23+source20261106",
+  "package_sha256": "960d8ec0f1a76a8b209070e52ee9c2e2783bd9104fd17190387f5be1e15d3f69",
+  "production_accepted": false,
+  "independent_operators": false,
+  "checks": {
+    "jammy": {
+      "success": true,
+      "log": "completion-20261106-public23-jammy-local.log",
+      "sha256": "a639506a409a8bee6f1919353c36aaa8381a77c542aa318b47e2217955bf830b"
+    },
+    "noble": {
+      "success": true,
+      "log": "completion-20261106-public23-noble-local.log",
+      "sha256": "21d74c7c0b21b6c4e3665554cb7d7bf7dd92c1d615311ca8c59e231e2a5c101a"
+    },
+    "bookworm": {
+      "success": true,
+      "log": "completion-20261106-public23-bookworm-local.log",
+      "sha256": "3e4ef038a37078dfc7cca3bd7991dabb832aa2419d4f6cbd13af7d85b7469b76"
+    },
+    "trained": {
+      "success": true,
+      "log": "completion-20261106-public23-trained-local.log",
+      "sha256": "7a1bd2d661c0d7712efc497d1e7ed8d646bd4c973828176fdd3dcacd13a7c26a"
+    }
+  }
+}

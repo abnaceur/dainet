@@ -195,7 +195,8 @@ impl Governance {
             &state.encode_to_vec(),
         )
     }
-    pub fn state_root(&self) -> Vec<u8> {
+    /// Complete local persistence image, not a quorum certificate or trust root.
+    pub fn local_checkpoint(&self) -> Vec<u8> {
         let state = Snapshot {
             genesis: self.genesis_id.clone(),
             height: self.height,
@@ -213,7 +214,63 @@ impl Governance {
             upgrade: self.upgrade.clone(),
             work_policies: self.work_policies.values().cloned().collect(),
         };
-        hash("dainet/draft-governance/state/v1", &state.encode_to_vec())
+        state.encode_to_vec()
+    }
+    pub fn state_root(&self) -> Vec<u8> {
+        hash("dainet/draft-governance/state/v1", &self.local_checkpoint())
+    }
+    /// Restore only against an independently supplied expected commitment.
+    /// The caller is responsible for its authority; this grants no finality.
+    pub fn restore_local_checkpoint(&self, bytes: &[u8], expected: &[u8]) -> Result<Self> {
+        ensure!(
+            expected.len() == 32 && hash("dainet/draft-governance/state/v1", bytes) == expected,
+            "governance checkpoint commitment mismatch"
+        );
+        let state: Snapshot = canonical(bytes, 8 * 1024 * 1024)?;
+        ensure!(
+            state.genesis == self.genesis_id,
+            "governance checkpoint genesis"
+        );
+        validate_members(&state.members, self.policy())?;
+        ensure!(
+            state.proposals.len() <= 64 && state.work_policies.len() <= 64,
+            "governance checkpoint capacity"
+        );
+        for pending in &state.proposals {
+            ensure!(
+                pending
+                    .proposal
+                    .as_ref()
+                    .is_some_and(|p| p.change.is_some())
+                    && pending.votes.len() <= self.policy().max_members as usize,
+                "governance checkpoint proposal"
+            );
+        }
+        let mut next = self.clone();
+        next.height = state.height;
+        next.epoch = state.epoch;
+        next.members = state.members;
+        next.sequences = state
+            .sequences
+            .into_iter()
+            .map(|s| (s.key, s.sequence))
+            .collect();
+        next.proposals = state
+            .proposals
+            .into_iter()
+            .map(|p| (p.id.clone(), p))
+            .collect();
+        next.upgrade = state.upgrade;
+        next.work_policies = state
+            .work_policies
+            .into_iter()
+            .map(|p| (p.policy_id.clone(), p))
+            .collect();
+        ensure!(
+            next.local_checkpoint() == bytes,
+            "governance checkpoint ordering"
+        );
+        Ok(next)
     }
     fn policy(&self) -> &Policy {
         self.genesis.policy.as_ref().expect("validated genesis")

@@ -22,6 +22,17 @@ def install(package,version,offline=False):
 def health():
     reply=json.loads(subprocess.check_output(['runuser','-u','dainet','--','dainet','node','status','--json'],text=True))
     assert reply['healthy'] and not reply['sharing']
+def bytecode():
+    if not Path('/usr/lib/dainet/refresh-bytecode.py').exists():
+        return  # Older frozen candidates predate checked-hash installation.
+    for directory in ('runtime','desktop'):
+        folder=Path('/usr/lib/dainet')/directory
+        if not folder.exists(): continue
+        for source in folder.glob('*.py'):
+            cache=Path(importlib.util.cache_from_source(str(source)))
+            raw=cache.read_bytes()
+            assert int.from_bytes(raw[4:8],'little')==3, cache
+            assert raw[8:16]==importlib.util.source_hash(source.read_bytes()), cache
 def event(text): print('PASS: '+text,flush=True)
 
 assert os.geteuid()==0 and Path('/run/systemd/system').exists()
@@ -40,7 +51,7 @@ assert subprocess.run(['python3',str(ROOT/'install.py'),str(BASE),'--version',VE
 BASE.write_bytes(original)
 assert subprocess.run(['dpkg-query','-W','-f=${Status}','dainet'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode!=0
 event('corrupt signed package rejected before installation')
-install(BASE,VERSION); health()
+install(BASE,VERSION); health(); bytecode()
 for path in ['/usr/lib/dainet','/usr/lib/dainet/runtime']:
     meta=Path(path).lstat()
     assert Path(path).is_dir() and not Path(path).is_symlink() and meta.st_uid==0 and meta.st_mode&0o022==0, path
@@ -87,7 +98,13 @@ state=Path('/var/lib/dainet/operator-state'); state.write_bytes(os.urandom(64));
 cache=Path('/var/cache/dainet/models/operator-cache'); cache.write_bytes(b'keep'); os.chown(cache,uid,uid)
 preserved=[config,state,cache]+([identity_path] if identity_before else [])
 saved=[hashlib.sha256(p.read_bytes()).hexdigest() for p in preserved]
-install(UPGRADE,VERSION+'+upgrade',offline=True); health()
+if sys.argv[2:] == ['--verified-updates']:
+    assert Path('/usr/lib/dainet/desktop/update-helper.py').exists()
+    run('python3',str(ROOT/'desktop-update-guest.py'),VERSION)
+else:
+    install(UPGRADE,VERSION+'+upgrade',offline=True)
+health()
+bytecode()
 assert saved==[hashlib.sha256(p.read_bytes()).hexdigest() for p in preserved]
 if identity_before:
     assert subprocess.check_output(['runuser','-u','dainet','--','dainet','identity','show','--json'])==identity_before

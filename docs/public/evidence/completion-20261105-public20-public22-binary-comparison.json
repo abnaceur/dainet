@@ -1,0 +1,27 @@
+{
+  "scope": "Artifact comparison only; not additional execution evidence",
+  "public20_and_public22_identical_node_operator_runtime_files": {
+    "usr/bin/dainet": "cd32ddd836eff9ec854262a9303a4ce1761241ba0f6740392449f9d0766f2364",
+    "usr/bin/dainetd": "f322812c26152cc5a72185fd4ea8b08f354af2e476fef0e80e879ae4f1a46a14",
+    "usr/lib/dainet/operator/dainet-finality-source": "7ec681f8f6a10220b43f5115ffa0130c5112bb03592d46c67f60a2d51f33c034",
+    "usr/lib/dainet/operator/dainet-profile-generate": "ab3907d5c584fcf5dbd95352739a066a86adc85d71da8c64851d7876d600e2e3",
+    "usr/lib/dainet/operator/dainet-public-bootstrap": "aaa6451a603f9569d93eb3c15e8872293ee88145fd25692d10707162cadd4834",
+    "usr/lib/dainet/operator/dainet-reference-adjudicate": "2d4d00582b0c3410b98b174980783d6e4744b0768ae7c515c448919d0ab32eb6",
+    "usr/lib/dainet/operator/dainet-reference-adjudicate-aggregate": "e247de3ce56cee7e987620a6edc5ce1088100a37ff337f60b4bcea1c00dc7c31",
+    "usr/lib/dainet/operator/dainet-reference-adjudicate-transaction": "fb981661424a3eb481ee3b64b3d454c6d7fd64165481f7c32f44dbb59f533789",
+    "usr/lib/dainet/operator/dainet-reference-aggregate": "49b4cd46e608d17fe53ea7ec62c27efc01318bed5c8abb451214a6851aa4dc42",
+    "usr/lib/dainet/operator/dainet-reference-challenge": "e52d1e85a61f93cbaab212fca253fba8414ef634b243e26cde72934130ba7f4b",
+    "usr/lib/dainet/operator/dainet-reference-evidence": "d4129b548f984646fd9c5029c0fd0acfdc741768cd0bc6125e60f17c0e6b0756",
+    "usr/lib/dainet/operator/dainet-reference-finalized-state": "9d099038933569536fed44f72aa78b21f69b9e3da2448aa1427c21b2315a1884",
+    "usr/lib/dainet/operator/dainet-reference-review": "dcca60b617c5df311275b87f9f6674f3082367f7a053b9c9b6f25072f16251ba",
+    "usr/lib/dainet/operator/dainet-reference-review-transaction": "2f951b9437da70f9f1d8c37e6ec6a5bc4feb6e1b123ccf87fe9b6bb38c8eebee",
+    "usr/lib/dainet/operator/dainet-reference-submit": "e450af67f2acd0f9cf2d7b80938d4095152993ab7335690794e96095c69fb790",
+    "usr/lib/dainet/runtime/fetch_model.py": "03ead5e29a05089ed849b1326fc7d15a0556385f1ae914746fb463d61befdc73",
+    "usr/lib/dainet/runtime/make_fixture.py": "2cbe1b4ff8cc2afa34c687ed1a0e2a3547de098933ee7e2f23446c788a772742",
+    "usr/lib/dainet/runtime/requirements-cuda.lock": "95aad5141908cb085b5ac0d8002990aa0d3f790b1fe58312f8b0f3ace2b8887d",
+    "usr/lib/dainet/runtime/requirements.lock": "cecd083711a87ec506987c357d611a3c78c8619c5acaf3ef7ea9072667c2987f",
+    "usr/lib/dainet/runtime/smollm.py": "fa18188ca18961185a884d37f3bad285ee71fbd809d4f6f68bc0d6b936dbe70e",
+    "usr/lib/dainet/runtime/wire.py": "1585b907b29869e8692e07e2c9b50348a176c0ece7d983ae714a1c06064f07ec",
+    "usr/lib/dainet/runtime/worker.py": "3b38041e6ef05114f15157f3d30a73d9137017525fdbb530b6886ae34abe990a"
+  }
+}

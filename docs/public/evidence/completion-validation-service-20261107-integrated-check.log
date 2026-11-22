@@ -1,0 +1,27 @@
+    Checking dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+error[E0425]: cannot find value `artifact` in this scope
+   --> crates/protocol/src/settlement.rs:221:80
+    |
+221 |             if let ProviderEvidence::Validation(evidence) = provider_evidence(&artifact.payload)? {
+    |                                                                                ^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `artifact` in this scope
+   --> crates/protocol/src/settlement.rs:224:34
+    |
+224 |                     job.payer == artifact.payer
+    |                                  ^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `transport_issuer` in this scope
+   --> crates/protocol/src/settlement.rs:225:44
+    |
+225 |                         && job.provider == transport_issuer
+    |                                            ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `artifact` in this scope
+   --> crates/protocol/src/settlement.rs:226:47
+    |
+226 |                         && evidence.intent == artifact.intent,
+    |                                               ^^^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `dainet-protocol` (lib) due to 4 previous errors

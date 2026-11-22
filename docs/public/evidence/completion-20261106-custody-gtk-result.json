@@ -1,0 +1,109 @@
+{
+  "scope": "same-host loopback daemons and four actual validators; generated storage bytes and synthetic registry votes; not ML or independent evidence",
+  "passed": true,
+  "binary_sha256": {
+    "dainet": "e7155585c5244c0ca6fb5eb51250488f44416f37630d6b522ad506f18ce96de2",
+    "dainetd": "a83fc5f134b2a4414fae4b9bc8f43bbff9a3c5ba220d4428a3c5abb986b6692b",
+    "dainet-consensus-adapter": "f7a4f6b90cf7b925a01cbdb039182d52b15c6121dad9e746496ab2cbae353100",
+    "dainet-public-bootstrap": "655cc3e587a4b0f91444f67aaa68bf71218c3fd8a2570d1f817127499d11e4f3"
+  },
+  "desktop": {
+    "scope": "source GTK with real loopback funded custody; synthetic registry admission",
+    "passed": true,
+    "intent": "2399b4692dd19303aa8611184710ed545b6ed840bd23fbcb19d62f258faba0bf",
+    "outcome": {
+      "accepted": true,
+      "cancel_requested": false,
+      "charged": 5,
+      "finality": true,
+      "finalized_height": 75,
+      "historical": true,
+      "intent": "2399b4692dd19303aa8611184710ed545b6ed840bd23fbcb19d62f258faba0bf",
+      "maximum_debit": 40,
+      "refunded": 5,
+      "status": "COMPLETED",
+      "text": "Sampled storage lease verified: 70001 bytes over 30 seconds (2100030 byte-seconds)",
+      "version": 1
+    },
+    "cancel_preserved_balance_and_requests": true
+  },
+  "outcome": {
+    "accepted": true,
+    "cancel_requested": false,
+    "charged": 5,
+    "finality": true,
+    "finalized_height": 75,
+    "historical": true,
+    "intent": "2399b4692dd19303aa8611184710ed545b6ed840bd23fbcb19d62f258faba0bf",
+    "maximum_debit": 40,
+    "refunded": 5,
+    "status": "COMPLETED",
+    "text": "Sampled storage lease verified: 70001 bytes over 30 seconds (2100030 byte-seconds)",
+    "version": 1
+  },
+  "custody_observations": [
+    {
+      "byte_seconds": 2100030,
+      "bytes": 70001,
+      "intent": "2399b4692dd19303aa8611184710ed545b6ed840bd23fbcb19d62f258faba0bf",
+      "last_acknowledged_at": 1793970304,
+      "lease_seconds": 30,
+      "rounds": 3,
+      "started_at": 1793970269,
+      "witness": "3300d73bdba398add4ad61ac9995f2454f59f1d1ba5e5ce0acb02d9da61c4092",
+      "work_id": "1907a27e7365cbc2be1e1d66e73677ac150fa8ef37dc67d97aed162195bf2e74",
+      "node": 2
+    },
+    {
+      "byte_seconds": 2100030,
+      "bytes": 70001,
+      "intent": "2399b4692dd19303aa8611184710ed545b6ed840bd23fbcb19d62f258faba0bf",
+      "last_acknowledged_at": 1793970309,
+      "lease_seconds": 30,
+      "rounds": 3,
+      "started_at": 1793970274,
+      "witness": "70130c465ebd57079566675551433b65647df9198fd1b8b2ae2e7c4c3c6ff533",
+      "work_id": "a89692c7c7ca18763c69b6a706c0a76da8d90842690bf8ef020dbc21965c2e05",
+      "node": 3
+    },
+    {
+      "byte_seconds": 2100030,
+      "bytes": 70001,
+      "intent": "2399b4692dd19303aa8611184710ed545b6ed840bd23fbcb19d62f258faba0bf",
+      "last_acknowledged_at": 1793970304,
+      "lease_seconds": 30,
+      "rounds": 3,
+      "started_at": 1793970269,
+      "witness": "b30850b3fcbd55e244b2788697e90d723f641eb01e31165ea0594cb2fa02fdb1",
+      "work_id": "e4e6a7f6fe33db52ce4a7ae19302c0cd078b6f8f9940499bb982761e27d7c7e3",
+      "node": 4
+    },
+    {
+      "byte_seconds": 2100030,
+      "bytes": 70001,
+      "intent": "2399b4692dd19303aa8611184710ed545b6ed840bd23fbcb19d62f258faba0bf",
+      "last_acknowledged_at": 1793970304,
+      "lease_seconds": 30,
+      "rounds": 3,
+      "started_at": 1793970269,
+      "witness": "6dc7cd0330f186ed120afd9feda54f3b37fca726a6a911c5ece6f6bebda6856a",
+      "work_id": "9b962be8e66c84cf1f5751fa50ac878c996a27d767881b06f85bf5b898718d79",
+      "node": 5
+    }
+  ],
+  "provider_content": {
+    "admitted": false,
+    "provider_claim": false,
+    "signed_inventory": false,
+    "total_chunks": 3,
+    "verified_chunks": 3
+  },
+  "payer_content": {
+    "admitted": false,
+    "provider_claim": false,
+    "signed_inventory": false,
+    "total_chunks": 3,
+    "verified_chunks": 0
+  },
+  "restart_identical": true
+}

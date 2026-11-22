@@ -17,6 +17,9 @@ struct Candidate {
     latency: u64,
 }
 pub async fn submit(engine: Engine, request: Request) -> Result<mpsc::Receiver<Event>> {
+    if engine.config.mode != "private" {
+        bail!("public community execution requires the finalized funded-work path; private provisional payments are disabled");
+    }
     if *engine.paused.borrow()
         || request.purpose != 0
         || request

@@ -1,0 +1,126 @@
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.77s
+     Running unittests src/lib.rs (target/debug/deps/dainet_public_application-1a9c2fda5812bf6e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/application.rs (target/debug/deps/application-d13103b28127b0a5)
+
+running 8 tests
+test complete_genesis_binds_both_component_signatures ... ok
+test existing_combined_versions_reject_standalone_ordered_start_rules ... ok
+test account_and_hold_inclusion_binds_object_height_network_count_and_path ... ok
+test unsupported_governed_upgrade_cannot_partially_advance_credit_state ... ok
+test competing_spends_ordered_once_and_replay_same_atomic_root ... ok
+test version_two_follows_governed_replacement_and_version_one_stays_static ... ok
+test separate_journal_replays_both_components_and_rejects_stale_writers ... ok
+test version_four_start_nonce_proof_is_exact_rule_bound_and_durable ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests/reference_reservations.rs (target/debug/deps/reference_reservations-a3571adf9f159a1a)
+
+running 6 tests
+test rejected_disk_append_preserves_memory_and_symlinks_are_refused ... ok
+test foreign_genesis_and_corrupted_replay_fail_closed ... ok
+test durable_reservations_survive_restart_reject_stale_writers_and_refund_once ... ok
+test governed_policy_gates_funding_and_retirement_survives_replay ... ok
+test reference_v2_proofs_bind_objects_state_and_rules ... ok
+test reference_v3_retirement_drains_funded_controls_and_preserves_replay ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+
+     Running tests/reference_v4_decisions.rs (target/debug/deps/reference_v4_decisions-6103bd0066f9e8f7)
+
+running 8 tests
+test legacy_application_rejects_assignment_publication ... ok
+test registry_authority_is_versioned_and_network_scoped ... ok
+test reference_v4_commits_rules3_and_retirement_drains_existing_funded_work ... ok
+test scoped_application_retires_only_terminal_authority_and_restores_exact_roots ... ok
+test governed_rotation_requires_exact_delayed_approval_and_preserves_old_hold_proofs ... ok
+test checkpoint_compaction_preserves_funding_replay_sequences_and_detects_corruption ... ok
+test governed_registry_requires_current_assignment_and_preserves_policy_history ... ok
+test legacy_journal_migration_and_repeated_block_window_restart_preserve_roots ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.93s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_settlement-618a2a8cde10846e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/application.rs (target/debug/deps/application-5c64ef98ecaa8c43)
+
+running 18 tests
+test arithmetic_unknown_policy_and_genesis_bounds_fail_atomically ... ok
+test transaction_domain_foreign_network_and_malformed_block_do_not_mutate_state ... ok
+test serialized_concurrent_spends_replay_and_conservation ... ok
+test ordered_start_history_replay_preserves_tombstone_and_budget ... ok
+test cancellation_preserves_existing_claim_and_rejects_new_work ... ok
+test governed_authority_rejects_rollback_gaps_stale_keys_and_stale_epochs ... ok
+test conflicting_certificates_dispute_and_expiry_refunds_without_silent_payment ... ok
+test ordered_replay_has_same_state_without_asserting_finality ... ok
+test ordered_start_cancel_race_and_zero_balance_provider ... ok
+test cancelled_started_work_has_bounded_claim_and_dispute_windows ... ok
+test newcomer_earns_from_funded_work_without_registration_or_faucet ... ok
+test multi_payee_route_shares_exact_parent_cap_and_cannot_spend_another_line ... ok
+test verification_needs_independent_quorum_and_exact_scope ... ok
+test scoped_dispute_blocks_only_pending_line_until_reviewed_quorum ... ok
+test cumulative_rounding_and_line_caps_prevent_fragmentation_rewards ... ok
+test rejected_dispute_late_claim_and_expired_transaction_release_no_rewards ... ok
+test start_scope_version_replay_and_unstarted_claim_rejection ... ok
+test governed_disputes_use_current_independent_votes_and_keep_rejections ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/reference_decisions.rs (target/debug/deps/reference_decisions-c50a6296a7ec822b)
+
+running 10 tests
+test legacy_rules_reject_funded_decision_semantics ... ok
+test scoped_retirement_preserves_earned_balances_and_terminal_audit ... ok
+test accepted_reference_work_pays_only_quorum_roles_and_refunds_unused_budget ... ok
+test library_aggregator_requires_independent_funded_matching_fragments ... ok
+test scoped_retirement_preserves_sequences_balances_and_rejects_old_authorizations ... ok
+test challenged_acceptance_waits_for_independent_adjudication_and_can_be_rejected ... ok
+test rotated_assignments_keep_original_review_quorum_challenge_window_and_adjudication ... ok
+test rules_six_equivalent_adjudication_does_not_change_payouts_or_hide_real_conflicts ... ok
+test equivalent_review_quorums_are_idempotent_only_under_explicit_rules_six ... ok
+test scoped_rules_cross_lifetime_hold_capacity_and_preserve_exact_restart ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.07s
+
+     Running tests/reference_funding.rs (target/debug/deps/reference_funding-c941f38a8a5c8fd8)
+
+running 13 tests
+test unsigned_decision_preview_validates_terms_without_granting_signature_authority ... ok
+test assignment_and_payer_signature_bind_every_term ... ok
+test expiration_requires_ordered_progress_and_retains_work_replay_tombstones ... ok
+test payer_authorizes_all_compute_review_and_recovery_shares ... ok
+test atomic_reservation_prevents_concurrent_spending_and_mints_no_newcomer_balance ... ok
+test control_signatures_genesis_roles_and_old_rules_fail_closed ... ok
+test conflicting_result_stops_new_reviews_without_replacing_original ... ok
+test allocation_history_is_bound_and_ordered_replay_is_deterministic ... ok
+test deadline_window_preserves_review_challenge_and_resolution_time ... ok
+test arithmetic_and_decision_units_are_bounded ... ok
+test role_collisions_unassigned_workers_and_duplicate_work_fail ... ok
+test ordered_roles_require_provider_start_and_result_then_deduplicate ... ok
+test cancellation_order_preserves_only_existing_started_opportunities ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+   Doc-tests dainet_public_application
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dainet_settlement
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

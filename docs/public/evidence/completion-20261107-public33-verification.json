@@ -1,0 +1,15 @@
+{
+  "scope": "local candidate build, workspace baseline and extracted operator verification; not installed/public acceptance",
+  "checks": {
+    "completion-20261107-public33-baseline.log": "a79dec73965e9410706cc3b4bf30365ddccfaac92f85e21fee9d918092284e3a",
+    "completion-20261107-public33-static.log": "20aa8831a23cf213f6f9aecba6d8d9e01ae96c3ecd5c46551a8420ee084dd58a",
+    "completion-20261107-public33-extracted.log": "3f7bc9a9abcdd584b15b7269e571e787761d697427d94e16b2c1af55df765199",
+    "completion-20261107-public33-package.log": "7f0ce151a3f52d38ad262357f91708f11a702de83423be934a4630806f6c0bd8"
+  },
+  "full_baseline_passed": true,
+  "static_build_passed": true,
+  "extracted_package_passed": true,
+  "peer_gtk_restart": "passed: completion-20261107-account-totals-evidence.json",
+  "installed_paid_validation": "not run",
+  "later_source": "Fee-inspection harness correction and ADR 0097 pipeline kernel follow the public33 freeze and are not included. Baseline Rust build/tests/lint and compiled binaries predate the pipeline kernel."
+}

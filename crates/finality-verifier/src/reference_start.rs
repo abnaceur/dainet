@@ -26,6 +26,7 @@ pub struct GovernedStartProofs<'a> {
 }
 
 pub struct GovernedStartTicket {
+    rules: u32,
     policy: WorkPolicy,
     offer: WorkOffer,
     job: Option<ReferenceJob>,
@@ -55,6 +56,7 @@ impl SignedGovernedStart {
 /// Non-cloneable, non-deserializable one-use capability for the local runtime.
 /// It is neither a payment certificate nor proof that useful work completed.
 pub struct GovernedAdmittedWork {
+    rules: u32,
     job: ReferenceJob,
     maximum_charge: u64,
     state_height: u64,
@@ -69,6 +71,9 @@ pub struct GovernedAdmittedWork {
     start_nonce: [u8; 32],
 }
 impl GovernedAdmittedWork {
+    pub(crate) fn rules(&self) -> u32 {
+        self.rules
+    }
     pub fn ensure_fresh(&self, now: Time) -> Result<()> {
         ensure!(
             now >= self.admitted_at
@@ -141,7 +146,7 @@ fn validate_context(
         .as_ref()
         .context("missing governed funding")?;
     ensure!(
-        funding.version == 2
+        matches!(funding.version, 2 | 3)
             && policy.application_genesis == assignment.genesis
             && policy.policy == assignment.policy
             && policy.model == assignment.model
@@ -220,8 +225,23 @@ impl DurableVerifier {
         proofs: GovernedStartProofs<'_>,
         now: Time,
     ) -> Result<GovernedStartTicket> {
+        self.prepare_governed_reference_start_for_rules(3, policy, offer, job, query, proofs, now)
+    }
+    // Rule selection is local and remains attached to the one-use capability.
+    #[allow(clippy::too_many_arguments)]
+    pub fn prepare_governed_reference_start_for_rules(
+        &mut self,
+        rules: u32,
+        policy: &WorkPolicy,
+        offer: &WorkOffer,
+        job: ReferenceJob,
+        query: &ReferenceQuery,
+        proofs: GovernedStartProofs<'_>,
+        now: Time,
+    ) -> Result<GovernedStartTicket> {
+        ensure!(matches!(rules, 3..=8), "unsupported funded rules");
         fresh(&self.verifier, now)?;
-        let snapshot = self.reference_snapshot_for_rules(3, query, proofs.reference, now)?;
+        let snapshot = self.reference_snapshot_for_rules(rules, query, proofs.reference, now)?;
         let root = snapshot.finalized();
         let (funding, line, _) = validate_context(&snapshot, policy, offer, &job, None)?;
         ensure!(
@@ -235,7 +255,7 @@ impl DurableVerifier {
             root.state_height,
             &root.root,
             &provider,
-            3,
+            rules,
         )?;
         let sequence = provider_account
             .sequence
@@ -292,6 +312,7 @@ impl DurableVerifier {
         .context("work already prepared or journal unavailable")?;
         tx.commit()?;
         Ok(GovernedStartTicket {
+            rules,
             policy: policy.clone(),
             offer: offer.clone(),
             job: Some(job),
@@ -366,6 +387,12 @@ impl DurableVerifier {
                 && recorded.5 == ticket.prepared_at.to_string(),
             "prepared governed signing context differs"
         );
+        crate::reference_cancel::exclusive_sequence(
+            &tx,
+            &ticket.policy.provider,
+            ticket.command.sequence,
+            2,
+        )?;
         let old: Option<Vec<u8>> = tx
             .query_row(
                 "SELECT payload FROM signed_starts WHERE provider=?1 AND sequence=?2",
@@ -405,6 +432,7 @@ impl DurableVerifier {
         proofs: GovernedStartProofs<'_>,
         now: Time,
     ) -> Result<GovernedAdmittedWork> {
+        let rules = ticket.rules;
         let job = ticket
             .job
             .as_ref()
@@ -417,7 +445,7 @@ impl DurableVerifier {
                 && now >= ticket.prepared_at,
             "governed start requires finalized successor"
         );
-        let snapshot = self.reference_snapshot_for_rules(3, query, proofs.reference, now)?;
+        let snapshot = self.reference_snapshot_for_rules(rules, query, proofs.reference, now)?;
         let root = snapshot.finalized();
         let (funding, _, charge) = validate_context(
             &snapshot,
@@ -437,7 +465,7 @@ impl DurableVerifier {
             root.state_height,
             &root.root,
             &provider,
-            3,
+            rules,
         )?;
         ensure!(
             provider_account.sequence == ticket.command.sequence,
@@ -505,6 +533,7 @@ impl DurableVerifier {
         let seconds = ticket.policy.maximum_header_age_seconds;
         let start_nonce: [u8; 32] = ticket.command.nonce.as_slice().try_into()?;
         Ok(GovernedAdmittedWork {
+            rules: ticket.rules,
             job: ticket.job.take().context("consumed governed ticket")?,
             maximum_charge: charge,
             state_height: root.state_height,

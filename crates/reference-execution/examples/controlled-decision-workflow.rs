@@ -146,6 +146,7 @@ fn fixture(label: &str) -> Result<Fixture> {
         adjudicators: adjudicators.iter().map(|key| key.public.clone()).collect(),
         challenge_blocks: 2,
         maximum_lifetime_blocks: 100,
+        registry_policy: vec![],
     };
     let genesis = ReservationGenesis {
         version: 3,

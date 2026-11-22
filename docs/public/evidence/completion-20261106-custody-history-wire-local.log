@@ -1,0 +1,10 @@
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+   Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+    Finished `test` profile [unoptimized] target(s) in 3.60s
+     Running unittests src/lib.rs (target/debug/deps/dainet_protocol-027f1f363ee73310)
+
+running 1 test
+test custody::tests::custody_scope_bounds_and_action_shapes_are_canonical ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+

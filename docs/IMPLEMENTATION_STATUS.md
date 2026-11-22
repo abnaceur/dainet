@@ -1,5 +1,31 @@
 # Implementation status
 
+2026-11-07 continuation: concurrent governed service assignments now pass actual
+same-host consensus/daemon/GTK integration, the full local baseline, static build
+and extracted-package verification. Unsigned public29 is frozen; installed catalog
+and external acceptance remain pending. Funded replica coordination now has
+finite consent/archive controls and passing source GTK checks; actual replacement
+settlement is still under repair. Typed paid-validation scope development has
+started without enabling execution or payment.
+Unsigned public30 now freezes finite-custody coordination and the read-only
+validation scope kernel. Static/focused checks, the full local baseline and extracted-package verification
+pass; combined release peer/GTK checks failed on replacement capacity contention.
+The failure is retained. Unsigned public31 freezes the bounded pre-start capacity
+correction and a local signed-proposal/funded-validation broker route; its focused
+checks, strict lint, static build, full baseline and extracted-package checks pass.
+Actual same-host replacement/GTK campaign j passes on frozen public31; end-to-end
+paid validation remains unfinished. Independent and installed gates remain pending.
+See the public ledger for exact artifacts and retained failed runs.
+
+2026-11-06 continuation: owner-approved public volunteer cache repair now has a
+separate bounded fresh-admission path, revision-bound management/GTK consent and
+actual same-host donor-loss/pause/resume verification with unchanged credits.
+It is frozen as unsigned public28; its full local baseline/static/extracted checks pass.
+Later ADR 0093 catalog source development is outside that freeze and evidence.
+See [public status](PUBLIC_IMPLEMENTATION_STATUS.md) and the retained failed runs.
+Funded network-wide persistence and external acceptance remain unfinished.
+
+
 Last updated: 2026-09-12
 
 Current milestone: M10 accepted. M0–M10 are complete as the controlled Linux POC; the post-POC roadmap is not implemented.
@@ -248,3 +274,235 @@ Accepted package source: d479441. Rust/runtime source checks passed at 8882b5a; 
 Release artifacts in dist include the amd64 package, SHA-256 checksums, local development signatures, Rust and runtime SBOMs, notices, build provenance and the bundled documentation/contract. The development key is not a public release authority. No service or kernel driver was installed on the development host.
 
 Limitations remain explicit: private allowlisted membership and configured validator trust; fixed tiny GPT-2 reference adapter; provisional non-monetary accounting; sampled custody evidence rather than trustless proofs; unverified physical diversity and CUDA; no confidential inference guarantee; retained dependency findings detailed in SECURITY_REVIEW.md. These are POC boundaries, not production claims.
+
+### Paid validation service integration after public31 — 2026-11-07
+
+Current source connects version-5 signed quotes and explicit approval to typed
+peer dispatch, one-use isolated CPU execution, durable transcript/result
+publication, independently executed review/adjudication and requester settlement
+history. Matching completed negative verdicts can be paid; no admission vote is
+created. Completion recovery uses preserved evidence and never repeats work.
+CLI/authenticated desktop bridge and GTK funding, price and separate owner-consent
+controls are wired. Catalog entries distinguish validation from inference.
+
+Four focused protocol tests pass, including a maximum-size proposal quote,
+cross-service rejection and independent runtime job/timing normalization. The
+application/broker test passes exact proposal authority, one-use admission,
+missing-admission result rejection, wrong scope/nonce/key rejection and durable
+idempotence/conflict prevention. These use explicitly synthetic signed header
+and transcript fixtures, not executed ML. The owner consent/pricing check passes
+with no implicit sharing/resources/voting authority. Its initial invalid profile
+fixture failure is retained. Python source compilation passes. Full baseline,
+actual GTK price review, optimized build, new candidate freeze and actual installed
+paid validation remain pending at this entry. The VM harness now has an explicit
+validation mode which omits prior admission votes and checks that payment leaves
+model admission pending. No new public gate is accepted.
+
+Public31 remains the latest frozen candidate and excludes this integration.
+Paid pipeline, complete public account totals, private paid-history retention and
+the other separately tracked installed/operational gates remain unfinished.
+External peer operations, signing, independent review and deployment acceptance
+remain pending and do not block subsequent source development.
+
+Paid-validation check update: the real local GTK flow passes price review,
+default-Cancel with unchanged configuration, confirmed save/restart and disabling
+prices while preserving identity, resource allocation, inference prices and
+validation consent. Protocol, signer, permission and GTK logs, including corrected
+initial failures, are indexed in
+[the source evidence manifest](public/evidence/completion-20261107-validation-service-evidence.json).
+The full baseline and optimized build are still running; no installed paid
+validation or external acceptance is claimed.
+
+### Frozen public32 candidate — 2026-11-07
+
+The full local `scripts/check.sh` baseline passed (workspace build/tests/strict
+lint, controlled decisions, versions and real daemon smoke checks). Offline musl
+binaries/examples, package creation and extracted-package operator checks passed.
+[Evidence](public/evidence/completion-20261107-public32-verification.json) and
+[exact freeze](public/evidence/completion-20261107-public32-freeze.json) identify
+`dainet_0.2.0~public32+source20261107_amd64.deb`, SHA-256
+`cca8a71f3c29958222bdf20bf19f4bfb998c44f3c3045bca1f5e8e1685438123`.
+Source tree `98cee294f22a948d045a731071999bc8da356738e7c068a8c60ab5e7634f6e5d`
+contains 1,351 files. This is an unsigned source-review candidate, not installed
+or production acceptance. Actual paid model validation remains unrun; peer gates
+remain pending. The package includes the service/CLI/GTK validation integration.
+
+ADR 0096 source work now begins on explicit application-v10/profile-v9 committed
+lifetime account totals and is excluded from public32. It will keep reservation
+rules 8 and legacy roots/journals intact. Source completion remains open for the
+paid pipeline, private paid-history retention and separately recorded work.
+
+### Committed lifetime account totals — source integration, 2026-11-07
+
+ADR 0096 now integrates explicit application 10/profile 9/bootstrap schema 8
+with existing reservation rules 8. Account proofs carry exact allocation, received,
+spent, refunded and reserved totals. Fresh verified management reports and GTK
+display use exact decimal strings. Legacy profiles expose no inferred lifetime
+values; older application roots remain unchanged. Economically used zero-balance
+accounts retain their counters within the existing 4,096-account limit.
+[Semantics and limits](public/ACCOUNT_TOTALS.md).
+
+Focused payout/refund, full-budget spending, replay, history retirement, checkpoint,
+proof/root/height and counter precision checks pass. The first actual local peer
+run reached funding but hit the provider dispatch deadline: the new application
+version was missing from the funded-control routing range. Source now includes
+version 10 under the existing drain rules. The focused start/replay/result after
+policy retirement check passes. Its initial test-helper assertion failure is
+retained separately. [Exact local evidence](public/evidence/completion-20261107-account-totals-evidence.json).
+The optimized peer/GTK rerun, full baseline and next freeze remain in progress.
+Public32 excludes these changes; no installed or external gate is accepted.
+
+### Public33 totals candidate and actual peer/GTK check — 2026-11-07
+
+The corrected optimized four-validator/12-daemon loopback campaign passes real
+70,001-byte transfer, exact finalized fee accounting, default-Cancel/unchanged
+balance, confirmed GTK payment/result/history and payer restart. It charged 6
+(provider 2 plus four reviewer processes at 1 each), refunded 4,
+and preserved committed lifetime spending/refunds/reserves. All ten participating
+account reports satisfy conservation; absent unused accounts report authenticated
+zero totals. This is same-host generated-content/synthetic-registry evidence, not
+ML, independent operators or installed/public acceptance. The preceding corrected
+binary run also settled but failed a harness assumption of three paid reviewers;
+fees now derive from the actual certificate and signed price lines. Failures and
+the passing result are retained in the account-totals evidence manifest.
+
+Unsigned `dainet_0.2.0~public33+source20261107_amd64.deb` is frozen with SHA-256
+`da4e683dd6a9d7e60a59cf100696abde1fbad2e5c5bbba89ac451fc86363376a`.
+Its [freeze](public/evidence/completion-20261107-public33-freeze.json) identifies
+1,368 source files, tree
+`8074005f8499e953519a12689f81ff3b3134bd2ff021d45584a35ffe0abf8b72`.
+Offline static build and extracted-package checks pass. Packaging first required
+regeneration of locked dependency notices after the additive serde dependency.
+The full corrected baseline is still running. The later fee-audit harness
+correction is not in public33's source archive; its successful campaign uses
+public33 binary hashes. Paid pipeline, private financial-history retention and
+separately recorded installed/operational gates remain open.
+
+Public33 verification update: the complete corrected `scripts/check.sh` baseline
+passes, including all workspace tests, strict lint, controlled decisions, versions,
+identity, TCP/QUIC discovery, store, runtime configuration and authenticated
+management smoke checks. [Verification manifest](public/evidence/completion-20261107-public33-verification.json).
+ADR 0097 now begins a separate read-only paid-pipeline scope/transcript kernel
+after this freeze; it is not included in public33 and enables no public worker.
+External peer operations, signing, independent assessment and launch acceptance
+remain pending and do not block further source development.
+
+### Paid pipeline typed scope/transcript/quote kernel — after public33
+
+ADR 0097 source now binds a finite parent (exact profile, genesis, assignment,
+model, adapter, prompt, nonce, two distinct providers, token cap, expiry and debit
+ceilings) and each stage's prefix, activation and predecessor commitment. Local
+hybrid stage one cannot be paid. Route participants cannot review or adjudicate
+their parent's work. Canonical transcripts require exactly one bounded stage
+output and completion, reject nonfinite/malformed activation and wrong token
+ranges, and normalize local job IDs/timing for independent recomputation.
+
+Purpose-7 broker envelopes and evidence version 6 are structural parsers only.
+Version-6 signed quote specifications bind the exact parent/stage and one unit;
+their size limit is 20 KiB, while old versions retain 2 KiB and validation version
+5 retains 4 KiB. The complete quote plan stays bounded at 24 KiB. Current daemon
+quote/execution routes still reject this service. Broker proof preparation,
+actual one-use execution/signing, durable finite parent coordination, peer
+settlement and CLI/desktop integration remain unfinished. The fixed adapter is
+not SmolLM splitting or arbitrary-model support; synthetic fixtures demonstrate
+no trained-model quality. Existing model/runtime identities remain unchanged.
+
+Two scope/accounting tests, two protocol tests and all six service quote tests
+pass locally, including a maximum-size prompt/activation specification. Initial
+module-order and optional-field compilation errors are retained and corrected.
+[Evidence](public/evidence/completion-20261107-pipeline-evidence.json). Strict
+workspace lint is running. This increment is excluded from public33.
+
+### Paid pipeline source integration after public33 — 2026-11-07
+
+ADR 0097 now connects purpose-7 local broker checks, typed original-funded
+provider start/result signing, version-6 quotes/evidence, operation-72/kind-26
+peer dispatch, independently executed review/adjudication and durable completion
+recovery. Schema 8 preserves quote/dispatch history and permits explicitly bounded
+stage payloads. The finite requester parent atomically consumes each full stage
+ceiling, advances only from accepted finalized predecessor evidence and retains
+charge/refund summaries after ordinary request archival. Hybrid local stages
+never receive payment and cannot silently rerun after interruption. Separate
+pricing, authenticated CLI/desktop bridge and default-Cancel GTK approval/history/
+stop controls are wired. [Behavior and limits](public/PAID_PIPELINE.md).
+
+All 23 scheduler tests pass, including concurrency, rollback, restart, stop, forged
+outcome rejection and migration preservation. The first combined run passed all
+25 then-current protocol tests but failed two older migration fixtures; replayed
+schema creation and the expected version were corrected, and all scheduler tests
+then passed. All 16 daemon admission regressions pass, including typed pipeline
+start/result signing, application acceptance, durable idempotence and nonce/key/
+parent rejection. These use synthetic signed headers and declaration-only models,
+not executed ML. Strict workspace lint passed at the first integrated revision.
+The real private-node GTK pipeline-price review/Cancel/save/restart/disable test
+passes and preserves identity/resources/other permissions. Later protocol routing
+and complete successor-chain tests are included in the running full baseline.
+The evidence decoder now reads only a version discriminator before selecting a
+service decoder; inference wire types cannot reject opaque pipeline evidence.
+
+The installed paid-pipeline/hybrid/GTK harness is prepared but not run. No verified
+stopped private VM base has been supplied, and current disk capacity is inadequate
+for a new multi-VM campaign. Existing installed services/VM trust state are
+preserved. The new optimized build, package freeze and extracted verification
+remain pending. Public33 is still the latest frozen candidate. Private financial
+history retention and separately recorded installed/operational gates remain
+open. Peers own the external launch evidence; those gates remain pending and do
+not block further source development.
+
+Pipeline candidate check update: the first complete baseline stopped at a custody
+test's old scheduler-schema assertion (expected 7, observed 8). The assertion
+was corrected; the full rerun is in progress. The offline locked musl workspace
+binary/example build passes. Actual GTK pipeline pricing and all 16 admission
+regressions pass as recorded above. This is candidate evidence only; the new
+installed paid pipeline campaign remains unrun.
+
+2026-11-07 source continuation after public34: scheduler schema 9 now retires
+expired terminal pipeline consent into owner-signed bounded audit history while
+preserving the shared replay clock. Focused scheduler (24 tests), custody
+migration, full reduced-debug `scripts/check.sh`, strict workspace lint, formatting,
+workspace credential hygiene, offline static build and exact extracted Public35
+package checks pass. Unsigned Public35 is frozen at package SHA-256
+`36be2765f91e60504f5c15f32e61f730967625eeb998e7013533ee8798ee8889`. Private
+provisional credit-history retention and external P07–P18 evidence remain open.
+
+Public requester cancellation continuation after Public36: ADR 0099 records the
+existing finalized-close requirement and one focused requester projection test
+for no-early-refund and exact deadline outcome. The focused test, full reduced-
+debug `scripts/check.sh`, strict workspace clippy, offline locked static musl
+build, formatting/diff checks, source credential pattern scan, and extracted
+Public37 workflow pass. Public37 is frozen unsigned; its exact package and source
+hashes are recorded in `dist/dainet-public37-final-verification.json`. The
+installed cancellation/adjudication/assignment-rotation lifecycle and private
+provisional credit-history retention remain open.
+
+2026-11-08 Public37 installed package matrix: the exact frozen Public37 package
+(`45d5c092d21cb91e0182cdcd5de4da3925726764f83ae20ee20f5aacf7d0d974`) passes
+the clean systemd installer, unprivileged GTK, desktop authorization, upgrade,
+state preservation, restart, uninstall and confirmed purge lifecycle on Ubuntu
+22.04, Ubuntu 24.04 and Debian 12. The same package passes the Ubuntu 24.04
+trained CPU runtime/model/GTK inference, cancellation, recovery and resource-limit
+campaign. Packages use the repository's disposable
+development test-signing key; this is not production release signing. Exact logs
+and their hashes are in `dist/dainet-public37-final-verification.json`. Public
+cancellation/refund/adjudication and paid-pipeline campaigns, private provisional
+credit-history retention, and external P07–P18 gates remain pending.
+
+Public37 verified desktop update on Ubuntu 24.04: the installed update service
+rejected a downloaded untrusted key, refused stale/altered plans and generic
+privileged-helper requests, required the separate update authorization, completed
+after helper disconnection, and rejected replay/downgrade of the signed package.
+The VM used a disposable test-signing key and a scoped test Polkit rule; no
+human password-dialog or production release-key evidence is implied. Log:
+`docs/public/evidence/completion-20261108-public37-verified-update-noble.log`.
+The same scenario now also passes on Ubuntu 22.04 and Debian 12, completing
+verified-update coverage on the supported installer matrix; per-OS logs and
+hashes are recorded in the Public37 final verification manifest.
+
+Public37 paid-pipeline attempt (2026-11-08) did not execute: the selected
+stopped VM campaign directory contains public-profile guests, and the harness
+requires private-only source fixtures before adding a fresh profile. It rejected
+the base configuration before package upgrade or trust-state changes. The failed
+attempt result and VM service logs are preserved in
+`.build/completion-20261108-public37-paid-pipeline-hybrid-retry/`; no paid
+pipeline execution is claimed. The earlier controller launch also stopped before
+guest startup because its container lacked the Docker CLI.

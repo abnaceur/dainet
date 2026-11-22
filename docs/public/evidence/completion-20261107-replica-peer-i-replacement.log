@@ -1,0 +1,10 @@
+{"event":"daemon_ready","maturity":"experimental","sharing":true}
+{"error":"peer_finality_failed","event":"peer_finality_query_error","height":92,"peer":"ed25519:093d99c6c5c36e0318af18e2acd96f4b6777e821d57d7db12793a68d48233f79"}
+{"error":"peer_finality_failed","event":"peer_finality_query_error","height":92,"peer":"ed25519:72090691ae2758c354b61be21dd594da8b8541dcab97ec8b0aa55dfbe40de58f"}
+{"error":"finality_disabled_or_rate_limited","event":"peer_finality_query_error","height":106,"peer":"ed25519:093d99c6c5c36e0318af18e2acd96f4b6777e821d57d7db12793a68d48233f79"}
+{"error":"finality_disabled_or_rate_limited","event":"peer_finality_query_error","height":106,"peer":"ed25519:72090691ae2758c354b61be21dd594da8b8541dcab97ec8b0aa55dfbe40de58f"}
+{"event":"dispatch_failed","intent":"9238a2db48067c41de5fd30ae9ee8771d0226c55e54114503acb304bf970a999","reason":"node work capacity busy"}
+{"error":"finality_disabled_or_rate_limited","event":"peer_finality_query_error","height":297,"peer":"ed25519:093d99c6c5c36e0318af18e2acd96f4b6777e821d57d7db12793a68d48233f79"}
+{"error":"finality_disabled_or_rate_limited","event":"peer_finality_query_error","height":333,"peer":"ed25519:093d99c6c5c36e0318af18e2acd96f4b6777e821d57d7db12793a68d48233f79"}
+{"error":"finality_disabled_or_rate_limited","event":"peer_finality_query_error","height":377,"peer":"ed25519:72090691ae2758c354b61be21dd594da8b8541dcab97ec8b0aa55dfbe40de58f"}
+{"event":"daemon_stopped"}

@@ -1,0 +1,34 @@
+{
+  "scope": "exact extracted payload comparison; no installation acceptance",
+  "packages": [
+    "dainet_0.2.0~public23+source20261106_amd64.deb",
+    "dainet_0.2.0~public24+source20261106_amd64.deb"
+  ],
+  "changed": [
+    "usr/bin/dainetd",
+    "usr/share/doc/dainet/PUBLIC_IMPLEMENTATION_STATUS.md"
+  ],
+  "unchanged_regular_files": 64,
+  "changes": {
+    "usr/bin/dainetd": [
+      {
+        "sha256": "e44c9f604ac7ef7d7d448741b3b122437ffce6137ace29f6ef9aa1df5a93afd5",
+        "mode": 493
+      },
+      {
+        "sha256": "f20fa26d8fd6e3beff2090cc1c6b7147fc289542b0ccf29a235fc7f399ddf4fc",
+        "mode": 493
+      }
+    ],
+    "usr/share/doc/dainet/PUBLIC_IMPLEMENTATION_STATUS.md": [
+      {
+        "sha256": "7c07dcc62aad44aefb9b295e132d743eddced5df6be5fad11620a677c0533bed",
+        "mode": 420
+      },
+      {
+        "sha256": "0bd5f9eb20a3b6a90cd9b4867aea3338c7247a97ccfdcf67c9fc3fa6ddda39b4",
+        "mode": 420
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `test` profile [unoptimized] target(s) in 1.55s
+     Running tests/reference.rs (target/debug/deps/reference-b8c19ed3108f1903)
+
+running 2 tests
+test typed_transfer_start_requires_fresh_proofs_and_keeps_durable_sequence_exclusion ... ok
+test transfer_admission_requires_preserved_registry_and_result_requires_durable_delivery_scope ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 1.07s
+

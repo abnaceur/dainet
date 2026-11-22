@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-06",
+  "scope": "GTX 1650 Ti direct constrained development runtime, GTK allocation/notices and actual pinned-artifact import",
+  "installed_broker_gpu_acceptance": false,
+  "production_accepted": false,
+  "source_sha256": {
+    "runtime/python/smollm_cuda.py": "524ef2140f914ac319861699f47507196bf58c640d299ee42df224b3db1ca1e9",
+    "runtime/python/worker_cuda.py": "983c608ff586aae97f1cffdc68282b9e00ceefb2a9d547e8b1d4d23b72f7d2fc",
+    "runtime/python/requirements-cuda.lock": "95aad5141908cb085b5ac0d8002990aa0d3f790b1fe58312f8b0f3ace2b8887d",
+    "runtime/python/downloads.json": "0cf6c51c7ae3f6b43880ba7b0803e272ea82cf91592efd6b0a8bb6c28ea6368b",
+    "runtime/python/CUDA_NOTICES.txt": "d25c87a04971412b3903f833d2929819950270764b027a052c43b7557b766640",
+    "scripts/test-trained-cuda.sh": "59071212451a9d70394bc82bdc77aa45c9b5c403ff76f91f7e9c81f69f6b4b43",
+    "tests/trained-cuda-reference.py": "3d96f3f02c3b532064d9ed2199487a065d268bd259c48702b102b0cdea3cd1b2",
+    "tests/trained-cuda-catalog.py": "c476e6e2b3a3e8e054be6b9af6e0993a6924b21a9d1e3e4d816d6b15fd4b3965",
+    "packaging/install-runtime.py": "891349a74e6763256d5e96d3db2829a2d34c1672cd3d31970681c7924cae1040",
+    "packaging/runtime-download.py": "aff378c935958c78a7029d13809961bcfa6b2bd1885b344aae3103d3440c2d05",
+    "desktop/gpu.py": "bde32e268c78ccec41c1ef3f8c5195e0d5ad2dc4c893dc38587a1d24ee18dec8",
+    "desktop/runtime_setup.py": "051c1dc5d32e5233d9973f9513376f3f0c58e30924b7e93f1aafefb41d51590b",
+    "desktop/app.py": "c981c7badfce18aa7f364a680d57558f40f3c5fe75d38d9668616354087d2980",
+    "desktop/catalog.py": "1d0360d04c11f8095a5c710f44513b7bafe0e148a2c74c205a525fdde05f77bb",
+    "desktop/bridge.py": "cec1e18517f883dcd903261aa0cda1242ffe3ff36eddfa9974602c2a52052c65"
+  },
+  "evidence_sha256": {
+    "completion-20261106-cuda-catalog-import-local.log": "6010fe7c64abcf9e2c203168be47bee0c065cc3ce043f0bf35d2513622ef209d",
+    "completion-20261106-cuda-desktop-local.log": "5539fa8f06603694468f696895d094517e3c1a3f7f8a216444304550841878a4",
+    "completion-20261106-cuda-development-install-local.log": "86439233c7175a80a05aaca7abc1de590f7c27182fa43151f9ed444e03aab19d",
+    "completion-20261106-cuda-gtk-allocation-local.log": "3cccdb981ddfd566995ac544682a97494663f369df18b6458d5b1cc32868815f",
+    "completion-20261106-cuda-gtk-notices-local.log": "3cccdb981ddfd566995ac544682a97494663f369df18b6458d5b1cc32868815f",
+    "completion-20261106-cuda-hardware-2g-local.log": "b63943ef4c0fe7da61918b8968bfd7038345c32a5835ac29b3281c02f584834e",
+    "completion-20261106-cuda-hardware-kernel-limits-local.log": "07f098e2f7b8e25a7ff6892f20d07879e28ffbdef0e521c887b7f64268ad4d74",
+    "completion-20261106-cuda-hardware-reference-local.log": "dacb0a2ce03ce182a0c7f27ba48614f8d5cdee8425f7d3fb6a21dc603c8c246b",
+    "completion-20261106-cuda-helper-local.log": "78e35241012ba09ca8b2b686baecb0879fa53278ad97c7a8e9cb8977ea4ecd86",
+    "completion-20261106-cuda-local-history-baseline-local.log": "7eb0f9ad793d5dffc6d68b43733f7c52a10d5e9d7bdca1036eb2e2f7de283d8f",
+    "completion-20261106-cuda-notices-local.log": "7a7bcb798441cf030a4f953508275c06f98502631a147df388b2a93b2fea2626"
+  }
+}

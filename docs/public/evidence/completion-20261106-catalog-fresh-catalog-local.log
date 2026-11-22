@@ -1,0 +1,11 @@
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+   Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+    Finished `test` profile [unoptimized] target(s) in 7.28s
+     Running tests/reference.rs (target/debug/deps/reference-fb28522e93a3eec6)
+
+running 1 test
+test catalog::catalog_requires_fresh_pinned_headers_and_preserves_durable_clock_on_restart ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.33s
+

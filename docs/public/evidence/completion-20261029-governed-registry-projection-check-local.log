@@ -1,0 +1,29 @@
+    Checking dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+error[E0609]: no field `registry` on type `StoredState`
+   --> crates/daemon/src/finality.rs:496:66
+    |
+496 |     let registry = if profile.reference_rules()? == 5 && !stored.registry.is_empty() {
+    |                                                                  ^^^^^^^^ unknown field
+    |
+    = note: available fields are: `schema_version`, `profile_fingerprint`, `application_genesis`, `reservation_genesis`, `work_policy` ... and 11 others
+
+error[E0609]: no field `registry` on type `StoredState`
+   --> crates/daemon/src/finality.rs:498:83
+    |
+498 |             dainet_registry::governed::GovernedPolicy::parse(&hex::decode(&stored.registry)?)?;
+    |                                                                                   ^^^^^^^^ unknown field
+    |
+    = note: available fields are: `schema_version`, `profile_fingerprint`, `application_genesis`, `reservation_genesis`, `work_policy` ... and 11 others
+
+error[E0063]: missing field `registry_proof` in initializer of `finality::Bundle`
+   --> crates/daemon/src/finality_admission_tests.rs:309:22
+    |
+309 |     let mut bundle = Bundle {
+    |                      ^^^^^^ missing `registry_proof`
+
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `dainet-daemon` (bin "dainetd") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+Some errors have detailed explanations: E0063, E0609.
+For more information about an error, try `rustc --explain E0063`.
+error: could not compile `dainet-daemon` (bin "dainetd" test) due to 3 previous errors

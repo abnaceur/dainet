@@ -10,6 +10,56 @@ use std::collections::BTreeSet;
 
 const DECISION_DOMAIN: &[u8] = b"dainet/experimental-reference-decision/v1\0";
 
+/// Projection only: the caller must authenticate this reservation and height
+/// through finality proofs. Uses the same payout calculation as ordered state.
+pub fn finalized_outcome(reservation: &Reservation, height: u64) -> Result<(bool, u64, u64)> {
+    ensure!(reservation.remaining == 0, "reservation is still open");
+    let funding = reservation.funding.as_ref().context("missing funding")?;
+    let reserved = funding.lines.iter().try_fold(0_u64, |total, line| {
+        let terms = line.terms.as_ref().context("missing terms")?;
+        total
+            .checked_add(charge(terms, terms.maximum_units)?)
+            .context("reserved overflow")
+    })?;
+    ensure!(
+        reserved <= funding.maximum_debit,
+        "reserved exceeds approval"
+    );
+    let certificate = if reservation.settle_at > 0 && height >= reservation.settle_at {
+        if reservation.adjudication_conflict.is_empty() && reservation.adjudication.is_some() {
+            reservation.adjudication.as_ref()
+        } else if reservation.challenge.is_empty() {
+            reservation.review.as_ref()
+        } else {
+            None
+        }
+    } else {
+        None
+    };
+    if let Some(certificate) = certificate {
+        let payouts = ReservationBook::certificate_payouts(reservation, certificate)?;
+        let charged = payouts.iter().try_fold(0_u64, |total, (_, amount)| {
+            total.checked_add(*amount).context("payout overflow")
+        })?;
+        ensure!(charged <= reserved, "charge exceeds reservation");
+        Ok((
+            certificate
+                .decision
+                .as_ref()
+                .context("missing decision")?
+                .accepted,
+            charged,
+            reserved - charged,
+        ))
+    } else {
+        ensure!(
+            height >= funding.final_deadline,
+            "closed reservation lacks final outcome"
+        );
+        Ok((false, 0, reserved))
+    }
+}
+
 #[derive(Clone, PartialEq, Message)]
 pub struct Decision {
     #[prost(uint32, tag = "1")]
@@ -96,11 +146,23 @@ pub fn validate_decision_fragment(
     height: u64,
     fragment: &DecisionCertificate,
 ) -> Result<(Decision, DecisionVote)> {
+    validate_decision_fragment_for_rules(3, assignment, reservation, phase, height, fragment)
+}
+
+pub fn validate_decision_fragment_for_rules(
+    rules: u32,
+    assignment: &super::Assignment,
+    reservation: &Reservation,
+    phase: u32,
+    height: u64,
+    fragment: &DecisionCertificate,
+) -> Result<(Decision, DecisionVote)> {
+    ensure!(matches!(rules, 3..=8), "unsupported funded rules");
     assignment.validate()?;
     ensure!(matches!(phase, 1 | 2), "decision phase");
     let funding = reservation.funding.as_ref().context("missing funding")?;
     ensure!(
-        funding.version == 2
+        funding.version == if rules >= 7 { 3 } else { 2 }
             && funding.assignment == assignment.id()?
             && funding.provider != funding.payer
             && reservation.remaining > 0
@@ -214,11 +276,23 @@ pub fn aggregate_decision_fragments(
     height: u64,
     fragments: &[DecisionCertificate],
 ) -> Result<DecisionCertificate> {
+    aggregate_decision_fragments_for_rules(3, assignment, reservation, phase, height, fragments)
+}
+
+pub fn aggregate_decision_fragments_for_rules(
+    rules: u32,
+    assignment: &super::Assignment,
+    reservation: &Reservation,
+    phase: u32,
+    height: u64,
+    fragments: &[DecisionCertificate],
+) -> Result<DecisionCertificate> {
+    ensure!(matches!(rules, 3..=8), "unsupported funded rules");
     assignment.validate()?;
     ensure!(matches!(phase, 1 | 2), "decision phase");
     let funding = reservation.funding.as_ref().context("missing funding")?;
     ensure!(
-        funding.version == 2
+        funding.version == if rules >= 7 { 3 } else { 2 }
             && funding.assignment == assignment.id()?
             && funding.provider != funding.payer
             && reservation.remaining > 0
@@ -357,7 +431,7 @@ impl ReservationBook {
         certificate: &DecisionCertificate,
         phase: u32,
     ) -> Result<Decision> {
-        ensure!(self.version == 3, "decisions require reservation rules v3");
+        ensure!(self.version >= 3, "decisions require reservation rules v3");
         let decision = certificate
             .decision
             .as_ref()
@@ -371,13 +445,14 @@ impl ReservationBook {
             .get(&decision.intent)
             .context("unknown decision reservation")?;
         let funding = reservation.funding.as_ref().context("missing funding")?;
+        let assignment = self.assignment_for(&funding.assignment)?;
         ensure!(
             reservation.remaining > 0
                 && decision.genesis == self.id
                 && decision.assignment == funding.assignment
-                && decision.assignment_epoch == self.assignment.epoch
+                && decision.assignment_epoch == assignment.epoch
                 && decision.job == funding.job
-                && decision.suite == self.assignment.suite,
+                && decision.suite == assignment.suite,
             "decision scope mismatch"
         );
         ensure!(
@@ -425,11 +500,7 @@ impl ReservationBook {
                     decision.challenge.is_empty() && self.height < funding.review_deadline,
                     "initial review challenge/deadline"
                 );
-                (
-                    &self.assignment.reviewers,
-                    2,
-                    self.assignment.review_quorum()?,
-                )
+                (&assignment.reviewers, 2, assignment.review_quorum()?)
             }
             2 => {
                 ensure!(
@@ -439,9 +510,9 @@ impl ReservationBook {
                     "adjudication challenge/deadline"
                 );
                 (
-                    &self.assignment.adjudicators,
+                    &assignment.adjudicators,
                     3,
-                    self.assignment.adjudication_quorum()?,
+                    assignment.adjudication_quorum()?,
                 )
             }
             _ => anyhow::bail!("unsupported decision phase"),
@@ -496,6 +567,7 @@ impl ReservationBook {
         phase: u32,
     ) -> Result<()> {
         let decision = self.validate_decision_certificate(&certificate, phase)?;
+        let challenge_blocks = self.assignment_for(&decision.assignment)?.challenge_blocks;
         let reservation = self
             .reservations
             .get_mut(&decision.intent)
@@ -503,7 +575,9 @@ impl ReservationBook {
         match phase {
             1 => {
                 if let Some(existing) = &reservation.review {
-                    if existing == &certificate {
+                    if existing == &certificate
+                        || (self.version >= 6 && existing.decision.as_ref() == Some(&decision))
+                    {
                         return Ok(());
                     }
                     ensure!(
@@ -523,12 +597,14 @@ impl ReservationBook {
                 reservation.review = Some(certificate);
                 reservation.settle_at = self
                     .height
-                    .checked_add(self.assignment.challenge_blocks)
+                    .checked_add(challenge_blocks)
                     .context("review settlement height overflow")?;
             }
             2 => {
                 if let Some(existing) = &reservation.adjudication {
-                    if existing == &certificate {
+                    if existing == &certificate
+                        || (self.version >= 6 && existing.decision.as_ref() == Some(&decision))
+                    {
                         return Ok(());
                     }
                     ensure!(
@@ -571,16 +647,10 @@ impl ReservationBook {
         charge(terms, units)
     }
 
-    fn finalize_certificate(
-        &mut self,
-        intent: &[u8],
-        final_certificate: DecisionCertificate,
-    ) -> Result<()> {
-        let reservation = self
-            .reservations
-            .get(intent)
-            .context("missing final reservation")?
-            .clone();
+    fn certificate_payouts(
+        reservation: &Reservation,
+        final_certificate: &DecisionCertificate,
+    ) -> Result<Vec<(Vec<u8>, u64)>> {
         let funding = reservation.funding.as_ref().context("missing funding")?;
         let decision = final_certificate
             .decision
@@ -590,7 +660,7 @@ impl ReservationBook {
         if decision.accepted {
             payouts.push((
                 funding.provider.clone(),
-                Self::role_amount(&reservation, 1, &funding.provider, decision.provider_units)?,
+                Self::role_amount(reservation, 1, &funding.provider, decision.provider_units)?,
             ));
         }
         let review_is_payable = reservation.review.as_ref().is_some_and(|certificate| {
@@ -603,7 +673,7 @@ impl ReservationBook {
             for vote in &reservation.review.as_ref().expect("checked review").votes {
                 payouts.push((
                     vote.key.clone(),
-                    Self::role_amount(&reservation, 2, &vote.key, 1)?,
+                    Self::role_amount(reservation, 2, &vote.key, 1)?,
                 ));
             }
         }
@@ -611,10 +681,25 @@ impl ReservationBook {
             for vote in &final_certificate.votes {
                 payouts.push((
                     vote.key.clone(),
-                    Self::role_amount(&reservation, 3, &vote.key, 1)?,
+                    Self::role_amount(reservation, 3, &vote.key, 1)?,
                 ));
             }
         }
+        Ok(payouts)
+    }
+
+    fn finalize_certificate(
+        &mut self,
+        intent: &[u8],
+        final_certificate: DecisionCertificate,
+    ) -> Result<()> {
+        let reservation = self
+            .reservations
+            .get(intent)
+            .context("missing final reservation")?
+            .clone();
+        let funding = reservation.funding.as_ref().context("missing funding")?;
+        let payouts = Self::certificate_payouts(&reservation, &final_certificate)?;
         let total = payouts.iter().try_fold(0_u64, |sum, (_, amount)| {
             sum.checked_add(*amount).context("payout overflow")
         })?;
@@ -626,6 +711,7 @@ impl ReservationBook {
                 .accounts
                 .get_mut(payee)
                 .context("missing payout account")?;
+            crate::account_totals::AccountTotals::receive(account, *amount)?;
             account.available = account
                 .available
                 .checked_add(*amount)
@@ -636,6 +722,7 @@ impl ReservationBook {
             .accounts
             .get_mut(&funding.payer)
             .context("missing payer")?;
+        crate::account_totals::AccountTotals::close(payer, reservation.remaining, total)?;
         payer.available = payer
             .available
             .checked_add(refund)
@@ -661,6 +748,7 @@ impl ReservationBook {
             .accounts
             .get_mut(&funding.payer)
             .context("missing payer")?;
+        crate::account_totals::AccountTotals::close(payer, reservation.remaining, 0)?;
         payer.available = payer
             .available
             .checked_add(reservation.remaining)

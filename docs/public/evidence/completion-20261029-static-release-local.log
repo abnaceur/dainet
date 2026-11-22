@@ -1,0 +1,6 @@
+   Compiling dainet-public-application v0.1.0-dev (/workspace/crates/public-application)
+   Compiling dainet-finality-verifier v0.1.0-dev (/workspace/crates/finality-verifier)
+   Compiling dainet-reference-execution v0.1.0-dev (/workspace/crates/reference-execution)
+   Compiling dainet-consensus-adapter v0.1.0-dev (/workspace/crates/consensus-adapter)
+   Compiling dainet-daemon v0.1.0-dev (/workspace/crates/daemon)
+    Finished `release` profile [optimized] target(s) in 30.51s

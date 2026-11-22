@@ -1,4 +1,5 @@
 use crate::runtime_client::Engine;
+mod public;
 use anyhow::{bail, Result};
 use axum::{
     extract::{DefaultBodyLimit, State},
@@ -191,7 +192,7 @@ async fn respond(app: App, request: Text, chat: bool) -> Response {
             model_root: request.model,
             prompt: request.prompt,
             max_tokens,
-            device: request.device.unwrap_or_else(|| "cpu".into()),
+            device: request.device.unwrap_or_default(),
             mode: request.mode.unwrap_or_else(|| "local".into()),
             max_budget: request.max_budget.unwrap_or(32),
             assistant_prefix: request.assistant_prefix,
@@ -309,10 +310,18 @@ async fn models(State(app): State<App>, headers: HeaderMap) -> Response {
             .map(|g| g.local_models.clone())
             .unwrap_or_default()
     };
-    let models:Vec<_>=roots.iter().map(|root| {
+    let mut models:Vec<_>=roots.iter().map(|root| {
         let model=app.engine.store.lock().ok().and_then(|store|store.manifest(root).ok()).and_then(|bytes|dainet_store::manifest::verify(&bytes).ok());
         json!({"id":root,"object":"model","owned_by":if app.engine.registry.is_some(){"controlled-quorum"}else{"local-test-policy"},"name":model.as_ref().map(|v|v.name.as_str()).unwrap_or("Stored model"),"architecture":model.as_ref().map(|v|v.architecture.as_str()).unwrap_or("unknown"),"runtime":model.as_ref().map(|v|v.runtime.as_str()).unwrap_or("unknown"),"strategies":model.as_ref().map(|v|v.strategies.clone()).unwrap_or_default(),"test_fixture":model.as_ref().is_some_and(|v|v.tested_compatibility.to_ascii_lowercase().contains("untrained protocol fixture"))})
     }).collect();
+    if app.engine.config.mode != "private" {
+        if let Ok(Some(state)) = crate::finality::settlement_state(&app.engine.config) {
+            let root = format!("blake3:{}", hex::encode(&state.assignment.model));
+            if state.policy_enabled && !roots.contains(&root) {
+                models.push(json!({"id":root,"object":"model","owned_by":"public-governed-assignment","name":"Public reference model","architecture":"llama","runtime":"smollm2-135m-instruct-v1","strategies":["remote"],"test_fixture":false}));
+            }
+        }
+    }
     Json(json!({"object":"list","data":models})).into_response()
 }
 async fn status(State(app): State<App>, headers: HeaderMap) -> Response {
@@ -338,14 +347,21 @@ async fn status(State(app): State<App>, headers: HeaderMap) -> Response {
                 .count()
         })
         .unwrap_or(0);
-    let available = app
-        .engine
-        .ledger
-        .as_ref()
-        .and_then(|ledger| ledger.lock().ok())
-        .and_then(|ledger| ledger.balance(&app.engine.identity.node_id()).ok())
-        .map(|balance| balance.available);
-    Json(json!({"version":1,"paused":*app.engine.paused.borrow(),"sharing":app.engine.config.sharing,"connected_peers":connected,"compute_peers":compute,"available_credits":available})).into_response()
+    let public = app.engine.config.mode != "private";
+    let available = if public {
+        crate::finality::settlement_state(&app.engine.config)
+            .ok()
+            .flatten()
+            .map(|state| json!(state.available))
+    } else {
+        app.engine
+            .ledger
+            .as_ref()
+            .and_then(|ledger| ledger.lock().ok())
+            .and_then(|ledger| ledger.balance(&app.engine.identity.node_id()).ok())
+            .map(|balance| json!(balance.available))
+    };
+    Json(json!({"version":1,"network_mode":app.engine.config.mode,"credit_kind":if public {"public-finalized"}else{"private-provisional"},"paused":*app.engine.paused.borrow(),"sharing":app.engine.config.sharing,"connected_peers":connected,"compute_peers":compute,"available_credits":available})).into_response()
 }
 async fn metrics(State(app): State<App>, headers: HeaderMap) -> Response {
     if !authorized(&headers, &app) {
@@ -411,6 +427,21 @@ pub async fn start(engine: Engine) -> Result<Option<tokio::task::JoinHandle<Resu
         .route("/v1/status", get(status))
         .route("/v1/chat/completions", post(chat))
         .route("/v1/completions", post(text))
+        .route(
+            "/v1/public/quotes",
+            post(public::quote).layer(DefaultBodyLimit::max(8192)),
+        )
+        .route(
+            "/v1/public/requests",
+            get(public::list)
+                .post(public::approve)
+                .layer(DefaultBodyLimit::max(55_000)),
+        )
+        .route("/v1/public/requests/{intent}", get(public::status))
+        .route(
+            "/v1/public/requests/{intent}/cancel",
+            post(public::cancel).layer(DefaultBodyLimit::max(128)),
+        )
         .route("/metrics", get(metrics))
         .layer(DefaultBodyLimit::max(16384))
         .with_state(app);

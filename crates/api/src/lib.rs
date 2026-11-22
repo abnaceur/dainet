@@ -106,9 +106,186 @@ fn default_quota() -> u64 {
     1024 * 1024 * 1024
 }
 
+/// Explicit owner prices for the one supported public reference workload.
+/// Absence disables quotes; joining never opts the owner into paid execution.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct PublicPricing {
+    pub inference_numerator: u64,
+    pub inference_denominator: u64,
+    pub verification_numerator: u64,
+    pub verification_denominator: u64,
+}
+impl PublicPricing {
+    pub fn validate(&self) -> Result<()> {
+        for (n, d) in [
+            (self.inference_numerator, self.inference_denominator),
+            (self.verification_numerator, self.verification_denominator),
+        ] {
+            if n == 0 || n > 1_000_000_000 || d == 0 || d > 1_000_000_000 {
+                bail!("public prices must be positive bounded rational credit subunits");
+            }
+        }
+        Ok(())
+    }
+    pub fn rate(&self, role: u32) -> Result<(u64, u64)> {
+        self.validate()?;
+        match role {
+            1 => Ok((self.inference_numerator, self.inference_denominator)),
+            2 | 3 => Ok((self.verification_numerator, self.verification_denominator)),
+            _ => bail!("unsupported priced role"),
+        }
+    }
+}
+
+/// Optional owner prices for verified-byte delivery and its assigned reviewers.
+/// Inference prices never imply consent to sell transfer services.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct TransferPricing {
+    pub byte_numerator: u64,
+    pub byte_denominator: u64,
+    pub verification_numerator: u64,
+    pub verification_denominator: u64,
+}
+impl TransferPricing {
+    pub fn validate(&self) -> Result<()> {
+        for value in [
+            self.byte_numerator,
+            self.byte_denominator,
+            self.verification_numerator,
+            self.verification_denominator,
+        ] {
+            if !(1..=1_000_000_000).contains(&value) {
+                bail!("transfer prices must be positive bounded rational credit subunits");
+            }
+        }
+        Ok(())
+    }
+    pub fn rate(&self, role: u32) -> Result<(u64, u64)> {
+        self.validate()?;
+        match role {
+            1 => Ok((self.byte_numerator, self.byte_denominator)),
+            2 | 3 => Ok((self.verification_numerator, self.verification_denominator)),
+            _ => bail!("unsupported transfer role"),
+        }
+    }
+}
+
+/// Separate owner prices per completed validation suite and independent review.
+/// Neither inference prices nor registry voting eligibility enables this service.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct ValidationPricing {
+    pub run_numerator: u64,
+    pub run_denominator: u64,
+    pub verification_numerator: u64,
+    pub verification_denominator: u64,
+}
+impl ValidationPricing {
+    pub fn validate(&self) -> Result<()> {
+        for value in [
+            self.run_numerator,
+            self.run_denominator,
+            self.verification_numerator,
+            self.verification_denominator,
+        ] {
+            if !(1..=1_000_000_000).contains(&value) {
+                bail!("validation prices must be positive bounded rational credit subunits");
+            }
+        }
+        Ok(())
+    }
+    pub fn rate(&self, role: u32) -> Result<(u64, u64)> {
+        self.validate()?;
+        match role {
+            1 => Ok((self.run_numerator, self.run_denominator)),
+            2 | 3 => Ok((self.verification_numerator, self.verification_denominator)),
+            _ => bail!("unsupported validation role"),
+        }
+    }
+}
+
+/// Separate owner prices per completed fixed pipeline stage and independent review.
+/// Existing whole-inference prices do not enable this service.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct PipelinePricing {
+    pub stage_numerator: u64,
+    pub stage_denominator: u64,
+    pub verification_numerator: u64,
+    pub verification_denominator: u64,
+}
+impl PipelinePricing {
+    pub fn validate(&self) -> Result<()> {
+        for value in [
+            self.stage_numerator,
+            self.stage_denominator,
+            self.verification_numerator,
+            self.verification_denominator,
+        ] {
+            if !(1..=1_000_000_000).contains(&value) {
+                bail!("pipeline prices must be positive bounded rational credit subunits");
+            }
+        }
+        Ok(())
+    }
+    pub fn rate(&self, role: u32) -> Result<(u64, u64)> {
+        self.validate()?;
+        match role {
+            1 => Ok((self.stage_numerator, self.stage_denominator)),
+            2 | 3 => Ok((self.verification_numerator, self.verification_denominator)),
+            _ => bail!("unsupported pipeline role"),
+        }
+    }
+}
+
+/// Separate owner consent for bounded sampled custody, priced in byte-seconds.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct CustodyPricing {
+    pub byte_second_numerator: u64,
+    pub byte_second_denominator: u64,
+    pub verification_numerator: u64,
+    pub verification_denominator: u64,
+}
+impl CustodyPricing {
+    pub fn validate(&self) -> Result<()> {
+        for value in [
+            self.byte_second_numerator,
+            self.byte_second_denominator,
+            self.verification_numerator,
+            self.verification_denominator,
+        ] {
+            if !(1..=1_000_000_000).contains(&value) {
+                bail!("custody prices must be positive bounded rational credit subunits");
+            }
+        }
+        Ok(())
+    }
+    pub fn rate(&self, role: u32) -> Result<(u64, u64)> {
+        self.validate()?;
+        match role {
+            1 => Ok((self.byte_second_numerator, self.byte_second_denominator)),
+            2 | 3 => Ok((self.verification_numerator, self.verification_denominator)),
+            _ => bail!("unsupported custody role"),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Config {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub public_pipeline_pricing: Option<PipelinePricing>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub public_validation_pricing: Option<ValidationPricing>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub public_custody_pricing: Option<CustodyPricing>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub public_transfer_pricing: Option<TransferPricing>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub public_pricing: Option<PublicPricing>,
     #[serde(default)]
     pub replication: Replication,
     #[serde(default)]
@@ -142,6 +319,11 @@ pub struct Config {
 impl Config {
     pub fn system() -> Self {
         Self {
+            public_transfer_pricing: None,
+            public_custody_pricing: None,
+            public_validation_pricing: None,
+            public_pipeline_pricing: None,
+            public_pricing: None,
             replication: Default::default(),
             reputation: Default::default(),
             schema_version: 1,
@@ -184,6 +366,21 @@ impl Config {
         })
     }
     pub fn validate(&self) -> Result<()> {
+        if let Some(pricing) = &self.public_transfer_pricing {
+            pricing.validate()?;
+        }
+        if let Some(pricing) = &self.public_pipeline_pricing {
+            pricing.validate()?;
+        }
+        if let Some(pricing) = &self.public_validation_pricing {
+            pricing.validate()?;
+        }
+        if let Some(pricing) = &self.public_custody_pricing {
+            pricing.validate()?;
+        }
+        if let Some(pricing) = &self.public_pricing {
+            pricing.validate()?;
+        }
         if let Some(policy) = &self.registry {
             policy.validate()?;
         }
@@ -262,6 +459,9 @@ impl Config {
                 };
                 if profile.kind != expected_kind {
                     bail!("public network profile kind does not match configured mode");
+                }
+                if !profile.invited_nodes.is_empty() && network.allowlist != profile.invited_nodes {
+                    bail!("invited configuration differs from pinned roster");
                 }
                 let fingerprint = self
                     .trusted_profile_fingerprint

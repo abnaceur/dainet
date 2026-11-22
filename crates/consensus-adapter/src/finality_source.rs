@@ -4,11 +4,13 @@
 use anyhow::{ensure, Context, Result};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use dainet_finality_verifier::decode_light_block_json;
-use futures::StreamExt;
+use futures::{stream, StreamExt, TryStreamExt};
+use prost::Message;
 use serde_json::{json, Value};
-use std::time::Duration;
+use std::{collections::BTreeMap, time::Duration};
 
 const MAX_RPC_RESPONSE: usize = 1_048_576;
+const MAX_HEADERS: u32 = 32;
 
 #[derive(Clone, Debug)]
 pub struct Watch {
@@ -22,6 +24,44 @@ pub struct Query {
     pub height: u64,
     pub policy: [u8; 32],
     pub watches: Vec<Watch>,
+    pub maximum_headers: u32,
+    pub headers_only: bool,
+    pub catalog_genesis: Option<[u8; 32]>,
+    pub catalog_policies: Vec<[u8; 32]>,
+}
+
+// Decode only a bounded routing hint from the source's own ABCI response. This
+// deliberately does not authenticate a header or proof and never authorizes work.
+#[derive(Clone, PartialEq, Message)]
+struct AssignmentHint {
+    #[prost(message, optional, tag = "2")]
+    leaf: Option<dainet_public_application::proof::Leaf>,
+}
+fn untrusted_funded_policy(encoded: &str) -> Result<[u8; 32]> {
+    ensure!(
+        encoded.len() <= 2 * dainet_public_application::reference::proof::MAX_PROOF,
+        "assignment routing hint size"
+    );
+    let bytes = hex::decode(encoded)?;
+    let leaf = AssignmentHint::decode(bytes.as_slice())?
+        .leaf
+        .context("assignment routing leaf")?;
+    ensure!(
+        leaf.kind == 5,
+        "catalog funding needs historical assignment"
+    );
+    let assignment =
+        dainet_settlement::reference_funding::Assignment::decode(leaf.value.as_slice())?;
+    assignment.validate_for_rules(8)?;
+    ensure!(
+        assignment.encode_to_vec() == leaf.value && assignment.id()? == leaf.key,
+        "assignment routing hint encoding/key"
+    );
+    assignment
+        .policy
+        .as_slice()
+        .try_into()
+        .context("assignment routing policy")
 }
 
 struct Source {
@@ -170,12 +210,52 @@ async fn application_proof(
     Ok(hex::encode(proof))
 }
 
+async fn state_proof(source: &Source, kind: &str, key: &[u8; 32], height: u64) -> Result<String> {
+    match application_proof(
+        source,
+        &format!("/dainet/reference/{kind}-state/v1"),
+        key,
+        height,
+    )
+    .await
+    {
+        Ok(proof) => Ok(proof),
+        // Older adapters still serve inclusion. A failed/absent query never
+        // becomes a zero account or a reservation absence claim.
+        Err(_) => {
+            application_proof(source, &format!("/dainet/reference/{kind}/v1"), key, height).await
+        }
+    }
+}
+
 pub async fn bundle(rpc_address: &str, checkpoint_height: u64, query: &Query) -> Result<Vec<u8>> {
     ensure!(
-        checkpoint_height > 1 && query.height > checkpoint_height,
+        query
+            .catalog_genesis
+            .is_none_or(|g| !query.headers_only && g.iter().any(|b| *b != 0)),
+        "invalid catalog selector"
+    );
+    ensure!(
+        checkpoint_height > 1
+            && (if query.headers_only {
+                query.height > 0 && query.maximum_headers <= 4 && query.watches.is_empty()
+            } else {
+                query.height > checkpoint_height
+            })
+            && (1..=MAX_HEADERS).contains(&query.maximum_headers),
         "invalid finality height"
     );
     ensure!(query.watches.len() <= 64, "too many reservation queries");
+    ensure!(
+        query.catalog_policies.len() <= 8
+            && (query.catalog_policies.is_empty() || query.catalog_genesis.is_some())
+            && query
+                .catalog_policies
+                .iter()
+                .all(|p| p.iter().any(|b| *b != 0))
+            && query.catalog_policies.windows(2).all(|p| p[0] < p[1]),
+        "invalid catalog policy page"
+    );
     let rpc_address = dainet_api::consensus::validate_loopback(rpc_address)?;
     let source = Source {
         client: reqwest::Client::builder()
@@ -185,21 +265,44 @@ pub async fn bundle(rpc_address: &str, checkpoint_height: u64, query: &Query) ->
             .build()?,
         rpc: format!("http://{rpc_address}"),
     };
+    let status = rpc(&source, "status", &[]).await?;
+    let latest = status
+        .pointer("/sync_info/latest_block_height")
+        .and_then(Value::as_str)
+        .context("missing latest block height")?
+        .parse::<u64>()?;
+    ensure!(
+        query.height <= latest,
+        "requested finality height unavailable"
+    );
+    let count = u64::from(query.maximum_headers).min(latest - query.height + 1);
+    let blocks = stream::iter(query.height..query.height + count)
+        .map(|height| light_block(&source, height))
+        .buffered(4)
+        .try_collect::<Vec<_>>()
+        .await?;
+    if query.headers_only {
+        let bytes = serde_json::to_vec(&json!({"schema_version":4,"light_blocks":blocks}))?;
+        ensure!(
+            bytes.len() <= MAX_RPC_RESPONSE,
+            "recovery header bundle too large"
+        );
+        return Ok(bytes);
+    }
     let checkpoint = light_block(&source, checkpoint_height).await?;
-    let block = light_block(&source, query.height).await?;
-    let proof = application_proof(
-        &source,
-        "/dainet/reference/account/v1",
-        &query.account,
-        query.height - 1,
-    )
-    .await
-    .unwrap_or_default();
+    let proof_height = query
+        .height
+        .checked_add(count)
+        .and_then(|height| height.checked_sub(2))
+        .context("proof height overflow")?;
+    let proof = state_proof(&source, "account", &query.account, proof_height)
+        .await
+        .unwrap_or_default();
     let assignment = application_proof(
         &source,
         "/dainet/reference/assignment/v1",
         &query.policy,
-        query.height - 1,
+        proof_height,
     )
     .await
     .unwrap_or_default();
@@ -207,7 +310,16 @@ pub async fn bundle(rpc_address: &str, checkpoint_height: u64, query: &Query) ->
         &source,
         "/dainet/reference/policy/v1",
         &query.policy,
-        query.height - 1,
+        proof_height,
+    )
+    .await
+    .unwrap_or_default();
+    let mut payer_proofs = BTreeMap::from([(query.account, proof.clone())]);
+    let registry = application_proof(
+        &source,
+        "/dainet/reference/current-registry/v1",
+        &query.policy,
+        proof_height,
     )
     .await
     .unwrap_or_default();
@@ -216,30 +328,120 @@ pub async fn bundle(rpc_address: &str, checkpoint_height: u64, query: &Query) ->
         if proof.is_empty() || assignment.is_empty() || policy.is_empty() {
             break;
         }
-        let Ok(reservation) = application_proof(
-            &source,
-            "/dainet/reference/reservation/v1",
-            &watch.intent,
-            query.height - 1,
-        )
-        .await
+        let Ok(reservation) =
+            state_proof(&source, "reservation", &watch.intent, proof_height).await
         else {
             continue;
         };
-        views.push(json!({
+        if let std::collections::btree_map::Entry::Vacant(entry) = payer_proofs.entry(watch.payer) {
+            let Ok(payer_proof) = state_proof(&source, "account", &watch.payer, proof_height).await
+            else {
+                continue;
+            };
+            entry.insert(payer_proof);
+        }
+        let funded_assignment = application_proof(
+            &source,
+            "/dainet/reference/funded-assignment/v1",
+            &watch.intent,
+            proof_height,
+        )
+        .await
+        .unwrap_or_else(|_| assignment.clone());
+        // Legacy fallback still has to match the authenticated reservation at
+        // the consumer; it cannot substitute current authority for old work.
+        let (funded_policy, funded_policy_proof) = if query.catalog_genesis.is_some()
+            && funded_assignment != assignment
+        {
+            let Ok(key) = untrusted_funded_policy(&funded_assignment) else {
+                continue;
+            };
+            let Ok(proof) =
+                application_proof(&source, "/dainet/reference/policy/v1", &key, proof_height).await
+            else {
+                continue;
+            };
+            (key, proof)
+        } else {
+            (query.policy, policy.clone())
+        };
+        let mut view = json!({
             "payer":hex::encode(watch.payer),"intent":hex::encode(watch.intent),
-            "policy":hex::encode(query.policy),"account_proof":proof,
-            "reservation_proof":reservation,"assignment_proof":assignment,
-            "policy_proof":policy
-        }));
+            "policy":hex::encode(funded_policy),"account_proof":proof,
+            "payer_account_proof":payer_proofs[&watch.payer],
+            "reservation_proof":reservation,"assignment_proof":funded_assignment,
+            "policy_proof":funded_policy_proof
+        });
+        let funded_registry = application_proof(
+            &source,
+            "/dainet/reference/funded-registry/v1",
+            &watch.intent,
+            proof_height,
+        )
+        .await
+        .unwrap_or_default();
+        if !funded_registry.is_empty() {
+            view["registry_proof"] = json!(funded_registry);
+        }
+        views.push(view);
     }
-    let bytes = serde_json::to_vec(&json!({
-        "schema_version":1,"checkpoint_light_block":checkpoint,"light_block":block,
+    let mut result = json!({
+        "schema_version":3,"checkpoint_light_block":checkpoint,"light_blocks":blocks,
         "account_proof":proof,"assignment_proof":assignment,"policy_proof":policy,"views":views
-    }))?;
+    });
+    // Omit the additive field on legacy applications, including for older
+    // consumers that reject unknown fields. Consumers still verify its scope.
+    if !registry.is_empty() {
+        result["registry_proof"] = json!(registry);
+    }
+    if let Some(genesis) = &query.catalog_genesis {
+        let catalog = application_proof(
+            &source,
+            "/dainet/reference/catalog/v1",
+            genesis,
+            proof_height,
+        )
+        .await?;
+        result["schema_version"] = json!(5);
+        result["catalog_proof"] = json!(catalog);
+        let mut slots = Vec::with_capacity(query.catalog_policies.len());
+        for chunk in query.catalog_policies.chunks(4) {
+            let mut pending = futures::stream::FuturesOrdered::new();
+            for key in chunk {
+                let source = &source;
+                let assignment = &assignment;
+                let policy = &policy;
+                let registry = &registry;
+                pending.push_back(async move {
+                    if *key == query.policy {
+                        Ok(json!({"policy":hex::encode(key),"assignment_proof":assignment,"policy_proof":policy,"registry_proof":registry}))
+                    } else {
+                        catalog_slot(source, key, proof_height).await
+                    }
+                });
+            }
+            while let Some(slot) = pending.next().await {
+                slots.push(slot?);
+            }
+        }
+        result["catalog_slots"] = json!(slots);
+    }
+    let bytes = serde_json::to_vec(&result)?;
     ensure!(
         bytes.len() <= MAX_RPC_RESPONSE,
         "finality bundle exceeds bound"
     );
     Ok(bytes)
+}
+
+async fn catalog_slot(source: &Source, key: &[u8; 32], height: u64) -> Result<Value> {
+    let assignment =
+        application_proof(source, "/dainet/reference/assignment/v1", key, height).await?;
+    let policy = application_proof(source, "/dainet/reference/policy/v1", key, height).await?;
+    let registry = application_proof(source, "/dainet/reference/current-registry/v1", key, height)
+        .await
+        .unwrap_or_default();
+    Ok(
+        json!({"policy":hex::encode(key),"assignment_proof":assignment,"policy_proof":policy,"registry_proof":registry}),
+    )
 }

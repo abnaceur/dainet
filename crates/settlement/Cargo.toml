@@ -12,5 +12,6 @@ workspace = true
 [dependencies]
 anyhow.workspace = true
 prost.workspace = true
+serde.workspace = true
 blake3.workspace = true
 ed25519-dalek.workspace = true

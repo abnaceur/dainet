@@ -1,0 +1,16 @@
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+   Compiling dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+   Compiling dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+   Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+    Finished `test` profile [unoptimized] target(s) in 9.65s
+     Running unittests src/lib.rs (target/debug/deps/dainet_scheduler-027237c1018eea96)
+
+running 3 tests
+test public_pipeline::tests::hybrid_exact_dependencies_clock_expiry_and_concurrent_allocation ... ok
+test public_pipeline::tests::finite_stage_allocation_is_atomic_and_never_reset_by_restart_stop_or_refund ... ok
+test public_pipeline::tests::quote_migration_preserves_legacy_rows_and_dispatch_scope_guards ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 20 filtered out; finished in 0.94s
+

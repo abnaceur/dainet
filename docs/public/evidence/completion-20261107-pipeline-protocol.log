@@ -1,0 +1,10 @@
+   Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+    Finished `test` profile [unoptimized] target(s) in 1.99s
+     Running unittests src/lib.rs (target/debug/deps/dainet_protocol-6f8e3a5d7a69075f)
+
+running 2 tests
+test pipeline::tests::complete_stage_transcripts_bind_exact_inputs_but_normalize_local_job_and_time ... ok
+test pipeline::tests::typed_broker_and_evidence_reject_cross_stage_self_work_and_result_substitution ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.01s
+

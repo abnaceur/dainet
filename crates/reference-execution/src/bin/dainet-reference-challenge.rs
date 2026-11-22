@@ -37,10 +37,18 @@ fn commitment(value: &str) -> Result<[u8; 32]> {
 }
 
 fn main() -> Result<()> {
-    let args: Vec<String> = env::args().collect();
+    let mut args: Vec<String> = env::args().collect();
+    let rules: u32 = if args.get(1).is_some_and(|arg| arg == "--rules") {
+        let value = args.get(2).context("--rules requires a version")?.parse()?;
+        args.drain(1..3);
+        value
+    } else {
+        3
+    };
+    ensure!(matches!(rules, 3..=8), "unsupported funded rules");
     ensure!(
         args.len() == 8,
-        "usage: dainet-reference-challenge <identity.key> <assignment.pb> <reservation.pb> <account.pb> <state-height> <challenge-hex32> <output.tx>"
+        "usage: dainet-reference-challenge [--rules VERSION] <identity.key> <assignment.pb> <reservation.pb> <account.pb> <state-height> <challenge-hex32> <output.tx>"
     );
     let signer = Identity::load(Path::new(&args[1]))?;
     let assignment: Assignment = canonical(&args[2], "assignment")?;
@@ -56,7 +64,7 @@ fn main() -> Result<()> {
         .context("missing funded reservation")?;
     let key = signer.public_key();
     ensure!(
-        funding.version == 2
+        funding.version == if rules >= 7 { 3 } else { 2 }
             && funding.assignment == assignment.id()?
             && account.key == key
             && reservation.remaining > 0

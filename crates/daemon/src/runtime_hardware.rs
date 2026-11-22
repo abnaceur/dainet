@@ -2,6 +2,7 @@ use anyhow::{bail, Context, Result};
 use std::{process::Stdio, time::Duration};
 use tokio::process::Command;
 pub struct Gpu {
+    pub uuid: String,
     pub total: u64,
     pub free: u64,
     pub temperature: u32,
@@ -14,7 +15,7 @@ pub async fn gpu(index: u32) -> Result<Gpu> {
         Duration::from_secs(2),
         Command::new("/usr/bin/nvidia-smi")
             .args([
-                "--query-gpu=memory.total,memory.free,temperature.gpu",
+                "--query-gpu=memory.total,memory.free,temperature.gpu,uuid",
                 "--format=csv,noheader,nounits",
                 "--id",
             ])
@@ -30,10 +31,11 @@ pub async fn gpu(index: u32) -> Result<Gpu> {
     }
     let text = std::str::from_utf8(&output.stdout)?;
     let values: Vec<_> = text.trim().split(',').map(str::trim).collect();
-    if values.len() != 3 {
+    if values.len() != 4 || !dainet_resource_agent::valid_gpu_uuid(values[3]) {
         bail!("invalid GPU telemetry");
     }
     Ok(Gpu {
+        uuid: values[3].to_string(),
         total: values[0]
             .parse::<u64>()?
             .checked_mul(1048576)

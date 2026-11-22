@@ -11,8 +11,14 @@ resource controls, model inspection, streamed inference and credit history. The
 confirmed [public credit policy](docs/public/CREDIT_POLICY.md) pays for useful
 verified service rather than electricity or advertised capacity; funded first
 contributions and optional sponsored introductions are separate. Public issuance
-and final settlement remain unimplemented. See the desktop guide and status for
-candidate packages, exact validation evidence and outstanding release gates.
+remains disabled. Candidate source includes governed reference settlement,
+signed peer quotes, desktop/browser funding and result controls, and authenticated
+expired-unfunded recovery. A separate funded content-transfer path now includes
+byte-price controls, desktop review, verified peer delivery and receipt recovery;
+the complete public paid
+lifecycle and launch gates remain unaccepted. See the
+[strict launch requirements](docs/public/PUBLIC_LAUNCH_REQUIREMENTS.md) and status
+for source gaps, candidate packages and exact validation evidence.
 
 ## Linux quick start
 

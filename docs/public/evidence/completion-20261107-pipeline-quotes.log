@@ -1,0 +1,14 @@
+   Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+    Finished `test` profile [unoptimized] target(s) in 1.90s
+     Running unittests src/lib.rs (target/debug/deps/dainet_protocol-6f8e3a5d7a69075f)
+
+running 6 tests
+test public_work::tests::validation_quotes_bind_proposal_single_suite_and_reject_cross_service_replay ... ok
+test public_work::tests::pipeline_quotes_bind_maximum_input_parent_ceiling_and_one_stage ... ok
+test public_work::tests::scoped_quotes_bind_sequence_and_require_explicit_funding_rules ... ok
+test public_work::tests::custody_quotes_bind_exact_byte_seconds_and_sampling_without_cross_service_prices ... ok
+test public_work::tests::signed_prices_bind_all_roles_and_the_entire_confirmed_spend ... ok
+test public_work::tests::transfer_quotes_bind_exact_bytes_destination_and_explicit_work_class ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.28s
+

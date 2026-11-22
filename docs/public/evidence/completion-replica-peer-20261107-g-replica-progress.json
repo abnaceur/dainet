@@ -1,0 +1,52 @@
+{
+  "scope": "same-host candidate development; not independent acceptance",
+  "recovered": {
+    "allocated_ceiling": 40,
+    "attempts": [
+      {
+        "charged": null,
+        "created": 1794003634,
+        "finality": null,
+        "historical": false,
+        "intent": "aed67977ccfcc23fb167d9d2d05472feb7f027c85f2ddd338c9623b58b6731ac",
+        "provider": "7bdabe5026ffd66a30797b9296c84dc9aa93ca53fdb9a62438e682b734770f2f",
+        "refunded": null,
+        "slot": 0,
+        "status": null
+      }
+    ],
+    "clock_floor": 1794003634,
+    "id": "79d729a52ce88b5bf174862eac3298dd87bc36368b6444f84dd0b91c3fbd7b7a",
+    "policy": {
+      "assignment": "b0c29b390e8eba1088621de89ec5cdb9256e279ddc4bdeff0ade6c08b9f48946",
+      "attempt_debit": 40,
+      "chunks": [
+        "blake3:5d70d2a20e55eadf2f6e5070dd80e4ca8225b5e90fb3e034a8a7163b23d99cc3",
+        "blake3:7c74868beed063fc5d6fe487366bbd0cc739112f29a242291375042e77269dc4",
+        "blake3:e8dd54c2d9cd1edc06f2f9d1b3e7fdf51ddb777ee3e82597fde6766dae655c56"
+      ],
+      "created": 1794003617,
+      "expires": 1794007217,
+      "fingerprint": "f46c5326d3f1a601be082c826e1cc9a8d141b92281b496b516df609155f14b2a",
+      "genesis": "3cfb66c502a2319eefee8a1c0bf84a92f1baa6c518f2d862fbb668b44d7bf3b0",
+      "lease_seconds": 30,
+      "maximum_attempts": 2,
+      "maximum_debit": 80,
+      "network": "controlled-custody-loopback",
+      "nonce": "56bca8d27f891a02c44b822174b15c0c73f96c761b96d4fa6acb4a552f7e668a",
+      "payer": "3938f4cd7744747bed20865122b8e7f159ac79e25c516cddedfa9bd43736827b",
+      "providers": [
+        "37437b64c7a066ecca5a641639241fcba8781d106f63d23990029f25c0eb4a52",
+        "7bdabe5026ffd66a30797b9296c84dc9aa93ca53fdb9a62438e682b734770f2f"
+      ],
+      "reservation_genesis": "8d8003b4722c9da0a34f0e55a30352fb75f18bda9e813cda9345bbf04be82708",
+      "response_seconds": 15,
+      "root": "blake3:eaa85cd408e312e2502e99861c83a00da148a1cdfb95b6d661aa11cb1d86a089",
+      "slots": 1,
+      "version": 1
+    },
+    "scope": "Historical custody rounds; current live replicas and independent operators are not established.",
+    "status": "WAITING_FOR_VERIFIED_STORAGE_OR_SETTLEMENT",
+    "stopped": false
+  }
+}

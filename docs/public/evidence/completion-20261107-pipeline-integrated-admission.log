@@ -1,0 +1,32 @@
+   Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+   Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+   Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+   Compiling dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+   Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+   Compiling dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+    Finished `test` profile [unoptimized] target(s) in 30.77s
+     Running unittests src/main.rs (target/debug/deps/dainetd-892f493a8b3eaf30)
+
+running 16 tests
+test finality::admission_tests::funded_local_hints_cannot_supply_authority_or_impersonate_executor ... ok
+test finality::admission_tests::broker_binds_actual_funded_request_and_consumes_it_once_across_restart ... ok
+test finality::admission_tests::closed_hold_authority_is_atomic_immutable_and_survives_assignment_rotation_restart ... ok
+test finality::admission_tests::pipeline_tests::funded_pipeline_requires_original_model_and_stage_and_consumes_once ... ok
+test finality::admission_tests::validation_tests::funded_validation_requires_original_signed_proposal_and_consumes_once ... ok
+test finality::admission_tests::watch_updates_preserve_concurrent_edits_and_the_full_64_entry_bound ... ok
+test finality::admission_tests::retired_policy_still_projects_and_admits_existing_funded_work ... ok
+test finality::admission_tests::first_contact_requires_inclusion_and_exact_funded_participation_before_watching ... ok
+test finality::admission_tests::equivalent_quorum_rules_keep_historical_signing_and_management_scope ... ok
+test finality::admission_tests::scoped_rules_keep_historical_signing_and_management_scope ... ok
+test finality::admission_tests::rotated_and_pending_assignments_preserve_funded_scope_and_reject_current_substitution ... ok
+test finality::admission_tests::governed_registry_profile_projects_current_authority_and_preserves_funded_signing ... ok
+test finality::admission_tests::broker_terminal_retirement_retries_cleanup_and_preserves_cross_profile_ancestry ... ok
+test finality::admission_tests::catalog_broker_binds_policy_and_preserves_terminal_ancestry ... ok
+test finality::admission_tests::scheduler_archives_terminal_scopes_without_losing_pending_work_or_reopening_retired_writes ... ok
+test finality::admission_tests::catalog_scheduler_retention_preserves_pending_work_and_signed_archive_recovery ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 20 filtered out; finished in 21.59s
+

@@ -1,0 +1,28 @@
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+   Compiling dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+    Finished `test` profile [unoptimized] target(s) in 5.09s
+     Running unittests src/lib.rs (target/debug/deps/dainet_store-47774ad7aace39ea)
+
+running 13 tests
+test range_cache::tests::large_chunks_stream_verify_outside_range_without_entering_cache ... ok
+test tests::canonical_manifest_identity_signature_and_merkle_integrity ... ok
+test funded_transfer::tests::corruption_replay_truncation_and_changed_authority_never_acknowledge ... ok
+test funded_transfer::tests::exact_streamed_delivery_and_recipient_receipt_bind_funded_scope ... ok
+test funded_transfer::tests::streamed_receipt_settles_once_from_finite_hold_and_survives_checkpoint ... ok
+test funded_custody::tests::custody_stream_rejects_corruption_incomplete_data_and_clock_shortcuts ... ok
+test tests::inventory_pages_bound_verification_work ... ok
+test chunk_leases::tests::concurrent_collection_cannot_delete_a_successfully_leased_chunk ... ok
+test tests::verified_range_snapshot_rejects_replacement_and_in_place_corruption ... ok
+test chunk_leases::tests::chunk_leases_migrate_only_on_use_preserve_exact_subset_and_expire_after_restart ... ok
+test tests::resume_corruption_quota_and_protected_gc ... ok
+test tests::local_chunk_import_is_bounded_private_resumable_and_verified_before_publication ... ok
+test funded_custody::tests::actual_stored_bytes_are_observed_in_three_rounds_over_thirty_seconds ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.89s
+
+   Doc-tests dainet_store
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

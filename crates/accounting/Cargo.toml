@@ -8,6 +8,9 @@ publish.workspace = true
 [lints]
 workspace = true
 [dependencies]
+dainet-identity = { path = "../identity" }
+ed25519-dalek.workspace = true
+rustix.workspace = true
 anyhow.workspace = true
 rusqlite.workspace = true
 hex.workspace = true
@@ -20,5 +23,4 @@ dainet-scheduler = { path = "../scheduler" }
 dainet-registry = { path = "../registry" }
 dainet-store = { path = "../store" }
 [dev-dependencies]
-dainet-identity = { path = "../identity" }
 prost.workspace = true

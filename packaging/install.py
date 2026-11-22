@@ -17,6 +17,49 @@ def stream_digest(stream):
     for chunk in iter(lambda:stream.read(1024*1024),b''):digest.update(chunk)
     return digest.digest()
 
+def read_keyring(path):
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, 'rb') as source:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise ValueError('A regular release keyring is required')
+        keys = source.read(1024 * 1024 + 1)
+        if not 0 < len(keys) <= 1024 * 1024:
+            raise ValueError('Release keyring must be between 1 byte and 1 MiB')
+        return keys
+
+def check_update_key(keys, directory):
+    info = directory.lstat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
+        raise ValueError('A root-owned release directory without group or other write access is required')
+    target = directory / 'release-keyring.gpg'
+    try:
+        existing = target.lstat()
+    except FileNotFoundError:
+        return False
+    if (existing.st_uid != 0 or existing.st_mode & 0o022 or existing.st_nlink != 1
+            or read_keyring(target) != keys):
+        raise ValueError('Existing release authority differs or is unsafe')
+    return True
+
+def install_update_key(keys, directory=Path('/etc/dainet')):
+    if check_update_key(keys, directory):
+        return
+    target = directory / 'release-keyring.gpg'
+    with tempfile.NamedTemporaryFile(dir=directory, prefix='.release-key-') as stage:
+        stage.write(keys)
+        stage.flush()
+        os.fsync(stage.fileno())
+        try:
+            os.link(stage.name, target)
+        except FileExistsError:
+            if not check_update_key(keys, directory):
+                raise ValueError('Release keyring changed concurrently')
+    fd = os.open(directory, os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
 @contextmanager
 def offline_archive(package):
     """APT --no-download needs the verified local file in its archive cache."""
@@ -63,6 +106,8 @@ def main():
     parser.add_argument('package', type=Path)
     parser.add_argument('--version', required=True, help='exact Debian package version')
     parser.add_argument('--keyring', required=True, type=Path, help='independently trusted binary OpenPGP keyring')
+    parser.add_argument('--trust-for-updates', action='store_true',
+                        help='Also enroll this independently trusted keyring for future desktop updates')
     parser.add_argument('--offline',action='store_true',help='Use installed/cached dependencies only; do not refresh package indexes or download packages')
     args=parser.parse_args()
     supported()
@@ -76,11 +121,27 @@ def main():
     with tempfile.TemporaryDirectory(prefix='dainet-install-') as temp:
         original=package
         package=Path(temp)/original.name
-        for suffix in ['', '.sha256', '.sha256.asc']:
-            shutil.copyfile(str(original)+suffix, str(package)+suffix)
+        shutil.copyfile(original, package)
+        for suffix, limit in [('.sha256', 4096), ('.sha256.asc', 16384)]:
+            fd = os.open(str(original)+suffix, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            with os.fdopen(fd, 'rb') as source:
+                if not stat.S_ISREG(os.fstat(fd).st_mode):
+                    raise ValueError('Release verification input must be a regular file')
+                data = source.read(limit + 1)
+            if not 0 < len(data) <= limit:
+                raise ValueError('Release verification input exceeds size limits or is empty')
+            Path(str(package)+suffix).write_bytes(data)
         # Verify signature over the exact checksum file, then hash only the chosen package.
         checksum=package.with_suffix('.deb.sha256')
-        subprocess.run(['gpgv','--keyring',str(args.keyring.resolve(strict=True)),str(checksum)+'.asc',str(checksum)],check=True)
+        keys = read_keyring(args.keyring.resolve(strict=True))
+        trusted = Path(temp) / 'installer.gpg'
+        trusted.write_bytes(keys)
+        verification = subprocess.check_output(['gpgv','--homedir',temp,'--status-fd','1','--keyring',
+            str(trusted),str(checksum)+'.asc',str(checksum)], text=True)
+        statuses = [line.split()[1] for line in verification.splitlines() if line.startswith('[GNUPG:] ')]
+        if statuses.count('VALIDSIG') != 1 or set(statuses) & {
+                'BADSIG','ERRSIG','EXPSIG','EXPKEYSIG','REVKEYSIG','KEYEXPIRED','SIGEXPIRED'}:
+            raise ValueError('Expected one valid, unexpired release signature')
         fields=checksum.read_text().strip().split()
         if len(fields)!=2 or fields[1]!=package.name: raise ValueError('Unexpected checksum document')
         digest=hashlib.sha256()
@@ -90,6 +151,8 @@ def main():
         for field,expected in [('Package','dainet'),('Version',args.version),('Architecture','amd64')]:
             actual=subprocess.check_output(['dpkg-deb','-f',str(package),field],text=True).strip()
             if actual!=expected: raise ValueError('Unexpected package '+field)
+        if args.trust_for_updates and os.path.lexists('/etc/dainet'):
+            check_update_key(keys, Path('/etc/dainet'))
         print('Installing verified version',args.version,flush=True)
         if not args.offline:subprocess.run(['apt-get','update'],check=True)
         command=['apt-get','-y','--no-install-recommends','-o','Dpkg::Options::=--force-confold','install',str(package)]
@@ -99,6 +162,8 @@ def main():
         else:subprocess.run(command,check=True)
         subprocess.run(['systemctl','is-active','--quiet','dainet.service'],check=True)
         subprocess.run(['runuser','-u','dainet','--','dainet','node','status','--json'],check=True)
+        if args.trust_for_updates:
+            install_update_key(keys)
     print('DAInet installed; the validated existing network configuration was preserved. GPU access is disabled; kernel drivers were not changed.')
     print('NVIDIA device observed:',any(Path('/dev').glob('nvidia[0-9]*')),'DRM device observed:',Path('/dev/dri').exists())
 

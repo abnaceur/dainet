@@ -1,0 +1,133 @@
+{
+  "scope": "Local development evidence. Same-host loopback uses generated content and synthetic registry votes. Small live run preceded continuation. Larger/GTK runs include continuation, prior to the final byte-budget boundary tightening. No installed, Internet, independent or production acceptance. Provider receipt-crash run includes the retry-byte-boundary tightening, before the subsequent per-range observed-revocation check. Final per-range observed-revocation source passes focused authorization tests, affected strict lint/build and actual GTK/live settlement/restart.",
+  "files": [
+    {
+      "path": "completion-20261106-transfer-integration-live-small.log",
+      "sha256": "d289feda4b7e93a10a957dc425c619a55e2923a5ffacfed03d77aa115d2ef81e"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-live-small-result.json",
+      "sha256": "06ae9b7f6796449f72a90f6f203598c97f1f88babe2414ac6b2b582ee8b4475d"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-affected-tests.log",
+      "sha256": "316bbd26dfb0f9fdfdbde493775940099140cdae482bcb3949717135e26980b7"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-receipt-wire-tests.log",
+      "sha256": "c02fb2028c5b04918a534404e4695a33f2903907faf7e18de663e2968732f179"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-gtk-pricing.log",
+      "sha256": "4362c47585609c639d57473d7db79bd33fb2fa37e5096e5cf4107d0776c152b9"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-continuation-tests.log",
+      "sha256": "51ae8f6831eba99ba8f94d6ed0de5f7a523eaad47dd8f586ec2766f6e1a7c35a"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-initial-live-a.log",
+      "sha256": "82fd76a8c38bc2ab35447a56aece5252706ac64bd1c3235c58ed914ebc46ea60"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-initial-live-b.log",
+      "sha256": "066eaa92674349e3d137288751b87c7a35484dedaaf3931c80490f754713a709"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-initial-live-c.log",
+      "sha256": "5742122604563f1f5e2e140007b9826d91497f2e3975e3e8bd3cc370e6208709"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-initial-live-d.log",
+      "sha256": "b79a5e2d2350ebe3cd46e888bd0ca1d13628acd193ea15c864319a727f04590f"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-initial-live-e.log",
+      "sha256": "3ea10d16977780b28f32517d809782ada43c0452614a61c0c552b08518b0a3e4"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-initial-live-f.log",
+      "sha256": "f37d6832523e2c16f7b63c959f0a5fb8646881096c6a035f205117206fa9aed4"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-initial-live-g.log",
+      "sha256": "71e973f5aec2e5609289324b3608c0cea0f0c8f24c4a83c779d306d186cfe500"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-initial-live-h.log",
+      "sha256": "74fa31b56207e0afc5d7514a5512385da899156f7a9e15e3f2cd9e93239ca421"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-initial-live-i.log",
+      "sha256": "7b0e4a30677e08a0173ea9d783af6e00c60c131a4938c74f39df0325b99d6fe6"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-initial-live-j.log",
+      "sha256": "ca2e5bb252204ea39697a5c4e7607a39f49e238ee43e0a15af609b6c30f9c37c"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-large-owner-deadline.log",
+      "sha256": "32b2fe8a52571b4a7811866d96bc00da473f3b0bc0ce67ea6393b8d75fe4344f"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-large-live.log",
+      "sha256": "d289feda4b7e93a10a957dc425c619a55e2923a5ffacfed03d77aa115d2ef81e"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-large-result.json",
+      "sha256": "4ec78d339385a6fc36532c41e63e284ae5a84620a0508dc6abc41206c265d63a"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-gtk-live.log",
+      "sha256": "d289feda4b7e93a10a957dc425c619a55e2923a5ffacfed03d77aa115d2ef81e"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-gtk-result.json",
+      "sha256": "688770cb60ef9d8f3de33a4de5202263414cf9dbda7a92160cbc69fd774da985"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-continuation-clock-tests.log",
+      "sha256": "e82ca664dd846199e332b97b2ce0c7f5f86eeb0f92e4c7ea9ddda950bd94a410"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-continuation-clippy.log",
+      "sha256": "77c08da8908faec1b088fb862b13b02690fe89c0dc39e7fb2deacf99c9039ba4"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-provider-crash.log",
+      "sha256": "d289feda4b7e93a10a957dc425c619a55e2923a5ffacfed03d77aa115d2ef81e"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-provider-crash-result.json",
+      "sha256": "dbfae214722458dcfe1716e0b803a4c874cba42d6033a0306b7ad523f9eb3f95"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-baseline.log",
+      "sha256": "1760bf2293f0f8724861c2faca96f68e66a2424ff4cd613a2ec1549547db7cdb"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-live-revocation-tests.log",
+      "sha256": "3f1460a7f79932cbd516b74dceb8ba9ca69a6bbf6bc89fd1636025a8e6216285"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-live-revocation-clippy.log",
+      "sha256": "ffbd4fc325cc97ef3d4eea2147ac13689ba1f990aeeea8ef9b579f57901d9ea1"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-live-revocation-build.log",
+      "sha256": "3d1fcd29fa4eadba4e4af8ffa55dabaefec174e97a97c7c85ca1c9735394399f"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-gtk-final.log",
+      "sha256": "d289feda4b7e93a10a957dc425c619a55e2923a5ffacfed03d77aa115d2ef81e"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-gtk-final-result.json",
+      "sha256": "d9fd38e2f2fcfc10d4cd289018aaa471d3c294a34905c3ae0af5b31432abf49c"
+    },
+    {
+      "path": "completion-20261106-transfer-integration-musl.log",
+      "sha256": "8df8f86298242e2733e97ef81c1787e2569cc2483c6572315d0a66a6ee739e98"
+    }
+  ]
+}

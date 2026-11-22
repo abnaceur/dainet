@@ -71,18 +71,6 @@ fn result_code(value: &Value, field: &str) -> Result<u64> {
         .with_context(|| format!("missing {field}.code"))
 }
 
-fn result_height(value: &Value) -> Result<u64> {
-    let height = value.get("height").context("missing commit height")?;
-    if let Some(value) = height.as_u64() {
-        return Ok(value);
-    }
-    height
-        .as_str()
-        .context("invalid commit height")?
-        .parse()
-        .context("invalid commit height")
-}
-
 fn response_body(bytes: &[u8]) -> Result<&[u8]> {
     ensure!(
         bytes.len() <= MAX_HTTP_RESPONSE,
@@ -107,7 +95,7 @@ fn response_body(bytes: &[u8]) -> Result<&[u8]> {
     Ok(&bytes[split + 4..])
 }
 
-fn commit_receipt(value: &Value, transaction: &[u8]) -> Result<CommitReceipt> {
+fn submission_receipt(value: &Value, transaction: &[u8]) -> Result<CommitReceipt> {
     ensure!(
         value.get("error").is_none_or(Value::is_null),
         "consensus RPC returned JSON-RPC error"
@@ -115,19 +103,15 @@ fn commit_receipt(value: &Value, transaction: &[u8]) -> Result<CommitReceipt> {
     let result = value
         .get("result")
         .context("missing consensus RPC result")?;
-    let check_code = result_code(result, "check_tx")?;
-    let execution_field = if result.get("tx_result").is_some() {
-        "tx_result"
+    let check_code = if let Some(code) = result.get("code").and_then(Value::as_u64) {
+        code
     } else {
-        "deliver_tx"
+        result_code(result, "check_tx")?
     };
-    let execution_code = result_code(result, execution_field)?;
     ensure!(
-        check_code == 0 && execution_code == 0,
-        "consensus rejected transaction: check={check_code}, execution={execution_code}"
+        check_code == 0,
+        "consensus rejected transaction: check={check_code}"
     );
-    let height = result_height(result)?;
-    ensure!(height > 0, "invalid committed height");
     let hash = result
         .get("hash")
         .and_then(Value::as_str)
@@ -143,11 +127,11 @@ fn commit_receipt(value: &Value, transaction: &[u8]) -> Result<CommitReceipt> {
     );
     Ok(CommitReceipt {
         version: 1,
-        status: "local-consensus-commit-reported".into(),
-        height,
+        status: "local-consensus-mempool-accepted".into(),
+        height: 0,
         transaction_hash: hash.to_ascii_lowercase(),
         check_code,
-        execution_code,
+        execution_code: 0,
         finality: false,
     })
 }
@@ -168,7 +152,7 @@ pub async fn submit_loopback(
     let rpc = serde_json::json!({
         "jsonrpc": "2.0",
         "id": "dainet-public-submit-v1",
-        "method": "broadcast_tx_commit",
+        "method": "broadcast_tx_sync",
         "params": {"tx": encode_base64(transaction)}
     });
     let body = serde_json::to_vec(&rpc)?;
@@ -206,7 +190,7 @@ pub async fn submit_loopback(
         "consensus RPC response exceeds bound"
     );
     let value: Value = serde_json::from_slice(response_body(&response)?)?;
-    commit_receipt(&value, transaction)
+    submission_receipt(&value, transaction)
 }
 
 #[cfg(test)]
@@ -246,15 +230,20 @@ mod tests {
     }
 
     #[test]
-    fn commit_receipt_binds_hash_and_is_not_finality() {
+    fn submission_receipt_binds_hash_rejection_and_is_not_finality() {
         let transaction = b"canonical transaction";
         let hash = hex::encode(Sha256::digest(transaction));
         let response = serde_json::json!({"result":{
-            "check_tx":{"code":0},"tx_result":{"code":0},"height":"12","hash":hash
+            "code":0,"hash":hash
         }});
-        let receipt = commit_receipt(&response, transaction).expect("valid receipt");
-        assert_eq!(receipt.height, 12);
+        let receipt = submission_receipt(&response, transaction).expect("valid receipt");
+        assert_eq!(receipt.height, 0);
         assert!(!receipt.finality);
-        assert!(commit_receipt(&response, b"different transaction").is_err());
+        assert!(submission_receipt(&response, b"different transaction").is_err());
+        let rejected = serde_json::json!({"result":{"code":1,"hash":hash}});
+        assert!(submission_receipt(&rejected, transaction).is_err());
+        assert!(
+            submission_receipt(&serde_json::json!({"error":{"code":-1}}), transaction).is_err()
+        );
     }
 }

@@ -1,0 +1,181 @@
+{
+  "scope": "controlled same-host installed upgrade and resumed governed paid CPU workflow",
+  "independent_operators": false,
+  "public_network_acceptance": false,
+  "success": true,
+  "package_sha256": "f51ece8e7388c448926928f6fa963debb9f327998644597982c1433c8a966687",
+  "source_state": "completion-20261106-public23-paid-fresh",
+  "configuration_identity_and_journals_preserved": [
+    {
+      "vm": 1,
+      "hashes": {
+        "/etc/dainet/config.toml": "31aa7b4d617460f96fa64a550516b0b328b32755c3faeef0faf92fb04e88a1ba",
+        "/var/lib/dainet/identity.key": "cd3873bc3aab60a56e6b1e8732c7e91e1639b68261cfdcef2a31be42b3b3e8d5"
+      },
+      "journals": {
+        "node.sqlite3": 276608,
+        "jobs.sqlite3": 276617,
+        "public-finality.sqlite3": 298015
+      },
+      "profile_fingerprint": "c0109255590636bc4b3db7746a6bcfbf05311a5983653115276ffe32de56071e"
+    },
+    {
+      "vm": 2,
+      "hashes": {
+        "/etc/dainet/config.toml": "31aa7b4d617460f96fa64a550516b0b328b32755c3faeef0faf92fb04e88a1ba",
+        "/var/lib/dainet/identity.key": "72f0e4249a4616dd05443585487b845449db2f55189a5e60d3ac59ab2cd7591a"
+      },
+      "journals": {
+        "node.sqlite3": 276968,
+        "jobs.sqlite3": 276977,
+        "public-finality.sqlite3": 298366
+      },
+      "profile_fingerprint": "c0109255590636bc4b3db7746a6bcfbf05311a5983653115276ffe32de56071e"
+    },
+    {
+      "vm": 3,
+      "hashes": {
+        "/etc/dainet/config.toml": "31aa7b4d617460f96fa64a550516b0b328b32755c3faeef0faf92fb04e88a1ba",
+        "/var/lib/dainet/identity.key": "a39d1fe266aa6f5dcf3cbc65545ae5a46edeb1bd7b337f6a418263673a03c069"
+      },
+      "journals": {
+        "node.sqlite3": 276961,
+        "jobs.sqlite3": 276970,
+        "public-finality.sqlite3": 298369
+      },
+      "profile_fingerprint": "c0109255590636bc4b3db7746a6bcfbf05311a5983653115276ffe32de56071e"
+    },
+    {
+      "vm": 4,
+      "hashes": {
+        "/etc/dainet/config.toml": "31aa7b4d617460f96fa64a550516b0b328b32755c3faeef0faf92fb04e88a1ba",
+        "/var/lib/dainet/identity.key": "ea29b02819344cbe94803a361cfa13043d4ba68ff908d16912b68bcffca8270d"
+      },
+      "journals": {
+        "node.sqlite3": 277004,
+        "jobs.sqlite3": 277013,
+        "public-finality.sqlite3": 298407
+      },
+      "profile_fingerprint": "c0109255590636bc4b3db7746a6bcfbf05311a5983653115276ffe32de56071e"
+    },
+    {
+      "vm": 5,
+      "hashes": {
+        "/etc/dainet/config.toml": "31aa7b4d617460f96fa64a550516b0b328b32755c3faeef0faf92fb04e88a1ba",
+        "/var/lib/dainet/identity.key": "b1d2feab51e052f7fa98f9ca839bde07fca6d369315bf7405d9b4ebf6c7c8ebb"
+      },
+      "journals": {
+        "node.sqlite3": 276930,
+        "jobs.sqlite3": 276939,
+        "public-finality.sqlite3": 298337
+      },
+      "profile_fingerprint": "c0109255590636bc4b3db7746a6bcfbf05311a5983653115276ffe32de56071e"
+    },
+    {
+      "vm": 6,
+      "hashes": {
+        "/etc/dainet/config.toml": "31aa7b4d617460f96fa64a550516b0b328b32755c3faeef0faf92fb04e88a1ba",
+        "/var/lib/dainet/identity.key": "f5b0d2e3b366c712c6be35dd68f7906ca6180232992cd76d788bf54c61be5d4c"
+      },
+      "journals": {
+        "node.sqlite3": 267749,
+        "jobs.sqlite3": 267758,
+        "public-finality.sqlite3": 289152
+      },
+      "profile_fingerprint": "c0109255590636bc4b3db7746a6bcfbf05311a5983653115276ffe32de56071e"
+    },
+    {
+      "vm": 7,
+      "hashes": {
+        "/etc/dainet/config.toml": "31aa7b4d617460f96fa64a550516b0b328b32755c3faeef0faf92fb04e88a1ba",
+        "/var/lib/dainet/identity.key": "542be568034cd43aa6828c70b93d8ff811736d307cddcf4dca03c56d61131289"
+      },
+      "journals": {
+        "node.sqlite3": 276886,
+        "jobs.sqlite3": 276895,
+        "public-finality.sqlite3": 298292
+      },
+      "profile_fingerprint": "c0109255590636bc4b3db7746a6bcfbf05311a5983653115276ffe32de56071e"
+    },
+    {
+      "vm": 8,
+      "hashes": {
+        "/etc/dainet/config.toml": "31aa7b4d617460f96fa64a550516b0b328b32755c3faeef0faf92fb04e88a1ba",
+        "/var/lib/dainet/identity.key": "fc85f7ec352c4ddbdf8021c6009353cb83e933de447a4cda7781260e4c1ed153"
+      },
+      "journals": {
+        "node.sqlite3": 277004,
+        "jobs.sqlite3": 277013,
+        "public-finality.sqlite3": 298407
+      },
+      "profile_fingerprint": "c0109255590636bc4b3db7746a6bcfbf05311a5983653115276ffe32de56071e"
+    },
+    {
+      "vm": 9,
+      "hashes": {
+        "/etc/dainet/config.toml": "31aa7b4d617460f96fa64a550516b0b328b32755c3faeef0faf92fb04e88a1ba",
+        "/var/lib/dainet/identity.key": "d25c061de097d3ebb6e34ff7a0bc9a561675d7a8fbf48f545a6634673ea60cc4"
+      },
+      "journals": {
+        "node.sqlite3": 273098,
+        "jobs.sqlite3": 273107,
+        "public-finality.sqlite3": 294504
+      },
+      "profile_fingerprint": "c0109255590636bc4b3db7746a6bcfbf05311a5983653115276ffe32de56071e"
+    },
+    {
+      "vm": 10,
+      "hashes": {
+        "/etc/dainet/config.toml": "31aa7b4d617460f96fa64a550516b0b328b32755c3faeef0faf92fb04e88a1ba",
+        "/var/lib/dainet/identity.key": "a856704ead36eec952459696881174af0260640a70d1d3dbb1baf4f8b2ce9cfa"
+      },
+      "journals": {
+        "node.sqlite3": 263515,
+        "jobs.sqlite3": 263524,
+        "public-finality.sqlite3": 284921
+      },
+      "profile_fingerprint": "c0109255590636bc4b3db7746a6bcfbf05311a5983653115276ffe32de56071e"
+    }
+  ],
+  "genesis_sha256": "062f413d5098fea12d8bd7df21e89b58c8434ef6754b6b1a444419299508203e",
+  "desktop_requester": {
+    "scope": "installed GTK quote review/cancel/fund/result/history and finalized debit",
+    "success": true,
+    "request": {
+      "accepted": true,
+      "cancel_requested": false,
+      "charged": 11,
+      "finality": true,
+      "finalized_height": 585,
+      "historical": true,
+      "intent": "2a52aec178d0d960b8a56a86f4f7669499c94083c51da265a1cc052cd0c6d2b0",
+      "maximum_debit": 40,
+      "refunded": 29,
+      "status": "COMPLETED",
+      "text": "The capital of France is Paris.",
+      "version": 1
+    },
+    "intent": "2a52aec178d0d960b8a56a86f4f7669499c94083c51da265a1cc052cd0c6d2b0",
+    "cancel_before_approval_preserved_credits": true
+  },
+  "desktop_provider": {
+    "scope": "installed GTK finalized earned-balance display",
+    "available": 8,
+    "success": true
+  },
+  "request": {
+    "accepted": true,
+    "cancel_requested": false,
+    "charged": 11,
+    "finality": true,
+    "finalized_height": 585,
+    "historical": true,
+    "intent": "2a52aec178d0d960b8a56a86f4f7669499c94083c51da265a1cc052cd0c6d2b0",
+    "maximum_debit": 40,
+    "refunded": 29,
+    "status": "COMPLETED",
+    "text": "The capital of France is Paris.",
+    "version": 1
+  },
+  "restart_preserved_result": true
+}

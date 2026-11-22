@@ -1,0 +1,84 @@
+{
+  "scope": "source local checks and same-host four-validator/12-daemon generated-content campaigns; synthetic registry; not installed, independent, useful ML, or public acceptance",
+  "after_frozen_candidate": "public27",
+  "passed": [
+    "CLI donor loss/pause/resume/verified chunks/no spending",
+    "GTK cancel/enable/stop/remove/storage disable; files and credits preserved",
+    "revision/allocation authorization",
+    "full response budget reservation",
+    "affected strict clippy",
+    "offline pinned-container static build",
+    "public28 extracted package/operator checks",
+    "full scripts/check.sh baseline against public28 compiled source, before catalog changes"
+  ],
+  "pending": [
+    "funded public placement/renewal",
+    "installed repair",
+    "independent P11 acceptance"
+  ],
+  "failures_retained": [
+    "initial donor rotation starvation fixed",
+    "API fixture bootstrap pins then allowlist fixed",
+    "GTK fixture socket path shortened",
+    "GTK resume exceeded 120 seconds; fresh diagnostic run passed without changing runtime limits or wait deadline; no recovery SLA accepted"
+  ],
+  "files": [
+    {
+      "path": "docs/public/evidence/completion-20261106-cache-cli-result.json",
+      "sha256": "e65758bdc135482016ebf03355f57c1fa7435b236c1f51a03991cd094ec244b7"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-cache-gtk-result.json",
+      "sha256": "57ea2eece929bb078fa3adbac22fcb08c683fda9734d1f84ee391764a6b6a5f6"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-cache-cli-local.log",
+      "sha256": "d62bac58dbc01d9a6b7a3e57873bc6907adceb043eab69f79527ca90a394d1e0"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-cache-gtk-local.log",
+      "sha256": "4ab858111b09e1c13b507ecf731166d87d9e7fb95104376c3320ac7124c0d53a"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-cache-authorization-local.log",
+      "sha256": "17d8ab3482c97af89e87f3ba4c52dcb1dfbc0fbd26a70c043f9e7a7e298fc93f"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-cache-frame-budget-local.log",
+      "sha256": "c521694efef52df70136e5788bf734e209d646bbb7aa4df912e194ef6a630684"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-cache-clippy-local.log",
+      "sha256": "562912dbfed91e7e4f94c537019c34d2ec7a98e1eda61d0935c4e3cf86b08268"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-cache-initial-repair-failure.log",
+      "sha256": "3b67d7792b361df34c48dc93ba6d6a4b5f5a980fb2a22ae10bacef929522971d"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-cache-initial-authorization-failure.log",
+      "sha256": "46fd205bd68caf109606f1b1d97cd5d5047da3ab1c0c280852959d0c996a7e4c"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-cache-bootstrap-authorization-failure.log",
+      "sha256": "98b048802b6e55f13802b4859fd29334ef4f6b24091c75be70e90de7632f1e04"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-cache-gtk-socket-path-failure.log",
+      "sha256": "d8fa49f71640ea0dcf30f10d864b5d9682cd231f31b01d266412367e50f9b9b8"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-cache-gtk-resume-timeout.log",
+      "sha256": "03cfe1cf674e04341b3d384b21efbc39ac5da3c7bd34e0100ed33d4ca58c0f62"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-cache-gtk-resume-timeout-result.json",
+      "sha256": "0c89fc5a402e13e683e66eae0e0042f8295311e6c2db54aa5d51e9a71a0b6602"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-cache-baseline-local.log",
+      "sha256": "d9e171c86548c157d6066e501a9e3d32f7d364149f5ccd9d067218ab7af0e62d"
+    }
+  ],
+  "frozen_candidate": "public28"
+}

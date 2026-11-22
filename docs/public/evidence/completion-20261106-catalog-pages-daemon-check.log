@@ -1,0 +1,306 @@
+    Checking dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+    Checking dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+    Checking dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Checking dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+error: implementation of `std::marker::Send` is not general enough
+   --> crates/daemon/src/pipeline.rs:120:5
+    |
+120 | /     tokio::spawn(async move {
+121 | |         let _budget = budget;
+122 | |         let action = execute(&engine, &request, &route, hybrid, &sender);
+123 | |         let result = tokio::select! {_=sender.closed()=>Err(anyhow::anyhow!("disconnected")),_=cancelled.wait_for(|v|*v)=>Err(anyhow::any...
+...   |
+170 | |         engine.forget(&spec.job);
+171 | |     });
+    | |______^ implementation of `std::marker::Send` is not general enough
+    |
+    = note: `std::marker::Send` would have to be implemented for the type `&tokio::sync::mpsc::Sender<dainet_protocol::runtime::Event>`
+    = note: ...but `std::marker::Send` is actually implemented for the type `&'0 tokio::sync::mpsc::Sender<dainet_protocol::runtime::Event>`, for some specific lifetime `'0`
+
+error: implementation of `std::marker::Send` is not general enough
+   --> crates/daemon/src/pipeline.rs:120:5
+    |
+120 | /     tokio::spawn(async move {
+121 | |         let _budget = budget;
+122 | |         let action = execute(&engine, &request, &route, hybrid, &sender);
+123 | |         let result = tokio::select! {_=sender.closed()=>Err(anyhow::anyhow!("disconnected")),_=cancelled.wait_for(|v|*v)=>Err(anyhow::any...
+...   |
+170 | |         engine.forget(&spec.job);
+171 | |     });
+    | |______^ implementation of `std::marker::Send` is not general enough
+    |
+    = note: `std::marker::Send` would have to be implemented for the type `&[std::string::String]`
+    = note: ...but `std::marker::Send` is actually implemented for the type `&'0 [std::string::String]`, for some specific lifetime `'0`
+
+error: implementation of `std::marker::Send` is not general enough
+   --> crates/daemon/src/main.rs:220:17
+    |
+220 | /                 tasks.spawn(async move {
+221 | |                     let _permit = permit;
+222 | |                     let Ok(request) = dainet_api::read_message::<ControlRequest>(&mut stream).await else { return; };
+223 | |                     if request.command=="infer" && request.version==dainet_api::CONTROL_VERSION {
+...   |
+407 | |                     let _ = dainet_api::write_message(&mut stream, &reply).await;
+408 | |                 });
+    | |__________________^ implementation of `std::marker::Send` is not general enough
+    |
+    = note: `std::marker::Send` would have to be implemented for the type `&RecoveryEdit`
+    = note: ...but `std::marker::Send` is actually implemented for the type `&'0 RecoveryEdit`, for some specific lifetime `'0`
+
+error: implementation of `std::marker::Send` is not general enough
+   --> crates/daemon/src/main.rs:220:17
+    |
+220 | /                 tasks.spawn(async move {
+221 | |                     let _permit = permit;
+222 | |                     let Ok(request) = dainet_api::read_message::<ControlRequest>(&mut stream).await else { return; };
+223 | |                     if request.command=="infer" && request.version==dainet_api::CONTROL_VERSION {
+...   |
+407 | |                     let _ = dainet_api::write_message(&mut stream, &reply).await;
+408 | |                 });
+    | |__________________^ implementation of `std::marker::Send` is not general enough
+    |
+    = note: `std::marker::Send` would have to be implemented for the type `&runtime_client::Engine`
+    = note: ...but `std::marker::Send` is actually implemented for the type `&'0 runtime_client::Engine`, for some specific lifetime `'0`
+
+error: implementation of `std::marker::Send` is not general enough
+   --> crates/daemon/src/gateway.rs:428:40
+    |
+428 |         .route("/v1/chat/completions", post(chat))
+    |                                        ^^^^^^^^^^ implementation of `std::marker::Send` is not general enough
+    |
+    = note: `std::marker::Send` would have to be implemented for the type `&Manifest`
+    = note: ...but `std::marker::Send` is actually implemented for the type `&'0 Manifest`, for some specific lifetime `'0`
+
+error: implementation of `std::marker::Send` is not general enough
+   --> crates/daemon/src/gateway.rs:428:40
+    |
+428 |         .route("/v1/chat/completions", post(chat))
+    |                                        ^^^^^^^^^^ implementation of `std::marker::Send` is not general enough
+    |
+    = note: `std::marker::Send` would have to be implemented for the type `&runtime_client::Engine`
+    = note: ...but `std::marker::Send` is actually implemented for the type `&'0 runtime_client::Engine`, for some specific lifetime `'0`
+
+error: implementation of `std::marker::Send` is not general enough
+   --> crates/daemon/src/gateway.rs:429:35
+    |
+429 |         .route("/v1/completions", post(text))
+    |                                   ^^^^^^^^^^ implementation of `std::marker::Send` is not general enough
+    |
+    = note: `std::marker::Send` would have to be implemented for the type `&Manifest`
+    = note: ...but `std::marker::Send` is actually implemented for the type `&'0 Manifest`, for some specific lifetime `'0`
+
+error: implementation of `std::marker::Send` is not general enough
+   --> crates/daemon/src/gateway.rs:429:35
+    |
+429 |         .route("/v1/completions", post(text))
+    |                                   ^^^^^^^^^^ implementation of `std::marker::Send` is not general enough
+    |
+    = note: `std::marker::Send` would have to be implemented for the type `&runtime_client::Engine`
+    = note: ...but `std::marker::Send` is actually implemented for the type `&'0 runtime_client::Engine`, for some specific lifetime `'0`
+
+error: implementation of `std::marker::Send` is not general enough
+   --> crates/daemon/src/gateway.rs:432:13
+    |
+432 |             post(public::quote).layer(DefaultBodyLimit::max(8192)),
+    |             ^^^^^^^^^^^^^^^^^^^ implementation of `std::marker::Send` is not general enough
+    |
+    = note: `std::marker::Send` would have to be implemented for the type `&Specification`
+    = note: ...but `std::marker::Send` is actually implemented for the type `&'0 Specification`, for some specific lifetime `'0`
+
+error: implementation of `std::marker::Send` is not general enough
+   --> crates/daemon/src/gateway.rs:432:13
+    |
+432 |             post(public::quote).layer(DefaultBodyLimit::max(8192)),
+    |             ^^^^^^^^^^^^^^^^^^^ implementation of `std::marker::Send` is not general enough
+    |
+    = note: `std::marker::Send` would have to be implemented for the type `&SettlementState`
+    = note: ...but `std::marker::Send` is actually implemented for the type `&'0 SettlementState`, for some specific lifetime `'0`
+
+error: implementation of `std::marker::Send` is not general enough
+    --> crates/daemon/src/finality.rs:2619:9
+     |
+2619 | /         tokio::spawn(async move {
+2620 | |             let mut interval = tokio::time::interval(Duration::from_secs(1));
+2621 | |             interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+2622 | |             loop {
+...    |
+2646 | |         })
+     | |__________^ implementation of `std::marker::Send` is not general enough
+     |
+     = note: `std::marker::Send` would have to be implemented for the type `&dainet_p2p::Handle`
+     = note: ...but `std::marker::Send` is actually implemented for the type `&'0 dainet_p2p::Handle`, for some specific lifetime `'0`
+
+error: implementation of `std::marker::Send` is not general enough
+    --> crates/daemon/src/finality.rs:2619:9
+     |
+2619 | /         tokio::spawn(async move {
+2620 | |             let mut interval = tokio::time::interval(Duration::from_secs(1));
+2621 | |             interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+2622 | |             loop {
+...    |
+2646 | |         })
+     | |__________^ implementation of `std::marker::Send` is not general enough
+     |
+     = note: `std::marker::Send` would have to be implemented for the type `&dainet_api::Config`
+     = note: ...but `std::marker::Send` is actually implemented for the type `&'0 dainet_api::Config`, for some specific lifetime `'0`
+
+error: implementation of `FnOnce` is not general enough
+    --> crates/daemon/src/finality.rs:2655:5
+     |
+2655 | /     tokio::spawn(async move {
+2656 | |         while let Some(request) = requests.recv().await {
+2657 | |             let result = async {
+2658 | |                 let profile = config
+...    |
+2736 | |     })
+     | |______^ implementation of `FnOnce` is not general enough
+     |
+     = note: closure with signature `fn(&[u8; 32]) -> {async block@bundle::{closure#0}::{closure#3}::{closure#0}}` must implement `FnOnce<(&[u8; 32],)>`
+     = note: ...but it actually implements `FnOnce<(&[u8; 32],)>`
+
+error: implementation of `Iterator` is not general enough
+    --> crates/daemon/src/finality.rs:2655:5
+     |
+2655 | /     tokio::spawn(async move {
+2656 | |         while let Some(request) = requests.recv().await {
+2657 | |             let result = async {
+2658 | |                 let profile = config
+...    |
+2736 | |     })
+     | |______^ implementation of `Iterator` is not general enough
+     |
+     = note: `Iterator` would have to be implemented for the type `std::slice::Iter<'_, [u8; 32]>`
+     = note: ...but `Iterator` is actually implemented for the type `std::slice::Iter<'0, [u8; 32]>`, for some specific lifetime `'0`
+
+error: implementation of `std::marker::Send` is not general enough
+  --> crates/daemon/src/market.rs:74:21
+   |
+74 | /                     public.spawn(async move {
+75 | |                         let result = tokio::time::timeout(Duration::from_secs(8),
+76 | |                             handle_public(&engine,&next.peer,&next.request)).await
+77 | |                             .map_err(|_| anyhow::anyhow!("public request preparation deadline"))
+...  |
+81 | |                         (next.request.operation, error)
+82 | |                     });
+   | |______________________^ implementation of `std::marker::Send` is not general enough
+   |
+   = note: `std::marker::Send` would have to be implemented for the type `&runtime_client::Engine`
+   = note: ...but `std::marker::Send` is actually implemented for the type `&'0 runtime_client::Engine`, for some specific lifetime `'0`
+
+error: implementation of `std::marker::Send` is not general enough
+  --> crates/daemon/src/market.rs:74:21
+   |
+74 | /                     public.spawn(async move {
+75 | |                         let result = tokio::time::timeout(Duration::from_secs(8),
+76 | |                             handle_public(&engine,&next.peer,&next.request)).await
+77 | |                             .map_err(|_| anyhow::anyhow!("public request preparation deadline"))
+...  |
+81 | |                         (next.request.operation, error)
+82 | |                     });
+   | |______________________^ implementation of `std::marker::Send` is not general enough
+   |
+   = note: `std::marker::Send` would have to be implemented for the type `&dainet_store::rpc::Request`
+   = note: ...but `std::marker::Send` is actually implemented for the type `&'0 dainet_store::rpc::Request`, for some specific lifetime `'0`
+
+error: implementation of `std::marker::Send` is not general enough
+  --> crates/daemon/src/market.rs:57:5
+   |
+57 | /     tokio::spawn(async move {
+58 | |         let mut sessions = HashMap::new();
+59 | |         let mut errors = 0u64;
+60 | |         let mut public = tokio::task::JoinSet::new();
+...  |
+99 | |     })
+   | |______^ implementation of `std::marker::Send` is not general enough
+   |
+   = note: `std::marker::Send` would have to be implemented for the type `&runtime_client::Engine`
+   = note: ...but `std::marker::Send` is actually implemented for the type `&'0 runtime_client::Engine`, for some specific lifetime `'0`
+
+error: implementation of `std::marker::Send` is not general enough
+  --> crates/daemon/src/market.rs:57:5
+   |
+57 | /     tokio::spawn(async move {
+58 | |         let mut sessions = HashMap::new();
+59 | |         let mut errors = 0u64;
+60 | |         let mut public = tokio::task::JoinSet::new();
+...  |
+99 | |     })
+   | |______^ implementation of `std::marker::Send` is not general enough
+   |
+   = note: `std::marker::Send` would have to be implemented for the type `&dainet_store::rpc::Request`
+   = note: ...but `std::marker::Send` is actually implemented for the type `&'0 dainet_store::rpc::Request`, for some specific lifetime `'0`
+
+error: implementation of `std::marker::Send` is not general enough
+   --> crates/daemon/src/public_dispatch.rs:237:10
+    |
+237 |       Some(tokio::spawn(async move {
+    |  __________^
+238 | |         let mut tick = tokio::time::interval(Duration::from_secs(1));
+239 | |         loop {
+240 | |             tick.tick().await;
+...   |
+312 | |     }))
+    | |______^ implementation of `std::marker::Send` is not general enough
+    |
+    = note: `std::marker::Send` would have to be implemented for the type `&[u8]`
+    = note: ...but `std::marker::Send` is actually implemented for the type `&'0 [u8]`, for some specific lifetime `'0`
+
+error: implementation of `std::marker::Send` is not general enough
+   --> crates/daemon/src/public_requester.rs:467:10
+    |
+467 |       Some(tokio::spawn(async move {
+    |  __________^
+468 | |         let mut tick = tokio::time::interval(std::time::Duration::from_secs(2));
+469 | |         let mut cursor = 0usize;
+470 | |         loop {
+...   |
+493 | |     }))
+    | |______^ implementation of `std::marker::Send` is not general enough
+    |
+    = note: `std::marker::Send` would have to be implemented for the type `&[u8]`
+    = note: ...but `std::marker::Send` is actually implemented for the type `&'0 [u8]`, for some specific lifetime `'0`
+
+error: implementation of `std::marker::Send` is not general enough
+   --> crates/daemon/src/public_requester.rs:467:10
+    |
+467 |       Some(tokio::spawn(async move {
+    |  __________^
+468 | |         let mut tick = tokio::time::interval(std::time::Duration::from_secs(2));
+469 | |         let mut cursor = 0usize;
+470 | |         loop {
+...   |
+493 | |     }))
+    | |______^ implementation of `std::marker::Send` is not general enough
+    |
+    = note: `std::marker::Send` would have to be implemented for the type `&runtime_client::Engine`
+    = note: ...but `std::marker::Send` is actually implemented for the type `&'0 runtime_client::Engine`, for some specific lifetime `'0`
+
+error: implementation of `std::marker::Send` is not general enough
+    --> crates/daemon/src/settlement_worker.rs:1232:9
+     |
+1232 | /         tokio::spawn(async move {
+1233 | |             let mut interval = tokio::time::interval(std::time::Duration::from_secs(5));
+1234 | |             interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+1235 | |             let mut retry_cursor = 0;
+...    |
+1245 | |         })
+     | |__________^ implementation of `std::marker::Send` is not general enough
+     |
+     = note: `std::marker::Send` would have to be implemented for the type `std::slice::Iter<'_, Reservation>`
+     = note: ...but `std::marker::Send` is actually implemented for the type `std::slice::Iter<'0, Reservation>`, for some specific lifetime `'0`
+
+error: implementation of `std::marker::Send` is not general enough
+    --> crates/daemon/src/settlement_worker.rs:1232:9
+     |
+1232 | /         tokio::spawn(async move {
+1233 | |             let mut interval = tokio::time::interval(std::time::Duration::from_secs(5));
+1234 | |             interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+1235 | |             let mut retry_cursor = 0;
+...    |
+1245 | |         })
+     | |__________^ implementation of `std::marker::Send` is not general enough
+     |
+     = note: `std::marker::Send` would have to be implemented for the type `&SettlementState`
+     = note: ...but `std::marker::Send` is actually implemented for the type `&'0 SettlementState`, for some specific lifetime `'0`
+
+error: could not compile `dainet-daemon` (bin "dainetd") due to 23 previous errors

@@ -24,6 +24,14 @@ struct Fixture {
     reservation: String,
     assignment: String,
     approval: String,
+    #[serde(default)]
+    current_assignment: String,
+    #[serde(default)]
+    registry: String,
+    #[serde(default)]
+    funded_registry: String,
+    absent_account: String,
+    absent_reservation: String,
 }
 fn key(value: &str) -> Result<[u8; 32]> {
     hex::decode(value)?
@@ -32,12 +40,29 @@ fn key(value: &str) -> Result<[u8; 32]> {
 }
 fn main() -> Result<()> {
     let args: Vec<_> = std::env::args().collect();
-    let controls = args.len() == 3 && args[2] == "--controls";
+    let scoped_retirement = args.len() == 3 && args[2] == "--scoped-retirement";
+    let equivalent_quorums =
+        scoped_retirement || (args.len() == 3 && args[2] == "--equivalent-quorums");
+    let registry = equivalent_quorums || (args.len() == 3 && args[2] == "--registry");
+    let rotation = registry || (args.len() == 3 && args[2] == "--rotation");
+    let controls = rotation || (args.len() == 3 && args[2] == "--controls");
     ensure!(
         args.len() == 2 || controls,
-        "verify-reference-fixture INPUT.json [--controls]"
+        "verify-reference-fixture INPUT.json [--controls|--rotation|--registry|--equivalent-quorums]"
     );
-    let rules = if controls { 2 } else { 1 };
+    let rules = if scoped_retirement {
+        7
+    } else if equivalent_quorums {
+        6
+    } else if registry {
+        5
+    } else if rotation {
+        4
+    } else if controls {
+        2
+    } else {
+        1
+    };
     let mut bytes = Vec::new();
     fs::File::open(&args[1])?
         .take(4 * 1024 * 1024 + 1)
@@ -103,11 +128,63 @@ fn main() -> Result<()> {
             &serde_json::to_vec(&f.witness_blocks[1])?,
             now,
         )?;
+        if registry {
+            use dainet_finality_verifier::reference::{
+                CurrentReferenceProofs, CurrentReferenceQuery,
+            };
+            let current = v.reference_current_for_rules(
+                rules,
+                &CurrentReferenceQuery {
+                    application_genesis: q.application_genesis,
+                    policy: q.policy,
+                    maximum_header_age_seconds: 30,
+                },
+                CurrentReferenceProofs {
+                    assignment: &b64.decode(&f.current_assignment)?,
+                    policy: &approval,
+                    registry: &b64.decode(&f.registry)?,
+                },
+                now,
+            )?;
+            ensure!(
+                !current.policy_enabled()
+                    && current.registry().is_some()
+                    && current.assignment().epoch == 2,
+                "unexpected retired current registry authority"
+            );
+        }
         let snapshot = v.reference_snapshot_for_rules(rules, &q, proofs(), now)?;
+        if registry {
+            let original = dainet_public_application::reference::proof::verify_registry_for_rules(
+                &b64.decode(&f.funded_registry)?,
+                &q.application_genesis,
+                snapshot.finalized().state_height,
+                &snapshot.finalized().root,
+                &snapshot.assignment().registry_policy,
+                rules,
+            )?;
+            ensure!(
+                original.digest()? == snapshot.assignment().registry_policy,
+                "original funded registry mismatch"
+            );
+            ensure!(
+                dainet_public_application::reference::proof::verify_registry_for_rules(
+                    &b64.decode(&f.registry)?,
+                    &q.application_genesis,
+                    snapshot.finalized().state_height,
+                    &snapshot.finalized().root,
+                    &snapshot.assignment().registry_policy,
+                    rules,
+                )
+                .is_err(),
+                "current registry substituted for funded authority"
+            );
+            println!("LIVE_FUNDED_REGISTRY_HISTORY_AND_CURRENT_SUBSTITUTION_REJECTION_PASS");
+        }
         ensure!(
             snapshot.reservation().remaining == 18
                 && snapshot.account().available == 2
-                && snapshot.policy_enabled(),
+                && snapshot.policy_enabled() != rotation,
             "unexpected live funded snapshot"
         );
         if controls {
@@ -126,6 +203,40 @@ fn main() -> Result<()> {
             );
         }
         let authenticated = snapshot.finalized().clone();
+        let zero = dainet_public_application::reference::proof::verify_account_for_rules(
+            &b64.decode(&f.absent_account)?,
+            &q.application_genesis,
+            authenticated.state_height,
+            &authenticated.root,
+            &[250; 32],
+            rules,
+        )?;
+        ensure!(
+            zero.available == 0 && zero.sequence == 0,
+            "absent account projection"
+        );
+        dainet_public_application::reference::proof::verify_absence_for_rules(
+            &b64.decode(&f.absent_reservation)?,
+            &q.application_genesis,
+            authenticated.state_height,
+            &authenticated.root,
+            2,
+            &[251; 32],
+            rules,
+        )?;
+        ensure!(
+            dainet_public_application::reference::proof::verify_account_for_rules(
+                &b64.decode(&f.absent_account)?,
+                &q.application_genesis,
+                authenticated.state_height,
+                &authenticated.root,
+                &q.payer,
+                rules,
+            )
+            .is_err(),
+            "absence proof hid funded payer"
+        );
+        println!("LIVE_REFERENCE_AUTHENTICATED_ABSENCE_PASS");
         ensure!(
             v.reference_snapshot_for_rules(
                 rules,

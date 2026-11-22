@@ -1,4 +1,88 @@
 use prost::Message;
+
+/// Local broker proof controls only; never forwarded to an inference worker.
+pub const MAX_REGISTRY_UPDATE: usize = 2 * 1024 * 1024;
+#[derive(Clone, PartialEq, Message)]
+pub struct RegistryUpdate {
+    /// Explicit rules-8 complete catalog; empty preserves legacy encoding.
+    #[prost(bytes = "vec", tag = "9")]
+    pub catalog: Vec<u8>,
+    #[prost(message, repeated, tag = "10")]
+    pub catalog_slots: Vec<RegistrySlotProofs>,
+    #[prost(string, tag = "1")]
+    pub profile_fingerprint: String,
+    #[prost(bytes = "vec", tag = "2")]
+    pub checkpoint: Vec<u8>,
+    #[prost(bytes = "vec", repeated, tag = "3")]
+    pub primary: Vec<Vec<u8>>,
+    #[prost(bytes = "vec", repeated, tag = "4")]
+    pub witness: Vec<Vec<u8>>,
+    #[prost(bytes = "vec", tag = "5")]
+    pub assignment: Vec<u8>,
+    #[prost(bytes = "vec", tag = "6")]
+    pub policy: Vec<u8>,
+    #[prost(bytes = "vec", tag = "7")]
+    pub registry: Vec<u8>,
+    #[prost(message, repeated, tag = "8")]
+    pub retirements: Vec<WorkRetirementProof>,
+}
+#[derive(Clone, PartialEq, Message)]
+pub struct RegistrySlotProofs {
+    #[prost(bytes = "vec", tag = "1")]
+    pub assignment: Vec<u8>,
+    #[prost(bytes = "vec", tag = "2")]
+    pub policy: Vec<u8>,
+    #[prost(bytes = "vec", tag = "3")]
+    pub registry: Vec<u8>,
+}
+#[derive(Clone, PartialEq, Message)]
+pub struct WorkRetirementProof {
+    #[prost(bytes = "vec", tag = "1")]
+    pub intent: Vec<u8>,
+    #[prost(bytes = "vec", tag = "2")]
+    pub reservation: Vec<u8>,
+}
+/// Local funded broker evidence, directly for purpose 4 or inside the typed
+/// purpose-6 validation envelope. Never sent to the model worker. Prompt, model
+/// and token cap are independently bound to the appropriate typed job.
+#[derive(Clone, PartialEq, Message)]
+pub struct FundedExecution {
+    /// Explicit rules-8 funded policy; empty preserves legacy wire encoding.
+    #[prost(bytes = "vec", tag = "17")]
+    pub work_policy: Vec<u8>,
+    #[prost(string, tag = "1")]
+    pub profile_fingerprint: String,
+    #[prost(bytes = "vec", tag = "2")]
+    pub checkpoint: Vec<u8>,
+    #[prost(bytes = "vec", tag = "3")]
+    pub payer: Vec<u8>,
+    #[prost(bytes = "vec", tag = "4")]
+    pub intent: Vec<u8>,
+    #[prost(bytes = "vec", tag = "5")]
+    pub executor: Vec<u8>,
+    #[prost(bytes = "vec", tag = "6")]
+    pub work_id: Vec<u8>,
+    #[prost(bytes = "vec", tag = "7")]
+    pub start_nonce: Vec<u8>,
+    #[prost(uint32, tag = "8")]
+    pub role: u32,
+    #[prost(bytes = "vec", tag = "9")]
+    pub runtime: Vec<u8>,
+    #[prost(bytes = "vec", tag = "10")]
+    pub suite: Vec<u8>,
+    #[prost(bytes = "vec", tag = "11")]
+    pub account_proof: Vec<u8>,
+    #[prost(bytes = "vec", tag = "12")]
+    pub reservation_proof: Vec<u8>,
+    #[prost(bytes = "vec", tag = "13")]
+    pub assignment_proof: Vec<u8>,
+    #[prost(bytes = "vec", tag = "14")]
+    pub policy_proof: Vec<u8>,
+    #[prost(bytes = "vec", tag = "15")]
+    pub registry_proof: Vec<u8>,
+    #[prost(bytes = "vec", tag = "16")]
+    pub model_certificate: Vec<u8>,
+}
 #[derive(Clone, PartialEq, Message)]
 pub struct Request {
     #[prost(string, tag = "17")]
@@ -170,4 +254,28 @@ mod tests {
             blake3::derive_key("dainet/work-commitment/v1", r.prompt.as_bytes())
         );
     }
+}
+/// Control-only messages. Approval and discard require a root Unix peer at the
+/// broker; transporting headers never constitutes checkpoint approval.
+#[derive(Clone, PartialEq, prost::Message)]
+pub struct RecoveryControl {
+    #[prost(string, tag = "1")]
+    pub profile_fingerprint: String,
+    /// 0 status, 1 approve target, 2 supply target, 3 append, 4 finish, 5 discard.
+    #[prost(uint32, tag = "2")]
+    pub action: u32,
+    #[prost(uint64, tag = "3")]
+    pub origin_height: u64,
+    #[prost(bytes = "vec", tag = "4")]
+    pub origin_hash: Vec<u8>,
+    #[prost(uint64, tag = "5")]
+    pub target_height: u64,
+    #[prost(bytes = "vec", tag = "6")]
+    pub target_hash: Vec<u8>,
+    #[prost(bytes = "vec", tag = "7")]
+    pub id: Vec<u8>,
+    #[prost(bytes = "vec", repeated, tag = "8")]
+    pub primary: Vec<Vec<u8>>,
+    #[prost(bytes = "vec", repeated, tag = "9")]
+    pub witness: Vec<Vec<u8>>,
 }

@@ -1,0 +1,23 @@
+{
+  "scope": "candidate source wiring and focused local verification; rules-5 profile activation pending",
+  "repository_head": "ca97d008931ba77a8fb786a81d8dcd47f5b64336",
+  "files_sha256": {
+    "crates/daemon/src/finality.rs": "0e5c6e09263e3ad0740d8674e5b7b07507e5a41d38613c5e352fb28eefeb85db",
+    "crates/daemon/src/runtime_registry_client.rs": "2a3fea751e4b5ba13b2afdcd2cd3326b4f54f1e2c3bfb5f76f0b004a087ca323",
+    "crates/daemon/src/runtime_client.rs": "cd7b9155baa3f83d1d384c75878c82128d0c37130eb81d547c0162fabe603286",
+    "crates/daemon/src/finality_admission_tests.rs": "3cf29ab48598b12324f3c21775ddb94ad4a1abbba76b9484ce9e27b72f62a42d",
+    "crates/reference-execution/src/lib.rs": "b72234789ef8c81cc000b56414d7c53aa2201e79ca16a8fe0753985fa7c19c4d",
+    "crates/registry/src/lib.rs": "319419e46a61538dba71d303322fbe2f9ea393ed134d008229fae9ca3e16a61a"
+  },
+  "checks": {
+    "cargo test --locked --offline -p dainet-daemon -p dainet-registry -p dainet-reference-execution": "passed: 17 daemon, 6 registry, 2 reference-execution tests",
+    "cargo clippy --workspace --all-targets --locked --offline -- -D warnings": "passed",
+    "format and diff hygiene": "passed"
+  },
+  "not_run": [
+    "full baseline (preceding broker increment baseline predates these changes)",
+    "live rules-5 provider/decision-to-broker preparation and ML execution",
+    "installed rotation/upgrade/purge or new package",
+    "external P07-P18 acceptance"
+  ]
+}

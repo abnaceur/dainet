@@ -1,0 +1,8 @@
+PYTHON_COMPILE_PASS packaging/uninstall.py
+PYTHON_COMPILE_PASS tests/reference-engine.py
+{"check": "systemd-analyze verify", "exit_code": 0, "output": ""}
+27e9cce1b22ff0af43d0cc48be5cd170b4ac81985fca5d55ba55ae0f1f0c3986 crates/daemon/src/runtime_registry.rs
+84faf62d017ffad351db28768383796b6b6ae8ea09dd80dfe692c7eea183f708 crates/daemon/src/runtime_broker.rs
+3aebf5aeb9d1c77c24fd298f1c1d1d40ce7e1735c4417393d7d292b6fafb89f5 crates/protocol/src/runtime.rs
+185b282ce1a04a14937d84813decda531c0fd9e6311b494e0e2d3a27fd525dff packaging/dainet-runtime.service
+15e7e32c4b15e551c1fb4472177542e673e78d50f8780c07e69df98bc8b4257a packaging/uninstall.py

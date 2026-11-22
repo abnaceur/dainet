@@ -1,0 +1,53 @@
+   Compiling dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+   Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+   Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+   Compiling dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+   Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+   Compiling dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.59s
+     Running unittests src/main.rs (target/debug/deps/dainetd-0243dec61a992a3d)
+
+running 17 tests
+test runtime_broker::registry_control_tests::proof_controls_cannot_carry_inference_or_override_request_version ... ok
+test settlement_worker::tests::provider_evidence_deduplicates_exact_retries_and_rejects_equivocation ... ok
+test public_requester::tests::requester_releases_only_exact_finalized_accepted_transcript ... ok
+test finality::admission_tests::funded_local_hints_cannot_supply_authority_or_impersonate_executor ... ok
+test settlement_worker::tests::artifact_egress_separates_roles_and_participants ... ok
+test runtime_registry_client::tests::control_socket_checks_response_scope_and_keeps_worker_frame_bound ... ok
+test runtime_registry::tests::funded_request_binds_actual_prompt_tokens_and_fixed_cpu_scope ... ok
+test runtime_registry::tests::broker_valid_witness_conflict_is_durable_and_cannot_be_reset_by_courier ... ok
+test finality::registry_relay_tests::relay_pairs_exact_common_tip_and_broker_resumes_verified_progress ... ok
+test runtime_registry::tests::broker_owns_trust_rejects_bad_authority_and_recovers_without_reset ... ok
+test finality::admission_tests::closed_hold_authority_is_atomic_immutable_and_survives_assignment_rotation_restart ... ok
+test finality::admission_tests::broker_binds_actual_funded_request_and_consumes_it_once_across_restart ... ok
+test finality::admission_tests::watch_updates_preserve_concurrent_edits_and_the_full_64_entry_bound ... ok
+test finality::admission_tests::first_contact_requires_inclusion_and_exact_funded_participation_before_watching ... ok
+test finality::admission_tests::retired_policy_still_projects_and_admits_existing_funded_work ... ok
+test finality::tests::funding_preview_uses_exact_reservation_and_profile_genesis ... ok
+test finality::admission_tests::rotated_and_pending_assignments_preserve_funded_scope_and_reject_current_substitution ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.27s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_registry-c2723459d66a0730)
+
+running 7 tests
+test tests::trained_model_evidence_is_exact_and_bounded ... ok
+test tests::governed_policy_preserves_ids_but_replacement_cannot_inherit_approval ... ok
+test tests::equivocation_remains_disputed_after_later_vote ... ok
+test tests::independent_quorum_signatures_and_revocation ... ok
+test tests::journal_is_durable_idempotent_and_append_only ... ok
+test tests::fresh_authority_rotation_fails_closed_and_keeps_history_readable ... ok
+test tests::governed_journal_keeps_original_and_replacement_authority_separate_across_restart ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+
+   Doc-tests dainet_registry
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

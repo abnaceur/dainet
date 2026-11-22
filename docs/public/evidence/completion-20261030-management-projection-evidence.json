@@ -1,0 +1,49 @@
+{
+  "date": "2026-10-30",
+  "decision": "ADR 0076 / P076",
+  "source_sha256": {
+    "crates/daemon/src/management.rs": "cf6210d6297edc06067b50e31183d5cbec9594adbf6b7a13fda3e4b01945b455",
+    "crates/daemon/src/finality_admission_tests.rs": "610e7ea86635b0951cafe1638d33efe27d36d72400e6934b51f02fe687f7b3b6",
+    "scripts/resume-public-paid-vms.py": "895d7f09948b96dd43eba7b50471a4995ff77166aff5fbedd0dd8149c9e21872"
+  },
+  "checks": [
+    {
+      "command": "cargo test -p dainet-daemon --locked",
+      "exit_code": 0,
+      "tests": 19
+    },
+    {
+      "command": "cargo clippy --workspace --all-targets --locked -- -D warnings",
+      "exit_code": 0
+    },
+    {
+      "command": "locked offline musl build of dainetd in dainet-check:1.85.1",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -m py_compile scripts/resume-public-paid-vms.py; python3 scripts/resume-public-paid-vms.py --help",
+      "exit_code": 0
+    }
+  ],
+  "original_installed_campaign": {
+    "scope": "ten same-host VMs, four loopback validators, offline verified model seeding",
+    "package_version": "0.2.0~public17+source20261030",
+    "exit_code": 1,
+    "model_validation_passed": true,
+    "schema4_finality_snapshot_written": true,
+    "failure": "strict management snapshot decoder omitted registry/history fields",
+    "paid_funding_submitted": false,
+    "state_preserved": true
+  },
+  "not_run": [
+    "installed repaired management and governed paid execution",
+    "installed paid rotation",
+    "full baseline after management change",
+    "GPU hardware",
+    "Internet or independent operators",
+    "CI",
+    "external security review",
+    "production signing",
+    "P07-P18 acceptance"
+  ]
+}

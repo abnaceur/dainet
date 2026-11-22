@@ -1,0 +1,118 @@
+    Blocking waiting for file lock on build directory
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+   Compiling dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.83s
+     Running unittests src/lib.rs (target/debug/deps/dainet_consensus_adapter-b860d89031645834)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/dainet_consensus_adapter-4245ff06123e3c8a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/dainet-finality-source.rs (target/debug/deps/dainet_finality_source-f2dcb29999afb6a9)
+
+running 1 test
+test tests::reservation_watch_binds_distinct_payer_and_intent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/dainet-public-bootstrap.rs (target/debug/deps/dainet_public_bootstrap-47acf262380d0665)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adapter.rs (target/debug/deps/adapter-a472d325381cbc76)
+
+running 6 tests
+test bounded_socket_framing_rejects_before_payload_allocation ... ok
+test unsupported_proofs_versions_and_invalid_proposals_fail_closed ... ok
+test proof_queries_expose_committed_state_only_and_reject_unsupported_requests ... ok
+test staged_finalization_commit_restart_and_conflict ... ok
+test governed_reference_backend_requires_explicit_genesis_and_commits_policy_durably ... ok
+test reference_v2_queries_return_verifiable_committed_policy ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.81s
+
+     Running unittests src/main.rs (target/debug/deps/dainetd-0243dec61a992a3d)
+
+running 14 tests
+test runtime_broker::registry_control_tests::proof_controls_cannot_carry_inference_or_override_request_version ... ok
+test public_requester::tests::requester_releases_only_exact_finalized_accepted_transcript ... ok
+test settlement_worker::tests::provider_evidence_deduplicates_exact_retries_and_rejects_equivocation ... ok
+test settlement_worker::tests::artifact_egress_separates_roles_and_participants ... ok
+test runtime_registry_client::tests::control_socket_checks_response_scope_and_keeps_worker_frame_bound ... ok
+test runtime_registry::tests::broker_valid_witness_conflict_is_durable_and_cannot_be_reset_by_courier ... ok
+test finality::registry_relay_tests::relay_pairs_exact_common_tip_and_broker_resumes_verified_progress ... ok
+test runtime_registry::tests::broker_owns_trust_rejects_bad_authority_and_recovers_without_reset ... ok
+test finality::admission_tests::closed_hold_authority_is_atomic_immutable_and_survives_assignment_rotation_restart ... ok
+test finality::admission_tests::watch_updates_preserve_concurrent_edits_and_the_full_64_entry_bound ... ok
+test finality::admission_tests::first_contact_requires_inclusion_and_exact_funded_participation_before_watching ... ok
+test finality::admission_tests::retired_policy_still_projects_and_admits_existing_funded_work ... ok
+test finality::tests::funding_preview_uses_exact_reservation_and_profile_genesis ... ok
+test finality::admission_tests::rotated_and_pending_assignments_preserve_funded_scope_and_reject_current_substitution ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.29s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_public_application-9666049c87476b69)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/application.rs (target/debug/deps/application-ae5d7a68ddb41943)
+
+running 8 tests
+test complete_genesis_binds_both_component_signatures ... ok
+test existing_combined_versions_reject_standalone_ordered_start_rules ... ok
+test account_and_hold_inclusion_binds_object_height_network_count_and_path ... ok
+test competing_spends_ordered_once_and_replay_same_atomic_root ... ok
+test unsupported_governed_upgrade_cannot_partially_advance_credit_state ... ok
+test version_two_follows_governed_replacement_and_version_one_stays_static ... ok
+test separate_journal_replays_both_components_and_rejects_stale_writers ... ok
+test version_four_start_nonce_proof_is_exact_rule_bound_and_durable ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+
+     Running tests/reference_reservations.rs (target/debug/deps/reference_reservations-d36f9a63e6a3d601)
+
+running 6 tests
+test rejected_disk_append_preserves_memory_and_symlinks_are_refused ... ok
+test foreign_genesis_and_corrupted_replay_fail_closed ... ok
+test durable_reservations_survive_restart_reject_stale_writers_and_refund_once ... ok
+test governed_policy_gates_funding_and_retirement_survives_replay ... ok
+test reference_v2_proofs_bind_objects_state_and_rules ... ok
+test reference_v3_retirement_drains_funded_controls_and_preserves_replay ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s
+
+     Running tests/reference_v4_decisions.rs (target/debug/deps/reference_v4_decisions-9d8f64bcb87fbe14)
+
+running 5 tests
+test legacy_application_rejects_assignment_publication ... ok
+test registry_authority_is_versioned_and_network_scoped ... ok
+test reference_v4_commits_rules3_and_retirement_drains_existing_funded_work ... ok
+test governed_rotation_requires_exact_delayed_approval_and_preserves_old_hold_proofs ... ok
+test governed_registry_requires_current_assignment_and_preserves_policy_history ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.57s
+
+   Doc-tests dainet_consensus_adapter
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dainet_public_application
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

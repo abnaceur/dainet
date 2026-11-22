@@ -1,0 +1,23 @@
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+    Finished `test` profile [unoptimized] target(s) in 7.04s
+     Running tests/reference.rs (target/debug/deps/reference-fb28522e93a3eec6)
+
+running 1 test
+
+thread 'custody::custody_one_use_provider_offer_and_actual_timed_review' panicked at crates/finality-verifier/tests/reference/custody.rs:648:10:
+called `Result::unwrap()` on an `Err` value: no such table: settlement_custody_reviews
+
+Caused by:
+    Error code 1: SQL error or missing database
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test custody::custody_one_use_provider_offer_and_actual_timed_review ... FAILED
+
+failures:
+
+failures:
+    custody::custody_one_use_provider_offer_and_actual_timed_review
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 17 filtered out; finished in 35.14s
+
+error: test failed, to rerun pass `-p dainet-finality-verifier --test reference`

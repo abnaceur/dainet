@@ -1,0 +1,47 @@
+    Checking dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+    Checking dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Checking dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+    Checking dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+    Checking dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+    Checking dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+    Checking dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+    Checking dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+    Checking dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Checking dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+    Checking dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.06s
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+   Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+   Compiling dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+   Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+   Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+   Compiling dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.38s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running `target/debug/examples/controlled-decision-workflow`
+CONTROLLED_MULTIPROCESS_ACCEPT_REJECT_ADJUDICATION_RESTART_EQUIVOCATION_PASS
+scope=local cryptographic/application workflow; no ML execution, independent operators, Internet, production, or external acceptance
+dainet 0.1.0-dev (experimental M10)
+dainetd 0.1.0-dev (experimental M10)
+Redacted diagnostics created. Review before sharing; private keys and network identifiers are excluded.
+IDENTITY_RESTART_DIAGNOSTICS_GATE_PASS
+Peer policy updated.
+Peer policy updated.
+EMPTY_LEDGER_PEER_RECONCILIATION_GATE_PASS
+DISCOVERY_BOOTSTRAP_SHUTDOWN_GATE_PASS
+Peer policy updated.
+Peer policy updated.
+EMPTY_LEDGER_PEER_RECONCILIATION_GATE_PASS
+DISCOVERY_BOOTSTRAP_SHUTDOWN_GATE_PASS
+STORE_MULTISOURCE_RESUME_CORRUPTION_GATE_PASS
+RUNTIME_CONFIG_CODE_AND_RESOURCE_INJECTION_GATE_PASS
+TRAINED_MODEL_PINNING_REJECTION_GATE_PASS
+MANAGEMENT_PUBLIC_PRICE_REVISION_AND_NO_IMPLICIT_SHARING_GATE_PASS
+MANAGEMENT_AUTHENTICATED_REVISION_PREVIEW_RESTART_GATE_PASS
+MANAGEMENT_CONCURRENT_EDIT_AND_LOCK_PERMISSIONS_GATE_PASS
+MANAGEMENT_UNCONFIGURED_CREDITS_NO_STARTER_ISSUANCE_GATE_PASS
+MANAGEMENT_LOOPBACK_WEB_UI_AUTHORIZATION_GATE_PASS
+PUBLIC_GATEWAY_BEARER_BOUNDS_NO_UNAPPROVED_WORK_PASS
+MANAGEMENT_PEER_ONLY_FIRST_JOIN_PIN_PRESERVATION_NO_PROVISIONAL_PUBLIC_WORK_PASS

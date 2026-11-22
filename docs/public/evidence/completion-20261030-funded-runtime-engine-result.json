@@ -1,0 +1,25 @@
+{
+  "scope": "four controlled loopback validators; not independent public operators",
+  "engine_sha256": "348463586476e618b41fa69bfe1c83b9327482d01687a5bf37a741c6aa97d8d3",
+  "source_base_commit": "ca97d008931ba77a8fb786a81d8dcd47f5b64336",
+  "source_sha256": {
+    "tests/reference-engine.py": "61c556708956cec8da33cd1ad3b6a6ae6ced9134b7d368f4b378dba053266cf3",
+    "crates/consensus-adapter/examples/reference-driver.rs": "95a8a3a022d3d8edddc83a5ba932de5a864101ac2a2d19d5f373869bc69a02d1",
+    "crates/consensus-adapter/src/bin/dainet-public-bootstrap.rs": "e35ef8d4d375ec25768d9d5acf8fcb74178ee5ae4f7c55dcccdb67a9d151d7b2",
+    "crates/public-application/src/reference.rs": "bca4dcb9116af1a936c34074600fd0870cf4e7de49b9ba41e0cb728c3d441bf7",
+    "crates/settlement/src/reference_funding/reservations.rs": "429f5034bbd93714ffca673b49bec5243f561757db4f4fe41d683dad1cb284a8"
+  },
+  "policy_quorum": true,
+  "no_quorum_halted_height": 29,
+  "funded_height": 31,
+  "same_header_height": 99,
+  "same_header_app_hash": "5CC09A697F7CE3A383865045C6D9B7558C682773F474B052B3A2B785DC1CF35E",
+  "refund_deadline": 150,
+  "payer_initial_and_final": 20,
+  "reserved": 18,
+  "earned_payments": false,
+  "assignment_rotation": true,
+  "registry_rotation": true,
+  "ordered_controls": true,
+  "client_finality_verified": true
+}

@@ -1,0 +1,25 @@
+   Compiling dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+   Compiling dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+   Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+   Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+   Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+   Compiling dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+   Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.13s
+     Running tests/public_profile_config.rs (target/debug/deps/public_profile_config-4a8528bc17a85290)
+
+running 9 tests
+test private_mode_rejects_public_profile_fields ... ok
+test permissionless_profile_requires_empty_contributor_allowlist ... ok
+test pinned_public_testnet_config_accepts_exact_profile ... ok
+test consensus_submission_requires_public_mode_and_numeric_loopback ... ok
+test public_testnet_rejects_bootstrap_or_profile_tampering ... ok
+test public_registry_is_bound_to_the_pinned_profile ... ok
+test production_requires_distinct_mode_explicit_enable_and_peer_finality ... ok
+test first_join_is_peer_only_pinned_atomic_and_preserves_local_identity_paths ... ok
+test assignment_rotation_profile_first_join_keeps_pin_and_privilege_boundaries ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

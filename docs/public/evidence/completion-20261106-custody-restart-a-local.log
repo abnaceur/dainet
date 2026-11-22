@@ -1,0 +1,9 @@
+TRANSFER_CONSENSUS_AND_PEERS_READY
+Traceback (most recent call last):
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 237, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 221, in main
+    assert restored_admission==admission,'restart recreated witness admission'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: restart recreated witness admission

@@ -1,0 +1,72 @@
+{
+  "scope": "local consensus/proof/checkpoint/authorization checks, synthetic signed headers; no live operator, ML, installed, Internet or production acceptance",
+  "after_frozen_candidate": "public28",
+  "implemented": [
+    "explicit application 9/rules 8",
+    "64 independent current policy slots with per-slot epoch",
+    "exact governed publication and registry gating",
+    "per-slot new funding; original historical draining",
+    "canonical catalog index and fresh durable verification",
+    "catalog ABCI and optional peer/source query transport"
+  ],
+  "passed": [
+    "10 application/legacy regression cases",
+    "7 adapter cases",
+    "23 settlement funding/decision regression cases",
+    "fresh catalog pin/clock/restart rejection",
+    "2 peer query boundary cases",
+    "workspace all-targets check",
+    "workspace strict all-targets lint"
+  ],
+  "pending": [
+    "live multi-slot transport/funding campaign",
+    "rules-8 signing/start/result/retirement authorizers",
+    "explicit profile activation",
+    "daemon/broker/catalog/UI selection",
+    "paid validation/pipeline",
+    "funded global persistence",
+    "all external gates"
+  ],
+  "failures": [
+    "initial test called historical proof verifier with an extra argument",
+    "index query changed an inferred array type to a slice; explicit 32-byte type fixed fixture"
+  ],
+  "files": [
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-application-local.log",
+      "sha256": "325b3aa1cf042e9072e44b068f2bb0ddcd54210674b2ad304189aee86a004e56"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-adapter-local.log",
+      "sha256": "ecf4aeec68bccad04981497dcab3584a9ff10fd8b740f26b89c9cca2bf90777f"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-settlement-local.log",
+      "sha256": "4fa4f4bae45e7017cb118f89932ff8ae1a2aa315155503d3fe90397034b57540"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-fresh-catalog-local.log",
+      "sha256": "226269579ca653427e52c1ffa8b3767b34768cce69dcda336d9594390e9ed6fe"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-query-bounds-local.log",
+      "sha256": "11d98873eeb36d21edd1e2aabeddfe4dd68c69c9da0fbf45e8cb3cc63855fe8f"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-workspace-check-local.log",
+      "sha256": "d9d3379db580d0bf5c575fa61f4bfcb407ba28437c020558482b9d19e810cd92"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-workspace-clippy-local.log",
+      "sha256": "df37767b7bb372bca887cdd140e3b03d73e252feac55d78365415a9c50e54389"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-initial-test-compile-failure.log",
+      "sha256": "200c5985ad80ff86455bb134c7f4058b369a93b365d0d22bed51d91abeee2371"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-index-test-compile-failure.log",
+      "sha256": "bb9414d8f3f2c081c1894620480d782787cc80fe5efa84efe01ac32cfc28eabd"
+    }
+  ]
+}

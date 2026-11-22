@@ -9,8 +9,10 @@
 
 pub mod journal;
 pub mod reference;
+mod reference_cancel;
 pub mod reference_funding;
 pub mod reference_role;
+pub mod reference_runtime;
 pub mod reference_start;
 
 use anyhow::{bail, ensure, Context, Result};
@@ -22,6 +24,7 @@ use tendermint_light_client_verifier::{
     ProdVerifier, Verdict, Verifier,
 };
 
+pub use tendermint::block::Header as ConsensusHeader;
 pub use tendermint_light_client_verifier::types::LightBlock as ConsensusLightBlock;
 
 pub const MAX_LIGHT_BLOCK_BYTES: usize = 256 * 1024;

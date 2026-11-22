@@ -1,0 +1,19 @@
+{
+  "scope": "same-host loopback daemons and four actual validators; generated storage bytes and synthetic registry votes; not ML or independent evidence",
+  "passed": false,
+  "binary_sha256": {
+    "dainet": "a3c85e3225c128bc77086efc4fe9d6a2bfbe0736252dbd821e729a6acfdc8bf3",
+    "dainetd": "769d518a13dc3f7e1e7c23649886f5294e0b3a6cacf74132d83428af49e10f02",
+    "dainet-consensus-adapter": "f7a4f6b90cf7b925a01cbdb039182d52b15c6121dad9e746496ab2cbae353100",
+    "dainet-public-bootstrap": "655cc3e587a4b0f91444f67aaa68bf71218c3fd8a2570d1f817127499d11e4f3"
+  },
+  "desktop_configure": {
+    "scope": "source GTK with real local public daemons; no independent acceptance",
+    "passed": true,
+    "phase": "configure",
+    "reviews": 3,
+    "cancel_preserved_config": true,
+    "public_balance_unchanged": true
+  },
+  "error": "timeout repair resumed and completed: None"
+}

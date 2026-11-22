@@ -39,20 +39,31 @@ fn key(s: &str) -> Result<[u8; 32]> {
 #[tokio::main]
 async fn main() -> Result<()> {
     let args: Vec<_> = std::env::args().collect();
-    if args.len() == 3 && args[1] == "--spec" {
+    if args.len() == 3
+        && matches!(
+            args[1].as_str(),
+            "--spec" | "--validation-spec" | "--pipeline-spec"
+        )
+    {
         dainet_store::manifest::validate_hash(&args[2])?;
         let node =
             dainet_identity::Identity::load(std::path::Path::new("/var/lib/dainet/identity.key"))?;
+        let class = match args[1].as_str() {
+            "--pipeline-spec" => "pipeline",
+            "--validation-spec" => "validation",
+            _ => "inference",
+        };
+        let (runtime, suite) = dainet_reference_execution::work_commitments(class)?;
         println!(
             "{}",
             serde_json::json!({"provider":hex::encode(node.public_key()),"model":&args[2][7..],
-            "runtime":hex::encode(dainet_reference_execution::runtime_root()),"suite":hex::encode(dainet_reference_execution::suite_root()),"prompt":"What is the capital of France?"})
+            "runtime":hex::encode(runtime),"suite":hex::encode(suite),"prompt":"What is the capital of France?"})
         );
         return Ok(());
     }
     ensure!(
         args.len() == 2,
-        "usage: execute-funded-fixture FILE | --spec MODEL_ROOT"
+        "usage: execute-funded-fixture FILE | --spec MODEL_ROOT | --validation-spec MODEL_ROOT | --pipeline-spec MODEL_ROOT"
     );
     let mut bytes = Vec::new();
     std::fs::File::open(&args[1])?

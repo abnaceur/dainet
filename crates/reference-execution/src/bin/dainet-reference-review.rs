@@ -25,7 +25,7 @@ fn hex_array<const N: usize>(value: &str, label: &str) -> Result<[u8; N]> {
 
 fn usage() -> anyhow::Error {
     anyhow::anyhow!(
-        "usage: dainet-reference-review <identity.key> <policy.pb> <assignment.pb> \
+        "usage: dainet-reference-review [--rules VERSION] <identity.key> <policy.pb> <assignment.pb> \
 <reservation.pb> <prompt.txt> <max_tokens> <provider-events.pbld> \
 <reviewer-work-id-hex32> <reviewer-start-nonce-hex32> <attempt-hex16> <output.pb>"
     )
@@ -33,7 +33,15 @@ fn usage() -> anyhow::Error {
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<()> {
-    let args: Vec<String> = env::args().collect();
+    let mut args: Vec<String> = env::args().collect();
+    let rules: u32 = if args.get(1).is_some_and(|arg| arg == "--rules") {
+        let value = args.get(2).context("--rules requires a version")?.parse()?;
+        args.drain(1..3);
+        value
+    } else {
+        3
+    };
+    ensure!(matches!(rules, 3..=8), "unsupported funded rules");
     ensure!(args.len() == 12, usage());
 
     let signer = Identity::load(Path::new(&args[1]))?;
@@ -73,7 +81,7 @@ async fn main() -> Result<()> {
         .context("missing funded reservation")?;
     let assignment_id = assignment.id()?;
     ensure!(
-        funding.version == 2
+        funding.version == if rules >= 7 { 3 } else { 2 }
             && funding.assignment == assignment_id
             && funding.job == job.commitment()
             && funding.provider == policy.provider

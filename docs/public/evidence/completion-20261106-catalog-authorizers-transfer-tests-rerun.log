@@ -1,0 +1,33 @@
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `test` profile [unoptimized] target(s) in 2.84s
+     Running tests/reference.rs (target/debug/deps/reference-fb28522e93a3eec6)
+
+running 2 tests
+test transfer_admission_requires_preserved_registry_and_result_requires_durable_delivery_scope ... FAILED
+test typed_transfer_start_requires_fresh_proofs_and_keeps_durable_sequence_exclusion ... FAILED
+
+failures:
+
+---- transfer_admission_requires_preserved_registry_and_result_requires_durable_delivery_scope stdout ----
+
+thread 'transfer_admission_requires_preserved_registry_and_result_requires_durable_delivery_scope' panicked at crates/finality-verifier/tests/reference.rs:586:5:
+assertion failed: append(&mut app,
+            transactions).iter().all(|r|
+        *r == dainet_public_application::Outcome::Accepted)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- typed_transfer_start_requires_fresh_proofs_and_keeps_durable_sequence_exclusion stdout ----
+
+thread 'typed_transfer_start_requires_fresh_proofs_and_keeps_durable_sequence_exclusion' panicked at crates/finality-verifier/tests/reference.rs:586:5:
+assertion failed: append(&mut app,
+            transactions).iter().all(|r|
+        *r == dainet_public_application::Outcome::Accepted)
+
+
+failures:
+    transfer_admission_requires_preserved_registry_and_result_requires_durable_delivery_scope
+    typed_transfer_start_requires_fresh_proofs_and_keeps_durable_sequence_exclusion
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 16 filtered out; finished in 2.99s
+
+error: test failed, to rerun pass `-p dainet-finality-verifier --test reference`

@@ -39,6 +39,7 @@ impl Fixture {
             adjudicators,
             challenge_blocks: 2,
             maximum_lifetime_blocks: 100,
+            registry_policy: vec![],
         };
         let genesis = ReservationGenesis {
             version: 1,
@@ -211,6 +212,7 @@ fn governed_case(version: u32) {
     let mut voters: Vec<_> = (0..4).map(|_| Identity::generate()).collect();
     voters.sort_by_key(Identity::public_key);
     let genesis = reference::Genesis {
+        registry: None,
         version,
         network: vec![1; 32],
         governance: Some(g::Genesis {

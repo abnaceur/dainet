@@ -1,0 +1,19 @@
+{"event":"daemon_ready","maturity":"experimental","sharing":true}
+{"error":"finality_disabled_or_rate_limited","event":"peer_finality_query_error","height":25,"peer":"ed25519:3e507c7fc38f7a65ee4e7330259c2d8f44c29a25a06cb98a5bf4e8763f79a74b"}
+{"error":"finality_disabled_or_rate_limited","event":"peer_finality_query_error","height":25,"peer":"ed25519:4d9248ee467c05f811fbb4714fbb9ec5f651078ce81ad243820393b4bd9772e4"}
+{"error":"finality_disabled_or_rate_limited","event":"peer_finality_query_error","height":27,"peer":"ed25519:3e507c7fc38f7a65ee4e7330259c2d8f44c29a25a06cb98a5bf4e8763f79a74b"}
+{"error":"finality_disabled_or_rate_limited","event":"peer_finality_query_error","height":30,"peer":"ed25519:3e507c7fc38f7a65ee4e7330259c2d8f44c29a25a06cb98a5bf4e8763f79a74b"}
+{"count":1,"error":"transfer session not ready","event":"work_rejected","operation":69}
+{"count":2,"error":"transfer session not ready","event":"work_rejected","operation":69}
+{"error":"finality_disabled_or_rate_limited","event":"peer_finality_query_error","height":41,"peer":"ed25519:4d9248ee467c05f811fbb4714fbb9ec5f651078ce81ad243820393b4bd9772e4"}
+{"event":"dispatch_failed","intent":"995207bb731d2d03ea8f4fe86a6811e2ba929b70daf0ffd1e40c69453b78a239","reason":"no pinned finality peer accepted transaction"}
+{"event":"provider_result_retry_pending","intent":"995207bb731d2d03ea8f4fe86a6811e2ba929b70daf0ffd1e40c69453b78a239"}
+{"error":"transfer result lifecycle/deadline","event":"settlement_worker_error"}
+{"error":"one or more provider evidence deliveries unavailable","event":"provider_evidence_delivery_error","intent":"995207bb731d2d03ea8f4fe86a6811e2ba929b70daf0ffd1e40c69453b78a239"}
+{"error":"finality_disabled_or_rate_limited","event":"peer_finality_query_error","height":54,"peer":"ed25519:4d9248ee467c05f811fbb4714fbb9ec5f651078ce81ad243820393b4bd9772e4"}
+{"error":"finality_disabled_or_rate_limited","event":"peer_finality_query_error","height":60,"peer":"ed25519:4d9248ee467c05f811fbb4714fbb9ec5f651078ce81ad243820393b4bd9772e4"}
+{"error":"no pinned finality peer accepted transaction","event":"settlement_worker_error"}
+{"error":"finality_disabled_or_rate_limited","event":"peer_finality_query_error","height":67,"peer":"ed25519:3e507c7fc38f7a65ee4e7330259c2d8f44c29a25a06cb98a5bf4e8763f79a74b"}
+{"error":"finality_disabled_or_rate_limited","event":"peer_finality_query_error","height":70,"peer":"ed25519:4d9248ee467c05f811fbb4714fbb9ec5f651078ce81ad243820393b4bd9772e4"}
+{"error":"finality_disabled_or_rate_limited","event":"peer_finality_query_error","height":74,"peer":"ed25519:4d9248ee467c05f811fbb4714fbb9ec5f651078ce81ad243820393b4bd9772e4"}
+{"event":"daemon_stopped"}

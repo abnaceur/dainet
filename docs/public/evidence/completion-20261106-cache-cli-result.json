@@ -1,0 +1,63 @@
+{
+  "scope": "same-host loopback daemons and four actual validators; generated storage bytes and synthetic registry votes; not ML or independent evidence",
+  "passed": true,
+  "binary_sha256": {
+    "dainet": "a3c85e3225c128bc77086efc4fe9d6a2bfbe0736252dbd821e729a6acfdc8bf3",
+    "dainetd": "769d518a13dc3f7e1e7c23649886f5294e0b3a6cacf74132d83428af49e10f02",
+    "dainet-consensus-adapter": "f7a4f6b90cf7b925a01cbdb039182d52b15c6121dad9e746496ab2cbae353100",
+    "dainet-public-bootstrap": "655cc3e587a4b0f91444f67aaa68bf71218c3fd8a2570d1f817127499d11e4f3"
+  },
+  "cache_repair": {
+    "partial": {
+      "admitted": false,
+      "provider_claim": false,
+      "signed_inventory": false,
+      "total_chunks": 3,
+      "verified_chunks": 1
+    },
+    "donor_loss": {
+      "advertised_peers": 8,
+      "demand_requesters": 0,
+      "domain_target": 0,
+      "error": "public cache donor attempt failed; cycle budget used, verified partial retained",
+      "known_archival_leases": 0,
+      "last_check": 1793986472,
+      "live_replicas": 0,
+      "received_bytes": 32768,
+      "repaired_bytes": 32768,
+      "root": "blake3:7369a0992271c926612aae10046e1bbd755be6f05a901c77880a130160ef868b",
+      "scope": "owner-local volunteer cache; no spending, earnings or independent replica claim",
+      "successful_challenges": 0,
+      "target": 1,
+      "unverified_domains": 0,
+      "verified_local_copy": false
+    },
+    "completed": {
+      "admitted": false,
+      "provider_claim": false,
+      "signed_inventory": false,
+      "total_chunks": 3,
+      "verified_chunks": 3
+    },
+    "health": {
+      "advertised_peers": 8,
+      "demand_requesters": 0,
+      "domain_target": 0,
+      "error": "",
+      "known_archival_leases": 0,
+      "last_check": 1793986542,
+      "live_replicas": 1,
+      "received_bytes": 70001,
+      "repaired_bytes": 70001,
+      "root": "blake3:7369a0992271c926612aae10046e1bbd755be6f05a901c77880a130160ef868b",
+      "scope": "owner-local volunteer cache; no spending, earnings or independent replica claim",
+      "successful_challenges": 0,
+      "target": 1,
+      "unverified_domains": 0,
+      "verified_local_copy": true
+    },
+    "pause_preserved_progress": true,
+    "public_balance_unchanged": true,
+    "no_paid_requests": true
+  }
+}

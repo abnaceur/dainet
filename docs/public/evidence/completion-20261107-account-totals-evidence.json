@@ -1,0 +1,73 @@
+{
+  "scope": "local accounting/proof tests and same-host peers; no independent, Internet, installed or production acceptance",
+  "checks": [
+    {
+      "file": "completion-20261107-account-totals-counter.log",
+      "sha256": "fb4f1e80055e58584556a04e342f3f583cfa89936112764e329c9ce46dab17c1",
+      "status": "passed"
+    },
+    {
+      "file": "completion-20261107-account-totals-settlement.log",
+      "sha256": "bdcb1affc06c57eface3e07cfed0f13cd56c520c325314fd844fb401e7f14f52",
+      "status": "passed"
+    },
+    {
+      "file": "completion-20261107-account-totals-application.log",
+      "sha256": "2a125a2a71f50349524023e8aa8d6405417b917a7dbdd9104598fbfdf0b9e3f3",
+      "status": "passed"
+    },
+    {
+      "file": "completion-20261107-account-totals-routing-initial.log",
+      "sha256": "72db55cc29e8115aa2588b254032cb652b98772fe95c8eef00212f9a45a3a53a",
+      "status": "failed: reused helper incorrectly assumed two assignment epochs"
+    },
+    {
+      "file": "completion-20261107-account-totals-routing.log",
+      "sha256": "e48371400fc0c15ad7174143604b3a16e6bad61288db566748218ffca7f5ff00",
+      "status": "passed"
+    },
+    {
+      "file": "completion-20261107-account-totals-peer-a-result.json",
+      "sha256": "05b13eb08e22be0fb5fd436721d3b10ab6f0cb599b7f9261627e8bfbfbb86e82",
+      "status": "failed: funded-start routing excluded application 10"
+    },
+    {
+      "file": "completion-20261107-account-totals-peer-a-initial-diagnosis.json",
+      "sha256": "53f3eb4efc7981e421456350d0e2b2fe13f23218281c274c91720e1f603fe0f9",
+      "status": "initial investigation before routing defect was found"
+    },
+    {
+      "file": "completion-20261107-account-totals-peer-a-provider.log",
+      "sha256": "a4ba0f8c3ad81e55d1160fe189760cb03ac017f92317ffd41f000720858da5ad",
+      "status": "failed campaign provider log"
+    },
+    {
+      "file": "completion-20261107-account-totals-peer-b-result.json",
+      "sha256": "16474a0b4f41c75ed9fe2a288ea81a0f7743e218d4cfaa8bfbb55a5b1d0ecf14",
+      "status": "failed harness: actual four-reviewer settlement charged 6 rather than hardcoded 5"
+    },
+    {
+      "file": "completion-20261107-account-totals-peer-c-result.json",
+      "sha256": "6c9b34a4f1bc97a82e072aa704ab6af3b1e3cedb37b318d2d7fb4ee7577f3bfc",
+      "status": "passed: actual transfer, exact certificate fees, GTK and restart totals"
+    },
+    {
+      "file": "completion-20261107-account-totals-peer-c.log",
+      "sha256": "d289feda4b7e93a10a957dc425c619a55e2923a5ffacfed03d77aa115d2ef81e",
+      "status": "passed"
+    },
+    {
+      "file": "completion-20261107-account-totals-peer-c-provider.log",
+      "sha256": "22b110b72da1bfe4194e4fa27ab1a60113c36e1f7c30f62a47321ebe9fa76b86",
+      "status": "actual provider log including transient errors"
+    }
+  ],
+  "routing_correction": "Application 10 permits already-funded Control/Review/Adjudicate operations under the existing drain rules. Focused regression and corrected optimized peer/GTK/restart campaign pass.",
+  "full_baseline": "passed: completion-20261107-public33-baseline.log",
+  "public_candidate": "Unsigned public33 includes totals and routing correction; later fee-inspection harness correction is outside its source freeze. The successful campaign records exact frozen binary hashes.",
+  "harness": {
+    "tests/public-transfer-loopback.py": "72631c524ed017b978e1e6a785c7b8afd72b8cd7cf38f567fa8e5a6152dae683",
+    "tests/public-transfer-desktop.py": "f4b828620b0004712a3931a8986dfc82b0f4e98cfbda1877f2bd74e22ea3523f",
+    "tests/public_settlement_audit.py": "b56e4c60c37dd0cc4d428ef17d11cee9ec8d6dbe231f244e7f1d08c5cc092519"
+  }
+}

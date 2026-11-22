@@ -1,0 +1,271 @@
+{
+  "date": "2026-11-06",
+  "scope": "source development after frozen public28; local checks only",
+  "evidence": [
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-authorizers-scheduler-legacy.log",
+      "sha256": "108cb7bc73c42fe6594b1d95461f900581a4192a77623e1fefa37f42a45d0af9",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-broker-actual-headers-rerun.log",
+      "sha256": "b452bd6da16a44ec2c2c895108e75bf2855c862a6538b88966b03f3021f0697c",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-broker-actual-headers.log",
+      "sha256": "387023b73229d4bacf497fee11a3e75e953fb91b3f091f9766b617e65b09197e",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-broker-check-rerun.log",
+      "sha256": "143e2b25bc540bd2313fada53eeead6ba3b197fb8ae57d8dcab7c44e73fe054d",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-broker-check.log",
+      "sha256": "c1b85c4a85c2a4dd4735dd964ad9dc35e268b788e2d1e603a7fc5a8491acc916",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-broker-tests.log",
+      "sha256": "a726d725978c83a2b0c109b27b6edebe8cf71fb58eb27855ae9f13920c5ca34c",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-live-a.log",
+      "sha256": "493157235a4d7779217cd45bfc35246ef7cd767fa98de565e9d0a3327ffe2a25",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-live-b.log",
+      "sha256": "0722809678d74375e363890d9becebebb2d10de47dcc9dc278ab0dc76f161a29",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-live-driver-build-rerun.log",
+      "sha256": "220f3a2802e32c80bb48d5421933afdd4b8431346ae81a79697f2516ec1136df",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-live-driver-build.log",
+      "sha256": "7a89777afbff5a34d3237903df6e8a04f5a9c25868c66d94f90d43791e2b0e3c",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-models-check.log",
+      "sha256": "9ba6d5423ce56f0f7b5e6922f5ca29aab2eb6557804435c940b47a44f60bce8f",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-models-desktop-legacy.log",
+      "sha256": "5539fa8f06603694468f696895d094517e3c1a3f7f8a216444304550841878a4",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-models-lint.log",
+      "sha256": "320db6a3b80d8f53aa434cac787fc8209ce10091a558eb62aef68f45d95705c9",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-models-native.log",
+      "sha256": "b4451bf242c67013f564e59e7f15a5b41f516b5b8ebaf2bee5eab5ee306ca3e7",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-models-registry-routing.log",
+      "sha256": "e8cd276ae2aa8cee595f2517678141c22fe48b2c51919f7e7f461a14578af29a",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-models-registry-tests.log",
+      "sha256": "6b1d76418304938ac53d5859fd36d5c57d7a3947decbbbdc661cf1eb368fc4da",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-pages-broker-check.log",
+      "sha256": "449af1f4bd94a08c2509d8b1860a180314c5fb9223c4f0cc6f02e3db07b03a94",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-pages-broker-legacy.log",
+      "sha256": "f622815ecc19ba3a4582ff2d1ec700a7226971115ddca1b577be27c62d03bbd9",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-pages-broker-tests.log",
+      "sha256": "2084b0b03436ffb0197c04aecc4b7d32c76d53d84cc475f308019c8c494e2d0e",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-pages-cache-tests.log",
+      "sha256": "03bc44c42f43396d5586f85c744c497b70f385768a891e8e2d3bee19f294e505",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-pages-check.log",
+      "sha256": "16a91bf78a4a68a2b39bfb9a180e756cf3389006dfdb7e2e3bd9849fb81422a4",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-pages-clippy.log",
+      "sha256": "7092d3ff76167a94d7ed8ddd3b1214b05e16d1ba2c2840dab5ce7b4552fda4eb",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-pages-daemon-check-rerun.log",
+      "sha256": "65f0b66ec78a93cbab042e993ca587e46155858c71be6923ec89a22813ceb9f3",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-pages-daemon-check.log",
+      "sha256": "d265ca0f266a15b97745085e748f104952e7398b2de7723bdf83bd4ff5a6fbe7",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-pages-funding-check.log",
+      "sha256": "b5f8c71cf64b9a4be5e2e48a2da004b54677cd3a87065dfd6118ce5efe0ab5de",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-pages-proof.log",
+      "sha256": "4807c4689563d8c1fb27d4e531098d67b0fb020bead20051e56512c8c94222e6",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261106-catalog-pages-query.log",
+      "sha256": "89a8fce0333fb30c2a698e6f121a4ed87528843ccfbd8663e10b61efd98ae393",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-catalog-integration-20261106-clippy-rerun.log",
+      "sha256": "3e22e452d905794b4261872b524b3e1859190fbad4f70a1299925dfaec91843c",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-catalog-integration-20261106-clippy.log",
+      "sha256": "2e74c50c0049185471e734f14f5bd13a667fdc529fcaea1e93a509128fa152cd",
+      "result": "failed"
+    },
+    {
+      "path": "docs/public/evidence/completion-catalog-integration-20261106-join-tests.log",
+      "sha256": "121f7cc3ab1758f9f86bfe11fdd27dc8afb2cb0dd9ed2688f06477ba11a606d4",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-catalog-integration-20261106-native-preview.log",
+      "sha256": "98c6e35bdb878f053666454749830f072d894b442b363231f4b68363ba440900",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-catalog-integration-20261106-native.log",
+      "sha256": "b9947de056968a7d8915d180ec08b4144721bd866aeaec3d199dc6a2762515a8",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-catalog-integration-20261106-operator.log",
+      "sha256": "705e8221889bdb78e935c3fd3846f562b1ba1395c6c9653953fc977c05a4796d",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-catalog-integration-20261106-profile-tests.log",
+      "sha256": "a6f3d09a38832fa1dc245bd22eeedd30cdc6f7574b398a20fb9aa253f932d5b0",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-catalog-inline-20261107-check.log",
+      "sha256": "a059b473ab1efc5ef90b14c81e6479bb73d361599a624dd8380df6c4a94325c4",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-catalog-inline-20261107-clippy.log",
+      "sha256": "282fb70a8e5866cdb7dd8fc50fc1b551c529529bbb9e9db4356b01d88747ab69",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-catalog-inline-20261107-native.log",
+      "sha256": "9d19bc285aec4352e5d2f540e9e64fa8a91fd36057cf8a345e37433e70eb08b2",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-catalog-atomic-20261107-check.log",
+      "sha256": "cbaa829c87978580a5e986448f8c3f897e494cb9bd92eae7112416fbbb433bc4",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-catalog-atomic-20261107-focused.log",
+      "sha256": "06b99b4a3388826a0276ed3d604ccf410fcb2eb45d3ae30501059987e95735ca",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-catalog-atomic-20261107-native.log",
+      "sha256": "915bfbded188f8551d03596f9f2eae774019c9826306cadf77a08565ceff7861",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-catalog-atomic-20261107-admission-tests.log",
+      "sha256": "a9806cb1735f3ba76ef2ea681c544590876d157b2b8d4f56763f674febe698f9",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-catalog-peer-20261106-a.log",
+      "sha256": "ece0b21b62c94d7383baecede73d559f386795b59afbd081b530ed61e946493b",
+      "result": "interrupted after diagnosed failure"
+    },
+    {
+      "path": "docs/public/evidence/completion-catalog-peer-20261106-a-result.json",
+      "sha256": "25aec0d5a718828e32ad442a69162beb6866f97c5e34e5291d724c9537d6d79c",
+      "result": "interrupted after diagnosed failure"
+    },
+    {
+      "path": "docs/public/evidence/completion-catalog-peer-20261107-b.log",
+      "sha256": "2c0bd9c55ad709c590ad2a2285f0e134ed4f6dd46a4fee7ec92663b2d17d982a",
+      "result": "interrupted after diagnosed failure"
+    },
+    {
+      "path": "docs/public/evidence/completion-catalog-peer-20261107-b-result.json",
+      "sha256": "5f669caf702489c3bada02eb4b3825c926ea0c40d19414ccb5c7cef41ed801c6",
+      "result": "interrupted after diagnosed failure"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-catalog-peer-gtk.log",
+      "sha256": "d289feda4b7e93a10a957dc425c619a55e2923a5ffacfed03d77aa115d2ef81e",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-catalog-peer-gtk-result.json",
+      "sha256": "c773ebd34efa2a837749fcebb48db9c5b3864627bd92d1081eaf6f33c300c049",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-catalog-atomic-20261107-clippy.log",
+      "sha256": "541e5720fbb98b6f3fe67d3f6480a1ad211c85c03426ccc56cba511440f8881f",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-catalog-baseline.log",
+      "sha256": "78e39e812a6f8faa776727984b258ceef29b897abe0e147f4fdb853847cc9ae7",
+      "result": "passed"
+    },
+    {
+      "path": "docs/public/evidence/completion-20261107-public29-extracted.log",
+      "sha256": "ba3a6d3e3057a92f87c26597959268ca42a32bae749ec5373b9720e7d648f56a",
+      "result": "passed"
+    }
+  ],
+  "live_catalog_result": "docs/public/evidence/completion-20261106-catalog-live-result.json",
+  "failed_runs_retained": "Async borrow/Send errors fixed with bounded FuturesOrdered; accidental default query edit corrected; missing type import and private test accessor corrected; initial engine-height publication attempt lacked active approval, fresh journal-height rerun passed. No deadlines or authorization requirements weakened.",
+  "remaining": [
+    "installed catalog evidence not run",
+    "paid validation and pipeline",
+    "funded network-wide persistence",
+    "complete public lifetime totals and private paid-history retention",
+    "peer-owned external acceptance gates"
+  ],
+  "continued_date": "2026-11-07",
+  "live_peer_failures": [
+    "a: reservation synchronization and mixed catalog/snapshot heights; interrupted with no completion claim",
+    "b: inline queries reduced redundant work but separate projection files still caused mixed-height rejection; provider hit unchanged owner execution deadline; interrupted with original one-use grant retained"
+  ],
+  "corrections": "Bounded cached routing IDs fetch fresh inline proofs; complete verified catalog and account/reservations publish atomically. Existing deadlines/limits unchanged. Focused projection/cache, 14 admission/regression cases, strict lint and actual four-validator/12-daemon GTK run c pass."
+}

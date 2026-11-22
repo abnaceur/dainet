@@ -1,0 +1,36 @@
+{
+  "scope": "candidate local source checks; no installed funded runtime or public acceptance",
+  "repository_head": "ca97d008931ba77a8fb786a81d8dcd47f5b64336",
+  "files_sha256": {
+    "crates/protocol/src/runtime.rs": "f5c1f0724a6f70875162abde4ea2252a7d5662a7faa05fa234a36cb224b94dc5",
+    "crates/finality-verifier/src/journal.rs": "218068522bd7ad00955834d66ab60b73b8b4c9b2035e601e5e68575566ffb233",
+    "crates/finality-verifier/src/reference_runtime.rs": "9ff6f5ced0af5d5eb237c0705a2043a34ee3b1de000465f3141948f111fc7d0e",
+    "crates/finality-verifier/tests/reference.rs": "86e1e40b9442d3c2f4e6da8e39519bb3449c1319b9a6644155493aecc2ab15bf",
+    "crates/finality-verifier/tests/work.rs": "d6b247f410b51d694430801a5f79a48368733404a937b9f0472f02b9f2fa82b4",
+    "crates/finality-verifier/tests/verification.rs": "d249e089f94dd4f279a402dca520d084c2eb6fed778667292798da290f774c4f",
+    "crates/daemon/src/runtime_broker.rs": "0c08d22f799487cd8135b3a1709cf59f621b19c3e6dbec6213567851dccc326e",
+    "crates/daemon/src/runtime_registry.rs": "c2b0db18eb4934005a9740a7d2be745cc1a0fbb114688e298678cd8e921f127f",
+    "crates/daemon/src/finality_admission_tests.rs": "c77f9abe56cae3c8f0e38e28a90322f30538bd47e49eac9fc5f7a765ebc19e46",
+    "crates/reference-execution/src/lib.rs": "7e6e1903eb111fca828bbaa52e1bf8fd9dbecb6aa7debf2adb5d2c1df42ed67e"
+  },
+  "baseline": {
+    "command": "CARGO_NET_OFFLINE=true scripts/check.sh",
+    "original_shell": "tool session lost; original shell no longer present",
+    "workspace_child": "PID 2241361 confirmed live after session loss, then confirmed terminated; retained output contains all passing test summaries through final dainet_store doc-tests",
+    "remaining_stages": "exact remainder of scripts/check.sh after cargo test, derived into .build/funded-broker-baseline-resume-20261030.sh",
+    "resume_exit_code": 0,
+    "result": "all stages passed across original and resumed logs; no single uninterrupted script-exit claim"
+  },
+  "focused": {
+    "verifier_reference": 10,
+    "verifier_work": 3,
+    "daemon": 16
+  },
+  "not_run": [
+    "installed purpose-4 model execution",
+    "daemon/provider/decision handoff for rules 5",
+    "installed profile rotation/upgrade/purge",
+    "new package build",
+    "external P07-P18 acceptance"
+  ]
+}

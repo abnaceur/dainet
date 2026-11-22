@@ -1,0 +1,47 @@
+{
+  "date": "2026-10-30",
+  "decision": "ADR 0075 / P075",
+  "git_head": "ca97d008931ba77a8fb786a81d8dcd47f5b64336",
+  "dirty_worktree_preserved": true,
+  "source_sha256": {
+    "crates/api/src/public_profile.rs": "347e2c1124e96af59adefd451788666dec9051a7b42ebfad6f300fec1133dd6c",
+    "crates/api/src/management.rs": "a6aabb2d0a5c2b9476218fb6e94dd084e65702bfcf579c46c02e3bcfac139470",
+    "crates/api/tests/public_profile_config.rs": "d9f1cca4375ecab1d4bf3ba75dbd659d5242c969c30b50239e82c43c915a5852",
+    "crates/daemon/src/finality.rs": "83ecd41689ce3eaa64ec2ac69f89f7c2e640eb12ac0fd9c7d328c22037317d23",
+    "crates/daemon/src/main.rs": "96808873f851e8e7f0f26accce18c9cdcb9171afec51e2a79871c4c64572d9a6",
+    "crates/daemon/src/finality_admission_tests.rs": "c247cd8bb715e4d623b9178b1590c15471968c3d89635bcf30023658e31c5054",
+    "crates/consensus-adapter/src/bin/dainet-public-bootstrap.rs": "4f449890be98d515bac9828b5875f2cf627f38de5cac6c2aaf93d8e0482668b8",
+    "tests/management-smoke.py": "a2a94ff6bdfdbc19497b4cd218f364b89bcc75b64cf5aed7afcb5ff2c3873bd6",
+    "scripts/test-public-paid-vms.py": "f9477838714d131a9b53fedd8d2a3bea26119e775c319c58e8f96163aa698435"
+  },
+  "checks": [
+    {
+      "command": "./scripts/check.sh",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo test -p dainet-api --locked",
+      "exit_code": 0,
+      "tests": 23
+    },
+    {
+      "command": "cargo test -p dainet-daemon --locked governed_registry_profile -- --nocapture",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -m py_compile tests/management-smoke.py scripts/test-public-paid-vms.py; python3 scripts/test-public-paid-vms.py --help",
+      "exit_code": 0
+    }
+  ],
+  "not_run": [
+    "governed installed paid ML",
+    "live governed historical certificate recovery",
+    "GPU hardware",
+    "Internet or independent operators",
+    "CI",
+    "external review",
+    "release signing",
+    "P07-P18 acceptance"
+  ],
+  "host_services_keys_configuration_unchanged": true
+}

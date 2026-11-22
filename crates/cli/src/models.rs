@@ -134,6 +134,28 @@ pub async fn run(config: &Config, args: &[&str]) -> Result<()> {
             }
             println!("{}",serde_json::json!({"root":root,"pinned":true,"admitted":false}));
         },
+        ["register", signed_manifest] => {
+            let mut bytes = Vec::new();
+            let input = fs::OpenOptions::new()
+                .read(true)
+                .custom_flags(rustix::fs::OFlags::NOFOLLOW.bits() as i32)
+                .open(signed_manifest)?;
+            if !input.metadata()?.is_file() {
+                bail!("signed manifest must be a regular file");
+            }
+            input
+                .take(manifest::MAX_MANIFEST as u64 + 129)
+                .read_to_end(&mut bytes)?;
+            if bytes.len() > manifest::MAX_MANIFEST + 128 {
+                bail!("signed manifest too large");
+            }
+            let root = register(config, &bytes).await?;
+            call(config, 13, &root, 0, vec![], "").await?;
+            println!(
+                "{}",
+                serde_json::json!({"root":root,"pinned":true,"admitted":false})
+            );
+        },
         ["list"] | ["list","--json"]=> {println!("{}",serde_json::to_string(&call(config,15,"",0,vec![],"").await?)?);},
         [action @ ("pin"|"unpin"),root]=> {call(config,if *action=="pin" {13}else{14},root,0,vec![],"").await?; println!("Pin policy updated.");},
         ["gc"]=> {println!("{}",serde_json::to_string(&call(config,16,"",0,vec![],"").await?)?);},
@@ -153,15 +175,17 @@ pub async fn run(config: &Config, args: &[&str]) -> Result<()> {
             let chunks=if stage==0 {model.chunks()}else{manifest::execution_artifacts(&model,stage)?.iter().flat_map(|a|a.chunks.clone()).collect()};
             for (index,chunk) in chunks.iter().enumerate() {
                 let mut offset=call(config,12,&chunk.hash,0,vec![],"").await?.total;
+                let mut preferred=index%peers.len();
                 while offset<chunk.size {
                     let mut received=false;
                     for attempt in 0..peers.len() {
-                        let peer=peers[(index+attempt)%peers.len()];
+                        let peer_index=(preferred+attempt)%peers.len();
+                        let peer=peers[peer_index];
                         match call(config,2,&chunk.hash,offset,vec![],peer).await {
                             Ok(reply) if !reply.data.is_empty()=> {
                                 let size=reply.data.len() as u64;
                                 match call(config,11,&chunk.hash,offset,reply.data,"").await {
-                                    Ok(done)=>{offset=done.total; *contributions.entry(peer.into()).or_default()+=size;received=true;break;},
+                                    Ok(done)=>{offset=done.total; *contributions.entry(peer.into()).or_default()+=size;preferred=peer_index;received=true;break;},
                                     Err(_)=>{offset=call(config,12,&chunk.hash,0,vec![],"").await?.total;}
                                 }
                             },
@@ -174,7 +198,7 @@ pub async fn run(config: &Config, args: &[&str]) -> Result<()> {
             if stage==0 {dainet_store::verify_artifacts(&config.cache_dir,&model)?;}else{dainet_store::verify_execution(&config.cache_dir,&model,stage)?;}
             println!("{}",serde_json::json!({"root":root,"pinned":true,"admitted":false,"bytes_by_peer":contributions}));
         },
-        _=>bail!("model commands: propose ROOT | validate ROOT | revoke ROOT | admission ROOT | sync ROOT PEERS | import SPEC.json DIRECTORY | list [--json] | inspect ROOT | health ROOT | pin ROOT | unpin ROOT | fetch ROOT PEER_ID[,PEER_ID] | gc"),
+        _=>bail!("model commands: propose ROOT | validate ROOT | revoke ROOT | admission ROOT | sync ROOT PEERS | import SPEC.json DIRECTORY | register SIGNED_MANIFEST.pb | list [--json] | inspect ROOT | health ROOT | pin ROOT | unpin ROOT | fetch ROOT PEER_ID[,PEER_ID] | gc"),
     }
     Ok(())
 }

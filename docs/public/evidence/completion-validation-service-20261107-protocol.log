@@ -1,0 +1,12 @@
+   Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+    Finished `test` profile [unoptimized] target(s) in 1.81s
+     Running unittests src/lib.rs (target/debug/deps/dainet_protocol-027f1f363ee73310)
+
+running 4 tests
+test validation::tests::typed_broker_envelope_rejects_inference_substitution_and_proposer_execution ... ok
+test validation::tests::completed_positive_and_negative_validation_cannot_lie_about_the_verdict ... ok
+test validation::tests::validation_dispatch_and_recomputation_keep_scope_without_local_timing_identity ... ok
+test public_work::tests::validation_quotes_bind_proposal_single_suite_and_reject_cross_service_replay ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.17s
+

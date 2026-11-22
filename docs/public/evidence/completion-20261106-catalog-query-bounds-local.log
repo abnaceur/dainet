@@ -1,0 +1,15 @@
+   Compiling dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+   Compiling dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+   Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+   Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+    Finished `test` profile [unoptimized] target(s) in 18.05s
+     Running unittests src/lib.rs (target/debug/deps/dainet_p2p-5b51d3f455410a8c)
+
+running 2 tests
+test finality::tests::recovery_headers_allow_genesis_history_but_reject_state_queries_and_large_batches ... ok
+test finality::tests::catalog_requests_are_explicit_bounded_and_separate_from_recovery ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+

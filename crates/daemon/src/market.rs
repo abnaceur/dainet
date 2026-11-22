@@ -57,11 +57,38 @@ pub fn start(
     tokio::spawn(async move {
         let mut sessions = HashMap::new();
         let mut errors = 0u64;
+        let mut public = tokio::task::JoinSet::new();
         let mut observed = 0u64;
         let mut tick = tokio::time::interval(Duration::from_millis(500));
         loop {
             tokio::select! {
-             next=incoming.recv()=>{let Some(next)=next else{break;};let result=handle(&engine,&mut sessions,&next.peer,&next.request).await;if let Err(error)=&result {errors=errors.saturating_add(1);if errors.is_power_of_two(){eprintln!("{}",serde_json::json!({"event":"work_rejected","operation":next.request.operation,"error":error.to_string(),"count":errors}));}}let _=next.reply.send(result.unwrap_or_else(|_|Response{error:"work_unavailable_or_invalid".into(),..Default::default()}));},
+             next=incoming.recv()=>{
+                let Some(next)=next else{break;};
+                if next.reply.is_closed() { continue; }
+                if (60..=71).contains(&next.request.operation) {
+                    if public.len() >= 4 {
+                        let _ = next.reply.send(Response { error:"execution_queue_full".into(), ..Default::default() });
+                        continue;
+                    }
+                    let engine = engine.clone();
+                    public.spawn(async move {
+                        let result = tokio::time::timeout(Duration::from_secs(8),
+                            handle_public(&engine,&next.peer,&next.request)).await
+                            .map_err(|_| anyhow::anyhow!("public request preparation deadline"))
+                            .and_then(|result|result);
+                        let error = result.as_ref().err().map(ToString::to_string);
+                        let _ = next.reply.send(result.unwrap_or_else(|_|Response{error:"work_unavailable_or_invalid".into(),..Default::default()}));
+                        (next.request.operation, error)
+                    });
+                } else {
+                    let result=handle(&engine,&mut sessions,&next.peer,&next.request).await;
+                    report_error(&mut errors,next.request.operation,result.as_ref().err().map(ToString::to_string));
+                    let _=next.reply.send(result.unwrap_or_else(|_|Response{error:"work_unavailable_or_invalid".into(),..Default::default()}));
+                }
+             },
+             completed=public.join_next(),if !public.is_empty()=>{
+                 if let Some(Ok((operation,error)))=completed { report_error(&mut errors,operation,error); }
+             },
              _=tick.tick()=>{let at=work::now().unwrap_or(u64::MAX);if at.saturating_sub(observed)>=30 {let _=engine.observe_peers();observed=at;}let mut remove=vec![];for (id,session) in &sessions {
               let (done,failed)=session.output.lock().map(|v|(v.done,v.failed)).unwrap_or((false,true));
               if session.running && !done && !failed && (at>=session.spec.deadline || at.saturating_sub(session.last_poll.load(Ordering::Relaxed))>10){let _=engine.cancel(id);if let Ok(mut out)=session.output.lock(){out.failed=true;}}
@@ -71,16 +98,54 @@ pub fn start(
         }
     })
 }
+fn report_error(errors: &mut u64, operation: u32, error: Option<String>) {
+    if let Some(error) = error {
+        *errors = errors.saturating_add(1);
+        if errors.is_power_of_two() {
+            eprintln!(
+                "{}",
+                serde_json::json!({"event":"work_rejected","operation":operation,"error":error,"count":errors})
+            );
+        }
+    }
+}
+async fn handle_public(engine: &Engine, peer: &str, r: &Request) -> Result<Response> {
+    if r.operation == dainet_protocol::pipeline::OPERATION {
+        return crate::public_pipeline::receive(engine, peer, r).await;
+    }
+    if r.operation == dainet_protocol::validation::OPERATION {
+        return crate::public_validation::receive(engine, peer, r).await;
+    }
+    if r.operation == dainet_protocol::custody::OPERATION {
+        return crate::public_custody::receive(engine, peer, r).await;
+    }
+    if r.operation == dainet_protocol::transfer::OPERATION {
+        return crate::public_transfer::receive(engine, peer, r).await;
+    }
+    if r.operation == dainet_protocol::public_work::QUOTE_OPERATION {
+        return crate::public_quotes::receive(engine, peer, r).await;
+    }
+    if r.operation == crate::public_dispatch::OPERATION {
+        return crate::public_dispatch::receive(engine, peer, r).await;
+    }
+    if (dainet_protocol::settlement::FIRST_OPERATION..=dainet_protocol::settlement::LAST_OPERATION)
+        .contains(&r.operation)
+    {
+        return settlement_transport(engine, peer, r).await;
+    }
+    bail!("unsupported public work operation")
+}
 async fn handle(
     engine: &Engine,
     sessions: &mut HashMap<String, Session>,
     peer: &str,
     r: &Request,
 ) -> Result<Response> {
-    if (dainet_protocol::settlement::FIRST_OPERATION..=dainet_protocol::settlement::LAST_OPERATION)
-        .contains(&r.operation)
-    {
-        return settlement_transport(engine, peer, r);
+    if (60..=71).contains(&r.operation) {
+        return handle_public(engine, peer, r).await;
+    }
+    if engine.config.mode != "private" {
+        bail!("private provisional work and credit protocols are disabled on public networks");
     }
     if (50..=52).contains(&r.operation) {
         return engine.custody_rpc(r, peer);
@@ -383,7 +448,11 @@ async fn handle(
     }
 }
 
-fn settlement_transport(engine: &Engine, peer: &str, request: &Request) -> Result<Response> {
+pub(crate) async fn settlement_transport(
+    engine: &Engine,
+    peer: &str,
+    request: &Request,
+) -> Result<Response> {
     if engine.config.mode == "private"
         || request.offset != 0
         || !request.path.is_empty()
@@ -422,6 +491,38 @@ fn settlement_transport(engine: &Engine, peer: &str, request: &Request) -> Resul
     if request.id != hex::encode(&artifact.intent) {
         bail!("settlement request intent mismatch");
     }
+    if crate::settlement_worker::authorize_inbound(engine, &artifact, &envelope.body().issuer)
+        .is_err()
+    {
+        crate::finality::admit_reservation(
+            &engine.config,
+            engine.network.as_ref(),
+            engine.identity.public_key(),
+            crate::finality::ReservationAdmission::Artifact {
+                artifact: artifact.clone(),
+                issuer: envelope.body().issuer.clone(),
+                expires_at: envelope.body().expires_at,
+            },
+        )
+        .await?;
+    }
+    let at = work::now()?;
+    dainet_protocol::verify(&request.data, envelope_kind, at)?;
+    crate::settlement_worker::authorize_inbound(engine, &artifact, &envelope.body().issuer)?;
+    let closed = engine
+        .jobs
+        .lock()
+        .map_err(|_| anyhow::anyhow!("journal lock"))?
+        .closed_public_reservation(&artifact.intent)?
+        .is_some();
+    if !closed {
+        crate::finality::watch_reservation(
+            &engine.config,
+            &engine.identity.public_key(),
+            &artifact.payer,
+            &artifact.intent,
+        )?;
+    }
     let accepted = engine
         .jobs
         .lock()
@@ -434,12 +535,6 @@ fn settlement_transport(engine: &Engine, peer: &str, request: &Request) -> Resul
             &envelope.body().payload,
             at,
         )?;
-    crate::finality::watch_reservation(
-        &engine.config,
-        &engine.identity.public_key(),
-        &artifact.payer,
-        &artifact.intent,
-    )?;
     Ok(Response {
         data: accepted.id().to_vec(),
         total: request.data.len() as u64,

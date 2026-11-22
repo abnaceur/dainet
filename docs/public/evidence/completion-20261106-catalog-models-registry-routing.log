@@ -1,0 +1,2 @@
+REGISTRY_DAEMON_POLICY_CLI_SIGNING_AND_EXACT_P2P_HISTORY_PASS
+scope=two private loopback daemons; signed proposal only; no finality rotation, validation or ML

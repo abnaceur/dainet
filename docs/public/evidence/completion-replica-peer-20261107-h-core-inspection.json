@@ -1,0 +1,47 @@
+{
+  "scope": "read-only retained same-host h journals; core assertions preceded GTK quote failure; not a combined PASS",
+  "plans": [
+    {
+      "id": "e1851859046cb2728aa2f59d431065d432dcc66e871cac9320eed6490d84cc30",
+      "allocated": 80,
+      "stopped": true,
+      "status": "STOPPED"
+    }
+  ],
+  "outcomes": [
+    {
+      "accepted": true,
+      "cancel_requested": false,
+      "charged": 5,
+      "finality": true,
+      "finalized_height": 152,
+      "intent": "8352282100a6153dbce38ee751db4fd144382ec2e1fb869429089caad84552e0",
+      "maximum_debit": 40,
+      "refunded": 5,
+      "status": "COMPLETED",
+      "text": "Sampled storage lease verified: 70001 bytes over 30 seconds (2100030 byte-seconds)",
+      "version": 1
+    },
+    {
+      "accepted": true,
+      "cancel_requested": false,
+      "charged": 5,
+      "finality": true,
+      "finalized_height": 362,
+      "intent": "7b6e991414d7fb2836fbfd4e32e47636c7f4c34a74b9ad11d0e8378b70b64689",
+      "maximum_debit": 40,
+      "refunded": 5,
+      "status": "COMPLETED",
+      "text": "Sampled storage lease verified: 70001 bytes over 30 seconds (2100030 byte-seconds)",
+      "version": 1
+    }
+  ],
+  "final_projection": {
+    "account": "abe9947887ff2e76d58560f0553fc738e453b9904508e1e21f11994dd981161a",
+    "available": 990,
+    "sequence": 2,
+    "status": "finalized",
+    "finalized_state_height": 429,
+    "proof_header_hash": "DB741D1B08170C34FE17646A3242E011FA3B0922488DAA5D3864D80F4A1CAB86"
+  }
+}

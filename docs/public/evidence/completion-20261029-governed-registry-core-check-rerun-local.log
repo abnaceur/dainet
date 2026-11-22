@@ -1,0 +1,54 @@
+    Checking dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+    Checking dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Checking dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+    Checking dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Checking dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+    Checking dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+ WARN rustc_errors::emitter Invalid span /rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs:44:30: 44:32 (#21), error=SourceNotAvailable { filename: Real(Remapped { local_path: None, virtual_name: "/rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs" }) }
+error: return type notation arguments must be elided with `..`
+  --> crates/reference-execution/examples/prepare-public-funding.rs:30:22
+   |
+30 |     registry_policy: vec![],
+   |                      ^^^^^^ help: add `..`: `(..)`
+   |
+   = note: this error originates in the macro `vec` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+ WARN rustc_errors::emitter Invalid span /rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs:44:30: 44:32 (#18), error=SourceNotAvailable { filename: Real(Remapped { local_path: None, virtual_name: "/rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs" }) }
+ WARN rustc_errors::emitter Invalid span /rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs:44:30: 44:32 (#19), error=SourceNotAvailable { filename: Real(Remapped { local_path: None, virtual_name: "/rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs" }) }
+ WARN rustc_errors::emitter Invalid span /rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs:44:30: 44:32 (#20), error=SourceNotAvailable { filename: Real(Remapped { local_path: None, virtual_name: "/rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs" }) }
+error: return type notation not allowed in this position yet
+  --> crates/reference-execution/examples/prepare-public-funding.rs:30:22
+   |
+30 |     registry_policy: vec![],
+   |                      ^^^^^^
+   |
+   = note: this error originates in the macro `vec` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+ WARN rustc_errors::emitter Invalid span /rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs:44:30: 44:32 (#33), error=SourceNotAvailable { filename: Real(Remapped { local_path: None, virtual_name: "/rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs" }) }
+error: return type notation arguments must be elided with `..`
+  --> crates/consensus-adapter/src/bin/dainet-public-bootstrap.rs:57:22
+   |
+57 |     registry_policy: vec![],
+   |                      ^^^^^^ help: add `..`: `(..)`
+   |
+   = note: this error originates in the macro `vec` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+ WARN rustc_errors::emitter Invalid span /rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs:44:30: 44:32 (#34), error=SourceNotAvailable { filename: Real(Remapped { local_path: None, virtual_name: "/rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs" }) }
+ WARN rustc_errors::emitter Invalid span /rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs:44:30: 44:32 (#35), error=SourceNotAvailable { filename: Real(Remapped { local_path: None, virtual_name: "/rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs" }) }
+ WARN rustc_errors::emitter Invalid span /rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs:44:30: 44:32 (#36), error=SourceNotAvailable { filename: Real(Remapped { local_path: None, virtual_name: "/rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs" }) }
+error: return type notation not allowed in this position yet
+  --> crates/consensus-adapter/src/bin/dainet-public-bootstrap.rs:57:22
+   |
+57 |     registry_policy: vec![],
+   |                      ^^^^^^
+   |
+   = note: this error originates in the macro `vec` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+ WARN rustc_errors::emitter Invalid span /rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs:44:30: 44:32 (#33), error=SourceNotAvailable { filename: Real(Remapped { local_path: None, virtual_name: "/rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs" }) }
+ WARN rustc_errors::emitter Invalid span /rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs:44:30: 44:32 (#34), error=SourceNotAvailable { filename: Real(Remapped { local_path: None, virtual_name: "/rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs" }) }
+ WARN rustc_errors::emitter Invalid span /rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs:44:30: 44:32 (#35), error=SourceNotAvailable { filename: Real(Remapped { local_path: None, virtual_name: "/rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs" }) }
+ WARN rustc_errors::emitter Invalid span /rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs:44:30: 44:32 (#36), error=SourceNotAvailable { filename: Real(Remapped { local_path: None, virtual_name: "/rustc/4eb161250e340c8f48f66e2b929ef4a5bed7c181/library/alloc/src/macros.rs" }) }
+error: could not compile `dainet-reference-execution` (example "prepare-public-funding") due to 8 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `dainet-consensus-adapter` (bin "dainet-public-bootstrap" test) due to 8 previous errors
+error: could not compile `dainet-consensus-adapter` (bin "dainet-public-bootstrap") due to 8 previous errors

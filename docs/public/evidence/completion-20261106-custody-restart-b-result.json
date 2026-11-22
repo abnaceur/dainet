@@ -1,0 +1,204 @@
+{
+  "scope": "same-host loopback daemons and four actual validators; generated storage bytes and synthetic registry votes; not ML or independent evidence",
+  "passed": true,
+  "binary_sha256": {
+    "dainet": "e7155585c5244c0ca6fb5eb51250488f44416f37630d6b522ad506f18ce96de2",
+    "dainetd": "a83fc5f134b2a4414fae4b9bc8f43bbff9a3c5ba220d4428a3c5abb986b6692b",
+    "dainet-consensus-adapter": "f7a4f6b90cf7b925a01cbdb039182d52b15c6121dad9e746496ab2cbae353100",
+    "dainet-public-bootstrap": "655cc3e587a4b0f91444f67aaa68bf71218c3fd8a2570d1f817127499d11e4f3"
+  },
+  "quote": {
+    "available": 1000,
+    "byte_seconds": 2100030,
+    "chunks": [
+      {
+        "bytes": 4465,
+        "hash": "blake3:5d70d2a20e55eadf2f6e5070dd80e4ca8225b5e90fb3e034a8a7163b23d99cc3"
+      },
+      {
+        "bytes": 32768,
+        "hash": "blake3:7c74868beed063fc5d6fe487366bbd0cc739112f29a242291375042e77269dc4"
+      },
+      {
+        "bytes": 32768,
+        "hash": "blake3:e8dd54c2d9cd1edc06f2f9d1b3e7fdf51ddb777ee3e82597fde6766dae655c56"
+      }
+    ],
+    "content_bytes": 70001,
+    "execution_mode": "community",
+    "final_deadline": 595,
+    "intent": "b2eccb6b53f113936753216233b045f8eb49590a392fb5e22d545166db6e35c2",
+    "job": "40ccd925ea2b306ed5e8a773b9a51f586e7d5d91089532ee510266f036256c53",
+    "lease_seconds": 30,
+    "lines": [
+      {
+        "maximum_charge": 2,
+        "maximum_units": 2100030,
+        "payee": "713e62bd43519ca640e87aab15b0a5cf9033732e3706e5dd2373f9123b8cf823",
+        "role": 1
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "7c320200cde3e88bb9e233043763fe922740370f6184db583681a3bbb4c3c7d0",
+        "role": 2
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "7d0ba2bf7146f8c35f3bf82ad7cd7dfe69ecb6af264b584aec28bd12897131b9",
+        "role": 2
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "bdd4377d2cf1e40b9b2d749b3184b7c4aa799ff24564816d8afaf1a9bba8cd1b",
+        "role": 2
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "ffc152840c1681c7fc502f41301c3b66177c0f4e9925465cfe106c65f36cd17b",
+        "role": 2
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "0024ab77ee403f12a681cd89c81d467d152569c81e3266f3a05315704188d631",
+        "role": 3
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "45128d2e2dad5987d9299ecd60b9d6b999dc06a4f9e75f06dcbbb6a6d6e62707",
+        "role": 3
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "61df5b27878a04d593a50583a04db5802565d86accd06ab666f7eb979cd26aba",
+        "role": 3
+      },
+      {
+        "maximum_charge": 1,
+        "maximum_units": 1,
+        "payee": "e4bfa9bd165a2a38c06bee6e9c1de9dcbd6e3afc581493271806c69a4f847465",
+        "role": 3
+      }
+    ],
+    "maximum_debit": 40,
+    "privacy": "Providers and assigned witnesses learn the content identities. Sampling does not prove continuous possession, independent operators or resistance to outsourced responses.",
+    "provider": "713e62bd43519ca640e87aab15b0a5cf9033732e3706e5dd2373f9123b8cf823",
+    "provider_deadline": 213,
+    "quotes_expire_at": 1793971173,
+    "reserved": 10,
+    "response_seconds": 15,
+    "review_deadline": 399,
+    "root": "blake3:d30c179220ac973b827c38c93a7e4f408d7b875a1933b2560ed19821d2574833",
+    "units": "byte_seconds",
+    "verification": "Three timed full-chunk samples over the lease, verified by the assigned funded quorum, with challenge and historical adjudication.",
+    "version": 1,
+    "work_class": "custody"
+  },
+  "custody_witness_restart": {
+    "node": 2,
+    "observation_sha256": "7eac9d89f1144e29811abff689e5e263b824f3d60b9ecc51ce557fe7d0d59e1b",
+    "vote_already_staged": false,
+    "before_quorum": true,
+    "same_admission_before_quorum": true,
+    "admission_before_restart": [
+      [
+        "b2eccb6b53f113936753216233b045f8eb49590a392fb5e22d545166db6e35c2",
+        "9bf89eb82bbe2a2b7669ecf65ff802a73f80e21e9159cbcc5043cb87b5902fa9",
+        "ffc152840c1681c7fc502f41301c3b66177c0f4e9925465cfe106c65f36cd17b",
+        2,
+        "bee69277f7a1938f3defdd8e2710a293ae7c3335e67fc2efdd471717730deaee",
+        "40ccd925ea2b306ed5e8a773b9a51f586e7d5d91089532ee510266f036256c53",
+        57,
+        "644fdc2e04e2df120007f4744c8653ad373e193419a2b40d032f69b54d187f47",
+        "2026-11-06T13:15:15.197561947Z"
+      ]
+    ],
+    "same_observation_and_admission": true,
+    "admission_retired_to_signed_archive": true
+  },
+  "outcome": {
+    "accepted": true,
+    "cancel_requested": false,
+    "charged": 5,
+    "finality": true,
+    "finalized_height": 153,
+    "historical": true,
+    "intent": "b2eccb6b53f113936753216233b045f8eb49590a392fb5e22d545166db6e35c2",
+    "maximum_debit": 40,
+    "refunded": 5,
+    "status": "COMPLETED",
+    "text": "Sampled storage lease verified: 70001 bytes over 30 seconds (2100030 byte-seconds)",
+    "version": 1
+  },
+  "custody_observations": [
+    {
+      "byte_seconds": 2100030,
+      "bytes": 70001,
+      "intent": "b2eccb6b53f113936753216233b045f8eb49590a392fb5e22d545166db6e35c2",
+      "last_acknowledged_at": 1793970948,
+      "lease_seconds": 30,
+      "rounds": 3,
+      "started_at": 1793970915,
+      "witness": "ffc152840c1681c7fc502f41301c3b66177c0f4e9925465cfe106c65f36cd17b",
+      "work_id": "9bf89eb82bbe2a2b7669ecf65ff802a73f80e21e9159cbcc5043cb87b5902fa9",
+      "node": 2
+    },
+    {
+      "byte_seconds": 2100030,
+      "bytes": 70001,
+      "intent": "b2eccb6b53f113936753216233b045f8eb49590a392fb5e22d545166db6e35c2",
+      "last_acknowledged_at": 1793971021,
+      "lease_seconds": 30,
+      "rounds": 3,
+      "started_at": 1793970977,
+      "witness": "7c320200cde3e88bb9e233043763fe922740370f6184db583681a3bbb4c3c7d0",
+      "work_id": "924506579a1993dc921e018a76a180350cf05649f59e6869a1b7747a07a4ce03",
+      "node": 3
+    },
+    {
+      "byte_seconds": 2100030,
+      "bytes": 70001,
+      "intent": "b2eccb6b53f113936753216233b045f8eb49590a392fb5e22d545166db6e35c2",
+      "last_acknowledged_at": 1793971022,
+      "lease_seconds": 30,
+      "rounds": 3,
+      "started_at": 1793970977,
+      "witness": "bdd4377d2cf1e40b9b2d749b3184b7c4aa799ff24564816d8afaf1a9bba8cd1b",
+      "work_id": "24bb441404bf67f472fd0fa6329be9a14712de6a1b1e906139fde20e1182d87e",
+      "node": 4
+    },
+    {
+      "byte_seconds": 2100030,
+      "bytes": 70001,
+      "intent": "b2eccb6b53f113936753216233b045f8eb49590a392fb5e22d545166db6e35c2",
+      "last_acknowledged_at": 1793971031,
+      "lease_seconds": 30,
+      "rounds": 3,
+      "started_at": 1793970982,
+      "witness": "7d0ba2bf7146f8c35f3bf82ad7cd7dfe69ecb6af264b584aec28bd12897131b9",
+      "work_id": "ac484cff9c96052de462121392c5aa33291907526b6fd4e8a3291f567a8cb6bf",
+      "node": 5
+    }
+  ],
+  "provider_content": {
+    "admitted": false,
+    "provider_claim": false,
+    "signed_inventory": false,
+    "total_chunks": 3,
+    "verified_chunks": 3
+  },
+  "payer_content": {
+    "admitted": false,
+    "provider_claim": false,
+    "signed_inventory": false,
+    "total_chunks": 3,
+    "verified_chunks": 0
+  },
+  "restart_identical": true
+}

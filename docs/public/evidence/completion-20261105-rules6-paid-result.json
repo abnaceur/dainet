@@ -1,0 +1,128 @@
+{
+  "scope": "controlled local VMs and loopback consensus",
+  "independent_operators": false,
+  "public_network_acceptance": false,
+  "governed_registry": true,
+  "equivalent_quorums": true,
+  "package_sha256": "3770bf905425d4b35d25032f43ee1265e69a24e185d0739c9261029c64393f59",
+  "success": true,
+  "model_staging": "verified offline cache; peer download not tested",
+  "request": {
+    "accepted": true,
+    "cancel_requested": false,
+    "charged": 11,
+    "finality": true,
+    "finalized_height": 109,
+    "historical": true,
+    "intent": "9d56660b8c8f007a8d38552822f5475faa397da480bccc7fe3ea0b0e12510d89",
+    "maximum_debit": 40,
+    "refunded": 29,
+    "status": "COMPLETED",
+    "text": "The capital of France is Paris.",
+    "version": 1
+  },
+  "restart_preserved_result": true,
+  "accounts": [
+    {
+      "account": "4eb87b6f271730c0980575b2c52cba50523e8cb2babc3cb9c1706286b62dac5a",
+      "available": 989,
+      "sequence": 1,
+      "finalized_state_height": 109,
+      "status": "finalized",
+      "profile_fingerprint": "10a855091e736d86d47d298e6e4f00247d14f0e1d4df62d7123bbc2e6f92170d",
+      "application_genesis": "34e8b2648373e7f239920a1825d22e2de67042d329711bfbac6a1608164c5cde"
+    },
+    {
+      "account": "ee301c9c96f2d5b153b61e0834b30cb03e13e01380c3fed84f68fd5204e1f052",
+      "available": 8,
+      "sequence": 2,
+      "finalized_state_height": 110,
+      "status": "finalized",
+      "profile_fingerprint": "10a855091e736d86d47d298e6e4f00247d14f0e1d4df62d7123bbc2e6f92170d",
+      "application_genesis": "34e8b2648373e7f239920a1825d22e2de67042d329711bfbac6a1608164c5cde"
+    },
+    {
+      "account": "6aeca3fb1df0e995498e2859ab4bab12530c7ba56d0211c19a762c76d89eac38",
+      "available": 1,
+      "sequence": 1,
+      "finalized_state_height": 111,
+      "status": "finalized",
+      "profile_fingerprint": "10a855091e736d86d47d298e6e4f00247d14f0e1d4df62d7123bbc2e6f92170d",
+      "application_genesis": "34e8b2648373e7f239920a1825d22e2de67042d329711bfbac6a1608164c5cde"
+    },
+    {
+      "account": "b3e1b77425f623e529ed46938c34c030cc4b0bf68a393ab4e349d9b81744475e",
+      "available": 1,
+      "sequence": 1,
+      "finalized_state_height": 111,
+      "status": "finalized",
+      "profile_fingerprint": "10a855091e736d86d47d298e6e4f00247d14f0e1d4df62d7123bbc2e6f92170d",
+      "application_genesis": "34e8b2648373e7f239920a1825d22e2de67042d329711bfbac6a1608164c5cde"
+    },
+    {
+      "account": "ad1a9ef3ea11dff4d5e1fbe5aaeefd2f2411aa9f29587a202c19728f1a3d642d",
+      "available": 0,
+      "sequence": 1,
+      "finalized_state_height": 111,
+      "status": "finalized",
+      "profile_fingerprint": "10a855091e736d86d47d298e6e4f00247d14f0e1d4df62d7123bbc2e6f92170d",
+      "application_genesis": "34e8b2648373e7f239920a1825d22e2de67042d329711bfbac6a1608164c5cde"
+    },
+    {
+      "account": "26b3b971043e4220784f91816acfdd58ddfde89b02619cf1b185b4964fcd442c",
+      "available": 1,
+      "sequence": 1,
+      "finalized_state_height": 112,
+      "status": "finalized",
+      "profile_fingerprint": "10a855091e736d86d47d298e6e4f00247d14f0e1d4df62d7123bbc2e6f92170d",
+      "application_genesis": "34e8b2648373e7f239920a1825d22e2de67042d329711bfbac6a1608164c5cde"
+    },
+    {
+      "account": "5fc7cb1a8e85654e401375e4c612b9b8f494f402d04d86016da0d1ff3f0fcfa2",
+      "available": 0,
+      "sequence": 0,
+      "finalized_state_height": 112,
+      "status": "finalized",
+      "profile_fingerprint": "10a855091e736d86d47d298e6e4f00247d14f0e1d4df62d7123bbc2e6f92170d",
+      "application_genesis": "34e8b2648373e7f239920a1825d22e2de67042d329711bfbac6a1608164c5cde"
+    },
+    {
+      "account": "f39bb63a34b77bf0b6d3a31c6c46c40f3ac566dd9a9129c287ce97d1cdbab7d3",
+      "available": 0,
+      "sequence": 0,
+      "finalized_state_height": 112,
+      "status": "finalized",
+      "profile_fingerprint": "10a855091e736d86d47d298e6e4f00247d14f0e1d4df62d7123bbc2e6f92170d",
+      "application_genesis": "34e8b2648373e7f239920a1825d22e2de67042d329711bfbac6a1608164c5cde"
+    },
+    {
+      "account": "f60db726f37889707b83a5a71c9a4f6a5018047197fe81e7e2d52b20a728298f",
+      "available": 0,
+      "sequence": 0,
+      "finalized_state_height": 113,
+      "status": "finalized",
+      "profile_fingerprint": "10a855091e736d86d47d298e6e4f00247d14f0e1d4df62d7123bbc2e6f92170d",
+      "application_genesis": "34e8b2648373e7f239920a1825d22e2de67042d329711bfbac6a1608164c5cde"
+    },
+    {
+      "account": "623a6f5e6734b34c5c5a2d60862a1eb62d682f2a28f366fb2221918eab463eed",
+      "available": 0,
+      "sequence": 0,
+      "finalized_state_height": 113,
+      "status": "finalized",
+      "profile_fingerprint": "10a855091e736d86d47d298e6e4f00247d14f0e1d4df62d7123bbc2e6f92170d",
+      "application_genesis": "34e8b2648373e7f239920a1825d22e2de67042d329711bfbac6a1608164c5cde"
+    }
+  ],
+  "total_available": 1000,
+  "limitations": [
+    "One completed real paid CPU request and restart; no cancellation deadline, installed governance rotation or dispute campaign in this run",
+    "Controlled same-host VMs; no independent operators or Internet evidence",
+    "Public20 package; later updater-only public22 changes are not covered by this paid run"
+  ],
+  "sources": {
+    "scripts/test-public-paid-vms.py": "7ddc462af14846459249a1cc088a25d4af0affc7d815a0166d5edee5aa730134",
+    "crates/settlement/src/reference_funding/reservations.rs": "312521d038491f26bfa69205ba22746fc754d8fe6e38c0a7fa0a4a326593097a",
+    "crates/daemon/src/settlement_worker.rs": "b0b5c4e50cfb8adc6dc197e38a50664854ddc59a692ebcf6f04ebb8618e81c3a"
+  }
+}

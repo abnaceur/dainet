@@ -1,0 +1,134 @@
+    Checking dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+    Checking dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+    Checking dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+    Checking dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Checking dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+    Checking dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+    Checking dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+    Checking dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+    Checking dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Checking dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+warning: variant `Pipeline` is never constructed
+  --> crates/daemon/src/finality.rs:48:5
+   |
+47 | pub enum ReservationAdmission {
+   |          -------------------- variant in this enum
+48 |     Pipeline {
+   |     ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` on by default
+
+warning: struct `Prepared` is never constructed
+ --> crates/daemon/src/finality/pipeline.rs:9:19
+  |
+9 | pub(crate) struct Prepared {
+  |                   ^^^^^^^^
+
+warning: multiple associated items are never used
+   --> crates/daemon/src/finality/pipeline.rs:17:25
+    |
+16  | impl Prepared {
+    | ------------- associated items in this implementation
+17  |     pub(crate) async fn wait(engine: &Engine, intent: &[u8], work: &Work) -> Result<Self> {
+    |                         ^^^^
+...
+20  |     pub(crate) async fn completion(engine: &Engine, intent: &[u8], work: &Work) -> Result<Self> {
+    |                         ^^^^^^^^^^
+...
+23  |     async fn wait_mode(
+    |              ^^^^^^^^^
+...
+43  |     async fn new(engine: &Engine, intent: &[u8], work: &Work, can_execute: bool) -> Result<Self> {
+    |              ^^^
+...
+84  |     pub(crate) fn start(&mut self, engine: &Engine) -> Result<Vec<u8>> {
+    |                   ^^^^^
+...
+102 |     pub(crate) fn admit(&mut self, engine: &Engine, role: u32, nonce: [u8; 32]) -> Result<()> {
+    |                   ^^^^^
+...
+133 |     pub(crate) fn result(&mut self, engine: &Engine, evidence: &Evidence) -> Result<Vec<u8>> {
+    |                   ^^^^^^
+
+warning: function `owner_policy` is never used
+  --> crates/daemon/src/public_pipeline.rs:23:15
+   |
+23 | pub(crate) fn owner_policy(engine: &Engine) -> Result<()> {
+   |               ^^^^^^^^^^^^
+
+warning: function `context` is never used
+  --> crates/daemon/src/public_pipeline.rs:35:4
+   |
+35 | fn context(engine: &Engine) -> Result<(&str, &str)> {
+   |    ^^^^^^^
+
+warning: function `pending` is never used
+  --> crates/daemon/src/public_pipeline.rs:74:4
+   |
+74 | fn pending(engine: &Engine, intent: &[u8], job: &StageJob) -> Result<finality::SettlementState> {
+   |    ^^^^^^^
+
+warning: function `current_funding_policy` is never used
+  --> crates/daemon/src/public_pipeline.rs:92:4
+   |
+92 | fn current_funding_policy(engine: &Engine, intent: &[u8]) -> Result<Vec<u8>> {
+   |    ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `receive` is never used
+   --> crates/daemon/src/public_pipeline.rs:102:21
+    |
+102 | pub(crate) async fn receive(engine: &Engine, peer: &str, rpc: &Request) -> Result<Response> {
+    |                     ^^^^^^^
+
+warning: function `dispatch` is never used
+   --> crates/daemon/src/public_pipeline.rs:171:21
+    |
+171 | pub(crate) async fn dispatch(engine: &Engine, intent: &[u8], work: &wire::Work) -> Result<()> {
+    |                     ^^^^^^^^
+
+warning: function `artifact` is never used
+   --> crates/daemon/src/public_pipeline.rs:230:4
+    |
+230 | fn artifact(engine: &Engine, evidence: &wire::Evidence) -> Result<Artifact> {
+    |    ^^^^^^^^
+
+warning: function `execute` is never used
+   --> crates/daemon/src/public_pipeline.rs:250:21
+    |
+250 | pub(crate) async fn execute(engine: &Engine, bytes: &[u8]) -> Result<()> {
+    |                     ^^^^^^^
+
+warning: function `complete` is never used
+   --> crates/daemon/src/public_pipeline.rs:338:10
+    |
+338 | async fn complete(engine: &Engine, artifact: &Artifact, evidence: &wire::Evidence) -> Result<()> {
+    |          ^^^^^^^^
+
+warning: function `recover` is never used
+   --> crates/daemon/src/public_pipeline.rs:359:21
+    |
+359 | pub(crate) async fn recover(engine: &Engine, artifact: &Artifact) -> Result<()> {
+    |                     ^^^^^^^
+
+warning: function `decision` is never used
+   --> crates/daemon/src/public_pipeline.rs:379:21
+    |
+379 | pub(crate) async fn decision(
+    |                     ^^^^^^^^
+
+warning: struct `Completed` is never constructed
+ --> crates/daemon/src/public_pipeline/runtime.rs:7:19
+  |
+7 | pub(super) struct Completed {
+  |                   ^^^^^^^^^
+
+warning: function `run` is never used
+  --> crates/daemon/src/public_pipeline/runtime.rs:12:21
+   |
+12 | pub(super) async fn run(
+   |                     ^^^
+
+warning: `dainet-daemon` (bin "dainetd" test) generated 16 warnings
+warning: `dainet-daemon` (bin "dainetd") generated 16 warnings (16 duplicates)
+    Checking dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+    Finished `dev` profile [unoptimized] target(s) in 28.80s

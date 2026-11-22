@@ -1,0 +1,52 @@
+{
+  "scope": "same-host loopback daemons and four actual validators; generated storage bytes and synthetic registry votes; not ML or independent evidence",
+  "passed": true,
+  "binary_sha256": {
+    "dainet": "c424ac05dd543ef4345c7e35daf064a0638cba77ce7ef575f01a124b243b2dde",
+    "dainetd": "46a6ccff532d4cc4559a9cd06c65b64ef50f9069778a54e549489ebf1ad5a337",
+    "dainet-consensus-adapter": "637391c18b404a29789e3a3226f7c751b1f305c448f7596ff9329850a8aeb116",
+    "dainet-public-bootstrap": "129abb2ea0792cbc955157af0b593ef06265db75836a2e273cbdd42ffcd72536"
+  },
+  "desktop": {
+    "scope": "source GTK with real loopback funded transfer; synthetic registry admission",
+    "passed": true,
+    "intent": "a31bbb00febfcf75702a3731fef3f203e2c06428de888e5242f3c5b2a77a39cd",
+    "outcome": {
+      "accepted": true,
+      "cancel_requested": false,
+      "charged": 5,
+      "finality": true,
+      "finalized_height": 91,
+      "historical": true,
+      "intent": "a31bbb00febfcf75702a3731fef3f203e2c06428de888e5242f3c5b2a77a39cd",
+      "maximum_debit": 40,
+      "refunded": 5,
+      "status": "COMPLETED",
+      "text": "Verified 70001 content bytes delivered",
+      "version": 1
+    },
+    "cancel_preserved_balance_and_requests": true
+  },
+  "outcome": {
+    "accepted": true,
+    "cancel_requested": false,
+    "charged": 5,
+    "finality": true,
+    "finalized_height": 91,
+    "historical": true,
+    "intent": "a31bbb00febfcf75702a3731fef3f203e2c06428de888e5242f3c5b2a77a39cd",
+    "maximum_debit": 40,
+    "refunded": 5,
+    "status": "COMPLETED",
+    "text": "Verified 70001 content bytes delivered",
+    "version": 1
+  },
+  "verified_content": {
+    "admitted": false,
+    "provider_claim": false,
+    "signed_inventory": false,
+    "total_chunks": 3,
+    "verified_chunks": 3
+  },
+  "restart_identical": true
+}

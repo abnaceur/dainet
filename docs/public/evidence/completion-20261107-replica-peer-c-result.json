@@ -1,0 +1,11 @@
+{
+  "scope": "same-host loopback daemons and four actual validators; generated storage bytes and synthetic registry votes; not ML or independent evidence",
+  "passed": false,
+  "binary_sha256": {
+    "dainet": "cd62d7a9a60fba138626fd98b657f3da8e24fa423bf21ff16972d312ced4153d",
+    "dainetd": "4060de082d8e2c01d75d0c6edecff6ecdaa823b1dbe15e099d0530c16343c203",
+    "dainet-consensus-adapter": "1acd47c1f7291f527cdeab7cccc60073776cc804bc03d079a25f1feb155d69ea",
+    "dainet-public-bootstrap": "09144fcf90fef8e446ed023534722221a11b68882965e5527fec646a282b7563"
+  },
+  "error": "timeout consenting replacement actual peer byte repair: dainet failed:  dainet: No such file or directory (os error 2)\n"
+}

@@ -1,0 +1,47 @@
+{
+  "date": "2026-10-30",
+  "decision": "ADR 0073 / P073",
+  "git_head": "ca97d008931ba77a8fb786a81d8dcd47f5b64336",
+  "dirty_worktree_preserved": true,
+  "source_sha256": {
+    "crates/registry/src/lib.rs": "97df1e10bc7ddeb6b6092129955d59efa791dabb248416b932335c1d364cce77",
+    "crates/daemon/src/main.rs": "5304bb478cb52a0a20b3a3fbc15932a8d026483eecd47a18dae7cf0a8dcbbf1a",
+    "crates/daemon/src/runtime_client.rs": "2f9d035f092930b2cd60bfc86b5c90a3d7db1573885fbdd7dc5ae8d2dfff141f",
+    "crates/daemon/src/credits.rs": "5be2133c164cd6146e9ac79c6e45276dd22d4d6f1f9c3d781a346c17979ec0ed",
+    "crates/cli/src/registry.rs": "546c8c532c887d8f8d51060990d256107f5bebec34edc2b9be81f96096ebaaa9",
+    "crates/p2p/src/lib.rs": "d648b6301cf5253c83267642c94d46760784915a3a1c0f613156ea0a0a56300a",
+    "tests/registry-routing.py": "90a28b739753eabfb4ad7f6fdf8020b5d1d46b88c647d323d481813f3a2cecea"
+  },
+  "checks": [
+    {
+      "command": "cargo test -p dainet-registry -p dainet-daemon --locked",
+      "exit_code": 0,
+      "tests": 24
+    },
+    {
+      "command": "python3 tests/registry-routing.py",
+      "exit_code": 0,
+      "scope": "two real private loopback daemons, signed proposal only, non-executable fixture"
+    },
+    {
+      "command": "./scripts/check.sh",
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "not_run": [
+    "rules-5 profile activation",
+    "live governed funded runtime handoff",
+    "installed rotated paid ML",
+    "GPU hardware",
+    "Internet or independent operators",
+    "CI",
+    "external security review",
+    "release signing",
+    "P07-P18 acceptance"
+  ],
+  "host_services_keys_configuration_unchanged": true
+}

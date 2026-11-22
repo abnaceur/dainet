@@ -1,0 +1,23 @@
+   Compiling dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+error: expected identifier, found keyword `if`
+   --> crates/finality-verifier/tests/reference.rs:422:9
+    |
+416 |     let q = ReferenceQuery {
+    |             -------------- while parsing this struct
+...
+422 |         if let Some(registry) = registry {
+    |         ^^ expected identifier, found keyword
+
+warning: unused variable: `registry`
+   --> crates/finality-verifier/tests/reference.rs:355:13
+    |
+355 |         let registry = app.registry().cloned().map(|mut registry| {
+    |             ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_registry`
+    |
+    = note: `#[warn(unused_variables)]` on by default
+
+warning: `dainet-finality-verifier` (test "reference") generated 1 warning
+error: could not compile `dainet-finality-verifier` (test "reference") due to 1 previous error; 1 warning emitted
+warning: build failed, waiting for other jobs to finish...

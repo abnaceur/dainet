@@ -13,6 +13,11 @@ import time
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--installed',action='store_true')
 parser.add_argument('--inference-accessibility',action='store_true')
+parser.add_argument('--transfer-prices',action='store_true',help='Exercise separate verified-byte pricing review, cancellation, save and disable')
+parser.add_argument('--pipeline-prices',action='store_true',help='Exercise separate pipeline pricing review, cancellation, save and disable')
+parser.add_argument('--validation-prices',action='store_true',help='Exercise separate validation price review, cancellation, save and disable')
+parser.add_argument('--custody-prices',action='store_true',help='Exercise sampled storage lease pricing review, cancellation, save and disable')
+parser.add_argument('--gpu-allocation',action='store_true',help='Exercise explicit allocation of an actually detected NVIDIA GPU in the disposable node')
 parser.add_argument('--xvfb',help='Start an isolated X server instead of using DISPLAY')
 args=parser.parse_args()
 assert os.geteuid()!=0
@@ -84,7 +89,7 @@ try:
                 print('DESKTOP_INFERENCE_ACCESSIBLE_NAMES_FOCUS_GATE_PASS',flush=True)
             window.stack.set_visible_child_name('resources')
             assert window.schedule.get_text()==', '.join(schedule)
-            assert 'GPU allocation unavailable' in window.gpu_status.get_text()
+            assert 'Whole-device VRAM allowance' in window.gpu_status.get_text()
             assert 'cuda:0' in window.gpu_status.get_text()
             for key,(field,_) in window.fields.items():
                 assert field.get_accessible().get_name()==window.field_labels[key]
@@ -102,7 +107,7 @@ try:
             assert window.hardware_state['amd_observed']==observed['amd_observed']
             assert window.hardware_state['available_ram_bytes']>0
             assert window.hardware_state['version']==1
-            assert window.hardware_state['gpu_allocation_available'] is False
+            assert window.hardware_state['gpu_allocation_available']==any(d['total_vram_bytes']>=2*1024**3 for d in observed['nvidia_devices'])
             assert window.hardware_state['nvidia_status']==observed['nvidia_status']
             for device in window.hardware_state['nvidia_devices']:
                 actual=next(item for item in observed['nvidia_devices'] if item['uuid']==device['uuid'])
@@ -154,6 +159,190 @@ try:
             assert running['resources']==expected and not running['restart_pending']
             assert running['node_id']==initial['node_id']
             window.refresh();wait(lambda:not window.busy,'restart refresh')
+            if args.transfer_prices:
+                assert window.state['saved_public_transfer_pricing'] is None
+                old_inference=window.state['saved_public_pricing']
+                before=config.read_bytes()
+                window.transfer_price_enabled.set_active(True)
+                window.transfer_prices['byte_numerator'].set_value(2)
+                window.transfer_prices['byte_denominator'].set_value(1048576)
+                def review_transfer(dialog):
+                    text=dialog.get_property('secondary-text')
+                    assert '2 credits per 1048576 unique verified bytes' in text and 'separate opt-in' in text
+                GLib.timeout_add(25,respond,Gtk.ResponseType.CANCEL,review_transfer)
+                window.transfer_prices_button.clicked();wait(lambda:not window.busy,'cancel transfer prices')
+                assert config.read_bytes()==before
+                GLib.timeout_add(25,respond,Gtk.ResponseType.OK,review_transfer)
+                window.transfer_prices_button.clicked()
+                wait(lambda:not window.busy and window.state['saved_public_transfer_pricing'] is not None,'confirmed transfer prices')
+                saved=client.call('snapshot')
+                assert saved['saved_public_transfer_pricing']=={'byte_numerator':2,'byte_denominator':1048576,'verification_numerator':1,'verification_denominator':1}
+                assert saved['saved_public_pricing']==old_inference and not saved['saved_sharing']
+                assert saved['saved_resources']==expected and saved['node_id']==initial['node_id']
+                process.terminate();process.wait(timeout=5);start()
+                window.refresh();wait(lambda:not window.busy,'transfer price restart')
+                assert window.state['saved_public_transfer_pricing']==saved['saved_public_transfer_pricing']
+                window.transfer_price_enabled.set_active(False)
+                GLib.timeout_add(25,respond,Gtk.ResponseType.OK)
+                window.transfer_prices_button.clicked()
+                wait(lambda:not window.busy and window.state['saved_public_transfer_pricing'] is None,'disable transfer prices')
+                process.terminate();process.wait(timeout=5);start()
+                window.refresh();wait(lambda:not window.busy,'transfer disable restart')
+                assert window.state['saved_public_pricing']==old_inference and not window.state['saved_sharing']
+                print('DESKTOP_TRANSFER_PRICES_REVIEW_CANCEL_CONFIRM_RESTART_DISABLE_PASS')
+            if args.custody_prices:
+                assert window.state['saved_public_custody_pricing'] is None
+                old_inference=window.state['saved_public_pricing']
+                before=config.read_bytes()
+                window.custody_price_enabled.set_active(True)
+                window.custody_prices['byte_second_numerator'].set_value(2)
+                window.custody_prices['byte_second_denominator'].set_value(62914560)
+                def review_custody(dialog):
+                    text=dialog.get_property('secondary-text')
+                    assert '2 credits per 62914560 byte-seconds' in text and 'separate opt-in' in text
+                GLib.timeout_add(25,respond,Gtk.ResponseType.CANCEL,review_custody)
+                window.custody_prices_button.clicked();wait(lambda:not window.busy,'cancel custody prices')
+                assert config.read_bytes()==before
+                GLib.timeout_add(25,respond,Gtk.ResponseType.OK,review_custody)
+                window.custody_prices_button.clicked()
+                wait(lambda:not window.busy and window.state['saved_public_custody_pricing'] is not None,'confirmed custody prices')
+                saved=client.call('snapshot')
+                assert saved['saved_public_custody_pricing']=={'byte_second_numerator':2,'byte_second_denominator':62914560,'verification_numerator':1,'verification_denominator':1}
+                assert saved['saved_public_pricing']==old_inference and not saved['saved_sharing']
+                assert saved['saved_resources']==expected and saved['node_id']==initial['node_id']
+                process.terminate();process.wait(timeout=5);start()
+                window.refresh();wait(lambda:not window.busy,'custody price restart')
+                assert window.state['saved_public_custody_pricing']==saved['saved_public_custody_pricing']
+                window.custody_price_enabled.set_active(False)
+                GLib.timeout_add(25,respond,Gtk.ResponseType.OK)
+                window.custody_prices_button.clicked()
+                wait(lambda:not window.busy and window.state['saved_public_custody_pricing'] is None,'disable custody prices')
+                process.terminate();process.wait(timeout=5);start()
+                window.refresh();wait(lambda:not window.busy,'custody disable restart')
+                assert window.state['saved_public_pricing']==old_inference and not window.state['saved_sharing']
+                print('DESKTOP_CUSTODY_PRICES_REVIEW_CANCEL_CONFIRM_RESTART_DISABLE_PASS')
+            if args.validation_prices:
+                assert window.state['saved_public_validation_pricing'] is None
+                old_inference=window.state['saved_public_pricing']
+                before=config.read_bytes()
+                window.validation_price_enabled.set_active(True)
+                window.validation_prices['run_numerator'].set_value(2)
+                window.validation_prices['run_denominator'].set_value(1)
+                def review_validation(dialog):
+                    text=dialog.get_property('secondary-text')
+                    assert '2 credits per 1 completed suites' in text and 'negative verdicts can be paid' in text and 'does not admit a model' in text
+                    assert dialog.get_default_widget().get_label() in ('_Cancel','Cancel')
+                GLib.timeout_add(25,respond,Gtk.ResponseType.CANCEL,review_validation)
+                window.validation_prices_button.clicked();wait(lambda:not window.busy,'cancel validation prices')
+                assert config.read_bytes()==before
+                GLib.timeout_add(25,respond,Gtk.ResponseType.OK,review_validation)
+                window.validation_prices_button.clicked()
+                wait(lambda:not window.busy and window.state['saved_public_validation_pricing'] is not None,'confirmed validation prices')
+                saved=client.call('snapshot')
+                assert saved['saved_public_validation_pricing']=={'run_numerator':2,'run_denominator':1,'verification_numerator':1,'verification_denominator':1}
+                assert saved['saved_public_pricing']==old_inference and not saved['saved_sharing']
+                assert saved['saved_resources']==expected and saved['node_id']==initial['node_id']
+                assert not saved['saved_validation_consent']
+                process.terminate();process.wait(timeout=5);start()
+                window.refresh();wait(lambda:not window.busy,'validation price restart')
+                assert window.state['saved_public_validation_pricing']==saved['saved_public_validation_pricing']
+                window.validation_price_enabled.set_active(False)
+                GLib.timeout_add(25,respond,Gtk.ResponseType.OK)
+                window.validation_prices_button.clicked()
+                wait(lambda:not window.busy and window.state['saved_public_validation_pricing'] is None,'disable validation prices')
+                process.terminate();process.wait(timeout=5);start()
+                window.refresh();wait(lambda:not window.busy,'validation disable restart')
+                assert window.state['saved_public_pricing']==old_inference and not window.state['saved_sharing']
+                print('DESKTOP_VALIDATION_PRICES_REVIEW_CANCEL_CONFIRM_RESTART_DISABLE_PASS')
+            if args.pipeline_prices:
+                assert window.state['saved_public_pipeline_pricing'] is None
+                old_inference=window.state['saved_public_pricing']
+                before=config.read_bytes()
+                window.pipeline_price_enabled.set_active(True)
+                window.pipeline_prices['stage_numerator'].set_value(2)
+                window.pipeline_prices['stage_denominator'].set_value(1)
+                def review_pipeline(dialog):
+                    text=dialog.get_property('secondary-text')
+                    assert '2 credits per 1 completed stages' in text and 'independent CPU recomputation' in text
+                    assert dialog.get_default_widget().get_label() in ('_Cancel','Cancel')
+                GLib.timeout_add(25,respond,Gtk.ResponseType.CANCEL,review_pipeline)
+                window.pipeline_prices_button.clicked();wait(lambda:not window.busy,'cancel pipeline prices')
+                assert config.read_bytes()==before
+                GLib.timeout_add(25,respond,Gtk.ResponseType.OK,review_pipeline)
+                window.pipeline_prices_button.clicked()
+                wait(lambda:not window.busy and window.state['saved_public_pipeline_pricing'] is not None,'confirmed pipeline prices')
+                saved=client.call('snapshot')
+                assert saved['saved_public_pipeline_pricing']=={'stage_numerator':2,'stage_denominator':1,'verification_numerator':1,'verification_denominator':1}
+                assert saved['saved_public_pricing']==old_inference and not saved['saved_sharing']
+                assert saved['saved_resources']==expected and saved['node_id']==initial['node_id']
+                assert not saved['saved_validation_consent']
+                process.terminate();process.wait(timeout=5);start()
+                window.refresh();wait(lambda:not window.busy,'pipeline price restart')
+                assert window.state['saved_public_pipeline_pricing']==saved['saved_public_pipeline_pricing']
+                window.pipeline_price_enabled.set_active(False)
+                GLib.timeout_add(25,respond,Gtk.ResponseType.OK)
+                window.pipeline_prices_button.clicked()
+                wait(lambda:not window.busy and window.state['saved_public_pipeline_pricing'] is None,'disable pipeline prices')
+                process.terminate();process.wait(timeout=5);start()
+                window.refresh();wait(lambda:not window.busy,'pipeline disable restart')
+                assert window.state['saved_public_pricing']==old_inference and not window.state['saved_sharing']
+                print('DESKTOP_PIPELINE_PRICES_REVIEW_CANCEL_CONFIRM_RESTART_DISABLE_PASS')
+            if args.gpu_allocation:
+                assert observed['nvidia_devices'],'actual NVIDIA hardware required'
+                shown=[]
+                def close_notices():
+                    for dialog in Gtk.Window.list_toplevels():
+                        if isinstance(dialog,Gtk.Dialog) and dialog.get_title()=='CUDA runtime dependency notices':
+                            scroll=next(child for child in dialog.get_content_area().get_children() if isinstance(child,Gtk.ScrolledWindow))
+                            buffer=scroll.get_child().get_buffer();value=buffer.get_text(buffer.get_start_iter(),buffer.get_end_iter(),True)
+                            assert value.startswith('CUDA reference runtime dependency notices') and len(value.encode())>1024**2
+                            shown.append(True);dialog.response(Gtk.ResponseType.CLOSE);return False
+                    return True
+                window.setup_profile.set_active_id('cuda');GLib.timeout_add(25,close_notices);window.runtime_notices(None)
+                assert shown
+                selected=next(device for device in observed['nvidia_devices'] if device['total_vram_bytes']>=2*1024**3)
+                # Only this test-owned configuration changes; installed services
+                # and runtime devices are never altered by allocation review.
+                current=client.call('snapshot')
+                expected=dict(expected,ram_bytes=2*1024**3,enabled=True)
+                client.call('resource-apply',{'edit':{'version':1,'expected_revision':current['saved_revision'],'resources':expected,'storage_quota':current['saved_storage_quota'],'accept_restart':True}})
+                process.terminate();process.wait(timeout=5);start()
+                window.refresh();wait(lambda:not window.busy,'GPU prerequisites')
+                def select_gpu(disable=False):
+                    for dialog in Gtk.Window.list_toplevels():
+                        if isinstance(dialog,Gtk.Dialog) and dialog.get_title()=='Allocate a GPU':
+                            combo=next(child for child in dialog.get_content_area().get_children() if isinstance(child,Gtk.ComboBoxText))
+                            combo.set_active_id('none' if disable else str(observed['nvidia_devices'].index(selected)))
+                            dialog.response(Gtk.ResponseType.OK);return False
+                    return True
+                def review_gpu(dialog):
+                    detail=dialog.get_property('secondary-text')
+                    assert selected['uuid'] in detail and 'Whole-device VRAM allowance' in detail
+                    assert 'Fractional hard VRAM limits are unsupported' in detail
+                before=config.read_bytes()
+                GLib.timeout_add(25,select_gpu)
+                GLib.timeout_add(25,respond,Gtk.ResponseType.CANCEL,review_gpu)
+                window.gpu_allocate_button.clicked();wait(lambda:not window.busy,'cancel GPU allocation')
+                assert config.read_bytes()==before
+                GLib.timeout_add(25,select_gpu)
+                GLib.timeout_add(25,respond,Gtk.ResponseType.OK,review_gpu)
+                window.gpu_allocate_button.clicked()
+                device='cuda:'+str(selected['index'])
+                expected=dict(expected,gpu_devices=[device],gpu_uuids={device:selected['uuid']},gpu_vram_bytes=selected['total_vram_bytes'])
+                wait(lambda:not window.busy and window.state['saved_resources']==expected,'confirmed GPU allocation')
+                assert not client.call('snapshot')['sharing']
+                process.terminate();process.wait(timeout=5);start()
+                assert client.call('snapshot')['resources']==expected
+                window.refresh();wait(lambda:not window.busy,'GPU allocation restart')
+                GLib.timeout_add(25,select_gpu,True)
+                GLib.timeout_add(25,respond,Gtk.ResponseType.OK)
+                window.gpu_allocate_button.clicked()
+                expected=dict(expected,gpu_devices=[],gpu_vram_bytes=0)
+                expected.pop('gpu_uuids',None)
+                wait(lambda:not window.busy and window.state['saved_resources']==expected,'disable GPU allocation')
+                process.terminate();process.wait(timeout=5);start()
+                window.refresh();wait(lambda:not window.busy,'GPU disable restart')
+                print('DESKTOP_ACTUAL_GPU_REVIEW_CANCEL_UUID_ALLOCATION_RESTART_DISABLE_PASS',flush=True)
             # A concurrent real management update must invalidate the older
             # reviewed revision; GUI must not overwrite the other administrator.
             window.fields['cores'][0].set_value(2)

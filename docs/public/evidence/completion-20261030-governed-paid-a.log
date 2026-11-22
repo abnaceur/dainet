@@ -1,0 +1,24 @@
+VM 1: candidate, CPU runtime and fresh identity installed
+VM 2: candidate, CPU runtime and fresh identity installed
+VM 4: candidate, CPU runtime and fresh identity installed
+VM 3: candidate, CPU runtime and fresh identity installed
+VM 6: candidate, CPU runtime and fresh identity installed
+VM 5: candidate, CPU runtime and fresh identity installed
+VM 8: candidate, CPU runtime and fresh identity installed
+VM 7: candidate, CPU runtime and fresh identity installed
+VM 9: candidate, CPU runtime and fresh identity installed
+VM 10: candidate, CPU runtime and fresh identity installed
+ACTUAL_MODEL_REGISTRY_VALIDATION_PASS
+Private run state: /home/abn/decentralized-ai-network/.build/governed-paid-vms-20261030-a; consensus scratch: /tmp/dp-98b90d5721
+Traceback (most recent call last):
+  File "/home/abn/decentralized-ai-network/scripts/test-public-paid-vms.py", line 428, in <module>
+    main()
+  File "/home/abn/decentralized-ai-network/scripts/test-public-paid-vms.py", line 379, in main
+    wait(funded_state,'requester verifies its genesis allocation',seconds=180)
+  File "/home/abn/decentralized-ai-network/scripts/test-three-peer-host-vms.py", line 66, in wait_for
+    raise AssertionError(f"timed out waiting for {reason}{suffix}")
+AssertionError: timed out waiting for requester verifies its genesis allocation: VM 1 command failed: sudo dainet management credits
+{"error":{"code":"management_failed","message":"daemon returned an unhealthy or incompatible response"},"ok":false,"version":1}
+
+dainet: management operation failed
+

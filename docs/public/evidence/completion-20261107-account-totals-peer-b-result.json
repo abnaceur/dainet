@@ -1,0 +1,14 @@
+{
+  "scope": "same-host loopback daemons and four actual validators; generated storage bytes and synthetic registry votes; not ML or independent evidence",
+  "passed": false,
+  "binary_directory": "/home/abn/decentralized-ai-network/target/x86_64-unknown-linux-musl/release",
+  "binary_sha256": {
+    "dainet": "9ef0ac02633fb0fb32bd255c952e50c1afe5ebd77b53574b8b5bad4caea8224f",
+    "dainetd": "35fef53483b00a9577815df0682310c1746977a8f663997099e6e81ae9300159",
+    "dainet-consensus-adapter": "d5e724349ad84335d479589ba2371ff91fe32718aa3e5af45122d9881ae8113d",
+    "dainet-public-bootstrap": "6841c9229e203ab8ca9c92663c3a0ba619f71644c8b914954d751409daf8803a",
+    "dainet-profile-generate": "3cac0243dd9dbbc2e5e5faebcf74322aafb2b88037c09269bf3394be429a4803",
+    "examples/prepare-transfer-fixture": "b82daee41ddbaecbfc749711cd6f57b3b8944e270b719428ae1fc494240fbe46"
+  },
+  "error": "python3 failed:  Traceback (most recent call last):\n  File \"/home/abn/decentralized-ai-network/tests/public-transfer-desktop.py\", line 73, in <module>\n    result=client.call('public-request-status',{'intent':intent});assert result['accepted'] and result['finality'] and result['charged']==5,result\n                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'accepted': True, 'cancel_requested': False, 'charged': 6, 'finality': True, 'finalized_height': 71, 'historical': True, 'intent': '817240c0c1e4998ff094f9ed1fe4ea498a745d47607adb3cf0beced73aa4eab5', 'maximum_debit': 40, 'refunded': 4, 'status': 'COMPLETED', 'text': 'Verified 70001 content bytes delivered', 'version': 1}\n"
+}

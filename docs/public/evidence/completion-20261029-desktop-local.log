@@ -1,0 +1,14 @@
+DESKTOP_PUBLIC_FUNDING_HELPER_BOUNDARY_GATE_PASS
+DESKTOP_TRAY_REAL_NODE_PAUSE_RESUME_STALE_GATE_PASS
+DESKTOP_ACTUAL_WATCHER_HIDE_REOPEN_GATE_PASS
+DESKTOP_PUBLIC_FUNDING_FINALITY_DISPLAY_GATE_PASS
+DESKTOP_REAL_PEER_JOIN_PREVIEW_CANCEL_PRESERVATION_PASS
+DESKTOP_CREDIT_AVAILABILITY_AND_SPEND_CANCEL_GATE_PASS
+Traceback (most recent call last):
+  File "/home/abn/decentralized-ai-network/tests/desktop-smoke.py", line 188, in <module>
+    assert client.call('public-requests')['requests']==[]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/desktop/client.py", line 25, in call
+    if not reply.get('ok'):raise RuntimeError(reply.get('error',{}).get('message','Node request failed'))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: daemon returned an unhealthy or incompatible response

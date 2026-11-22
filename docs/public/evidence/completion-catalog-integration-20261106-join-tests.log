@@ -1,0 +1,23 @@
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized] target(s) in 11.02s
+     Running tests/public_profile_config.rs (target/debug/deps/public_profile_config-f463e56c1b6d4b37)
+
+running 15 tests
+test gpu_allocation_binds_uuid_full_capacity_and_configuration_revision ... ok
+test private_mode_rejects_public_profile_fields ... ok
+test consensus_submission_requires_public_mode_and_numeric_loopback ... ok
+test permissionless_profile_requires_empty_contributor_allowlist ... ok
+test pinned_public_testnet_config_accepts_exact_profile ... ok
+test public_testnet_rejects_bootstrap_or_profile_tampering ... ok
+test recovery_confirmation_is_revision_bound_and_cannot_select_other_authority ... ok
+test production_requires_distinct_mode_explicit_enable_and_peer_finality ... ok
+test public_registry_is_bound_to_the_pinned_profile ... ok
+test public_cache_and_storage_reviews_preserve_authority_and_require_owner_allocation ... ok
+test equivalent_quorum_profile_join_preserves_owner_state ... ok
+test assignment_rotation_profile_first_join_keeps_pin_and_privilege_boundaries ... ok
+test governed_registry_profile_first_join_requires_initial_policy_without_enabling_contribution ... ok
+test first_join_is_peer_only_pinned_atomic_and_preserves_local_identity_paths ... ok
+test epoch_capability_profile_first_join_is_explicit_and_cannot_repin ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

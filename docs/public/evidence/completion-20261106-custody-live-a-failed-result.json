@@ -1,0 +1,11 @@
+{
+  "scope": "same-host loopback daemons and four actual validators; generated storage bytes and synthetic registry votes; not ML or independent evidence",
+  "passed": false,
+  "binary_sha256": {
+    "dainet": "e7155585c5244c0ca6fb5eb51250488f44416f37630d6b522ad506f18ce96de2",
+    "dainetd": "f2914e74f0368bac6218a07e7db34279d45d32d92bab0f06fb1f7a2ea8868e2a",
+    "dainet-consensus-adapter": "f7a4f6b90cf7b925a01cbdb039182d52b15c6121dad9e746496ab2cbae353100",
+    "dainet-public-bootstrap": "655cc3e587a4b0f91444f67aaa68bf71218c3fd8a2570d1f817127499d11e4f3"
+  },
+  "error": "dainet failed: {\"error\":{\"code\":\"management_failed\",\"message\":\"local request failed: funded role quote unavailable after bounded retries\"},\"ok\":false,\"version\":1}\n dainet: management operation failed\n"
+}

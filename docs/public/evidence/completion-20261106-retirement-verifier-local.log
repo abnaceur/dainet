@@ -1,0 +1,20 @@
+    Blocking waiting for file lock on build directory
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.51s
+     Running tests/reference.rs (target/debug/deps/reference-1d40c8e0a8337bbb)
+
+running 11 tests
+test absence_authenticates_zero_accounts_and_rejects_omitted_or_mixed_neighbors ... ok
+test retired_funded_absence_cannot_be_reported_as_never_funded ... ok
+test durable_reference_controls_require_explicit_rules_and_fresh_headers ... ok
+test durable_reference_snapshot_binds_finality_freshness_and_clock_floor ... ok
+test rotated_funded_snapshot_requires_history_and_preserves_durable_finality_checks ... ok
+test fresh_funding_signing_reserves_sequence_and_rejects_cached_or_conflicting_spend ... ok
+test current_assignment_funding_and_historical_cancellation_share_durable_sequence_exclusion ... ok
+test governed_registry_funded_observation_keeps_freshness_clock_and_stale_writer_guards ... ok
+test registry_current_proof_gates_funding_and_preserves_original_cancellation_authority ... ok
+test expired_unfunded_authorization_retires_only_with_fresh_absence_and_survives_restart ... ok
+test original_funded_runtime_roles_survive_rotation_retirement_and_reject_substitution ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.98s
+

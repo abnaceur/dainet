@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 144, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 36, in main
+    fixture=js(BIN/'examples/prepare-transfer-fixture',state)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 17, in js
+    def js(*args,**kw):return json.loads(run(*args,**kw))
+                                         ^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 15, in run
+    if p.returncode:raise RuntimeError(f'{Path(args[0]).name} failed: {p.stderr[-3000:]}')
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: prepare-transfer-fixture failed: Error: registry role not eligible; proposer cannot validate itself
+

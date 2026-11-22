@@ -1,6 +1,6 @@
 use anyhow::{ensure, Context, Result};
 use dainet_settlement::reference_funding::{
-    aggregate_decision_fragments, Assignment, DecisionCertificate, Reservation,
+    aggregate_decision_fragments_for_rules, Assignment, DecisionCertificate, Reservation,
 };
 use prost::Message;
 use std::{
@@ -35,7 +35,15 @@ fn canonical<M: Message + Default>(path: &Path, maximum: usize, label: &str) -> 
 }
 
 pub fn run(required_phase: Option<u32>, usage: &str) -> Result<()> {
-    let args: Vec<String> = std::env::args().collect();
+    let mut args: Vec<String> = std::env::args().collect();
+    let rules: u32 = if args.get(1).is_some_and(|arg| arg == "--rules") {
+        let value = args.get(2).context("--rules requires a version")?.parse()?;
+        args.drain(1..3);
+        value
+    } else {
+        3
+    };
+    ensure!(matches!(rules, 3..=8), "unsupported funded rules");
     ensure!(args.len() >= 6, "{usage}");
     let assignment: Assignment = canonical(Path::new(&args[1]), 48_000, "assignment")?;
     let reservation: Reservation = canonical(Path::new(&args[2]), 131_072, "reservation")?;
@@ -51,8 +59,14 @@ pub fn run(required_phase: Option<u32>, usage: &str) -> Result<()> {
             .context("no decision fragments")?
             .phase,
     );
-    let certificate =
-        aggregate_decision_fragments(&assignment, &reservation, phase, height, &fragments)?;
+    let certificate = aggregate_decision_fragments_for_rules(
+        rules,
+        &assignment,
+        &reservation,
+        phase,
+        height,
+        &fragments,
+    )?;
     let bytes = certificate.encode_to_vec();
     let mut output = fs::OpenOptions::new()
         .write(true)

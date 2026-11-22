@@ -1,0 +1,14 @@
+{
+  "scope": "same-host loopback daemons and four actual validators; generated storage bytes and synthetic registry votes; not ML or independent evidence",
+  "passed": false,
+  "binary_directory": "/home/abn/decentralized-ai-network/target/debug",
+  "binary_sha256": {
+    "dainet": "1d9ba9b270167f8af210409f2a5593a7680e18d4c8c9f319556d3ebcf6d6d0fa",
+    "dainetd": "a6ebf39d91607714d3f006e1f5afc631aabdda6b9b1c7d7b479b58134ee73e42",
+    "dainet-consensus-adapter": "6b8ebce445b986423f1e44fec45ea92ed4ee4e9a213ad4583acdc53aad2df66d",
+    "dainet-public-bootstrap": "0438839c71830c49f135fe52086f0954d0fc3f74b5b86bcbf1910288e6a72331",
+    "dainet-profile-generate": "65106fdaf41443ecc367f2d21a39f88b6f00e826879a40aee87c1d438c4e35ed",
+    "examples/prepare-transfer-fixture": "e2eed6eccc052fc402a4dc290946c853554d75ccae70e6f632fc68f2c878b89b"
+  },
+  "error": "python3 failed:  Traceback (most recent call last):\n  File \"/home/abn/decentralized-ai-network/tests/public-transfer-desktop.py\", line 70, in <module>\n    wait(lambda:not window.busy and not window.generating and 'Saved outcome.' in window.inference_status.get_text())\n  File \"/home/abn/decentralized-ai-network/tests/public-transfer-desktop.py\", line 23, in wait\n    time.sleep(.02)\nKeyboardInterrupt\n"
+}

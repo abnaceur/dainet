@@ -1,0 +1,23 @@
+TRANSFER_CONSENSUS_AND_PEERS_READY
+Traceback (most recent call last):
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 147, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 109, in main
+    quote=management(0,'public-transfer-quote',{'root':fixture['root'],'chunks':[v['hash'] for v in fixture['chunks']],'budget':40,'provider':node_ids[1]})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 44, in management
+    response=cli(index,'management',action,body=json.dumps(value) if value is not None else None)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 42, in cli
+    def cli(index,*argv,**kw):return js(BIN/'dainet','--config',state/f'node-{index}/config.toml',*argv,**kw)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 17, in js
+    def js(*args,**kw):return json.loads(run(*args,**kw))
+                                         ^^^^^^^^^^^^^^^
+  File "/home/abn/decentralized-ai-network/tests/public-transfer-loopback.py", line 15, in run
+    if p.returncode:raise RuntimeError(f'{Path(args[0]).name} failed: {p.stdout[-2000:]} {p.stderr[-1000:]}')
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: dainet failed: {"error":{"code":"management_failed","message":"local request failed: no connected distinct provider for transfer"},"ok":false,"version":1}
+ dainet: management operation failed
+

@@ -1,0 +1,139 @@
+{
+  "scope": "four controlled loopback validators; actual CometBFT ordering and source RPC proofs against retained ordered roots; not independent operators, daemon P2P, fresh light-client verification or executed ML",
+  "application_version": 9,
+  "rules": 8,
+  "engine_sha256": "348463586476e618b41fa69bfe1c83b9327482d01687a5bf37a741c6aa97d8d3",
+  "source_base_commit": "ca97d008931ba77a8fb786a81d8dcd47f5b64336",
+  "source_sha256": {
+    "tests/reference-engine.py": "3bb18c96b74528b5d59d9af0e28815f8215e70fb90d52c752e024d39579dda6b",
+    "crates/consensus-adapter/examples/reference-driver.rs": "1e419da20a324c3e9adc94c3fae950f82492591c03675c47dcdbd45df7d5b1aa",
+    "crates/consensus-adapter/src/finality_source.rs": "3e5a2520b81a2249f58a116b18d9ec9dddf6b25c152a924e30043694cb1cb564",
+    "crates/consensus-adapter/src/bin/dainet-public-bootstrap.rs": "189c9a53e3e94bb30cfd0c7ba8161c5416cdc5c27649ffb7b4893dd8ee373474"
+  },
+  "two_current_policies": [
+    "0202020202020202020202020202020202020202020202020202020202020202",
+    "5050505050505050505050505050505050505050505050505050505050505050"
+  ],
+  "funded_snapshot_height": 63,
+  "retired_snapshot_height": 94,
+  "funded_heights": [
+    62,
+    63
+  ],
+  "deadlines": [
+    180,
+    182
+  ],
+  "total_reserved": 18,
+  "initial_and_final_available": 20,
+  "isolated_retirement": true,
+  "restart": true,
+  "replay_rejected": true,
+  "earned_payments": false,
+  "final_states": [
+    {
+      "assignment_epoch": 1,
+      "available": 20,
+      "catalog_enabled": [
+        {
+          "enabled": false,
+          "policy": "0202020202020202020202020202020202020202020202020202020202020202"
+        },
+        {
+          "enabled": true,
+          "policy": "5050505050505050505050505050505050505050505050505050505050505050"
+        }
+      ],
+      "catalog_policies": [
+        "0202020202020202020202020202020202020202020202020202020202020202",
+        "5050505050505050505050505050505050505050505050505050505050505050"
+      ],
+      "enabled": false,
+      "height": 184,
+      "retained_accounts": 10,
+      "retained_assignments": 2,
+      "retained_holds": 2,
+      "retained_registries": 1,
+      "root": "5d97fbf674d30d528838706c7a14e1581bca5fc780e48a682f2bead3f417befe",
+      "sequence": 2
+    },
+    {
+      "assignment_epoch": 1,
+      "available": 20,
+      "catalog_enabled": [
+        {
+          "enabled": false,
+          "policy": "0202020202020202020202020202020202020202020202020202020202020202"
+        },
+        {
+          "enabled": true,
+          "policy": "5050505050505050505050505050505050505050505050505050505050505050"
+        }
+      ],
+      "catalog_policies": [
+        "0202020202020202020202020202020202020202020202020202020202020202",
+        "5050505050505050505050505050505050505050505050505050505050505050"
+      ],
+      "enabled": false,
+      "height": 184,
+      "retained_accounts": 10,
+      "retained_assignments": 2,
+      "retained_holds": 2,
+      "retained_registries": 1,
+      "root": "5d97fbf674d30d528838706c7a14e1581bca5fc780e48a682f2bead3f417befe",
+      "sequence": 2
+    },
+    {
+      "assignment_epoch": 1,
+      "available": 20,
+      "catalog_enabled": [
+        {
+          "enabled": false,
+          "policy": "0202020202020202020202020202020202020202020202020202020202020202"
+        },
+        {
+          "enabled": true,
+          "policy": "5050505050505050505050505050505050505050505050505050505050505050"
+        }
+      ],
+      "catalog_policies": [
+        "0202020202020202020202020202020202020202020202020202020202020202",
+        "5050505050505050505050505050505050505050505050505050505050505050"
+      ],
+      "enabled": false,
+      "height": 185,
+      "retained_accounts": 10,
+      "retained_assignments": 2,
+      "retained_holds": 2,
+      "retained_registries": 1,
+      "root": "7767aaf8de3acb15e98791dacec70c20fe2ecdffea9cab76b75c27d1b606ee36",
+      "sequence": 2
+    },
+    {
+      "assignment_epoch": 1,
+      "available": 20,
+      "catalog_enabled": [
+        {
+          "enabled": false,
+          "policy": "0202020202020202020202020202020202020202020202020202020202020202"
+        },
+        {
+          "enabled": true,
+          "policy": "5050505050505050505050505050505050505050505050505050505050505050"
+        }
+      ],
+      "catalog_policies": [
+        "0202020202020202020202020202020202020202020202020202020202020202",
+        "5050505050505050505050505050505050505050505050505050505050505050"
+      ],
+      "enabled": false,
+      "height": 186,
+      "retained_accounts": 10,
+      "retained_assignments": 2,
+      "retained_holds": 2,
+      "retained_registries": 1,
+      "root": "e47543d9da7e30a30af8c40216b702434199082a51baa19579d9865ca087fe1a",
+      "sequence": 2
+    }
+  ]
+}

@@ -17,6 +17,10 @@ impl Drop for Hold {
 }
 impl Engine {
     pub fn refresh_credits(&self) -> Result<()> {
+        if self.config.mode != "private" {
+            // Retained private evidence is history, never a public reward source.
+            return Ok(());
+        }
         let Some(ledger) = &self.ledger else {
             return Ok(());
         };
@@ -78,10 +82,8 @@ impl Engine {
             if registry.status(&model, dainet_scheduler::now()?)?.state != "admitted" {
                 continue;
             }
-            let certificate = dainet_registry::Bundle {
-                records: registry.records(&root)?,
-            }
-            .encode_to_vec();
+            let (policy, records) = registry.records_with_policy(&root)?;
+            let certificate = dainet_registry::Bundle { records }.encode_to_vec();
             let key = dainet_scheduler::hash(&certificate);
             if self
                 .credit_seen
@@ -91,7 +93,7 @@ impl Engine {
             {
                 continue;
             }
-            let objects = credits::validation_objects(&manifest, &certificate, &registry.policy)?;
+            let objects = credits::validation_objects(&manifest, &certificate, &policy)?;
             drop(registry);
             for object in objects {
                 ledger
@@ -123,6 +125,9 @@ impl Engine {
         })
     }
     pub fn credit_rpc(&self, r: &Request) -> Result<Response> {
+        if self.config.mode != "private" && r.operation == 42 {
+            anyhow::bail!("public credits require finalized funded settlement; private evidence import is disabled");
+        }
         self.refresh_credits()?;
         let mut ledger = self
             .ledger
@@ -226,8 +231,20 @@ impl Engine {
         Ok(())
     }
     pub fn check_registry_role(&self, bytes: &[u8]) -> Result<()> {
-        let policy = self.config.registry.as_ref().context("registry required")?;
-        let b = dainet_registry::verify(bytes, policy, dainet_scheduler::now()?)?;
+        anyhow::ensure!(
+            bytes.len() <= dainet_registry::MAX_RECORD,
+            "registry record size"
+        );
+        let record = dainet_registry::Record::decode(bytes)?;
+        let root = &record.body.as_ref().context("registry record body")?.root;
+        let policy = self
+            .registry
+            .as_ref()
+            .context("registry required")?
+            .lock()
+            .map_err(|_| anyhow::anyhow!("registry lock"))?
+            .current_policy_for(root)?;
+        let b = dainet_registry::verify(bytes, &policy, dainet_scheduler::now()?)?;
         let threshold = if b.kind == 1 {
             self.config.reputation.proposer_contribution_units
         } else if b.kind == 2 {

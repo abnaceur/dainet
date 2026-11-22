@@ -1,0 +1,104 @@
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+   Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+   Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 49.26s
+     Running unittests src/lib.rs (target/debug/deps/dainet_api-0f80e30b54a91dd2)
+
+running 13 tests
+test consensus::tests::base64_encoder_matches_rfc4648_vectors ... ok
+test consensus::tests::consensus_endpoint_must_be_numeric_loopback ... ok
+test consensus::tests::response_parser_rejects_chunked_or_non_success ... ok
+test consensus::tests::submission_receipt_binds_hash_rejection_and_is_not_finality ... ok
+test tests::public_testnet_requires_matching_network_mode ... ok
+test tests::replication_targets_remain_bounded_and_policy_requires_storage ... ok
+test management::tests::edit_rejects_stale_invalid_and_authority_fields ... ok
+test management::tests::local_onboarding_preserves_authority_and_requires_owner_limits ... ok
+test management::tests::contribution_opt_in_requires_existing_authority_and_preserves_it ... ok
+test public_profile::tests::fingerprint_is_stable_and_binds_profile_fields ... ok
+test public_profile::tests::profile_rejects_unreviewed_shapes ... ok
+test tests::strict_config_rejects_unsafe_or_unsupported_values ... ok
+test public_profile::tests::schema_two_uses_distinct_peer_identities_and_forbids_urls ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/bin/dainet-profile-generate.rs (target/debug/deps/dainet_profile_generate-a68f6ed456200684)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/public_profile_config.rs (target/debug/deps/public_profile_config-e7637a802d20421c)
+
+running 12 tests
+test permissionless_profile_requires_empty_contributor_allowlist ... ok
+test consensus_submission_requires_public_mode_and_numeric_loopback ... ok
+test private_mode_rejects_public_profile_fields ... ok
+test public_testnet_rejects_bootstrap_or_profile_tampering ... ok
+test recovery_confirmation_is_revision_bound_and_cannot_select_other_authority ... ok
+test pinned_public_testnet_config_accepts_exact_profile ... ok
+test public_registry_is_bound_to_the_pinned_profile ... ok
+test production_requires_distinct_mode_explicit_enable_and_peer_finality ... ok
+test assignment_rotation_profile_first_join_keeps_pin_and_privilege_boundaries ... ok
+test governed_registry_profile_first_join_requires_initial_policy_without_enabling_contribution ... ok
+test first_join_is_peer_only_pinned_atomic_and_preserves_local_identity_paths ... ok
+test equivalent_quorum_profile_join_preserves_owner_state ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/main.rs (target/debug/deps/dainetd-dde15579d6f0ae5a)
+
+running 24 tests
+test funded_registry::tests::history_rejects_scope_changes_stalls_duplicates_and_unbounded_pages ... ok
+test runtime_broker::registry_control_tests::proof_controls_cannot_carry_inference_or_override_request_version ... ok
+test public_requester::tests::requester_releases_only_exact_finalized_accepted_transcript ... ok
+test finality::admission_tests::funded_local_hints_cannot_supply_authority_or_impersonate_executor ... ok
+test runtime_registry::tests::broker_valid_witness_conflict_is_durable_and_cannot_be_reset_by_courier ... ok
+test finality::registry_relay_tests::relay_pairs_exact_common_tip_and_broker_resumes_verified_progress ... ok
+test runtime_registry_client::tests::control_socket_checks_response_scope_and_keeps_worker_frame_bound ... ok
+test settlement_worker::tests::artifact_egress_separates_roles_and_participants ... ok
+test settlement_worker::tests::provider_evidence_deduplicates_exact_retries_and_rejects_equivocation ... ok
+test runtime_registry::tests::broker_owns_trust_rejects_bad_authority_and_recovers_without_reset ... ok
+test runtime_registry::tests::funded_request_binds_actual_prompt_tokens_and_fixed_cpu_scope ... ok
+test finality::admission_tests::closed_hold_authority_is_atomic_immutable_and_survives_assignment_rotation_restart ... ok
+test finality::admission_tests::broker_binds_actual_funded_request_and_consumes_it_once_across_restart ... ok
+test runtime_registry::recovery::tests::broker_recovery_requires_root_approval_and_original_execution_ancestry ... ok
+test finality::admission_tests::watch_updates_preserve_concurrent_edits_and_the_full_64_entry_bound ... ok
+test finality::tests::funding_preview_uses_exact_reservation_and_profile_genesis ... ok
+test finality::admission_tests::first_contact_requires_inclusion_and_exact_funded_participation_before_watching ... ok
+test finality::admission_tests::retired_policy_still_projects_and_admits_existing_funded_work ... ok
+test finality::admission_tests::scoped_rules_keep_historical_signing_and_management_scope ... ok
+test finality::admission_tests::equivalent_quorum_rules_keep_historical_signing_and_management_scope ... ok
+test finality::admission_tests::rotated_and_pending_assignments_preserve_funded_scope_and_reject_current_substitution ... ok
+test finality::admission_tests::governed_registry_profile_projects_current_authority_and_preserves_funded_signing ... ok
+test finality::admission_tests::scheduler_archives_terminal_scopes_without_losing_pending_work_or_reopening_retired_writes ... ok
+test finality::admission_tests::broker_terminal_retirement_retries_cleanup_and_preserves_cross_profile_ancestry ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.95s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_p2p-a5e6c20d8999f217)
+
+running 9 tests
+test bandwidth::tests::token_budget_has_bounded_burst_and_preserves_fractional_credit ... ok
+test finality::tests::recovery_headers_allow_genesis_history_but_reject_state_queries_and_large_batches ... ok
+test tests::connection_path_reports_direct_relay_and_upgrade_states ... ok
+test tests::public_relay_quotas_are_bounded ... ok
+test tests::permissionless_testnet_has_no_contributor_allowlist_and_accepts_dns_bootstrap ... ok
+test tests::private_configuration_rejects_public_or_unbounded_networks ... ok
+test tests::capability_addresses_keep_direct_and_relay_fallbacks ... ok
+test tests::public_testnet_accepts_explicit_public_ip_but_remains_invited ... ok
+test tests::authenticated_peers_exchange_bounded_finality_queries ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+   Doc-tests dainet_api
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dainet_p2p
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -96,6 +96,15 @@ impl ReservationBook {
                     .context("sequence exhausted")?,
             "control sequence"
         );
+        let assignment_id = &self
+            .reservations
+            .get(&c.intent)
+            .context("unknown reservation")?
+            .funding
+            .as_ref()
+            .context("missing funding")?
+            .assignment;
+        let assignment = self.assignment_for(assignment_id)?.clone();
         let r = self
             .reservations
             .get_mut(&c.intent)
@@ -116,7 +125,7 @@ impl ReservationBook {
             );
             r.cancelled = true;
         } else if c.action == 4 {
-            ensure!(self.version == 3, "review challenges require rules v3");
+            ensure!(self.version >= 3, "review challenges require rules v3");
             ensure!(
                 c.work_id.is_empty()
                     && c.nonce.is_empty()
@@ -125,7 +134,7 @@ impl ReservationBook {
                     && r.settle_at > self.height
                     && (c.issuer == f.payer
                         || c.issuer == f.provider
-                        || self.assignment.reviewers.contains(&c.issuer)),
+                        || assignment.reviewers.contains(&c.issuer)),
                 "invalid review challenge"
             );
             commitment(&c.result)?;
@@ -162,7 +171,7 @@ impl ReservationBook {
                             "review needs committed result and deadline"
                         ),
                         3 => ensure!(
-                            self.version == 3
+                            self.version >= 3
                                 && !r.challenge.is_empty()
                                 && r.adjudication.is_none()
                                 && r.adjudication_conflict.is_empty()

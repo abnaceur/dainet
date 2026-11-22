@@ -1,0 +1,7 @@
+
+running 2 tests
+test epoch_transport_tests::epoch_capabilities_real_tcp_and_legacy_separation ... ok
+test epoch_transport_tests::epoch_capabilities_real_quic_and_legacy_separation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 1.23s
+

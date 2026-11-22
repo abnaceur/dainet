@@ -1,0 +1,139 @@
+   Compiling dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+   Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+   Compiling dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 38.09s
+   Compiling dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+   Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+   Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+   Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+   Compiling dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+   Compiling dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.61s
+     Running unittests src/lib.rs (target/debug/deps/dainet_accounting-1fc14131e84e68b2)
+
+running 5 tests
+test tests::journal_is_append_only ... ok
+test replay_tests::replay_nonce_sequence_and_restart_are_transactional ... ok
+test custody::tests::custody_signatures_timing_binding_and_reward_deduplication ... ok
+test credits::tests::missing_evidence_converges_and_conflicts_freeze_without_overwrite ... ok
+test credits::tests::account_report_uses_full_history_and_excludes_conflicts_without_writing ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.53s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_api-ae708d44e8ab3f4d)
+
+running 13 tests
+test consensus::tests::base64_encoder_matches_rfc4648_vectors ... ok
+test consensus::tests::consensus_endpoint_must_be_numeric_loopback ... ok
+test consensus::tests::response_parser_rejects_chunked_or_non_success ... ok
+test consensus::tests::submission_receipt_binds_hash_rejection_and_is_not_finality ... ok
+test tests::public_testnet_requires_matching_network_mode ... ok
+test tests::replication_targets_remain_bounded_and_policy_requires_storage ... ok
+test management::tests::edit_rejects_stale_invalid_and_authority_fields ... ok
+test management::tests::local_onboarding_preserves_authority_and_requires_owner_limits ... ok
+test public_profile::tests::schema_two_uses_distinct_peer_identities_and_forbids_urls ... ok
+test management::tests::contribution_opt_in_requires_existing_authority_and_preserves_it ... ok
+test public_profile::tests::fingerprint_is_stable_and_binds_profile_fields ... ok
+test public_profile::tests::profile_rejects_unreviewed_shapes ... ok
+test tests::strict_config_rejects_unsafe_or_unsupported_values ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/dainet-profile-generate.rs (target/debug/deps/dainet_profile_generate-58536a6b899c963f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/public_profile_config.rs (target/debug/deps/public_profile_config-a24a5fedb1fe09e5)
+
+running 8 tests
+test private_mode_rejects_public_profile_fields ... ok
+test permissionless_profile_requires_empty_contributor_allowlist ... ok
+test pinned_public_testnet_config_accepts_exact_profile ... ok
+test consensus_submission_requires_public_mode_and_numeric_loopback ... ok
+test public_testnet_rejects_bootstrap_or_profile_tampering ... ok
+test production_requires_distinct_mode_explicit_enable_and_peer_finality ... ok
+test public_registry_is_bound_to_the_pinned_profile ... ok
+test first_join_is_peer_only_pinned_atomic_and_preserves_local_identity_paths ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/main.rs (target/debug/deps/dainet-6c8d77cfa379820f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_consensus_adapter-7c0e9b59a38088ff)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/dainet_consensus_adapter-895e19a84c6af5a4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/dainet-finality-source.rs (target/debug/deps/dainet_finality_source-57edd7c0aefd3b2c)
+
+running 1 test
+test tests::reservation_watch_binds_distinct_payer_and_intent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/dainet-public-bootstrap.rs (target/debug/deps/dainet_public_bootstrap-9b38782a8488e949)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adapter.rs (target/debug/deps/adapter-a3c4788b27d2ab1c)
+
+running 6 tests
+test bounded_socket_framing_rejects_before_payload_allocation ... ok
+test unsupported_proofs_versions_and_invalid_proposals_fail_closed ... ok
+test proof_queries_expose_committed_state_only_and_reject_unsupported_requests ... ok
+test staged_finalization_commit_restart_and_conflict ... ok
+test governed_reference_backend_requires_explicit_genesis_and_commits_policy_durably ... ok
+test reference_v2_queries_return_verifiable_committed_policy ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+
+     Running unittests src/main.rs (target/debug/deps/dainetd-d76b8d91db4e47dc)
+
+running 6 tests
+test public_requester::tests::requester_releases_only_exact_finalized_accepted_transcript ... FAILED
+test settlement_worker::tests::provider_evidence_deduplicates_exact_retries_and_rejects_equivocation ... ok
+test settlement_worker::tests::artifact_egress_separates_roles_and_participants ... ok
+test finality::admission_tests::first_contact_requires_inclusion_and_exact_funded_participation_before_watching ... ok
+test finality::admission_tests::watch_updates_preserve_concurrent_edits_and_the_full_64_entry_bound ... ok
+test finality::tests::funding_preview_uses_exact_reservation_and_profile_genesis ... ok
+
+failures:
+
+---- public_requester::tests::requester_releases_only_exact_finalized_accepted_transcript stdout ----
+
+thread 'public_requester::tests::requester_releases_only_exact_finalized_accepted_transcript' panicked at crates/daemon/src/public_requester.rs:395:10:
+called `Result::unwrap()` on an `Err` value: signature error: Cannot decompress Edwards point
+
+Caused by:
+    Cannot decompress Edwards point
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    public_requester::tests::requester_releases_only_exact_finalized_accepted_transcript
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.81s
+
+error: test failed, to rerun pass `-p dainet-daemon --bin dainetd`

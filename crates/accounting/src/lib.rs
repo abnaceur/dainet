@@ -1,4 +1,5 @@
 //! Durable security and provisional evidence journals. No global consensus.
+pub mod capability;
 pub mod custody;
 use anyhow::{bail, Result};
 use dainet_protocol::VerifiedEnvelope;
@@ -141,7 +142,7 @@ impl Journal {
     }
     pub fn accept(&mut self, envelope: &VerifiedEnvelope, now: u64) -> Result<()> {
         let body = envelope.body();
-        if body.expires_at <= now {
+        if body.version != 1 || body.expires_at <= now {
             bail!("envelope expired before acceptance");
         }
         let tx = self

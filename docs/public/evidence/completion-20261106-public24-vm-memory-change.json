@@ -1,0 +1,18 @@
+{
+  "scope": "controlled fixture RAM adjustment after host memory pressure",
+  "before_mib": 4096,
+  "after_mib": 3072,
+  "runtime_ram_bytes_unchanged": 2147483648,
+  "containers": [
+    "dainet-three-peer-completion-20261106-public23-paid-fresh-vm1",
+    "dainet-three-peer-completion-20261106-public23-paid-fresh-vm2",
+    "dainet-three-peer-completion-20261106-public23-paid-fresh-vm3",
+    "dainet-three-peer-completion-20261106-public23-paid-fresh-vm4",
+    "dainet-three-peer-completion-20261106-public23-paid-fresh-vm5",
+    "dainet-three-peer-completion-20261106-public23-paid-fresh-vm6",
+    "dainet-three-peer-completion-20261106-public23-paid-fresh-vm7",
+    "dainet-three-peer-completion-20261106-public23-paid-fresh-vm8",
+    "dainet-three-peer-completion-20261106-public23-paid-fresh-vm9",
+    "dainet-three-peer-completion-20261106-public23-paid-fresh-vm10"
+  ]
+}

@@ -1,0 +1,29 @@
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+   Compiling dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+   Compiling dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+   Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+    Finished `test` profile [unoptimized] target(s) in 7.62s
+     Running unittests src/lib.rs (target/debug/deps/dainet_scheduler-279e859fddbd3537)
+
+running 16 tests
+test tests::transitions_bound_retries_and_terminal_states ... ok
+test evidence_tests::settlement_inbox_is_bounded_context_after_signature_and_idempotent ... ok
+test evidence_tests::replay_cache_allows_reordered_unique_work_but_rejects_expiry ... ok
+test tests::receipts_require_both_correct_parties ... ok
+test evidence_tests::acknowledged_work_is_atomic_idempotent_and_survives_recovery ... ok
+test evidence_tests::completed_settlement_vote_survives_restart_and_rejects_conflicts ... ok
+test evidence_tests::provider_evidence_and_delivery_receipt_survive_restart ... ok
+test provider_completions::tests::completion_pair_survives_restart_and_rejects_conflicting_partial_updates ... ok
+test public_requests::tests::approval_retry_restart_cancellation_and_outcome_are_durable ... ok
+test evidence_tests::settlement_outbox_reuses_exact_envelope_until_expiry ... ok
+test evidence_tests::accepted_evidence_survives_expiry_and_restart_until_proven_closed ... ok
+test transfer_receipts::tests::transfer_acknowledgment_is_immutable_restart_safe_and_preserved_on_migration ... ok
+test retention::tests::schema_one_migrates_without_enabling_retirement_or_changing_legacy_requests ... ok
+test public_requests::tests::late_closed_result_survives_restart_without_reopening_work ... ok
+test tests::funded_dispatch_is_bounded_atomic_and_never_reruns_after_restart ... ok
+test local_history::tests::bounded_local_history_preserves_active_and_financial_records_and_rejects_stale_tampering ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.51s
+

@@ -1,0 +1,12 @@
+   Compiling dainet-protocol v0.1.0-dev (/workspace/crates/protocol)
+   Compiling dainet-scheduler v0.1.0-dev (/workspace/crates/scheduler)
+   Compiling dainet-accounting v0.1.0-dev (/workspace/crates/accounting)
+   Compiling dainet-reputation v0.1.0-dev (/workspace/crates/reputation)
+   Compiling dainet-p2p v0.1.0-dev (/workspace/crates/p2p)
+   Compiling dainet-finality-verifier v0.1.0-dev (/workspace/crates/finality-verifier)
+   Compiling dainet-api v0.1.0-dev (/workspace/crates/api)
+   Compiling dainet-reference-execution v0.1.0-dev (/workspace/crates/reference-execution)
+   Compiling dainet-consensus-adapter v0.1.0-dev (/workspace/crates/consensus-adapter)
+   Compiling dainet-daemon v0.1.0-dev (/workspace/crates/daemon)
+   Compiling dainet-cli v0.1.0-dev (/workspace/crates/cli)
+    Finished `release` profile [optimized] target(s) in 2m 59s

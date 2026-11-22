@@ -1,0 +1,230 @@
+   Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+   Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+   Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+   Compiling dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+   Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+   Compiling dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+   Compiling dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `dev` profile [unoptimized] target(s) in 1m 03s
+   Compiling dainet-consensus-adapter v0.1.0-dev (/home/abn/decentralized-ai-network/crates/consensus-adapter)
+   Compiling dainet-daemon v0.1.0-dev (/home/abn/decentralized-ai-network/crates/daemon)
+   Compiling dainet-reference-execution v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reference-execution)
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+   Compiling dainet-api v0.1.0-dev (/home/abn/decentralized-ai-network/crates/api)
+   Compiling dainet-cli v0.1.0-dev (/home/abn/decentralized-ai-network/crates/cli)
+   Compiling dainet-p2p v0.1.0-dev (/home/abn/decentralized-ai-network/crates/p2p)
+   Compiling dainet-reputation v0.1.0-dev (/home/abn/decentralized-ai-network/crates/reputation)
+   Compiling dainet-accounting v0.1.0-dev (/home/abn/decentralized-ai-network/crates/accounting)
+   Compiling dainet-scheduler v0.1.0-dev (/home/abn/decentralized-ai-network/crates/scheduler)
+   Compiling dainet-public-application v0.1.0-dev (/home/abn/decentralized-ai-network/crates/public-application)
+   Compiling dainet-registry v0.1.0-dev (/home/abn/decentralized-ai-network/crates/registry)
+   Compiling dainet-store v0.1.0-dev (/home/abn/decentralized-ai-network/crates/store)
+   Compiling dainet-protocol v0.1.0-dev (/home/abn/decentralized-ai-network/crates/protocol)
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+    Finished `test` profile [unoptimized] target(s) in 1m 21s
+     Running unittests src/lib.rs (target/debug/deps/dainet_accounting-d4b47e10c8ba8a12)
+
+running 7 tests
+test tests::journal_is_append_only ... ok
+test capability::tests::legacy_envelopes_and_reused_live_nonces_do_not_cross_domains ... ok
+test replay_tests::replay_nonce_sequence_and_restart_are_transactional ... ok
+test custody::tests::custody_signatures_timing_binding_and_reward_deduplication ... ok
+test credits::tests::missing_evidence_converges_and_conflicts_freeze_without_overwrite ... ok
+test credits::tests::account_report_uses_full_history_and_excludes_conflicts_without_writing ... ok
+test capability::tests::bounded_churn_rollover_restart_replay_clock_and_archive_tampering has been running for over 60 seconds
+test capability::tests::bounded_churn_rollover_restart_replay_clock_and_archive_tampering ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 126.88s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_api-ff38065ac3f83fcd)
+
+running 13 tests
+test consensus::tests::base64_encoder_matches_rfc4648_vectors ... ok
+test consensus::tests::consensus_endpoint_must_be_numeric_loopback ... ok
+test consensus::tests::response_parser_rejects_chunked_or_non_success ... ok
+test consensus::tests::submission_receipt_binds_hash_rejection_and_is_not_finality ... ok
+test tests::public_testnet_requires_matching_network_mode ... ok
+test management::tests::edit_rejects_stale_invalid_and_authority_fields ... ok
+test tests::replication_targets_remain_bounded_and_policy_requires_storage ... ok
+test management::tests::local_onboarding_preserves_authority_and_requires_owner_limits ... ok
+test public_profile::tests::fingerprint_is_stable_and_binds_profile_fields ... ok
+test management::tests::contribution_opt_in_requires_existing_authority_and_preserves_it ... ok
+test public_profile::tests::profile_rejects_unreviewed_shapes ... ok
+test tests::strict_config_rejects_unsafe_or_unsupported_values ... ok
+test public_profile::tests::schema_two_uses_distinct_peer_identities_and_forbids_urls ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/bin/dainet-profile-generate.rs (target/debug/deps/dainet_profile_generate-2f5fb6419a67b222)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/public_profile_config.rs (target/debug/deps/public_profile_config-b8f9020c686dc2c4)
+
+running 17 tests
+test gpu_allocation_binds_uuid_full_capacity_and_configuration_revision ... ok
+test private_mode_rejects_public_profile_fields ... ok
+test consensus_submission_requires_public_mode_and_numeric_loopback ... ok
+test permissionless_profile_requires_empty_contributor_allowlist ... ok
+test pipeline_prices_require_explicit_revision_bound_owner_choice ... ok
+test pinned_public_testnet_config_accepts_exact_profile ... ok
+test recovery_confirmation_is_revision_bound_and_cannot_select_other_authority ... ok
+test public_testnet_rejects_bootstrap_or_profile_tampering ... ok
+test production_requires_distinct_mode_explicit_enable_and_peer_finality ... ok
+test public_registry_is_bound_to_the_pinned_profile ... ok
+test validation_consent_and_prices_are_separate_revision_bound_owner_choices ... ok
+test assignment_rotation_profile_first_join_keeps_pin_and_privilege_boundaries ... ok
+test governed_registry_profile_first_join_requires_initial_policy_without_enabling_contribution ... ok
+test first_join_is_peer_only_pinned_atomic_and_preserves_local_identity_paths ... ok
+test public_cache_and_storage_reviews_preserve_authority_and_require_owner_allocation ... ok
+test equivalent_quorum_profile_join_preserves_owner_state ... ok
+test epoch_capability_profile_first_join_is_explicit_and_cannot_repin ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/main.rs (target/debug/deps/dainet-8476f32ebdc3561d)
+
+running 1 test
+test work_archive::tests::publication_rejects_overwrite_and_unverified_output ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_consensus_adapter-8d77fa72f1bf951b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/dainet_consensus_adapter-1ec17133be158851)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/dainet-finality-source.rs (target/debug/deps/dainet_finality_source-0053d762253a173b)
+
+running 1 test
+test tests::reservation_watch_binds_distinct_payer_and_intent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/dainet-public-bootstrap.rs (target/debug/deps/dainet_public_bootstrap-b27dd08b80baaff9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adapter.rs (target/debug/deps/adapter-988aa37f50f4dd68)
+
+running 7 tests
+test bounded_socket_framing_rejects_before_payload_allocation ... ok
+test unsupported_proofs_versions_and_invalid_proposals_fail_closed ... ok
+test proof_queries_expose_committed_state_only_and_reject_unsupported_requests ... ok
+test staged_finalization_commit_restart_and_conflict ... ok
+test governed_reference_backend_requires_explicit_genesis_and_commits_policy_durably ... ok
+test reference_v2_queries_return_verifiable_committed_policy ... ok
+test catalog_backend_commits_and_recovers_explicit_rules_eight_proofs ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.89s
+
+     Running unittests src/main.rs (target/debug/deps/dainetd-892f493a8b3eaf30)
+
+running 36 tests
+test finality::admission_tests::funded_local_hints_cannot_supply_authority_or_impersonate_executor ... ok
+test finality::catalog::tests::complete_catalog_cache_binds_head_profile_and_exact_selection ... ok
+test finality::peer_service_tests::peer_source_runs_four_requests_and_cancels_abandoned_rpc_work ... ok
+test finality::recent::tests::proof_hint_is_scoped_and_expires_monotonically ... ok
+test finality::admission_tests::closed_hold_authority_is_atomic_immutable_and_survives_assignment_rotation_restart ... ok
+test finality::admission_tests::broker_binds_actual_funded_request_and_consumes_it_once_across_restart ... ok
+test funded_registry::tests::history_rejects_scope_changes_stalls_duplicates_and_unbounded_pages ... ok
+test public_quotes::retry_tests::expiry_blocks_transport_and_success_is_never_retried_for_bad_signature ... ok
+test finality::registry_relay_tests::relay_pairs_exact_common_tip_and_broker_resumes_verified_progress ... ok
+test public_requester::tests::requester_releases_only_exact_finalized_accepted_transcript ... ok
+test replication::public::tests::every_attempt_reserves_the_whole_bounded_response ... ok
+test runtime_broker::registry_control_tests::proof_controls_cannot_carry_inference_or_override_request_version ... ok
+test runtime_client::capacity::tests::custody_wait_preserves_single_permit_and_cancels_on_pause_or_timeout ... ok
+test finality::admission_tests::pipeline_tests::funded_pipeline_requires_original_model_and_stage_and_consumes_once ... ok
+test finality::admission_tests::validation_tests::funded_validation_requires_original_signed_proposal_and_consumes_once ... ok
+test public_quotes::retry_tests::retries_preserve_exact_signed_request_and_stop_at_three ... ok
+test runtime_registry::tests::broker_owns_trust_rejects_bad_authority_and_recovers_without_reset ... ok
+test runtime_registry::tests::broker_valid_witness_conflict_is_durable_and_cannot_be_reset_by_courier ... ok
+test runtime_registry_client::tests::control_socket_checks_response_scope_and_keeps_worker_frame_bound ... ok
+test settlement_worker::tests::artifact_egress_separates_roles_and_participants ... ok
+test settlement_worker::tests::provider_evidence_deduplicates_exact_retries_and_rejects_equivocation ... ok
+test runtime_registry::catalog_tests::broker_complete_catalog_binds_each_model_and_retirement_to_actual_headers ... ok
+test runtime_registry::tests::funded_request_binds_actual_prompt_tokens_and_fixed_cpu_scope ... ok
+test finality::admission_tests::watch_updates_preserve_concurrent_edits_and_the_full_64_entry_bound ... ok
+test finality::admission_tests::first_contact_requires_inclusion_and_exact_funded_participation_before_watching ... ok
+test runtime_registry::recovery::tests::broker_recovery_requires_root_approval_and_original_execution_ancestry ... ok
+test finality::tests::funding_preview_uses_exact_reservation_and_profile_genesis ... ok
+test finality::admission_tests::retired_policy_still_projects_and_admits_existing_funded_work ... ok
+test finality::admission_tests::equivalent_quorum_rules_keep_historical_signing_and_management_scope ... ok
+test finality::admission_tests::scoped_rules_keep_historical_signing_and_management_scope ... ok
+test finality::admission_tests::rotated_and_pending_assignments_preserve_funded_scope_and_reject_current_substitution ... ok
+test finality::admission_tests::governed_registry_profile_projects_current_authority_and_preserves_funded_signing ... ok
+test finality::admission_tests::broker_terminal_retirement_retries_cleanup_and_preserves_cross_profile_ancestry ... ok
+test finality::admission_tests::catalog_broker_binds_policy_and_preserves_terminal_ancestry ... ok
+test finality::admission_tests::scheduler_archives_terminal_scopes_without_losing_pending_work_or_reopening_retired_writes ... ok
+test finality::admission_tests::catalog_scheduler_retention_preserves_pending_work_and_signed_archive_recovery ... ok
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.92s
+
+     Running unittests src/lib.rs (target/debug/deps/dainet_finality_verifier-c3712e38950adff3)
+
+running 1 test
+test work::tests::used_expired_wrong_job_provider_quote_and_budget_fail_closed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/dainet-reference-finalized-state.rs (target/debug/deps/dainet_reference_finalized_state-a11b46ead809b6cc)
+
+running 1 test
+test tests::fixed_commitments_are_strictly_parsed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reference.rs (target/debug/deps/reference-7ac8d11833ed36e7)
+
+running 18 tests
+test absence_authenticates_zero_accounts_and_rejects_omitted_or_mixed_neighbors ... ok
+test retired_funded_absence_cannot_be_reported_as_never_funded ... ok
+test durable_reference_snapshot_binds_finality_freshness_and_clock_floor ... ok
+test durable_reference_controls_require_explicit_rules_and_fresh_headers ... ok
+test rotated_funded_snapshot_requires_history_and_preserves_durable_finality_checks ... ok
+test catalog::catalog_requires_fresh_pinned_headers_and_preserves_durable_clock_on_restart ... ok
+test fresh_funding_signing_reserves_sequence_and_rejects_cached_or_conflicting_spend ... ok
+test current_assignment_funding_and_historical_cancellation_share_durable_sequence_exclusion ... ok
+test typed_transfer_start_requires_fresh_proofs_and_keeps_durable_sequence_exclusion ... ok
+test governed_registry_funded_observation_keeps_freshness_clock_and_stale_writer_guards ... ok
+test custody::custody_expiry_and_retained_revocation_prevent_renewal ... ok
+test expired_unfunded_authorization_retires_only_with_fresh_absence_and_survives_restart ... ok
+test transfer_admission_requires_preserved_registry_and_result_requires_durable_delivery_scope ... ok
+test catalog_rules_preserve_fresh_funding_sequence_exclusion_and_terminal_archives ... ok
+test registry_current_proof_gates_funding_and_preserves_original_cancellation_authority ... ok
+test custody::custody_one_use_provider_offer_and_actual_timed_review ... FAILED
+test original_funded_runtime_roles_survive_rotation_retirement_and_reject_substitution ... ok
+test custody::custody_adjudication_requires_historical_quorum_and_one_use_original_funding ... ok
+
+failures:
+
+---- custody::custody_one_use_provider_offer_and_actual_timed_review stdout ----
+
+thread 'custody::custody_one_use_provider_offer_and_actual_timed_review' panicked at crates/finality-verifier/tests/reference/custody.rs:660:5:
+assertion `left == right` failed
+  left: 8
+ right: 7
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    custody::custody_one_use_provider_offer_and_actual_timed_review
+
+test result: FAILED. 17 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 39.63s
+
+error: test failed, to rerun pass `-p dainet-finality-verifier --test reference`

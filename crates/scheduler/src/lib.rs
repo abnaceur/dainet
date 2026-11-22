@@ -1,8 +1,22 @@
 //! Bounded work negotiation and durable job evidence. Credits are provisional.
+mod custody_reviews;
+mod local_history;
+pub mod pipeline_history;
+mod provider_completions;
+pub mod public_pipeline;
+mod public_quotes;
+pub mod public_replicas;
+mod public_requests;
+pub mod replica_history;
+mod retention;
+mod transfer_receipts;
 use anyhow::{bail, ensure, Context, Result};
 use dainet_identity::Identity;
 use dainet_protocol::{SignedEnvelope, VerifiedEnvelope};
+pub use local_history::{verify_local_history, LocalHistorySummary};
 use prost::Message;
+pub use public_requests::PublicRequest;
+pub use retention::{verify_settlement_archive, SettlementArchiveSummary, TerminalEvidence};
 use rusqlite::{params, Connection, OpenFlags};
 use serde::Serialize;
 use std::{os::unix::fs::PermissionsExt, path::Path};
@@ -254,17 +268,89 @@ impl Journal {
    CREATE TRIGGER IF NOT EXISTS work_no_update BEFORE UPDATE ON job_events BEGIN SELECT RAISE(ABORT,'append only'); END;
    CREATE TRIGGER IF NOT EXISTS work_no_delete BEFORE DELETE ON job_events BEGIN SELECT RAISE(ABORT,'append only'); END;
    CREATE TABLE IF NOT EXISTS work_receipts(job TEXT PRIMARY KEY,receipt BLOB NOT NULL,ack BLOB NOT NULL);
+   CREATE TABLE IF NOT EXISTS public_quotes(intent BLOB NOT NULL CHECK(length(intent)=32),role INTEGER NOT NULL,payer BLOB NOT NULL CHECK(length(payer)=32),specification BLOB NOT NULL CHECK(length(specification)<=2048),envelope BLOB NOT NULL CHECK(length(envelope)<=2048),deadline INTEGER NOT NULL,PRIMARY KEY(intent,role));
+   CREATE TABLE IF NOT EXISTS public_requests(intent BLOB PRIMARY KEY CHECK(length(intent)=32),plan BLOB NOT NULL,execution BLOB NOT NULL,funding BLOB NOT NULL,signed BLOB NOT NULL DEFAULT X'',cancel INTEGER NOT NULL DEFAULT 0,outcome BLOB NOT NULL DEFAULT X'',status TEXT NOT NULL DEFAULT 'APPROVED');
+   CREATE TABLE IF NOT EXISTS settlement_closed(intent BLOB PRIMARY KEY CHECK(length(intent)=32),height INTEGER NOT NULL CHECK(height>0),reservation BLOB NOT NULL CHECK(length(reservation)>0 AND length(reservation)<=49152));
+   CREATE TABLE IF NOT EXISTS settlement_closed_assignments(intent BLOB PRIMARY KEY REFERENCES settlement_closed(intent),assignment BLOB NOT NULL CHECK(length(assignment)>0 AND length(assignment)<=2048));
+   CREATE TRIGGER IF NOT EXISTS settlement_closed_assignments_no_update BEFORE UPDATE ON settlement_closed_assignments BEGIN SELECT RAISE(ABORT,'immutable funded assignment'); END;
+   CREATE TRIGGER IF NOT EXISTS settlement_closed_assignments_no_delete BEFORE DELETE ON settlement_closed_assignments BEGIN SELECT RAISE(ABORT,'preserve funded assignment'); END;
+   CREATE TRIGGER IF NOT EXISTS settlement_closed_no_update BEFORE UPDATE ON settlement_closed BEGIN SELECT RAISE(ABORT,'immutable finalized reservation'); END;
+   CREATE TRIGGER IF NOT EXISTS settlement_closed_no_delete BEFORE DELETE ON settlement_closed BEGIN SELECT RAISE(ABORT,'preserve finalized reservation'); END;
    CREATE TABLE IF NOT EXISTS settlement_inbox(id BLOB PRIMARY KEY,operation INTEGER NOT NULL,issuer BLOB NOT NULL,intent BLOB NOT NULL,artifact BLOB NOT NULL,received INTEGER NOT NULL,expires INTEGER NOT NULL);
    CREATE TABLE IF NOT EXISTS settlement_outbox(operation INTEGER NOT NULL,intent BLOB NOT NULL,artifact BLOB NOT NULL,envelope BLOB NOT NULL,expires INTEGER NOT NULL,PRIMARY KEY(operation,intent,artifact));
    CREATE TABLE IF NOT EXISTS settlement_provider_evidence(intent BLOB PRIMARY KEY CHECK(length(intent)=32),artifact BLOB NOT NULL CHECK(length(artifact)<=49152),created INTEGER NOT NULL);
+   CREATE TABLE IF NOT EXISTS settlement_provider_results(intent BLOB PRIMARY KEY CHECK(length(intent)=32),payload BLOB NOT NULL CHECK(length(payload)>0 AND length(payload)<=4096));
+   CREATE TRIGGER IF NOT EXISTS settlement_provider_results_no_update BEFORE UPDATE ON settlement_provider_results BEGIN SELECT RAISE(ABORT,'immutable provider result'); END;
+   CREATE TRIGGER IF NOT EXISTS settlement_provider_results_no_delete BEFORE DELETE ON settlement_provider_results BEGIN SELECT RAISE(ABORT,'preserve provider result'); END;
+   CREATE TABLE IF NOT EXISTS settlement_dispatch(intent BLOB PRIMARY KEY CHECK(length(intent)=32),payer BLOB NOT NULL CHECK(length(payer)=32),request BLOB NOT NULL CHECK(length(request)>0 AND length(request)<=8192),state TEXT NOT NULL CHECK(state IN ('QUEUED','RUNNING','SUBMITTED','FAILED','INTERRUPTED')),created INTEGER NOT NULL);
    CREATE TABLE IF NOT EXISTS settlement_deliveries(operation INTEGER NOT NULL,intent BLOB NOT NULL CHECK(length(intent)=32),peer TEXT NOT NULL,artifact_hash BLOB NOT NULL CHECK(length(artifact_hash)=32),delivered INTEGER NOT NULL,PRIMARY KEY(operation,intent,peer,artifact_hash));
    CREATE TABLE IF NOT EXISTS settlement_votes(intent BLOB NOT NULL,phase INTEGER NOT NULL,work_id BLOB NOT NULL,start_nonce BLOB NOT NULL,artifact BLOB NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(intent,phase,work_id));
    CREATE TABLE IF NOT EXISTS settlement_vote_attempts(intent BLOB NOT NULL,phase INTEGER NOT NULL,work_id BLOB NOT NULL,start_nonce BLOB NOT NULL,state TEXT NOT NULL,started INTEGER NOT NULL,PRIMARY KEY(intent,phase,work_id));")?;
         let version: u32 =
             db.query_row("SELECT max(version) FROM work_metadata", [], |r| r.get(0))?;
-        if version != 1 {
+        if !matches!(version, 1..=9) {
             bail!("unsupported work journal version");
         }
+        db.execute_batch("BEGIN IMMEDIATE")?;
+        if version < 4 {
+            transfer_receipts::migrate(&db)?;
+        }
+        if version < 5 {
+            custody_reviews::migrate(&db)?;
+        }
+        if version == 1 {
+            retention::migrate(&db)?;
+            db.execute("INSERT INTO work_metadata VALUES(2)", [])?;
+        }
+        if version < 3 {
+            local_history::migrate(&db)?;
+            db.execute("INSERT INTO work_metadata VALUES(3)", [])?;
+        }
+        if version < 4 {
+            retention::migrate(&db)?;
+            db.execute("INSERT INTO work_metadata VALUES(4)", [])?;
+        }
+        if version < 5 {
+            retention::migrate(&db)?;
+            db.execute("INSERT INTO work_metadata VALUES(5)", [])?;
+        }
+        if version < 6 {
+            public_replicas::migrate(&db)?;
+            db.execute("INSERT INTO work_metadata VALUES(6)", [])?;
+        }
+        if version < 7 {
+            replica_history::migrate(&db)?;
+            db.execute("INSERT INTO work_metadata VALUES(7)", [])?;
+        }
+        if version < 8 {
+            public_pipeline::migrate(&db)?;
+            retention::migrate(&db)?;
+            db.execute("INSERT INTO work_metadata VALUES(8)", [])?;
+        }
+        if version < 9 {
+            pipeline_history::migrate(&db)?;
+            db.execute("INSERT INTO work_metadata VALUES(9)", [])?;
+        }
+        let replica_permits: u64 =
+            db.query_row("SELECT count(*) FROM replica_history_permit", [], |r| {
+                r.get(0)
+            })?;
+        ensure!(
+            replica_permits == 0,
+            "unfinished consent retirement permission"
+        );
+        let local_permits: u64 =
+            db.query_row("SELECT count(*) FROM local_history_permit", [], |r| {
+                r.get(0)
+            })?;
+        ensure!(local_permits == 0, "unfinished local history permission");
+        let permits: u64 = db.query_row(
+            "SELECT count(*) FROM settlement_retirement_permit",
+            [],
+            |r| r.get(0),
+        )?;
+        ensure!(permits == 0, "unfinished settlement retirement permission");
+        db.execute_batch("COMMIT")?;
         Ok(Self(db))
     }
     pub fn sign<T: Message>(
@@ -397,6 +483,100 @@ impl Journal {
             )
             .optional()?)
     }
+
+    pub fn enqueue_dispatch(
+        &mut self,
+        payer: &[u8],
+        intent: &[u8],
+        request: &[u8],
+        at: u64,
+    ) -> Result<String> {
+        ensure!(
+            payer.len() == 32
+                && intent.len() == 32
+                && !request.is_empty()
+                && request.len() <= dainet_protocol::pipeline::MAX_DISPATCH,
+            "invalid dispatch"
+        );
+        if request.len() > 8192 {
+            let value = dainet_protocol::pipeline::Dispatch::decode(request)?;
+            let dispatch = dainet_protocol::pipeline::Dispatch::parse(
+                request,
+                &value.network,
+                &value.fingerprint,
+            )?;
+            ensure!(
+                dispatch.intent == intent
+                    && dispatch
+                        .work
+                        .as_ref()
+                        .context("pipeline dispatch work")?
+                        .validate()?
+                        .validate()?
+                        .payer
+                        == payer,
+                "large dispatch scope"
+            );
+        }
+        let tx = self
+            .0
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        let old: Option<(Vec<u8>, Vec<u8>, String)> = tx
+            .query_row(
+                "SELECT payer,request,state FROM settlement_dispatch WHERE intent=?1",
+                [intent],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )
+            .optional()?;
+        if let Some((old_payer, old_request, state)) = old {
+            ensure!(
+                old_payer == payer && old_request == request,
+                "conflicting dispatch"
+            );
+            tx.commit()?;
+            return Ok(state);
+        }
+        let (total, pending, payer_pending): (u64, u64, u64) = tx.query_row(
+            "SELECT count(*),COALESCE(sum(state IN ('QUEUED','RUNNING')),0),COALESCE(sum(payer=?1 AND state IN ('QUEUED','RUNNING')),0) FROM settlement_dispatch", [payer],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?;
+        ensure!(
+            total < 1024 && pending < 8 && payer_pending < 2,
+            "dispatch capacity"
+        );
+        tx.execute(
+            "INSERT INTO settlement_dispatch VALUES(?1,?2,?3,'QUEUED',?4)",
+            params![intent, payer, request, at],
+        )?;
+        tx.commit()?;
+        Ok("QUEUED".into())
+    }
+
+    /// Atomic claim. A crash after this point cannot turn into a second run.
+    pub fn claim_dispatch(&mut self) -> Result<Option<(Vec<u8>, Vec<u8>)>> {
+        let tx = self
+            .0
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        let next: Option<(Vec<u8>, Vec<u8>)> = tx.query_row(
+            "SELECT intent,request FROM settlement_dispatch WHERE state='QUEUED' ORDER BY created,intent LIMIT 1", [],
+            |row| Ok((row.get(0)?,row.get(1)?))).optional()?;
+        if let Some((intent, _)) = &next {
+            ensure!(tx.execute("UPDATE settlement_dispatch SET state='RUNNING' WHERE intent=?1 AND state='QUEUED'", [intent])? == 1, "dispatch claim conflict");
+        }
+        tx.commit()?;
+        Ok(next)
+    }
+
+    pub fn finish_dispatch(&mut self, intent: &[u8], submitted: bool) -> Result<()> {
+        ensure!(intent.len() == 32, "invalid dispatch intent");
+        ensure!(
+            self.0.execute(
+                "UPDATE settlement_dispatch SET state=?2 WHERE intent=?1 AND state='RUNNING'",
+                params![intent, if submitted { "SUBMITTED" } else { "FAILED" }]
+            )? == 1,
+            "dispatch is not running"
+        );
+        Ok(())
+    }
     pub fn settlement_delivered(
         &self,
         operation: u32,
@@ -499,7 +679,45 @@ impl Journal {
         let body = value.body();
         let tx = self.0.transaction()?;
         tx.execute("DELETE FROM work_seen WHERE expires<=?1", [at])?;
-        tx.execute("DELETE FROM settlement_inbox WHERE expires<=?1", [at])?;
+        let closed: Option<Vec<u8>> = tx
+            .query_row(
+                "SELECT reservation FROM settlement_closed WHERE intent=?1",
+                [intent],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if let Some(closed) = closed {
+            // The daemon has checked transcript/decision agreement and local
+            // payer authorization. Keep the journal boundary scoped as well.
+            let reservation =
+                dainet_settlement::reference_funding::Reservation::decode(closed.as_slice())?;
+            let funding = reservation.funding.as_ref().context("closed funding")?;
+            let value = dainet_protocol::settlement::Artifact::decode(artifact)?;
+            let evidence =
+                dainet_protocol::settlement::EvidenceReference::decode(value.payload.as_slice())?;
+            ensure!(
+                operation == 61
+                    && kind == 14
+                    && value.kind == 2
+                    && body.payload == artifact
+                    && body.issuer == funding.provider
+                    && value.payer == funding.payer
+                    && value.intent == intent
+                    && evidence.result.len() == 32
+                    && evidence.result == reservation.result
+                    && reservation.result_conflict.is_empty()
+                    && reservation.adjudication_conflict.is_empty(),
+                "closed settlement accepts only its committed provider evidence"
+            );
+            let prior: Option<Vec<u8>> = tx.query_row(
+                "SELECT artifact FROM settlement_inbox WHERE intent=?1 AND operation=61 AND issuer=?2 LIMIT 1",
+                params![intent, &body.issuer], |row| row.get(0),
+            ).optional()?;
+            ensure!(
+                prior.is_none_or(|prior| prior == artifact),
+                "closed result evidence changed"
+            );
+        }
         let existing: Option<(u32, Vec<u8>, Vec<u8>)> = tx
             .query_row(
                 "SELECT operation,intent,artifact FROM settlement_inbox WHERE id=?1",
@@ -515,10 +733,19 @@ impl Journal {
             tx.commit()?;
             return Ok(value);
         }
+        // A renewed transport envelope for identical accepted evidence adds no
+        // work and must not consume another inbox slot. Different evidence is
+        // retained for conflict handling, within the same bounded inbox.
+        let duplicate: bool = tx.query_row("SELECT EXISTS(SELECT 1 FROM settlement_inbox WHERE operation=?1 AND issuer=?2 AND intent=?3 AND artifact=?4)",
+            params![operation, &body.issuer, intent, artifact], |row|row.get(0))?;
+        if duplicate {
+            tx.commit()?;
+            return Ok(value);
+        }
         let replay_count: u64 =
             tx.query_row("SELECT count(*) FROM work_seen", [], |row| row.get(0))?;
         let inbox_count: u64 =
-            tx.query_row("SELECT count(*) FROM settlement_inbox", [], |row| {
+            tx.query_row("SELECT count(*) FROM settlement_inbox WHERE intent NOT IN (SELECT intent FROM settlement_closed)", [], |row| {
                 row.get(0)
             })?;
         ensure!(
@@ -536,6 +763,13 @@ impl Journal {
                 body.expires_at
             ],
         )?;
+        let retained: u64 = tx.query_row("SELECT count(*) FROM settlement_inbox", [], |row| {
+            row.get(0)
+        })?;
+        ensure!(
+            retained < 8192,
+            "settlement evidence archive full; preserve records"
+        );
         tx.execute(
             "INSERT INTO settlement_inbox VALUES(?1,?2,?3,?4,?5,?6,?7)",
             params![
@@ -551,11 +785,107 @@ impl Journal {
         tx.commit()?;
         Ok(value)
     }
-    pub fn settlement_inbox(&mut self, at: u64) -> Result<Vec<SettlementInboxItem>> {
-        self.0
-            .execute("DELETE FROM settlement_inbox WHERE expires<=?1", [at])?;
+    /// Called only after authenticating a zero-remaining reservation through
+    /// finality proofs. Transport expiry cannot retire accepted evidence.
+    pub fn close_settlement(
+        &mut self,
+        intent: &[u8],
+        height: u64,
+        reservation: &[u8],
+    ) -> Result<()> {
+        self.close_settlement_record(intent, height, reservation, None)
+    }
+    /// Both inputs must already be authenticated at the same finalized root.
+    pub fn close_settlement_with_assignment(
+        &mut self,
+        intent: &[u8],
+        height: u64,
+        reservation: &[u8],
+        assignment: &dainet_settlement::reference_funding::Assignment,
+    ) -> Result<()> {
+        self.close_settlement_record(intent, height, reservation, Some(assignment))
+    }
+    fn close_settlement_record(
+        &mut self,
+        intent: &[u8],
+        height: u64,
+        reservation: &[u8],
+        assignment: Option<&dainet_settlement::reference_funding::Assignment>,
+    ) -> Result<()> {
+        ensure!(
+            intent.len() == 32
+                && height > 0
+                && !reservation.is_empty()
+                && reservation.len() <= 49_152,
+            "finalized reservation size"
+        );
+        let value = dainet_settlement::reference_funding::Reservation::decode(reservation)?;
+        ensure!(
+            value.encode_to_vec() == reservation
+                && value.remaining == 0
+                && value.funding.as_ref().is_some_and(|f| f.intent == intent),
+            "reservation is not closed"
+        );
+        let assignment = assignment
+            .map(|a| -> Result<Vec<u8>> {
+                let funding = value.funding.as_ref().context("closed funding")?;
+                ensure!(
+                    a.genesis == funding.genesis && a.id()? == funding.assignment,
+                    "closed assignment scope mismatch"
+                );
+                let bytes = a.encode_to_vec();
+                ensure!(bytes.len() <= 2048, "closed assignment bounds");
+                Ok(bytes)
+            })
+            .transpose()?;
+        let tx = self
+            .0
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        let old: Option<Vec<u8>> = tx
+            .query_row(
+                "SELECT reservation FROM settlement_closed WHERE intent=?1",
+                [intent],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if let Some(old) = old {
+            ensure!(old == reservation, "conflicting closed settlement");
+        } else {
+            let count: u64 = tx.query_row("SELECT count(*) FROM settlement_closed", [], |row| {
+                row.get(0)
+            })?;
+            ensure!(
+                count < 4096,
+                "finalized reservation archive full; preserve records"
+            );
+            tx.execute(
+                "INSERT INTO settlement_closed VALUES(?1,?2,?3)",
+                params![intent, height, reservation],
+            )?;
+        }
+        if let Some(bytes) = assignment {
+            let old: Option<Vec<u8>> = tx
+                .query_row(
+                    "SELECT assignment FROM settlement_closed_assignments WHERE intent=?1",
+                    [intent],
+                    |row| row.get(0),
+                )
+                .optional()?;
+            if let Some(old) = old {
+                ensure!(old == bytes, "conflicting closed assignment");
+            } else {
+                tx.execute(
+                    "INSERT INTO settlement_closed_assignments VALUES(?1,?2)",
+                    params![intent, bytes],
+                )?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+    pub fn settlement_inbox(&mut self, _at: u64) -> Result<Vec<SettlementInboxItem>> {
         let mut query = self.0.prepare(
-            "SELECT id,operation,issuer,intent,artifact,received,expires FROM settlement_inbox ORDER BY received,id LIMIT 1024",
+            "SELECT id,operation,issuer,intent,artifact,received,expires FROM settlement_inbox WHERE intent NOT IN (SELECT intent FROM settlement_closed) ORDER BY received,id LIMIT 1024",
         )?;
         let values = query
             .query_map([], |row| {
@@ -739,15 +1069,35 @@ impl Journal {
         Ok(())
     }
     pub fn create(&mut self, spec: &Spec, role: &str) -> Result<()> {
-        spec.validate(now()?)?;
+        let at = now()?;
+        spec.validate(at)?;
         if !matches!(
             role,
             "local" | "requester" | "provider" | "pipeline" | "hybrid"
         ) {
             bail!("job role");
         }
+        ensure!(
+            role != "local" || spec.budget == 0,
+            "local job cannot carry payment budget"
+        );
         let tx = self.0.transaction()?;
-        let count: u64 = tx.query_row("SELECT count(*) FROM jobs", [], |r| r.get(0))?;
+        if role == "local" {
+            let floor: Option<u64> = tx
+                .query_row("SELECT clock FROM local_history_head WHERE id=1", [], |r| {
+                    r.get(0)
+                })
+                .optional()?;
+            ensure!(
+                floor.is_none_or(|floor| at >= floor),
+                "local history clock rollback"
+            );
+        }
+        let count: u64 = tx.query_row(
+            "SELECT count(*) FROM jobs WHERE (role='local')=?1",
+            [role == "local"],
+            |r| r.get(0),
+        )?;
         if count >= 4096 {
             bail!("job journal full");
         }
@@ -818,7 +1168,11 @@ impl Journal {
         ids.iter().map(|id| self.get(id)).collect()
     }
     pub fn recover(&mut self) -> Result<()> {
-        let mut q=self.0.prepare("SELECT id FROM jobs WHERE state NOT IN ('SETTLED','CANCELLED','EXPIRED','FAILED','DISPUTED') LIMIT 4096")?;
+        self.0.execute(
+            "UPDATE settlement_dispatch SET state='INTERRUPTED' WHERE state='RUNNING'",
+            [],
+        )?;
+        let mut q=self.0.prepare("SELECT id FROM jobs WHERE state NOT IN ('SETTLED','CANCELLED','EXPIRED','FAILED','DISPUTED') LIMIT 8192")?;
         let ids = q
             .query_map([], |r| r.get::<_, String>(0))?
             .collect::<std::result::Result<Vec<_>, _>>()?;
@@ -844,6 +1198,13 @@ impl Journal {
             })?;
         }
         let tx = self.0.transaction()?;
+        let role: String = tx.query_row("SELECT role FROM jobs WHERE id=?1", [&r.job], |row| {
+            row.get(0)
+        })?;
+        ensure!(
+            role != "local",
+            "local activity cannot receive a payment receipt"
+        );
         let existing: Option<Vec<u8>> = tx
             .query_row(
                 "SELECT receipt FROM work_receipts WHERE job=?1",
@@ -895,6 +1256,89 @@ impl Journal {
 use rusqlite::OptionalExtension;
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn funded_dispatch_is_bounded_atomic_and_never_reruns_after_restart() {
+        use super::*;
+        let path = std::env::temp_dir().join(format!(
+            "dainet-dispatch-{}-{}.sqlite3",
+            std::process::id(),
+            id()
+        ));
+        let mut first = Journal::open(&path).unwrap();
+        let mut second = Journal::open(&path).unwrap();
+        let payer = [1; 32];
+        let intent = [2; 32];
+        assert_eq!(
+            first
+                .enqueue_dispatch(&payer, &intent, b"exact payload", 10)
+                .unwrap(),
+            "QUEUED"
+        );
+        assert_eq!(
+            second
+                .enqueue_dispatch(&payer, &intent, b"exact payload", 11)
+                .unwrap(),
+            "QUEUED"
+        );
+        assert!(second
+            .enqueue_dispatch(&payer, &intent, b"changed payload", 11)
+            .is_err());
+        assert!(second
+            .enqueue_dispatch(&[9; 32], &intent, b"exact payload", 11)
+            .is_err());
+        assert_eq!(
+            first.claim_dispatch().unwrap(),
+            Some((intent.to_vec(), b"exact payload".to_vec()))
+        );
+        assert!(second.claim_dispatch().unwrap().is_none());
+        drop(first);
+        drop(second);
+        let mut restarted = Journal::open(&path).unwrap();
+        restarted.recover().unwrap();
+        assert!(restarted.claim_dispatch().unwrap().is_none());
+        assert_eq!(
+            restarted
+                .enqueue_dispatch(&payer, &intent, b"exact payload", 12)
+                .unwrap(),
+            "INTERRUPTED"
+        );
+        assert!(restarted.finish_dispatch(&intent, true).is_err());
+        for n in 3..11 {
+            assert_eq!(
+                restarted
+                    .enqueue_dispatch(&[n / 2; 32], &[n; 32], &[n; 64], 13)
+                    .unwrap(),
+                "QUEUED"
+            );
+        }
+        assert!(restarted
+            .enqueue_dispatch(&[20; 32], &[20; 32], b"more", 14)
+            .is_err());
+        let (claimed, _) = restarted.claim_dispatch().unwrap().unwrap();
+        restarted.finish_dispatch(&claimed, true).unwrap();
+        assert!(restarted.finish_dispatch(&claimed, true).is_err());
+        assert_eq!(
+            restarted
+                .enqueue_dispatch(&[1; 32], &[30; 32], b"one", 14)
+                .unwrap(),
+            "QUEUED"
+        );
+        // Independent bound: two outstanding jobs for one authenticated payer.
+        let mut memory = Journal::open(Path::new(":memory:")).unwrap();
+        for n in 1..=2 {
+            memory
+                .enqueue_dispatch(&payer, &[n; 32], b"prompt", 1)
+                .unwrap();
+        }
+        assert!(memory
+            .enqueue_dispatch(&payer, &[3; 32], b"prompt", 1)
+            .is_err());
+        assert!(memory
+            .enqueue_dispatch(&payer, &[4; 32], &[0; 8193], 1)
+            .is_err());
+        drop(restarted);
+        std::fs::remove_file(path).unwrap();
+    }
     use super::*;
     #[test]
     fn transitions_bound_retries_and_terminal_states() {
@@ -1070,6 +1514,75 @@ mod evidence_tests {
         assert!(journal
             .accept_settlement(&envelope, 13, 60, &[0; 31], &artifact, at)
             .is_err());
+    }
+
+    #[test]
+    fn accepted_evidence_survives_expiry_and_restart_until_proven_closed() {
+        let path = std::env::temp_dir().join(format!("dainet-retained-evidence-{}.sqlite3", id()));
+        let key = Identity::generate();
+        let at = now().unwrap();
+        let artifact = dainet_protocol::settlement::Artifact {
+            version: 1,
+            kind: 2,
+            network_id: "test".into(),
+            profile_fingerprint: "11".repeat(32),
+            intent: vec![3; 32],
+            payer: vec![4; 32],
+            payload: vec![5; 32],
+        };
+        let bytes = artifact.encode_to_vec();
+        let envelope = dainet_protocol::sign(&key, 14, 1, at, at + 30, bytes.clone()).unwrap();
+        let mut journal = Journal::open(&path).unwrap();
+        journal
+            .accept_settlement(&envelope, 14, 61, &artifact.intent, &bytes, at)
+            .unwrap();
+        drop(journal);
+        let mut journal = Journal::open(&path).unwrap();
+        assert_eq!(journal.settlement_inbox(at + 400).unwrap().len(), 1);
+        assert!(journal
+            .accept_settlement(&envelope, 14, 61, &artifact.intent, &bytes, at + 400)
+            .is_err());
+        let renewed =
+            dainet_protocol::sign(&key, 14, 2, at + 400, at + 430, bytes.clone()).unwrap();
+        journal
+            .accept_settlement(&renewed, 14, 61, &artifact.intent, &bytes, at + 400)
+            .unwrap();
+        assert_eq!(journal.settlement_inbox(at + 400).unwrap().len(), 1);
+        let mut closed = dainet_settlement::reference_funding::Reservation {
+            funding: Some(dainet_settlement::reference_funding::Funding {
+                intent: artifact.intent.clone(),
+                ..Default::default()
+            }),
+            remaining: 1,
+            ..Default::default()
+        };
+        assert!(journal
+            .close_settlement(&artifact.intent, 50, &closed.encode_to_vec())
+            .is_err());
+        closed.remaining = 0;
+        journal
+            .close_settlement(&artifact.intent, 50, &closed.encode_to_vec())
+            .unwrap();
+        assert!(journal.settlement_inbox(at + 400).unwrap().is_empty());
+        assert!(journal
+            .accept_settlement(&renewed, 14, 61, &artifact.intent, &bytes, at + 400)
+            .is_err());
+        journal
+            .close_settlement(&artifact.intent, 51, &closed.encode_to_vec())
+            .unwrap();
+        closed.cancelled = true;
+        assert!(journal
+            .close_settlement(&artifact.intent, 51, &closed.encode_to_vec())
+            .is_err());
+        let retained: u64 = journal
+            .0
+            .query_row("SELECT count(*) FROM settlement_inbox", [], |row| {
+                row.get(0)
+            })
+            .unwrap();
+        assert_eq!(retained, 1);
+        drop(journal);
+        std::fs::remove_file(path).unwrap();
     }
 
     #[test]

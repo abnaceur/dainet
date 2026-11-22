@@ -20,6 +20,7 @@ fn fixture() -> (Assignment, Funding) {
         adjudicators: (7..11).map(key).collect(),
         challenge_blocks: 5,
         maximum_lifetime_blocks: 100,
+        registry_policy: vec![],
     };
     a.reviewers.sort();
     a.adjudicators.sort();

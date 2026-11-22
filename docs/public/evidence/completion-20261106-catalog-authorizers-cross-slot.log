@@ -1,0 +1,23 @@
+   Compiling dainet-finality-verifier v0.1.0-dev (/home/abn/decentralized-ai-network/crates/finality-verifier)
+    Finished `test` profile [unoptimized] target(s) in 2.06s
+     Running tests/reference.rs (target/debug/deps/reference-fb28522e93a3eec6)
+
+running 2 tests
+test catalog_rules_preserve_fresh_funding_sequence_exclusion_and_terminal_archives ... FAILED
+test catalog::catalog_requires_fresh_pinned_headers_and_preserves_durable_clock_on_restart ... ok
+
+failures:
+
+---- catalog_rules_preserve_fresh_funding_sequence_exclusion_and_terminal_archives stdout ----
+
+thread 'catalog_rules_preserve_fresh_funding_sequence_exclusion_and_terminal_archives' panicked at crates/finality-verifier/tests/reference.rs:1237:10:
+called `Result::unwrap()` on an `Err` value: funding deadlines
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    catalog_rules_preserve_fresh_funding_sequence_exclusion_and_terminal_archives
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.46s
+
+error: test failed, to rerun pass `-p dainet-finality-verifier --test reference`

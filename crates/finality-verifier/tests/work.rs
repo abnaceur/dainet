@@ -230,7 +230,7 @@ fn funded_job_requires_successor_and_is_consumed_across_concurrent_clients_and_r
     // clock floor even though its last verified header was observed at 1001.
     let db = rusqlite::Connection::open(&path).unwrap();
     db.execute_batch(
-        "DROP TABLE signed_funding; DROP TABLE signed_results; DROP TABLE signed_starts; DROP TABLE start_preparations; DROP TABLE work_clock; PRAGMA user_version=2;",
+        "DROP TABLE recovery_state; DROP TABLE recovery_audit; DROP TABLE recovery_audit_head; DROP TABLE execution_ancestor; DROP TABLE work_cleanup; DROP TABLE work_archives; DROP TABLE work_archive_head; DROP TABLE work_retirement_ids; DROP TABLE work_retirement_permit; DROP TABLE work_scopes; DROP TABLE header_retention; DROP TABLE retained_header_hashes; DROP TABLE runtime_admissions; DROP VIEW funding_authorizations; DROP TABLE funding_replacements; DROP TABLE retired_funding; DROP TABLE signed_cancellations; DROP TABLE restart_seals; DROP TABLE signed_funding; DROP TABLE signed_results; DROP TABLE signed_starts; DROP TABLE start_preparations; DROP TABLE work_clock; PRAGMA user_version=2;",
     )
     .unwrap();
     drop(db);
@@ -330,7 +330,7 @@ fn local_nonce_preparation_is_durable_exact_retryable_until_consumed_and_not_tra
     drop(v);
     let db = rusqlite::Connection::open(&path).unwrap();
     db.execute_batch(
-        "DROP TABLE signed_funding; DROP TABLE signed_results; DROP TABLE signed_starts; DROP TABLE start_preparations; PRAGMA user_version=3;",
+        "DROP TABLE recovery_state; DROP TABLE recovery_audit; DROP TABLE recovery_audit_head; DROP TABLE execution_ancestor; DROP TABLE work_cleanup; DROP TABLE work_archives; DROP TABLE work_archive_head; DROP TABLE work_retirement_ids; DROP TABLE work_retirement_permit; DROP TABLE work_scopes; DROP TABLE header_retention; DROP TABLE retained_header_hashes; DROP TABLE runtime_admissions; DROP VIEW funding_authorizations; DROP TABLE funding_replacements; DROP TABLE retired_funding; DROP TABLE signed_cancellations; DROP TABLE restart_seals; DROP TABLE signed_funding; DROP TABLE signed_results; DROP TABLE signed_starts; DROP TABLE start_preparations; PRAGMA user_version=3;",
     )
     .unwrap();
     drop(db);
@@ -487,7 +487,7 @@ fn prepared_signing_authenticates_scope_reserves_sequence_and_preserves_retransm
     // A genuine prior schema migrates without deleting prepared or executed work.
     drop(v);
     let db = rusqlite::Connection::open(&path).unwrap();
-    db.execute_batch("DROP TABLE signed_funding; DROP TABLE signed_results; DROP TABLE signed_starts; PRAGMA user_version=4;")
+    db.execute_batch("DROP TABLE recovery_state; DROP TABLE recovery_audit; DROP TABLE recovery_audit_head; DROP TABLE execution_ancestor; DROP TABLE work_cleanup; DROP TABLE work_archives; DROP TABLE work_archive_head; DROP TABLE work_retirement_ids; DROP TABLE work_retirement_permit; DROP TABLE work_scopes; DROP TABLE header_retention; DROP TABLE retained_header_hashes; DROP TABLE runtime_admissions; DROP VIEW funding_authorizations; DROP TABLE funding_replacements; DROP TABLE retired_funding; DROP TABLE signed_cancellations; DROP TABLE restart_seals; DROP TABLE signed_funding; DROP TABLE signed_results; DROP TABLE signed_starts; PRAGMA user_version=4;")
         .unwrap();
     drop(db);
     v = DurableVerifier::open(&path, &pin, &initial, test_policy(), time(1000)).unwrap();

@@ -1,0 +1,10 @@
+   Compiling dainet-settlement v0.1.0-dev (/home/abn/decentralized-ai-network/crates/settlement)
+    Finished `test` profile [unoptimized] target(s) in 2.76s
+     Running tests/validation_work.rs (target/debug/deps/validation_work-06bbe747be4eb2fe)
+
+running 2 tests
+test validation_is_one_scoped_execution_and_cannot_pay_the_proposer ... ok
+test proposal_adapter_and_nonce_cannot_be_substituted_into_a_funded_validation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

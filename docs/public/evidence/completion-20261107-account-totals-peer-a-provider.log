@@ -1,0 +1,11 @@
+{"event":"daemon_ready","maturity":"experimental","sharing":true}
+{"count":1,"error":"transfer session not ready","event":"work_rejected","operation":69}
+{"count":2,"error":"transfer session not ready","event":"work_rejected","operation":69}
+{"count":4,"error":"reservation synchronization deadline; retry after synchronization","event":"work_rejected","operation":69}
+{"count":8,"error":"transfer session not ready","event":"work_rejected","operation":69}
+{"count":16,"error":"transfer session not ready","event":"work_rejected","operation":69}
+{"count":32,"error":"transfer session not ready","event":"work_rejected","operation":69}
+{"count":64,"error":"transfer session not ready","event":"work_rejected","operation":69}
+{"error":"finality_disabled_or_rate_limited","event":"peer_finality_query_error","height":136,"peer":"ed25519:7e3770c02f057568d165eb2343718e6e5b23447a841e0cebddefebe589ad8ad4"}
+{"event":"dispatch_failed","intent":"cd46611ef234bc7046e7052fb7dcccfb4df8383870b863d9a78b598ba090d548","reason":"dispatch deadline"}
+{"event":"daemon_stopped"}

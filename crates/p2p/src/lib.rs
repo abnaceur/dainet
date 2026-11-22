@@ -1,5 +1,6 @@
 mod bandwidth;
 pub mod finality;
+pub mod submission;
 mod transfer;
 use anyhow::{bail, Context, Result};
 use dainet_accounting::Journal;
@@ -390,6 +391,7 @@ struct Capability {
 struct Behaviour {
     transfer: request_response::Behaviour<transfer::Codec>,
     finality: request_response::Behaviour<finality::Codec>,
+    submission: request_response::Behaviour<submission::Codec>,
     kad: kad::Behaviour<MemoryStore>,
     identify: identify::Behaviour,
     ping: ping::Behaviour,
@@ -411,6 +413,11 @@ enum Command {
         PeerId,
         finality::Query,
         oneshot::Sender<Result<finality::Reply, String>>,
+    ),
+    Submission(
+        PeerId,
+        submission::Request,
+        oneshot::Sender<Result<submission::Reply, String>>,
     ),
     Ban(String, bool, oneshot::Sender<Result<(), String>>),
     Stop,
@@ -456,6 +463,22 @@ impl Handle {
             .await??
             .map_err(anyhow::Error::msg)
     }
+    pub async fn submit(
+        &self,
+        peer: PeerId,
+        request: submission::Request,
+    ) -> Result<submission::Reply> {
+        if !submission::validate_request(&request) {
+            bail!("invalid submission request");
+        }
+        let (sender, receiver) = oneshot::channel();
+        self.commands
+            .try_send(Command::Submission(peer, request, sender))
+            .map_err(|_| anyhow::anyhow!("submission queue full"))?;
+        tokio::time::timeout(Duration::from_secs(8), receiver)
+            .await??
+            .map_err(anyhow::Error::msg)
+    }
     pub async fn stop(&self) {
         let _ = self.commands.send(Command::Stop).await;
     }
@@ -463,18 +486,21 @@ impl Handle {
 fn now() -> Result<u64> {
     Ok(SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs())
 }
-fn record_key(peer: &PeerId) -> kad::RecordKey {
-    kad::RecordKey::new(&format!("/dainet/cap/v6/{peer}"))
+fn record_key(peer: &PeerId, epoch_capabilities: bool) -> kad::RecordKey {
+    let version = if epoch_capabilities { 7 } else { 6 };
+    kad::RecordKey::new(&format!("/dainet/cap/v{version}/{peer}"))
 }
 
 #[derive(Clone, Debug)]
 pub struct StartOptions {
+    pub epoch_capabilities: bool,
     pub relays: Vec<String>,
     pub serve_relay: bool,
     pub ingress: u64,
     pub egress: u64,
 }
 struct RuntimeConfig {
+    capability_journal: Option<dainet_accounting::capability::Journal>,
     settings: Settings,
     relays: Vec<String>,
     serve_relay: bool,
@@ -488,12 +514,24 @@ pub fn start(
     services: LocalServices,
 ) -> Result<(Handle, tokio::task::JoinHandle<Result<()>>)> {
     let StartOptions {
+        epoch_capabilities,
         relays,
         serve_relay,
         ingress,
         egress,
     } = options;
     settings.validate()?;
+    if epoch_capabilities && settings.mode == NetworkMode::Private {
+        bail!("epoch capabilities require an explicitly pinned public profile");
+    }
+    let capability_journal = if epoch_capabilities {
+        Some(dainet_accounting::capability::Journal::open(
+            &database.with_extension("capabilities.sqlite3"),
+            &identity,
+        )?)
+    } else {
+        None
+    };
     if ingress == 0 || egress == 0 || ingress > 1073741824 || egress > 1073741824 {
         bail!("invalid bandwidth limits");
     }
@@ -511,6 +549,7 @@ pub fn start(
         bail!("private mode cannot serve as a public relay");
     }
     let runtime = RuntimeConfig {
+        capability_journal,
         settings,
         relays,
         serve_relay,
@@ -530,6 +569,7 @@ pub struct LocalServices {
     pub registry: Option<Arc<Mutex<dainet_registry::Registry>>>,
     pub execution: mpsc::Sender<ExecutionRequest>,
     pub finality: mpsc::Sender<FinalityRequest>,
+    pub submission: mpsc::Sender<SubmissionRequest>,
 }
 pub struct ExecutionRequest {
     pub peer: String,
@@ -541,6 +581,11 @@ pub struct FinalityRequest {
     pub query: finality::Query,
     pub reply: oneshot::Sender<finality::Reply>,
 }
+pub struct SubmissionRequest {
+    pub peer: String,
+    pub request: submission::Request,
+    pub reply: oneshot::Sender<submission::Reply>,
+}
 async fn run(
     runtime: RuntimeConfig,
     identity: Identity,
@@ -550,16 +595,19 @@ async fn run(
     services: LocalServices,
 ) -> Result<()> {
     let RuntimeConfig {
+        mut capability_journal,
         settings,
         relays,
         serve_relay,
         limits,
     } = runtime;
+    let epoch_capabilities = capability_journal.is_some();
     let LocalServices {
         store,
         registry,
         execution,
         finality: finality_service,
+        submission: submission_service,
     } = services;
     let key = identity.transport_keypair()?;
     let local = key.public().to_peer_id();
@@ -582,7 +630,11 @@ async fn run(
             max_provided_keys: 64,
         },
     );
-    let mut config = kad::Config::new(StreamProtocol::new("/dainet/kad/6"));
+    let mut config = kad::Config::new(StreamProtocol::new(if epoch_capabilities {
+        "/dainet/kad/7"
+    } else {
+        "/dainet/kad/6"
+    }));
     config
         .set_query_timeout(Duration::from_secs(5))
         .set_record_ttl(Some(Duration::from_secs(60)))
@@ -620,9 +672,24 @@ async fn run(
                 .with_request_timeout(Duration::from_secs(8))
                 .with_max_concurrent_streams(8),
         ),
+        submission: request_response::Behaviour::with_codec(
+            submission::Codec,
+            [(
+                StreamProtocol::new("/dainet/submission/1"),
+                request_response::ProtocolSupport::Full,
+            )],
+            request_response::Config::default()
+                .with_request_timeout(Duration::from_secs(8))
+                .with_max_concurrent_streams(8),
+        ),
         kad,
         identify: identify::Behaviour::new(identify::Config::new(
-            "/dainet/identify/6".into(),
+            if epoch_capabilities {
+                "/dainet/identify/7"
+            } else {
+                "/dainet/identify/6"
+            }
+            .into(),
             key.public(),
         )),
         ping: ping::Behaviour::new(ping::Config::new().with_interval(Duration::from_secs(5))),
@@ -737,6 +804,14 @@ async fn run(
     type PendingFinality = oneshot::Sender<Result<finality::Reply, String>>;
     let mut finality_queries: HashMap<request_response::OutboundRequestId, PendingFinality> =
         HashMap::new();
+    let mut submissions: HashMap<
+        request_response::OutboundRequestId,
+        oneshot::Sender<Result<submission::Reply, String>>,
+    > = HashMap::new();
+    let mut submission_workers: tokio::task::JoinSet<(
+        request_response::ResponseChannel<submission::Reply>,
+        submission::Reply,
+    )> = tokio::task::JoinSet::new();
     let mut workers: tokio::task::JoinSet<(
         request_response::ResponseChannel<transfer::Response>,
         transfer::Response,
@@ -759,7 +834,7 @@ async fn run(
                 Some(Command::Transfer(mut request,reply))=>{
                     let parsed=request.peer.parse::<PeerId>();
                     if let Ok(peer)=parsed {
-                        if peer_authorized(settings.mode,&allowed,&bans,&peer) && transfers.len()<8 && (request.operation<=4 || (30..=34).contains(&request.operation) || ((40..=42).contains(&request.operation) || (50..=52).contains(&request.operation) || (60..=66).contains(&request.operation))) {
+                        if peer_authorized(settings.mode,&allowed,&bans,&peer) && transfers.len()<8 && (request.operation<=4 || (30..=34).contains(&request.operation) || ((40..=42).contains(&request.operation) || (50..=52).contains(&request.operation) || (60..=72).contains(&request.operation))) {
                             request.peer.clear();
                             let request_copy=request.clone();
                             let id=swarm.behaviour_mut().transfer.send_request(&peer,request);
@@ -773,12 +848,18 @@ async fn run(
                         finality_queries.insert(id,reply);
                     } else { let _=reply.send(Err("peer unavailable or finality capacity exceeded".into())); }
                 },
+                Some(Command::Submission(peer,request,reply))=>{
+                    if peer_authorized(settings.mode,&allowed,&bans,&peer) && submissions.len()<8 && submission::validate_request(&request) {
+                        let id=swarm.behaviour_mut().submission.send_request(&peer,request);
+                        submissions.insert(id,reply);
+                    } else {let _=reply.send(Err("peer unavailable or submission capacity exceeded".into()));}
+                },
                 Some(Command::Ban(text,banned,reply))=>{
                     let result=(|| -> Result<()> {
                         let peer:PeerId=text.parse()?;
                         if invited(settings.mode) && !allowed.contains_key(&peer) { bail!("peer is not in this invited network"); }
                         journal.set_ban(&text,banned)?;
-                        if banned { bans.insert(peer); fresh.remove(&peer); swarm.behaviour_mut().blocked.block_peer(peer); if let Some(allow)=swarm.behaviour_mut().allowed.as_mut(){allow.disallow_peer(peer);} swarm.behaviour_mut().kad.remove_peer(&peer); swarm.behaviour_mut().kad.store_mut().remove(&record_key(&peer)); let _=swarm.disconnect_peer_id(peer); }
+                        if banned { bans.insert(peer); fresh.remove(&peer); swarm.behaviour_mut().blocked.block_peer(peer); if let Some(allow)=swarm.behaviour_mut().allowed.as_mut(){allow.disallow_peer(peer);} swarm.behaviour_mut().kad.remove_peer(&peer); swarm.behaviour_mut().kad.store_mut().remove(&record_key(&peer,epoch_capabilities)); let _=swarm.disconnect_peer_id(peer); }
                         else { bans.remove(&peer); swarm.behaviour_mut().blocked.unblock_peer(peer); if let Some(allow)=swarm.behaviour_mut().allowed.as_mut(){if allowed.contains_key(&peer){allow.allow_peer(peer);}}
                             for (known,address) in journal.known_addresses()? { if known==text { let address:Multiaddr=address.parse()?; network_address(settings.mode,&address,false)?; swarm.behaviour_mut().kad.add_address(&peer,address.clone()); let _=swarm.dial(DialOpts::peer_id(peer).addresses(vec![address]).build()); } }
                         }
@@ -801,6 +882,9 @@ async fn run(
                 if let Ok((channel,response))=result {
                     let _=swarm.behaviour_mut().finality.send_response(channel,response);
                 }
+            },
+            Some(result)=submission_workers.join_next(), if !submission_workers.is_empty()=>{
+                if let Ok((channel,response))=result {let _=swarm.behaviour_mut().submission.send_response(channel,response);}
             },
             _=tick.tick()=>{
                 let time=now()?;
@@ -835,12 +919,12 @@ async fn run(
                     let addresses=advertised_addresses(settings.mode,swarm.external_addresses().cloned().collect(),swarm.listeners().cloned().collect());
                     let payload=Capability {node_id:identity.node_id(),peer_id:local.to_string(),addresses,sharing:settings.serve_compute,model_roots:if settings.serve_storage { store.lock().map_err(|_|anyhow::anyhow!("store lock"))?.list()? } else {vec![]}}.encode_to_vec();
                     let sequence=journal.next_sequence(1)?;
-                    let value=dainet_protocol::sign(&identity,1,sequence,time,time+60,payload)?;
-                    let record=kad::Record {key:record_key(&local),value,publisher:Some(local),expires:Some(Instant::now()+Duration::from_secs(60))};
+                    let value=if epoch_capabilities {dainet_protocol::sign_capability(&identity,sequence,time,payload)?} else {dainet_protocol::sign(&identity,1,sequence,time,time+60,payload)?};
+                    let record=kad::Record {key:record_key(&local,epoch_capabilities),value,publisher:Some(local),expires:Some(Instant::now()+Duration::from_secs(60))};
                     if queries.len()<64 { if let Ok(query)=swarm.behaviour_mut().kad.put_record(record,kad::Quorum::One) { queries.insert(query); } }
                     for peer in allowed.keys().filter(|p|**p!=local && !bans.contains(p)) {
                         if queries.len()>=64 { break; }
-                        queries.insert(swarm.behaviour_mut().kad.get_record(record_key(peer)));
+                        queries.insert(swarm.behaviour_mut().kad.get_record(record_key(peer,epoch_capabilities)));
                     }
                 }
             },
@@ -869,7 +953,7 @@ async fn run(
                         let rate_exceeded=if rate_table_full {true}else{let rate=rates.entry(peer).or_insert((Instant::now(),0));if rate.0.elapsed()>=Duration::from_secs(1){*rate=(Instant::now(),0);}rate.1=rate.1.saturating_add(1);rate.1>if permissionless(settings.mode){16}else{32}};
                         if bans.contains(&peer) || (permissionless(settings.mode) && !fresh.contains_key(&peer)) || workers.len()>=4 || rate_exceeded || (request.operation<=4 && !settings.serve_storage) || ((30..=34).contains(&request.operation) && !settings.serve_compute) {
                             let _=swarm.behaviour_mut().transfer.send_response(channel,transfer::Response {error:"storage_disabled_or_rate_limited".into(),..Default::default()});
-                        } else if (30..=34).contains(&request.operation) || ((40..=42).contains(&request.operation) || (50..=52).contains(&request.operation) || (60..=66).contains(&request.operation)) {
+                        } else if (30..=34).contains(&request.operation) || ((40..=42).contains(&request.operation) || (50..=52).contains(&request.operation) || (60..=72).contains(&request.operation)) {
                             let execution=execution.clone();
                             workers.spawn(async move {
                                 let (reply,wait)=oneshot::channel();
@@ -880,7 +964,7 @@ async fn run(
                         } else {
                             let store=store.clone();let registry=registry.clone();
                             workers.spawn_blocking(move || {
-                                let result=if request.operation==4 && request.data.is_empty() && request.path.is_empty() && request.peer.is_empty() {registry.as_ref().ok_or_else(||anyhow::anyhow!("registry disabled")).and_then(|r|r.lock().map_err(|_|anyhow::anyhow!("registry lock"))?.page(&request.id,request.offset))}else{store.lock().map_err(|_|anyhow::anyhow!("store unavailable")).and_then(|mut store|dainet_store::rpc::execute(&mut store,&request,false))};
+                                let result=if request.operation==4 && matches!(request.data.len(),0|32) && request.path.is_empty() && request.peer.is_empty() {registry.as_ref().ok_or_else(||anyhow::anyhow!("registry disabled")).and_then(|r|r.lock().map_err(|_|anyhow::anyhow!("registry lock"))?.page_for_policy(&request.id,request.offset,&request.data))}else{store.lock().map_err(|_|anyhow::anyhow!("store unavailable")).and_then(|mut store|dainet_store::rpc::execute(&mut store,&request,false))};
                                 let response=result.unwrap_or_else(|_|transfer::Response {error:"object_unavailable_or_invalid_request".into(),..Default::default()});
                                 (channel,response,request)
                             });
@@ -920,6 +1004,25 @@ async fn run(
                     request_response::Message::Response {request_id,response}=>{if let Some(reply)=finality_queries.remove(&request_id){let result=if response.error.is_empty() && response.bundle.len()<=finality::MAX_BUNDLE {Ok(response)} else {Err(if response.error.is_empty(){"invalid_finality_response".into()}else{response.error})};let _=reply.send(result);}},
                 },
                 SwarmEvent::Behaviour(BehaviourEvent::Finality(request_response::Event::OutboundFailure {request_id,..}))=>{if let Some(reply)=finality_queries.remove(&request_id){let _=reply.send(Err("peer_finality_failed".into()));}},
+                SwarmEvent::Behaviour(BehaviourEvent::Submission(request_response::Event::Message {peer,message,..}))=>match message {
+                    request_response::Message::Request {request,channel,..}=>{
+                        let full=!rates.contains_key(&peer) && rates.len()>=256;
+                        let limited=if full {true}else{let rate=rates.entry(peer).or_insert((Instant::now(),0));if rate.0.elapsed()>=Duration::from_secs(1){*rate=(Instant::now(),0);}rate.1=rate.1.saturating_add(1);rate.1>if permissionless(settings.mode){16}else{32}};
+                        if !peer_authorized(settings.mode,&allowed,&bans,&peer) || submission_workers.len()>=4 || limited || !submission::validate_request(&request) {
+                            let _=swarm.behaviour_mut().submission.send_response(channel,submission::Reply{transaction_hash:String::new(),error:"submission_disabled_or_rate_limited".into()});
+                        } else {
+                            let service=submission_service.clone();
+                            submission_workers.spawn(async move {
+                                let (reply,wait)=oneshot::channel();
+                                let work=SubmissionRequest{peer:peer.to_string(),request,reply};
+                                let response=if service.try_send(work).is_ok() {tokio::time::timeout(Duration::from_secs(7),wait).await.ok().and_then(Result::ok).unwrap_or(submission::Reply{transaction_hash:String::new(),error:"submission_timeout".into()})}else{submission::Reply{transaction_hash:String::new(),error:"submission_queue_full".into()}};
+                                (channel,response)
+                            });
+                        }
+                    },
+                    request_response::Message::Response {request_id,response}=>{if let Some(reply)=submissions.remove(&request_id){let valid=response.error.is_empty() && response.transaction_hash.len()==64 && response.transaction_hash.bytes().all(|byte|byte.is_ascii_hexdigit());let _=reply.send(if valid {Ok(response)}else{Err("peer_submission_rejected".into())});}},
+                },
+                SwarmEvent::Behaviour(BehaviourEvent::Submission(request_response::Event::OutboundFailure {request_id,..}))=>{if let Some(reply)=submissions.remove(&request_id){let _=reply.send(Err("peer_submission_failed".into()));}},
                 SwarmEvent::Behaviour(BehaviourEvent::Identify(identify::Event::Received {peer_id,info,..}))=>{
                     if peer_authorized(settings.mode,&allowed,&bans,&peer_id) && (!permissionless(settings.mode) || fresh.contains_key(&peer_id)) {
                         for address in info.listen_addrs.into_iter().take(4).filter(|a|network_address(settings.mode,a,false).is_ok()) { let _=journal.remember_address(&peer_id.to_string(),&address.to_string(),now()?); swarm.behaviour_mut().kad.add_address(&peer_id,address); }
@@ -931,15 +1034,15 @@ async fn run(
                         let addresses:Vec<_>=addresses.iter().filter(|a|network_address(settings.mode,a,false).is_ok()).take(4).cloned().collect();
                         dialed.insert(peer,Instant::now());
                         if !addresses.is_empty() { let _=swarm.dial(DialOpts::peer_id(peer).addresses(addresses).build()); }
-                        if permissionless(settings.mode) && queries.len()<64 { queries.insert(swarm.behaviour_mut().kad.get_record(record_key(&peer))); }
+                        if permissionless(settings.mode) && queries.len()<64 { queries.insert(swarm.behaviour_mut().kad.get_record(record_key(&peer,epoch_capabilities))); }
                     }
                 }
                 SwarmEvent::Behaviour(BehaviourEvent::Kad(kad::Event::InboundRequest {request:kad::InboundRequest::PutRecord {record:Some(record),..}}))=>{
-                    if ingest(&record,settings.mode,&allowed,&bans,&mut fresh,&mut journal).is_ok() { let _=swarm.behaviour_mut().kad.store_mut().put(record); }
+                    if ingest(&record,settings.mode,&allowed,&bans,&mut fresh,(&mut journal,capability_journal.as_mut(),&identity)).is_ok() { let _=swarm.behaviour_mut().kad.store_mut().put(record); }
                 }
                 SwarmEvent::Behaviour(BehaviourEvent::Kad(kad::Event::OutboundQueryProgressed {id,result,step,..}))=>{
                     if step.last { queries.remove(&id); }
-                    if let kad::QueryResult::GetRecord(Ok(kad::GetRecordOk::FoundRecord(found)))=result { let _=ingest(&found.record,settings.mode,&allowed,&bans,&mut fresh,&mut journal); }
+                    if let kad::QueryResult::GetRecord(Ok(kad::GetRecordOk::FoundRecord(found)))=result { let _=ingest(&found.record,settings.mode,&allowed,&bans,&mut fresh,(&mut journal,capability_journal.as_mut(),&identity)); }
                 }
                 _=>{}
             }
@@ -1022,8 +1125,14 @@ fn ingest(
     allowed: &HashMap<PeerId, String>,
     bans: &HashSet<PeerId>,
     fresh: &mut HashMap<PeerId, Fresh>,
-    journal: &mut Journal,
+    replay: (
+        &mut Journal,
+        Option<&mut dainet_accounting::capability::Journal>,
+        &Identity,
+    ),
 ) -> Result<()> {
+    let (journal, capability_journal, identity) = replay;
+    let epoch_capabilities = capability_journal.is_some();
     let time = now()?;
     let verified = dainet_protocol::verify(&record.value, 1, time)?;
     let body = verified.body();
@@ -1031,7 +1140,8 @@ fn ingest(
     let peer = node_peer(&node)?;
     if (invited(mode) && !allowed.contains_key(&peer))
         || bans.contains(&peer)
-        || record.key != record_key(&peer)
+        || record.key != record_key(&peer, epoch_capabilities)
+        || body.version != if epoch_capabilities { 2 } else { 1 }
         || body.expires_at - body.issued_at > 60
     {
         bail!("unauthorized capability record");
@@ -1055,11 +1165,18 @@ fn ingest(
     for address in &capability.addresses {
         network_address(mode, &address.parse()?, false)?;
     }
+    if let Some(journal) = capability_journal.as_ref() {
+        journal.check_clock(identity, time)?;
+    }
     if fresh
         .get(&peer)
         .is_none_or(|record| record.id != verified.id())
     {
-        journal.accept(&verified, time)?;
+        if let Some(epoch_journal) = capability_journal {
+            epoch_journal.accept(identity, &verified, time)?;
+        } else {
+            journal.accept(&verified, time)?;
+        }
     }
     for address in &capability.addresses {
         journal.remember_address(&peer.to_string(), address, time)?;
@@ -1201,6 +1318,27 @@ mod tests {
         let client_identity = Identity::generate();
         let server_node = server_identity.node_id();
         let client_node = client_identity.node_id();
+        let dispatch = dainet_protocol::settlement::ProviderDispatch {
+            version: 1,
+            network_id: "transport-test".into(),
+            profile_fingerprint: "11".repeat(32),
+            execution: Some(dainet_protocol::settlement::ProviderExecution {
+                payer: client_identity.public_key().to_vec(),
+                intent: vec![3; 32],
+                prompt: "encrypted prompt".into(),
+                maximum_output_tokens: 2,
+            }),
+        };
+        let at = now().unwrap();
+        let signed_dispatch = dainet_protocol::sign(
+            &client_identity,
+            20,
+            1,
+            at,
+            at + 60,
+            dispatch.encode_to_vec(),
+        )
+        .unwrap();
         let server_peer = node_peer(&server_node).unwrap();
         let root = std::env::temp_dir().join(format!(
             "dainet-p2p-finality-{}-{}",
@@ -1218,15 +1356,18 @@ mod tests {
             ));
             let (execution, execution_rx) = mpsc::channel(1);
             let (finality, finality_rx) = mpsc::channel(1);
+            let (submission, submission_rx) = mpsc::channel(1);
             (
                 LocalServices {
                     store,
                     registry: None,
                     execution,
                     finality,
+                    submission,
                 },
                 execution_rx,
                 finality_rx,
+                submission_rx,
             )
         };
         let settings = |bootstrap| Settings {
@@ -1238,12 +1379,14 @@ mod tests {
             allowlist: vec![server_node.clone(), client_node.clone()],
         };
         let options = StartOptions {
+            epoch_capabilities: false,
             relays: vec![],
             serve_relay: false,
             ingress: 1_048_576,
             egress: 1_048_576,
         };
-        let (server_services, _server_execution, mut server_finality) = services("server-cache");
+        let (server_services, mut server_execution, mut server_finality, mut server_submission) =
+            services("server-cache");
         let (server, server_task) = start(
             settings(vec![]),
             options.clone(),
@@ -1262,7 +1405,8 @@ mod tests {
         })
         .await
         .unwrap();
-        let (client_services, _client_execution, _client_finality) = services("client-cache");
+        let (client_services, _client_execution, _client_finality, _client_submission) =
+            services("client-cache");
         let (client, client_task) = start(
             settings(vec![format!("{listener}/p2p/{server_peer}")]),
             options,
@@ -1304,14 +1448,220 @@ mod tests {
                 payer: vec![3; 32],
                 intent: vec![4; 32],
             }],
+            maximum_headers: 1,
+            headers_only: false,
+            catalog_genesis: vec![],
+            catalog_policies: vec![],
         };
         let reply = client.finality(server_peer, query).await.unwrap();
         assert_eq!(reply.bundle, br#"{"schema_version":1}"#);
         responder.await.unwrap();
+        let responder = tokio::spawn(async move {
+            let request = server_submission.recv().await.unwrap();
+            assert_eq!(request.peer, node_peer(&client_node).unwrap().to_string());
+            assert_eq!(request.request.transaction, b"bounded signed transaction");
+            request
+                .reply
+                .send(submission::Reply {
+                    transaction_hash: "ab".repeat(32),
+                    error: String::new(),
+                })
+                .unwrap();
+        });
+        assert!(client
+            .submit(
+                server_peer,
+                submission::Request {
+                    transaction: vec![]
+                }
+            )
+            .await
+            .is_err());
+        let response = client
+            .submit(
+                server_peer,
+                submission::Request {
+                    transaction: b"bounded signed transaction".to_vec(),
+                },
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.transaction_hash, "ab".repeat(32));
+        responder.await.unwrap();
+        // Exercise the new route over a real authenticated encrypted connection.
+        // The handler validates transport only; daemon admission is tested separately.
+        let responder = tokio::spawn(async move {
+            let incoming = server_execution.recv().await.unwrap();
+            assert_eq!(incoming.request.operation, 67);
+            let verified =
+                dainet_protocol::verify(&incoming.request.data, 20, now().unwrap()).unwrap();
+            assert_eq!(
+                incoming.peer,
+                node_peer(&format!("ed25519:{}", hex::encode(&verified.body().issuer)))
+                    .unwrap()
+                    .to_string()
+            );
+            assert_eq!(verified.body().payload, dispatch.encode_to_vec());
+            incoming
+                .reply
+                .send(transfer::Response {
+                    data: b"transport-only".to_vec(),
+                    ..Default::default()
+                })
+                .unwrap();
+        });
+        let reply = client
+            .transfer(transfer::Request {
+                operation: 67,
+                id: hex::encode([3; 32]),
+                data: signed_dispatch,
+                peer: server_peer.to_string(),
+                ..Default::default()
+            })
+            .await
+            .unwrap();
+        assert!(reply.error.is_empty());
+        assert_eq!(reply.data, b"transport-only");
+        responder.await.unwrap();
+        client.ban(server_peer.to_string(), true).await.unwrap();
+        assert!(client
+            .submit(
+                server_peer,
+                submission::Request {
+                    transaction: vec![1]
+                }
+            )
+            .await
+            .is_err());
         client.stop().await;
         server.stop().await;
         client_task.await.unwrap().unwrap();
         server_task.await.unwrap().unwrap();
         fs::remove_dir_all(root).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod epoch_transport_tests {
+    use super::*;
+    async fn discovery(listen: &str) {
+        let identities = [
+            Identity::generate(),
+            Identity::generate(),
+            Identity::generate(),
+        ];
+        let nodes = identities.iter().map(Identity::node_id).collect::<Vec<_>>();
+        let peers = identities
+            .iter()
+            .map(|i| node_peer(&i.node_id()).unwrap())
+            .collect::<Vec<_>>();
+        let root = std::env::temp_dir().join(format!(
+            "dainet-capability-transport-{}",
+            hex::encode(identities[0].public_key())
+        ));
+        std::fs::create_dir(&root).unwrap();
+        let mut handles = Vec::new();
+        let mut tasks = Vec::new();
+        let mut receivers = Vec::new();
+        let mut bootstrap = Vec::new();
+        for (index, identity) in identities.into_iter().enumerate() {
+            let (execution, execution_rx) = mpsc::channel(1);
+            let (finality, finality_rx) = mpsc::channel(1);
+            let (submission, submission_rx) = mpsc::channel(1);
+            receivers.push((execution_rx, finality_rx, submission_rx));
+            let services = LocalServices {
+                store: Arc::new(Mutex::new(
+                    dainet_store::Store::open(&root.join(format!("cache-{index}")), 1_048_576)
+                        .unwrap(),
+                )),
+                registry: None,
+                execution,
+                finality,
+                submission,
+            };
+            let (handle, task) = start(
+                Settings {
+                    mode: NetworkMode::PublicTestnet,
+                    serve_storage: false,
+                    serve_compute: false,
+                    listen: vec![listen.into()],
+                    bootstrap: bootstrap.clone(),
+                    allowlist: nodes.clone(),
+                },
+                StartOptions {
+                    epoch_capabilities: index < 2,
+                    relays: vec![],
+                    serve_relay: false,
+                    ingress: 1_048_576,
+                    egress: 1_048_576,
+                },
+                identity,
+                &root.join(format!("node-{index}.sqlite3")),
+                services,
+            )
+            .unwrap();
+            if index == 0 {
+                let address = tokio::time::timeout(Duration::from_secs(5), async {
+                    loop {
+                        if let Some(value) = handle.snapshot().listeners.first() {
+                            break value.clone();
+                        }
+                        tokio::time::sleep(Duration::from_millis(20)).await;
+                    }
+                })
+                .await
+                .unwrap();
+                bootstrap.push(format!("{address}/p2p/{}", peers[0]));
+            }
+            handles.push(handle);
+            tasks.push(task);
+        }
+        tokio::time::timeout(Duration::from_secs(25), async {
+            loop {
+                let fresh = |i: usize, j: usize| {
+                    handles[i].snapshot().peers.iter().any(|p| {
+                        p.peer_id == peers[j].to_string() && p.connected && p.signed_record_fresh
+                    })
+                };
+                if fresh(0, 1) && fresh(1, 0) {
+                    break;
+                }
+                tokio::time::sleep(Duration::from_millis(50)).await;
+            }
+        })
+        .await
+        .unwrap();
+        assert!(handles[0]
+            .snapshot()
+            .peers
+            .iter()
+            .find(|p| p.peer_id == peers[2].to_string())
+            .is_some_and(|p| !p.signed_record_fresh));
+        assert!(root.join("node-0.capabilities.sqlite3").is_file());
+        assert!(root.join("node-1.capabilities.sqlite3").is_file());
+        assert!(!root.join("node-2.capabilities.sqlite3").exists());
+        for handle in handles {
+            handle.stop().await;
+        }
+        for task in tasks {
+            tokio::time::timeout(Duration::from_secs(3), task)
+                .await
+                .unwrap()
+                .unwrap()
+                .unwrap();
+        }
+        std::fs::remove_dir_all(root).unwrap();
+    }
+    // Run in a network-disabled development container: peers communicate over
+    // real loopback sockets while AutoNAT/UPnP cannot reach an outside gateway.
+    #[tokio::test]
+    #[ignore = "requires a network-disabled container"]
+    async fn epoch_capabilities_real_tcp_and_legacy_separation() {
+        discovery("/ip4/127.0.0.1/tcp/0").await;
+    }
+    #[tokio::test]
+    #[ignore = "requires a network-disabled container"]
+    async fn epoch_capabilities_real_quic_and_legacy_separation() {
+        discovery("/ip4/127.0.0.1/udp/0/quic-v1").await;
     }
 }

@@ -7,6 +7,11 @@ use prost::Message;
 use std::time::Duration;
 use tokio::sync::mpsc;
 pub async fn submit(engine: Engine, request: Request) -> Result<mpsc::Receiver<Event>> {
+    if engine.config.mode != "private" {
+        bail!(
+            "public pipeline execution requires finalized parent funding and stage authorization"
+        );
+    }
     if *engine.paused.borrow()
         || request.purpose != 0
         || !request.stage_input.is_empty()

@@ -1,6 +1,11 @@
 //! Bounded draft settlement application; ordered input is not public finality.
 //! No private balances, minting, transfers, daemon authority or consensus adapter.
+pub mod account_totals;
+pub mod custody_work;
+pub mod pipeline_work;
 pub mod reference_funding;
+pub mod service_work;
+pub mod validation_work;
 pub mod wire;
 use anyhow::{ensure, Context, Result};
 use ed25519_dalek::{Signature, VerifyingKey};
@@ -118,6 +123,7 @@ impl Settlement {
             accounts.insert(
                 allocation.account.clone(),
                 AccountState {
+                    totals: None,
                     key: allocation.account.clone(),
                     available: allocation.amount,
                     sequence: 0,
@@ -200,6 +206,10 @@ impl Settlement {
         .to_vec()
     }
     pub fn check_conservation(&self) -> Result<()> {
+        ensure!(
+            self.accounts.values().all(|a| a.totals.is_none()),
+            "legacy standalone ledger cannot contain lifetime totals"
+        );
         let total = self
             .accounts
             .values()
@@ -261,6 +271,7 @@ impl Settlement {
             self.accounts.insert(
                 key.to_vec(),
                 AccountState {
+                    totals: None,
                     key: key.to_vec(),
                     available: 0,
                     sequence: 0,
