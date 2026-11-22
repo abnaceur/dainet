@@ -102,7 +102,14 @@ Read docs/PUBLIC_IMPLEMENTATION_STATUS.md for evidence and remaining gates.
 Uninstall preserving node data: sudo dainet-uninstall
 Per-user app preferences are preserved under ~/.config/dainet-desktop.
 ''')
-    with tarfile.open(archive,'w:gz') as bundle:bundle.add(stage,arcname=name)
+    def public_member(entry):
+        entry.uid = entry.gid = 0
+        entry.uname = entry.gname = 'root'
+        entry.mode = 0o755 if entry.isdir() else 0o644
+        entry.mtime = 0
+        return entry
+    with tarfile.open(archive,'w:gz') as bundle:
+        bundle.add(stage, arcname=name, filter=public_member if args.open_testnet else None)
     shutil.move(str(stage),output)
 Path(str(archive)+'.sha256').write_text(hashlib.sha256(archive.read_bytes()).hexdigest()+'  '+archive.name+'\n')
 print(output)
