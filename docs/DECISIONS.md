@@ -2408,3 +2408,21 @@ Desktop update-key enrollment requires an explicit installer option and uses the
 The default network profile for a new testnet admits previously unknown peer identities. Validator governance and node-owner resource consent retain their separate authorization. The public client download and the expiring network checkpoint can be distributed separately.
 
 The first publicly hosted preview uses four validators under one operator. Checkpoint publication compares all four local consensus commits. A joining client whose witness uses an older checkpoint requests exactly one historical light block from that witness. It verifies the height, chain ID and hash against the owner-approved profile and still requires ordinary quorum verification. The public release signer delegates only checkpoint publication to the server key.
+
+## ADR 0100 — Windows and macOS desktop preview
+
+The platform packages launch the Public40 amd64 Linux desktop in a per-user
+QEMU guest. This keeps the existing systemd services, Polkit authorization,
+filesystem permissions and signed package installer together. A host-native
+daemon would require separate implementations and validation of those controls.
+The Windows installer targets x64. The Mac bundle includes Intel and Apple
+silicon launchers. Apple silicon emulates the x86-64 guest.
+
+The launcher verifies a pinned Debian image before creating a writable disk.
+The seed embeds the pinned Public40 release and checks its preview signature.
+First boot requires an owner-selected password. Guest networking uses outbound
+QEMU user networking with no host port forwards or shared folders. Joining a
+network remains an owner action. Uninstalling the host launcher preserves the
+guest disk. Reusing a disk preserves its identity. Host package signing,
+notarization and installation checks on actual target hosts remain separate
+release work.

@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#101915" />
     <meta
       name="description"
-      content="Meet DAInet, an open peer network for independently owned machines. Download the Linux client and join the public testnet."
+      content="Run a small AI model on your own CPU, meet peers on the DAInet testnet, and choose what to share. Get the Linux client or a Windows or macOS preview."
     />
     <title>DAInet — AI, peer to peer</title>
     <link rel="icon" href="/assets/portfolio-v1/mark.png" type="image/png" />
@@ -48,9 +48,9 @@
             </p>
             <h1>AI, peer<br />to peer<span>.</span></h1>
             <p class="intro">
-              DAInet connects independently owned machines for distributed AI.
-              Run a Linux node, discover peers, and decide what your machine
-              shares.
+              Run a language model on your own computer. Join the DAInet testnet
+              when you want to discover other nodes and choose how much of your
+              machine to share.
             </p>
             <div class="actions">
               <a class="button primary" href="#join">Join the network</a
@@ -86,43 +86,58 @@
         <div class="wrap">
           <p class="kicker"><span class="rule"></span>The network</p>
           <div class="section-intro">
-            <h2>What is DAInet?</h2>
+            <h2>How does DAInet work?</h2>
             <p>
-              DAInet stands for Decentralized AI Network. Its Linux client lets
-              you run a small language model on your own CPU. You can also join
-              the public testnet, where your machine becomes a node that
-              discovers peers and verifies signed updates. You can try the local
-              model before you join.
+              DAInet stands for Decentralized AI Network. The desktop app
+              controls a node on your machine. That node can run a model by
+              itself. If you join the testnet, it uses a signed network profile
+              to find its first peers and check that they belong to the same
+              network.
             </p>
           </div>
           <div class="features">
             <article>
               <span class="feature-icon peers" aria-hidden="true">⌘</span>
-              <h3>Bring your own node</h3>
+              <h3>Run a model for yourself</h3>
               <p>
-                Create a fresh identity on your Linux machine. Everyone joins
-                with the same public network file, without an invitation or a
-                funded account.
+                Download the starter model once and choose
+                <strong>Local</strong>. Your CPU generates the answer, so your
+                prompt stays on your machine. You can try this before joining or
+                earning any credits.
               </p>
             </article>
             <article>
               <span class="feature-icon tune" aria-hidden="true">☷</span>
-              <h3>Choose what to share</h3>
+              <h3>Decide what peers can use</h3>
               <p>
-                Compute and storage sharing start switched off. You can connect
-                to peers first and review your resource settings in the desktop
-                client.
+                Compute and storage sharing start switched off. You can explore
+                the network while keeping both private. If you opt in, use
+                <strong>Resources</strong> to limit what DAInet can use and
+                pause contributions when you need the machine back.
               </p>
             </article>
             <article>
               <span class="feature-icon check" aria-hidden="true">✓</span>
-              <h3>Verify network state</h3>
+              <h3>Check your own balance</h3>
               <p>
-                Your client checks signed checkpoints and finalized balances.
-                Today, one operator hosts all four validators. Paid inference is
-                outside this preview.
+                A fresh node starts with zero credits. Your client checks signed
+                checkpoints and the proof of your finalized balance. You can see
+                which peers you reached and verify the balance yourself. One
+                operator currently hosts all four testnet validators.
               </p>
             </article>
+          </div>
+          <div class="credit-note">
+            <h3>What can a contributor earn?</h3>
+            <p>
+              The protocol lets someone who needs work offer credits for a
+              specific result, such as running a model or delivering verified
+              model data. A provider earns credits when funded work is accepted
+              and the payment is finalized. Those credits are for network
+              services and have no cash redemption. Simply keeping a node online
+              or setting aside disk space earns zero credits. Paid inference is
+              outside the Public40 open testnet preview.
+            </p>
           </div>
         </div>
       </section>
@@ -200,59 +215,133 @@
         </div>
       </section>
       <section id="downloads" class="release">
-        <div class="wrap split">
+        <div class="wrap">
           <div>
             <p class="kicker"><span class="rule"></span>Downloads</p>
-            <h2>Get the <br />Linux client.</h2>
-            <p class="section-desc">
-              The signed preview bundle includes the desktop app, node software,
-              and installer.
-            </p>
-          </div>
-          <div class="release-card">
-            <div class="file-top">
-              <span class="package-icon" aria-hidden="true">.gz</span
-              ><span class="file-version">Public40 / candidate</span>
+            <div class="section-intro">
+              <h2>Choose your platform.</h2>
+              <p>
+                Linux runs DAInet directly. The Windows and Mac previews open
+                the same desktop in a Debian 12 virtual machine. For those
+                previews, install
+                <a href="https://www.qemu.org/download/">QEMU</a> first and
+                allow 4 GiB of available RAM, 12 GiB of free disk space, and
+                internet access for first-time setup.
+              </p>
             </div>
-            <h3>DAInet for Linux</h3>
-            <p>
-              Ubuntu 22.04, Ubuntu 24.04, or Debian 12<br />x86-64 with systemd
-            </p>
-            <a
-              class="button primary"
-              href="/dainet-linux-amd64-0.2.0-public40-candidate.tar.gz"
-              download
-              ><span class="download-icon" aria-hidden="true"></span>Download
-              Linux bundle</a
-            >
-            <details>
-              <summary>Verify the release</summary>
-              <div class="details-content">
-                <p>
-                  Compare the archive digest and signing key fingerprint through
-                  a trusted channel before installation.
-                </p>
-                <dl>
-                  <dt>Archive SHA-256</dt>
-                  <dd>
-                    ac8f4a02fbbdaa0718ff492860d4e15ca7ada4557f045245902b851428b1203e
-                  </dd>
-                  <dt>Release key fingerprint</dt>
-                  <dd>CF7A 873E BECC DAFD 70B3 D09C C0A7 28F1 C267 C595</dd>
-                </dl>
-                <div class="verify-links">
-                  <a
-                    href="/dainet-linux-amd64-0.2.0-public40-candidate.tar.gz.sha256"
-                    download
-                    >Checksum</a
-                  ><a
-                    href="/dainet-linux-amd64-0.2.0-public40-candidate.tar.gz.sha256.asc"
-                    download
-                    >Signature</a
-                  ><a href="/preview-public.gpg" download>Public key</a>
-                </div>
+          </div>
+          <div class="release-grid">
+            <article class="release-card">
+              <div class="file-top">
+                <span class="package-icon" aria-hidden="true">.gz</span
+                ><span class="file-version">Public40 / candidate</span>
               </div>
-            </details>
+              <h3>Linux</h3>
+              <p>
+                Ubuntu 22.04, Ubuntu 24.04, or Debian 12<br />x86-64 with
+                systemd
+              </p>
+              <a
+                class="button primary"
+                href="/dainet-linux-amd64-0.2.0-public40-candidate.tar.gz"
+                download
+                ><span class="download-icon" aria-hidden="true"></span>Download
+                Linux bundle</a
+              >
+              <details>
+                <summary>Verify the release</summary>
+                <div class="details-content">
+                  <p>
+                    Compare the archive digest and signing key fingerprint
+                    through a trusted channel before installation.
+                  </p>
+                  <dl>
+                    <dt>Archive SHA-256</dt>
+                    <dd>
+                      ac8f4a02fbbdaa0718ff492860d4e15ca7ada4557f045245902b851428b1203e
+                    </dd>
+                    <dt>Release key fingerprint</dt>
+                    <dd>CF7A 873E BECC DAFD 70B3 D09C C0A7 28F1 C267 C595</dd>
+                  </dl>
+                  <div class="verify-links">
+                    <a
+                      href="/dainet-linux-amd64-0.2.0-public40-candidate.tar.gz.sha256"
+                      download
+                      >Checksum</a
+                    ><a
+                      href="/dainet-linux-amd64-0.2.0-public40-candidate.tar.gz.sha256.asc"
+                      download
+                      >Signature</a
+                    ><a href="/preview-public.gpg" download>Public key</a>
+                  </div>
+                </div>
+              </details>
+            </article>
+            <article class="release-card">
+              <div class="file-top">
+                <span class="package-icon" aria-hidden="true">.exe</span>
+                <span class="file-version">Public40 / preview</span>
+              </div>
+              <h3>Windows</h3>
+              <p>
+                x64 PCs with 64-bit QEMU. This per-user installer is unsigned.
+                Installation on Windows is awaiting verification.
+              </p>
+              <a
+                class="button primary"
+                href="/downloads/public40/dainet-public40-windows-x64-setup.exe"
+                download
+              >
+                <span class="download-icon" aria-hidden="true"></span>Download
+                for Windows</a
+              >
+              <details>
+                <summary>Install and verify on Windows</summary>
+                <p>
+                  Compare the installer's SHA-256 with the
+                  <a href="/downloads/public40/SHA256SUMS" download
+                    >preview checksums</a
+                  >. Run the installer as your usual user, then open DAInet from
+                  Start. In the VM, set a password for
+                  <code>dainet-owner</code>, sign in, and open DAInet from the
+                  applications menu.
+                </p>
+              </details>
+            </article>
+            <article class="release-card">
+              <div class="file-top">
+                <span class="package-icon" aria-hidden="true">.zip</span>
+                <span class="file-version">Public40 / preview</span>
+              </div>
+              <h3>macOS</h3>
+              <p>
+                Intel and Apple silicon Macs. The app lacks Developer ID signing
+                and notarization. Installation on macOS is awaiting
+                verification.
+              </p>
+              <a
+                class="button primary"
+                href="/downloads/public40/dainet-public40-macos.zip"
+                download
+              >
+                <span class="download-icon" aria-hidden="true"></span>Download
+                for macOS</a
+              >
+              <details>
+                <summary>Install and verify on macOS</summary>
+                <p>
+                  Compare the ZIP's SHA-256 with the
+                  <a href="/downloads/public40/SHA256SUMS" download
+                    >preview checksums</a
+                  >. Extract it with Archive Utility, move
+                  <strong>DAInet.app</strong>
+                  into Applications, and open it. Set a password for
+                  <code>dainet-owner</code> inside the VM, sign in, and open
+                  DAInet. Apple silicon emulates the Intel guest, so setup and
+                  inference can take longer.
+                </p>
+              </details>
+            </article>
           </div>
         </div>
       </section>
@@ -262,7 +351,7 @@
             <p class="kicker"><span class="rule"></span>Join guide</p>
             <h2>Connect your <br />first node.</h2>
             <p class="section-desc">
-              Use the Linux bundle and the operator’s public join file to
+              Use your desktop client and the operator’s public join file to
               connect to <code>dainet-open-testnet-1</code>.
             </p>
           </div>
@@ -270,10 +359,13 @@
             <li>
               <h3>Install the client</h3>
               <p>
-                Download the <a href="#downloads">Linux bundle</a>, verify it,
-                then extract it and follow the
-                <a href="/install.txt">installation guide</a>. Launch
-                <code>dainet-desktop</code> as your usual user.
+                Choose your <a href="#downloads">platform download</a>. On
+                Linux, follow the
+                <a href="/install.txt">installation guide</a> and open
+                <code>dainet-desktop</code> as your usual user. On Windows or
+                macOS, open DAInet inside the VM, then use the guest desktop’s
+                <strong>Join-DAInet.html</strong> bookmark to follow the
+                remaining steps and save the network profile inside the guest.
               </p>
             </li>
             <li>
@@ -297,7 +389,9 @@
                   >Download join file</a
                 ><span class="sr-only" role="status" id="copy-status"></span>
               </div>
-              <a class="profile-page" href="/network/current/"
+              <a
+                class="profile-page"
+                href="https://dainet.187-53-128-171.sslip.io/network/current/"
                 >Open the operator’s join file and fingerprint</a
               >
             </li>

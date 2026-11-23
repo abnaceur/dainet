@@ -4095,3 +4095,52 @@ Public40 supersedes Public39 for open joining. A clean Ubuntu 24.04 systemd gues
 The public portfolio and join guide are served from the existing [DAInet download origin](https://dainet.187-53-128-171.sslip.io/). The static source is in `website/`. On 2026-11-22 Chromium checks against the public site covered 320, 390, 768, and 1440 pixel layouts, navigation, fingerprint copying, and the JavaScript-disabled fallback. The join link and fingerprint matched the operator's checkpoint 3041. The downloaded Public40 archive matched its published SHA-256, and GPG verified the detached checksum signature with the preview release key. This website change did not modify the node software or validator deployment.
 
 The portfolio update on 2026-11-22 added automatic globe rotation, pulsing illustrative nodes, animated connections, and a 17-second captioned starter-model walkthrough. The walkthrough reproduces the desktop controls and uses the output of the pinned SmolLM2-135M-Instruct CPU adapter on verified local weights. The recording ran with one CPU core and a 2 GiB memory cap. The prompt “What is the capital of France?” returned “The capital of France is Paris.” Public-origin Chromium checks covered animation, pause, keyboard rotation, reduced motion, offscreen suspension, video playback to completion, captions, and the existing checkpoint-matched join flow.
+
+## Windows and macOS host packages — 2026-11-22
+
+Local cross-build using Go 1.26.8 and NSIS 3.09 produced these platform
+previews in `dist/host-vm-public40/`.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| dainet-public40-windows-x64-setup.exe | `fb74a33a65dff9c1868cfd294f4bdec0e7be5e78405be128872c4dec07bab020` |
+| dainet-public40-macos.zip | `74109d0eb6953b4508b0b50096fdb29e7c3832e2bc73db1cbc1b7dc6e807e2a1` |
+
+Local extraction confirmed a PE32+ x64 launcher, Intel and ARM64 Mach-O
+launchers, the bundle executable and file modes, and identical guest media
+in both packages. The embedded package SHA-256 matches the signed Public40
+Debian package. The Debian base image matched the launcher's SHA-512 pin and
+the upstream checksum. The first KVM guest run exposed a console ownership
+race with getty. Ordering the setup service after tty1 getty shutdown allowed
+a fresh run to display setup on the guest console. The test VM was interrupted
+during package preparation. Reopening the same disk resumed setup, installed
+the verified package and reached the owner password prompt. The operator signed
+in at the graphical greeter, opened DAInet and authenticated through Polkit.
+Overview reported a running daemon, a fresh identity, zero connected peers
+and disabled community compute. This was a Linux KVM run using the ISO extracted
+from the Windows installer and compared byte-for-byte with the Mac archive.
+No testnet enrollment or inference was requested. Local Go vet passed for all
+three host targets. Altered archive input was rejected before extraction.
+
+Windows and macOS installation, launch, shutdown, reinstall and uninstallation
+on real target hosts remain untested. Authenticode, Developer ID and notarization
+remain pending. The Rust baseline was not rerun for this host packaging change.
+[Platform instructions](public/HOST_DESKTOP.md).
+
+On 2026-11-23 both host packages rebuilt locally from the working tree into
+a temporary directory. The Public40 Debian package passed the build's preview
+signature and checksum checks. Both existing distribution files matched the
+SHA-256 values above and passed their archive integrity checks. Their guest
+ISOs were byte-identical to each other. All seven files inside the guest ISO
+matched the rebuild, as did the Windows launcher and the Mac launchers, scripts
+and bundle metadata. The two Mac binaries declare macOS 12.0 as their minimum.
+This check ran on Linux. Target-host lifecycle testing, publisher signing and
+Mac notarization remain pending. The Rust baseline was not run for this review.
+
+On 2026-11-23 the local website preview gained Windows and macOS download
+options, platform-specific setup instructions, and an explanation of local AI,
+opt-in sharing and contribution credits. All three installer downloads served
+over loopback matched the local release artifacts by SHA-256. Chromium checked
+navigation and expandable instructions at 320, 390, 768, 1024 and 1440 pixels,
+and downloaded both host packages with JavaScript disabled. This was a local
+website review. Public deployment and native host lifecycle checks remain pending.

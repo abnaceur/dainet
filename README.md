@@ -24,6 +24,13 @@ for source gaps, candidate packages and exact validation evidence.
 
 Download the Linux client and join file from the [public open-testnet download page](https://dainet.187-53-128-171.sslip.io/). The same public profile works for every participant. A new node can join after the profile is published. Download instructions are included in the client archive. Operators can generate a current profile using the [open network setup guide](docs/public/OPERATOR_GENESIS.md).
 
+## Windows and macOS preview
+
+DAInet Public40 has a Windows x64 installer and a macOS app for Intel and Apple
+silicon. Both open the Linux desktop in QEMU. The
+[platform guide](docs/public/HOST_DESKTOP.md) covers setup, downloads from a
+local build, and where each platform stores the node.
+
 ## Linux quick start
 
 Supported: Ubuntu 22.04/24.04 and Debian 12, x86_64, systemd. From a prepared release directory, review `install.py` and install the exact package with a separately trusted keyring:

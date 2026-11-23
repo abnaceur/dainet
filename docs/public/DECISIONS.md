@@ -1561,3 +1561,8 @@ without an accepted certificate returns the full reserved line amount, keeps the
 request unaccepted and records the original cancellation flag. Charges plus
 refunds cannot exceed the approved maximum, and unreserved headroom is not a
 refund. This projection adds no authority to requester input.
+
+## ADR 0100 — Windows and macOS desktop preview
+
+See [the platform packaging decision](../DECISIONS.md#adr-0100--windows-and-macos-desktop-preview)
+for the QEMU guest, platform targets and identity-preserving install lifecycle.

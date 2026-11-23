@@ -1605,3 +1605,16 @@ Operators authenticate the public enrollment records, both genesis files and the
 Public join starts with sharing disabled. Active execution checks available host memory against the owner's reserve on its policy timer and stops the worker if the reserve is crossed. Worker cgroup memory and swap limits bound its own usage between samples. Other host processes can still consume memory independently.
 
 The open preview co-locates its four validator identities on the publishing server. Compromise or loss of that server affects all four. The public download origin mounts only the static release directory. Consensus RPC and application sockets stay local. The release key signs the checkpoint publisher delegation. A newer profile can select a block later than a witness's original checkpoint. Each responding witness must supply the owner's approved block, verified against the signed profile height, chain and hash before the normal finality checks.
+
+## Windows and macOS guest launchers
+
+The host account, QEMU installation and host launcher are trusted. The launchers
+pin the SHA-512 of the base image. The seed is privileged first-boot code and is
+part of the host package trust boundary. Its Public40 archive digest and inner
+package signature are checked during packaging, and the guest installer verifies
+the signed package again. The host packages currently lack platform publisher
+signatures. An altered launcher or seed could replace these checks. Use a trusted
+copy of the host package. Treat the writable VM disk and its backups as private
+node credentials. The guest can reach services accessible through its NAT
+network. The launcher configures no inbound port forwards, host filesystem
+shares or GPU passthrough.

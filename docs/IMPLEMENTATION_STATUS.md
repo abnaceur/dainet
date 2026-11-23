@@ -506,3 +506,11 @@ attempt result and VM service logs are preserved in
 `.build/completion-20261108-public37-paid-pipeline-hybrid-retry/`; no paid
 pipeline execution is claimed. The earlier controller launch also stopped before
 guest startup because its container lacked the Docker CLI.
+
+## 2026-11-22 — Windows and macOS host packages
+
+The Public40 desktop preview now has a Windows x64 installer and a Mac app
+with Intel and Apple silicon launchers. They use the signed Linux client in a
+QEMU guest. The [platform guide](public/HOST_DESKTOP.md) records build, installation
+and state preservation. See [the public ledger](PUBLIC_IMPLEMENTATION_STATUS.md#windows-and-macos-host-packages--2026-11-22)
+for exact package evidence and outstanding host checks.

@@ -1,0 +1,22 @@
+[Unit]
+Description=Set up the DAInet graphical guest
+Wants=network-online.target
+After=network-online.target getty@tty1.service
+Conflicts=getty@tty1.service
+ConditionPathExists=!/var/lib/dainet-desktop-setup/complete
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /usr/local/sbin/dainet-guest-setup
+StandardInput=tty-force
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TimeoutStartSec=infinity
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
