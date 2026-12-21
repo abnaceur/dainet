@@ -1,4 +1,20 @@
-# Decentralized AI Network
+# Dainet · Decentralized AI Network
+
+A peer-to-peer network for sharing AI models and running them across machines.
+
+<p align="center">
+  <img src="docs/portfolio/dainet.webp" width="552" alt="A blue model split into cubes above three connected servers.">
+</p>
+
+Start with a prompt on one CPU. Then follow the model pieces between two peers and see where the second machine takes over the inference job.
+
+The local demo shows the first step. The [private proof of concept](docs/IMPLEMENTATION_STATUS.md) and the [public candidate](docs/PUBLIC_IMPLEMENTATION_STATUS.md) have separate acceptance criteria.
+
+`Rust` · `Python` · `Linux` · `Peer-to-peer networking`
+
+[Watch the demo · 0:17](website/assets/portfolio-v2/local-model-demo.mp4) · [Linux setup](#linux-quick-start)
+
+## Project notes
 
 A Linux-installable, private peer-to-peer AI protocol POC. Nodes share verified model chunks, independently admit models, negotiate inference directly, execute a fixed two-stage transformer pipeline, and exchange signed provisional credits. Autonomous replica repair and sampled storage evidence are included. **M0–M10 are accepted:** source CI, all three Linux installer gates and two complete clean four-host demonstrations passed.
 
