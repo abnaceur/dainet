@@ -1,26 +1,30 @@
-# Dainet · Decentralized AI Network
+# Dainet
 
-A peer-to-peer network for sharing AI models and running them across machines.
+Run a language model on one computer, then follow a request as two Linux machines share the work. Dainet is an experimental peer-to-peer network for model distribution and inference.
 
 <p align="center">
   <img src="docs/portfolio/dainet.webp" width="552" alt="A blue model split into cubes above three connected servers.">
 </p>
 
-Start with a prompt on one CPU. Then follow the model pieces between two peers and see where the second machine takes over the inference job.
+[Watch the 17-second CPU demo](website/assets/portfolio-v2/local-model-demo.mp4) · [Linux setup](#linux-quick-start) · [Four-machine exercise](docs/DEMO.md) · [Source checks](#operation-and-development)
 
-The local demo shows the first step. The [private proof of concept](docs/IMPLEMENTATION_STATUS.md) and the [public candidate](docs/PUBLIC_IMPLEMENTATION_STATUS.md) have separate acceptance criteria.
+## What the demo proves
 
-`Rust` · `Python` · `Linux` · `Peer-to-peer networking`
+| Path | What to look for |
+| --- | --- |
+| Local inference | The clip shows a prompt and a response on one CPU. |
+| Private network | The [demo guide](docs/DEMO.md) walks through model transfer, remote execution and a two-peer pipeline. |
+| Public candidate | The [implementation record](docs/PUBLIC_IMPLEMENTATION_STATUS.md) tracks test results and the remaining release work. |
 
-[Watch the demo · 0:17](website/assets/portfolio-v2/local-model-demo.mp4) · [Linux setup](#linux-quick-start)
+The [private protocol](docs/PROJECT_CONTRACT.md) and [public network](docs/PUBLIC_PRODUCTION_CONTRACT.md) have separate acceptance criteria. For a first run, start with the local path and use a model you have permission to share.
 
-## Project notes
+## Network design
 
-A Linux-installable, private peer-to-peer AI protocol POC. Nodes share verified model chunks, independently admit models, negotiate inference directly, execute a fixed two-stage transformer pipeline, and exchange signed provisional credits. Autonomous replica repair and sampled storage evidence are included. **M0–M10 are accepted:** source CI, all three Linux installer gates and two complete clean four-host demonstrations passed.
+In the private Linux prototype, nodes share verified model chunks, independently admit models, negotiate inference directly, execute a fixed two-stage transformer pipeline, and exchange signed provisional credits. Autonomous replica repair and sampled storage evidence are included. **M0–M10 are accepted:** source CI, all three Linux installer gates and two complete clean four-host demonstrations passed.
 
-There is no project-operated scheduler or balance database. Bootstrap peers introduce participants; established peers continue without them. The verified reference backend is a generated tiny GPT-2 model. This is a protocol demonstration, not a useful trained assistant, public permissionless network, globally final credit system or confidential inference service.
+There is no project-operated scheduler or balance database. Bootstrap peers introduce participants. Established peers can continue without them. The verified reference backend is a generated tiny GPT-2 model. This is a protocol demonstration, not a useful trained assistant, public permissionless network, globally final credit system or confidential inference service.
 
-The approved public-network and Linux desktop extension is in progress; see [its contract](docs/PUBLIC_PRODUCTION_CONTRACT.md) and [status](docs/PUBLIC_IMPLEMENTATION_STATUS.md). No public production network is claimed.
+The approved public-network and Linux desktop extension is in progress. See [its contract](docs/PUBLIC_PRODUCTION_CONTRACT.md) and [status](docs/PUBLIC_IMPLEMENTATION_STATUS.md). No public production network is claimed.
 
 The native [Linux desktop manager](docs/public/DESKTOP.md) adds runtime setup,
 resource controls, model inspection, streamed inference and credit history. The
